@@ -7,7 +7,7 @@ import type { GardenLayoutData } from '../services/gardenLayoutApi';
 import type { DashboardWeatherData } from '../types/DashboardWeather';
 import type { Garden } from '../types/Garden';
 import { linkFixture, locationFixture, pickFixture, weatherFixture } from '../test/fixtures/weather';
-import { deferred } from '../test/responses';
+import { deferred, hold } from '../test/responses';
 
 vi.mock('../services/plantApi', () => ({ fetchPlants: vi.fn() }));
 vi.mock('../services/gardenSettingsApi', () => ({
@@ -131,6 +131,9 @@ const section = () => {
   return found;
 };
 
+/** MUI keeps a closing dialog mounted for its exit transition (195 ms): past it, in simulated time. */
+const PAST_THE_EXIT = 400;
+
 /** The layout of a garden without a plan: the planner opens its first setup. */
 const NO_PLAN: GardenLayoutData = { ...LAYOUT, width: null, height: null, cellSize: null };
 
@@ -250,10 +253,22 @@ describe('the planner — the city of a garden, in « Réglages » and at its fi
     await within(section()).findByText('Current place: Écully');
     fireEvent.click(within(section()).getByRole('button', { name: 'Change the location' }));
     const locate = await screen.findByRole('dialog', { name: 'Locate Terrasse' });
+    // The refusal HELD, then landed inside `act`: what the dialog says is read
+    // without a wait. And from here the time of an exit is ADVANCED, never
+    // waited — no `findBy`, no `waitFor` under the simulated clock.
+    const refuse = hold(clearGardenLocation);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 
     fireEvent.click(within(locate).getByRole('button', { name: 'Back to the profile city' }));
+    await refuse();
 
-    expect(await within(locate).findByText('Couldn’t save this place. Try again.')).toBeInTheDocument();
+    expect(within(locate).getByText('Couldn’t save this place. Try again.')).toBeInTheDocument();
+    // « Stays » is read PAST the exit: a dialog the refusal had closed is
+    // still mounted while it fades out, and a read made at once would pass
+    // whatever the dialog did.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(PAST_THE_EXIT);
+    });
     expect(screen.getByRole('dialog', { name: 'Locate Terrasse' })).toBeInTheDocument();
     expect(fetchDashboardWeather).toHaveBeenCalledTimes(1);
     expect(within(locate).getByText('Current place: Écully')).toBeInTheDocument();
