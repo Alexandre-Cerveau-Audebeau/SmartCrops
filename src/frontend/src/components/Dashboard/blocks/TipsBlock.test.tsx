@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { MemoryRouter } from 'react-router-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PHONE, stubMatchMedia } from '../../../test/matchMedia';
 import '../../../i18n/i18n';
 import { LanguageProvider } from '../../../contexts/LanguageContext';
 import { UnitSystemProvider } from '../../../contexts/UnitSystemContext';
@@ -1096,20 +1097,7 @@ describe('TipsBlock — Medium: the rows are capped by measure, whole (fix round
   }
 
   /** The page believes it is under 600px: `useMediaQuery(down('sm'))` answers true. */
-  const stubPhone = () =>
-    vi.stubGlobal(
-      'matchMedia',
-      vi.fn().mockImplementation((query: string) => ({
-        matches: query.includes('max-width:599.95px'),
-        media: query,
-        onchange: null,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      }))
-    );
+  const stubPhone = () => stubMatchMedia(PHONE);
 
   /** The list answers `listHeight`; every tip row a THREE-line sentence over its link — 3 × 20.3 + 4 + 20 ≈ 85 px; everything else zero. */
   const listHeight = { value: 150 };

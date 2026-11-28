@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PHONE, stubMatchMedia } from '../test/matchMedia';
 import '../i18n/i18n';
 import { LanguageProvider } from '../contexts/LanguageContext';
 import { UnitSystemProvider } from '../contexts/UnitSystemContext';
@@ -149,20 +150,7 @@ async function enterEditMode() {
 const lastSaved = () => vi.mocked(saveDashboardPreferences).mock.calls.at(-1)![0];
 
 /** The page believes it is under 600 px: `useMediaQuery(down('sm'))` answers true. */
-const stubPhone = () =>
-  vi.stubGlobal(
-    'matchMedia',
-    vi.fn().mockImplementation((query: string) => ({
-      matches: query.includes('max-width:599.95px'),
-      media: query,
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }))
-  );
+const stubPhone = () => stubMatchMedia(PHONE);
 
 beforeEach(() => {
   localStorage.setItem('smartcrops-language', 'en');

@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { atWidth, stubMatchMedia } from '../test/matchMedia';
 import '../i18n/i18n';
 import { LanguageProvider } from '../contexts/LanguageContext';
 import { UnitSystemProvider } from '../contexts/UnitSystemContext';
@@ -160,24 +161,7 @@ const card = (key: DashboardBlockKey) => document.querySelector(`[data-widget="$
  * grid two columns (600); at 1 280 px, Counts go four across and the grid too
  * (1 200).
  */
-const stubWidth = (width: number) =>
-  vi.stubGlobal(
-    'matchMedia',
-    vi.fn().mockImplementation((query: string) => {
-      const min = /min-width:\s*([\d.]+)px/.exec(query);
-      const max = /max-width:\s*([\d.]+)px/.exec(query);
-      return {
-        matches: Boolean(min || max) && (!min || width >= Number(min[1])) && (!max || width <= Number(max[1])),
-        media: query,
-        onchange: null,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      };
-    })
-  );
+const stubWidth = (width: number) => stubMatchMedia(atWidth(width));
 
 beforeEach(() => {
   localStorage.setItem('smartcrops-language', 'en');

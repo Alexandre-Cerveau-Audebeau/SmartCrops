@@ -11,6 +11,7 @@ import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { stubMatchMedia } from '../test/matchMedia';
 import '../i18n/i18n';
 import { LanguageProvider } from '../contexts/LanguageContext';
 import { UnitSystemProvider } from '../contexts/UnitSystemContext';
@@ -228,21 +229,7 @@ function stubColumns(columns: 1 | 2 | 4) {
   // the pending effects of the unmount after that. Same trap the shared
   // ResizeObserver stub documents in src/test/setup.ts, and it showed up the
   // same way: a later test whose render never completed.
-  vi.stubGlobal(
-    'matchMedia',
-    vi.fn().mockImplementation((query: string) => ({
-      matches:
-        (query.includes('1200px') && columns >= 4) ||
-        (query.includes('600px') && columns >= 2),
-      media: query,
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }))
-  );
+  stubMatchMedia((query) => (query.includes('1200px') && columns >= 4) || (query.includes('600px') && columns >= 2));
 }
 
 /** The `translate3d(Xpx, Ypx, 0)` a node carries, or (0, 0). */

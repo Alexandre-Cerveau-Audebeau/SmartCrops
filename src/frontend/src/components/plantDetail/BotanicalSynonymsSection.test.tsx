@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { ThemeProvider } from '@mui/material/styles';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { always, stubMatchMedia } from '../../test/matchMedia';
 import i18n from '../../i18n/i18n';
 import { createAppTheme } from '../../theme';
 import { contrast, resolveColor } from '../../test/contrast';
@@ -76,19 +77,7 @@ describe('BotanicalSynonymsSection (SMA-246 — two-row clamp)', () => {
   it('clamps to two rows (desktop) and reveals a "+N more" toggle when the layout wraps', async () => {
     // Desktop → maxRows = 2 (SMA-247). matchMedia stub: nothing matches so
     // useMediaQuery(down('md')) is false.
-    vi.stubGlobal(
-      'matchMedia',
-      vi.fn().mockImplementation((query: string) => ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      }))
-    );
+    stubMatchMedia(always(false));
 
     // Simulate a 2-chips-per-row layout: chips report row = floor(domIndex/2)*24;
     // the toggle measures onto row 2 (24). With 6 chips this is three rows, so the
@@ -136,19 +125,7 @@ describe('BotanicalSynonymsSection (SMA-246 — two-row clamp)', () => {
 
   it('clamps to four rows on mobile (SMA-247)', async () => {
     // Mobile → maxRows = 4. matchMedia matches so useMediaQuery(down('md')) is true.
-    vi.stubGlobal(
-      'matchMedia',
-      vi.fn().mockImplementation((query: string) => ({
-        matches: true,
-        media: query,
-        onchange: null,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      }))
-    );
+    stubMatchMedia(always(true));
 
     // Same 2-chips-per-row simulation; toggle on row 2. With 12 chips this is six
     // rows, so the clamp keeps the first eight (four rows) → "+ 4 more".

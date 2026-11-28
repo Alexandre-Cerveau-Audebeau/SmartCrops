@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { only, stubMatchMedia } from '../../../test/matchMedia';
 import '../../../i18n/i18n';
 import { LanguageProvider } from '../../../contexts/LanguageContext';
 import type { DashboardGardenData } from '../../../types/DashboardData';
@@ -666,20 +667,7 @@ describe('StatsBlock — the row on a phone (SMA-437, lot V3-08, S2)', () => {
 // card grows, nothing scrolls inside it) and « Show less » folds them back.
 describe('StatsBlock in the Full width (SMA-437, lot V3-08 — A-14)', () => {
   /** The page believes it is 900 px wide or more: `useMediaQuery(up('md'))` answers true. */
-  const stubDesktop = () =>
-    vi.stubGlobal(
-      'matchMedia',
-      vi.fn().mockImplementation((query: string) => ({
-        matches: query.includes('min-width:900px'),
-        media: query,
-        onchange: null,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      }))
-    );
+  const stubDesktop = () => stubMatchMedia(only('min-width:900px'));
 
   // Unmounted BEFORE `matchMedia` is unstubbed (the trap of fix round 1, #3 —
   // GitHub `4059024241`): this `afterEach` runs before Testing Library's own

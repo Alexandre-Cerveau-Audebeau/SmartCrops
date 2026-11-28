@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 import { ThemeProvider, createTheme, type Theme } from '@mui/material/styles';
 import i18next from 'i18next';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { atWidth, PHONE, stubMatchMedia } from '../../../test/matchMedia';
 import '../../../i18n/i18n';
 import { LanguageProvider } from '../../../contexts/LanguageContext';
 import { UnitSystemProvider } from '../../../contexts/UnitSystemContext';
@@ -888,20 +889,7 @@ describe('MonthBlock — Large on a phone: one letter a month, an 84px name colu
 
   describe('the tooltip of a clipped name follows the phone’s column (V32, at 84px)', () => {
     /** The page believes it is under 600px: `useMediaQuery(down('sm'))` answers true. */
-    const stubPhone = () =>
-      vi.stubGlobal(
-        'matchMedia',
-        vi.fn().mockImplementation((query: string) => ({
-          matches: query.includes('max-width:599.95px'),
-          media: query,
-          onchange: null,
-          addEventListener: vi.fn(),
-          removeEventListener: vi.fn(),
-          addListener: vi.fn(),
-          removeListener: vi.fn(),
-          dispatchEvent: vi.fn(),
-        }))
-      );
+    const stubPhone = () => stubMatchMedia(PHONE);
 
     // Unmounted BEFORE `matchMedia` is unstubbed (the trap of fix round 1, #3 —
     // GitHub `4059024241`), as the Full width's hook below does: this hook runs
@@ -938,24 +926,7 @@ describe('MonthBlock — Large on a phone: one letter a month, an 84px name colu
 // the axis, with no scrolling zone to stick to, heads the grid.
 describe('MonthBlock in the Full width (SMA-437, lot V3-08, S4 — A-14)', () => {
   /** The page believes it is `width` px wide: each `useMediaQuery` answers by its bounds. */
-  const stubWidth = (width: number) =>
-    vi.stubGlobal(
-      'matchMedia',
-      vi.fn().mockImplementation((query: string) => {
-        const min = /min-width:\s*([\d.]+)px/.exec(query);
-        const max = /max-width:\s*([\d.]+)px/.exec(query);
-        return {
-          matches: Boolean(min || max) && (!min || width >= Number(min[1])) && (!max || width <= Number(max[1])),
-          media: query,
-          onchange: null,
-          addEventListener: vi.fn(),
-          removeEventListener: vi.fn(),
-          addListener: vi.fn(),
-          removeListener: vi.fn(),
-          dispatchEvent: vi.fn(),
-        };
-      })
-    );
+  const stubWidth = (width: number) => stubMatchMedia(atWidth(width));
 
   // Unmounted BEFORE `matchMedia` is unstubbed (the trap of fix round 1, #3 —
   // GitHub `4059024241`), and English again whatever a French case left

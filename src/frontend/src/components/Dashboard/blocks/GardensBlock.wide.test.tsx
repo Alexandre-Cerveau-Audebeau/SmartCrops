@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PHONE, stubMatchMedia } from '../../../test/matchMedia';
 import i18next from '../../../i18n/i18n';
 import { LanguageProvider } from '../../../contexts/LanguageContext';
 import { UnitSystemProvider } from '../../../contexts/UnitSystemContext';
@@ -89,20 +90,7 @@ const cell = (card: HTMLElement, name: string, index: number) =>
   rows(card).find((row) => row.querySelector('th a')?.textContent === name)!.querySelectorAll('td')[index] as HTMLElement;
 
 /** The page believes it is under 600 px: `useMediaQuery(down('sm'))` answers true. */
-const stubPhone = () =>
-  vi.stubGlobal(
-    'matchMedia',
-    vi.fn().mockImplementation((query: string) => ({
-      matches: query.includes('max-width:599.95px'),
-      media: query,
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }))
-  );
+const stubPhone = () => stubMatchMedia(PHONE);
 
 afterEach(() => {
   // Unmount FIRST (SMA-452 § 13): this hook runs before Testing Library's

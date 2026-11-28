@@ -1,24 +1,13 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { allBut, always, stubMatchMedia } from '../../test/matchMedia';
 import i18n from '../../i18n/i18n';
 import PlantDetailToc from './PlantDetailToc';
 import type { TocSection } from './PlantDetailToc';
 
 // useMediaQuery reads matchMedia; stub it to pick the desktop vs mobile variant.
 function setMatchMedia(matches: boolean) {
-  vi.stubGlobal(
-    'matchMedia',
-    vi.fn().mockImplementation((query: string) => ({
-      matches,
-      media: query,
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }))
-  );
+  stubMatchMedia(always(matches));
 }
 
 afterEach(() => {
@@ -182,19 +171,7 @@ describe('PlantDetailToc (SMA-178 part B — 01-15 four-state)', () => {
   it('centers the active pill in the mobile bar via container.scrollTo (SMA-247)', () => {
     // Query-aware stub: the breakpoint matches (mobile) but reduced-motion does
     // not → smooth scroll.
-    vi.stubGlobal(
-      'matchMedia',
-      vi.fn().mockImplementation((query: string) => ({
-        matches: !query.includes('prefers-reduced-motion'),
-        media: query,
-        onchange: null,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      }))
-    );
+    stubMatchMedia(allBut('prefers-reduced-motion'));
 
     const rect = (left: number, width: number): DOMRect =>
       ({
@@ -247,19 +224,7 @@ describe('PlantDetailToc (SMA-178 part B — 01-15 four-state)', () => {
   });
 
   it('clamps the scroll target to 0 for a pill near the start (SMA-247)', () => {
-    vi.stubGlobal(
-      'matchMedia',
-      vi.fn().mockImplementation((query: string) => ({
-        matches: !query.includes('prefers-reduced-motion'),
-        media: query,
-        onchange: null,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      }))
-    );
+    stubMatchMedia(allBut('prefers-reduced-motion'));
 
     const rect = (left: number, width: number): DOMRect =>
       ({
@@ -309,19 +274,7 @@ describe('PlantDetailToc (SMA-178 part B — 01-15 four-state)', () => {
 
   it('honours prefers-reduced-motion with an instant scroll (SMA-247)', () => {
     // Every query matches → mobile AND reduced-motion → behavior 'auto'.
-    vi.stubGlobal(
-      'matchMedia',
-      vi.fn().mockImplementation((query: string) => ({
-        matches: true,
-        media: query,
-        onchange: null,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      }))
-    );
+    stubMatchMedia(always(true));
 
     const rect = (left: number, width: number): DOMRect =>
       ({
