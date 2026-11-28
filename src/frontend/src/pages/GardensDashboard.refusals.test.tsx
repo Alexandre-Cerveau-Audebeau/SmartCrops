@@ -120,7 +120,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  // Unmount FIRST (SMA-452, the rule of PR #300's I1): this hook runs before
+  // Unmount FIRST (SMA-452): this hook runs before
   // Testing Library's automatic cleanup (vitest's `sequence.hooks = 'stack'`),
   // and the page sends its pending layout save as it unmounts — cleared first,
   // the mocks would record that write for the next test.
@@ -194,7 +194,7 @@ describe('the change of formula — a session that expired, said where the user 
     expect(await screen.findByText('login page')).toBeInTheDocument();
   });
 
-  // SMA-448, PR #297, fix round 1 (A1): the panel chooses no formula any more
+  // SMA-448: the panel chooses no formula any more
   // — its link opens the choice screen, where a session that expired is said.
   it('from the Customize panel’s « Change formula »: the same words, the same way back, said on the choice screen', async () => {
     vi.mocked(changeFormula).mockRejectedValue(new HttpStatusError('Request failed (401)', 401));

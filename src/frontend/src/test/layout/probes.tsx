@@ -2,8 +2,7 @@ import type { ReactNode } from 'react';
 import type { LayoutScene } from './scenes';
 
 /**
- * SMA-336 mobile lot, fix round 2, #11 (GitHub review `5263906213`, outside
- * the diff — `measure.ts` 381-405) — the harness's own PROBES: synthetic cards
+ * SMA-336 mobile lot — the harness's own PROBES: synthetic cards
  * built to hold a KNOWN cut, so the instrument is measured too. They are
  * mounted through the same grid as the widgets and read by the same
  * `measureCard`, and kept apart from the thirty scenes: a probe is expected to

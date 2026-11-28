@@ -5,10 +5,10 @@ import '../i18n/i18n';
 import { AuthProvider } from '../contexts/AuthContext';
 import ReconnectButton from './ReconnectButton';
 
-// SMA-448, PR #297, fix round 1 (S2 — GitHub G3 and Extension E2, REFUTED on
-// the evidence): both said « navigate to /login even when logout() rejects »,
-// the user otherwise « left on the page with a button that does nothing ».
-// The premise has no path in the code: `authApi.logout` swallows every
+// SMA-448 — « Sign in again » reaches /login even when the logout request
+// fails; otherwise the user is left on the page with a button that does
+// nothing. That failure has no path in the code today:
+// `authApi.logout` swallows every
 // failure of the request — a network error, a timeout, a non-OK status —
 // by a documented invariant (authApi.ts, « no caller needs to tolerate
 // anything »), and `AuthContext.logout` clears the user in a `finally`.

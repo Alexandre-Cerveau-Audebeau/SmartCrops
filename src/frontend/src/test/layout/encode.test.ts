@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { encodeResults, toBase64 } from './encode';
 
-// SMA-336 mobile lot, fix round 1 (#5) — the results of a run are base64 of
+// SMA-336 mobile lot — the results of a run are base64 of
 // their JSON's UTF-8 bytes, encoded three bytes at a time: no call receives
 // one argument per byte, so a run of any size reaches the dump.
 

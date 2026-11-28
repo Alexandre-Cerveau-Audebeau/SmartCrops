@@ -10,7 +10,7 @@ import type { DashboardGardenData } from '../../../types/DashboardData';
 import { customOrderIds } from './gardensOptions';
 import GardensOptionsPanel from './GardensOptionsPanel';
 
-// PR #300, fix round 1, A — THE FAMILY OF THE RANK LOOKUP, in the widget's gear
+// THE FAMILY OF THE RANK LOOKUP, in the widget's gear
 // (SMA-448, lot F5-a; A-N5): each row of the custom order asked `isNew` for its
 // « Nouveau » chip, and `isNew` scanned a WHOLE list for every row —
 // `gardens.some` (is any garden ranked on the server?) or `order.order.includes`

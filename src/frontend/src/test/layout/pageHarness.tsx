@@ -57,10 +57,10 @@ import { drawnOf, gridCellsOf, measureCard, ownText, visible, wrappedTexts, type
  * another, the saves held and released, and the PROBES that break the page on
  * purpose so the suite can prove its checks see a break.
  *
- * SMA-448, lot F2 — PR #296, fix round 1, S1: the Novice page is measured
+ * SMA-448, lot F2: the Novice page is measured
  * HERE, on the page the app mounts, and no longer on a tree the scenes'
- * harness rebuilt beside it (the Extension's two comments on `noviceTree`: a
- * harness that could stay green while the real page broke). `scene=<name>`
+ * harness rebuilt beside it — a
+ * harness that could stay green while the real page broke. `scene=<name>`
  * names a Novice scene of `scenes.tsx`, whose gardens and weather `fetch`
  * serves the REAL page; `measureNovice()` reads the page as one card and card
  * by card; `fail=gardens` answers the aggregate with a 500, for the proof
@@ -74,12 +74,12 @@ import { drawnOf, gridCellsOf, measureCard, ownText, visible, wrappedTexts, type
  * `watchPanelRegion()` / `panelRegionWrites()` count the sentences its region
  * is handed.
  *
- * SMA-437, PR #303, fix round 1, R1: THE PAGE'S TIMERS, SIMULATED on demand
+ * SMA-437: THE PAGE'S TIMERS, SIMULATED on demand
  * — `fakeTimers()` once the page is loaded, `advanceTimers(ms)` to move them
  * on —, so the suite can read the drawer six seconds after a gesture without
  * waiting six seconds.
  *
- * SMA-448, PR #306, fix round 1, D2: WHAT SCROLLS around the choice screen —
+ * SMA-448: WHAT SCROLLS around the choice screen —
  * `measureChoice()` says it with the screen open, `measureScroll()` at any
  * moment, the screen gone included; `hit()` says whether a control can be
  * pressed where it stands. A formula chosen on the screen is stamped, as the
@@ -123,7 +123,7 @@ const createOutcome = params.get('create');
 /** The planner's page instead of the dashboard, on the Novice's 20 x 20 garden. */
 const plannerPage = params.get('page') === 'planner';
 /**
- * SMA-454, fix round 1 (R2) — the planner on a garden WITHOUT a plan yet
+ * SMA-454 — the planner on a garden WITHOUT a plan yet
  * (`setup=first`): its layout answers no size, and the page opens its first
  * setup at once — the dialog that carries the garden's city too.
  */
@@ -195,13 +195,13 @@ const saved: unknown[] = [];
  * Whether the account has chosen its formula: the choice scene's, until a
  * formula is chosen on the screen — the server stamps the choice (`PUT
  * /api/formulas/current`, `FormulaChosenAt`) and the layout read back after
- * the switch says so (PR #306, fix round 1, D2).
+ * the switch says so.
  */
 let chosen = choiceScene ? choiceScene.chosen : true;
 
 /**
  * While the suite holds the saves (`holdSaves()`), a write waits here for
- * `releaseSaves()` (SMA-437, PR #292, fix round 1, R1): « Enregistrement… »
+ * `releaseSaves()` (SMA-437): « Enregistrement… »
  * is transient, and it cannot end under the measurement that reads it.
  */
 let held: Array<() => void> | null = null;
@@ -376,7 +376,7 @@ export interface PageMeasure {
 }
 
 /**
- * SMA-448, lot F2 — PR #296, fix round 1, V1 (Alexandre's finding of 27/09):
+ * SMA-448, lot F2 (Alexandre's finding of 27/09):
  * the plan in a card's band. `frame` is the slot the plan must fill — the
  * `data-novice-plan` frame, or the band less its padding —, `drawn` the box
  * the plan is drawn at (before the frame crops it), and `covered` whether
@@ -389,7 +389,7 @@ export interface PlanMeasure {
 }
 
 /**
- * A planting of a plan (PR #296, fix round 2, U2 — GitHub `4115367541`):
+ * A planting of a plan:
  * what it spans, the cell it is drawn from, the area its cells make, and the
  * box it draws — all relative to the preview, to a tenth of a pixel. The
  * suite computes the box it OWES from the rule — a share of ONE cell on each
@@ -481,7 +481,7 @@ export interface PageGridMeasure extends GridCellsMeasure {
 }
 
 /**
- * SMA-448, lot F2 (N5; PR #296, fix round 1, S1) — the Novice page measured
+ * SMA-448, lot F2 (N5) — the Novice page measured
  * as one card — the `Container` of `GardensDashboard`, every atom against
  * every other — and card by card (each card as a card, its box relative to
  * the page). `body` is the gardens' own zone (`data-novice-page`: the cards,
@@ -520,7 +520,7 @@ export interface DialogMeasure extends CardMeasure {
 }
 
 /**
- * SMA-448, PR #306, fix round 1, D2 (Alexandre's visual pass, 01/10: « il y a
+ * SMA-448 (Alexandre's visual pass, 01/10: « il y a
  * 2 scrollbars sur le côté de l'écran quand ce dialog container s'ouvre ») —
  * what scrolls. The PAGE: the document's scroller — its computed
  * `overflow-y`, whether the reader can scroll it (not hidden, its content
@@ -539,7 +539,7 @@ export interface ScrollMeasure {
 export interface ChoiceMeasure extends DialogMeasure {
   scene: string;
   viewport: number;
-  /** The window's height (SMA-448, PR #297, fix round 1, A2): what is seen without scrolling. */
+  /** The window's height (SMA-448): what is seen without scrolling. */
   viewportHeight: number;
   /** No way out: the account never chose. */
   mandatory: boolean;
@@ -562,11 +562,11 @@ export interface ChoiceMeasure extends DialogMeasure {
   /**
    * The comparison's cells as DRAWN — the table's from 900 px, the lists'
    * under it —, each with its computed colour and weight and the tone it
-   * declares (SMA-448, PR #297, fix round 1, S3: the tone by meaning).
+   * declares (SMA-448: the tone by meaning).
    */
   compareCells: Array<{ text: string; color: string; weight: string; tone: string | null }>;
   /**
-   * PR #306, fix round 1, L1 (Alexandre, 01/10: « Oui on peut la rendre plus
+   * SMA-448 (Alexandre, 01/10: « Oui on peut la rendre plus
    * visible, ça me va bien ») — the line of the Terms on the mandatory
    * screen, and the lead right before it: the line's computed colour and the
    * lead's, what is painted behind the line, and the ratio its text is read
@@ -1037,16 +1037,15 @@ const page = {
   /**
    * The page has drawn what the scenario needs: the fonts in, the grid laid
    * out — or the Novice page DRAWN, its cards or its empty state (SMA-448,
-   * lot F2), never its load error (PR #296, fix round 1: the Extension's
-   * second draw, `11595896…` — the error screen rendered the page's root
-   * without a card nor a skeleton, and passed for ready) — or, while the
+   * lot F2), never its load error (the error screen renders the page's root
+   * without a card nor a skeleton, and would pass for ready) — or, while the
    * layout never arrives, the header.
    */
   ready(): boolean {
     if (document.fonts.status !== 'loaded') return false;
     if (!document.querySelector('[data-site-navbar]')) return false;
     // The planner (SMA-448, lot F3, L7): its grid drawn, no skeleton — or, on
-    // a garden without a plan (SMA-454, fix round 1, R2), its first setup
+    // a garden without a plan (SMA-454), its first setup
     // drawn: the dialog's title, whatever the dialog carries.
     if (plannerPage) {
       if (firstSetup) return document.querySelector('.MuiDialog-paper h2') !== null;
@@ -1116,7 +1115,7 @@ const page = {
   },
 
   /**
-   * SMA-448, lot F2 — PR #296, fix round 1, S1: the Novice page AS THE APP
+   * SMA-448, lot F2: the Novice page AS THE APP
    * MOUNTS IT, measured as one card and card by card. The page is the
    * `Container` of `GardensDashboard` — its two plain ancestors, `<main>` and
    * the layout's column, are what `measureCard` walks. `body` is the gardens'
@@ -1610,7 +1609,7 @@ const page = {
   },
 
   /**
-   * SMA-437, PR #303, fix round 1, R1 — from now on the page's `setTimeout`
+   * SMA-437 — from now on the page's `setTimeout`
    * and `clearTimeout` are SIMULATED, those two alone, as the unit tests
    * fake them: a timer set runs only when `advanceTimers` reaches it.
    * Installed once the page is loaded and the drawer open, so nothing the

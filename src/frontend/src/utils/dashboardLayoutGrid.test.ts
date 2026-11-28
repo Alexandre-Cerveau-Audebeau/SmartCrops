@@ -329,7 +329,7 @@ describe('emptyCells — a hole between two cards, or the page’s open end (SMA
     // Gardens' —, To-do M (2-3, row 2), Counters M (0-1, row 3): columns 2-3
     // of row 3 come after the last corner. No preset leaves one any more (the
     // test below), so the rule's other branch keeps this probe, as the hole
-    // above keeps PR #300's Expert preset.
+    // above keeps the Expert preset of before.
     const items = [medium('weather'), large('gardens'), medium('tips'), medium('month'), medium('todo'), medium('counters')];
     expect(emptyCells(packGrid(items, 4), 4)).toEqual({
       between: [],
@@ -340,7 +340,7 @@ describe('emptyCells — a hole between two cards, or the page’s open end (SMA
     });
   });
 
-  // PR #301, fix round 1, R2 — the Gardener preset AS SERVED, read from the
+  // The Gardener preset AS SERVED, read from the
   // reference file rather than copied: To-do in Large grows down into the half
   // row the preset used to leave at four columns, and no other card moves.
   it.each([4, 2, 1])('the Gardener preset leaves no empty cell at %i column(s) — no half row at the end of the page', (columns) => {

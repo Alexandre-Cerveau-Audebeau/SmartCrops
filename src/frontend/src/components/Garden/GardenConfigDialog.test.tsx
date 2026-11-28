@@ -62,7 +62,7 @@ describe('GardenConfigDialog (SMA-17, §12)', () => {
     }
   });
 
-  // SMA-454, fix round 1, R3 — the hemisphere's help says what is true now:
+  // SMA-454 — the hemisphere's help says what is true now:
   // the garden's city fills it in (no « future geolocation API »), and the
   // choice here is for a garden without one.
   it('says where the hemisphere comes from — the garden’s city, and a choice here without one —, in English and in French (SMA-454, fix round 1, R3)', async () => {
@@ -285,7 +285,7 @@ describe('GardenConfigDialog (SMA-17, §12)', () => {
     expect(section!.compareDocumentPosition(screen.getByText('HEMISPHERE')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  // SMA-454, fix round 1 — THE CITY IS AUTHORITATIVE: a city set from that
+  // SMA-454 — THE CITY IS AUTHORITATIVE: a city set from that
   // section is written at once, and the server writes the hemisphere and the
   // band from its latitude, always; the planner re-reads the garden, hands the
   // dialog the stored values and bumps `locatedSeq` as the re-read lands.

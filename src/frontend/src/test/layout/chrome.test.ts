@@ -16,7 +16,7 @@ import {
 } from './chrome.mjs';
 import { encodeResults } from './encode';
 
-// SMA-336 mobile lot, fix round 1 (S1, ledger `f9a6460a` / `9a446478`) — the
+// SMA-336 mobile lot — the
 // Chrome of the layout harness is BOUNDED. `--virtual-time-budget` bounds
 // the page's clock, not the process: a browser that wedged — a locked
 // profile, a crash before exit — used to leave the promise pending for the
@@ -78,7 +78,7 @@ describe('runProcess — a process past its delay is killed and the promise reje
   });
 });
 
-// SMA-437, PR #292, fix round 2, G1 (CodeRabbit, Major) — a Chrome that never
+// SMA-437 — a Chrome that never
 // started. Node reports a failed spawn with `error` then `close`, never `exit`,
 // and sets the child's exit code only as it reports it, a turn later. An
 // `exited()` asked in the SAME turn as the spawn waited for an `exit` that
@@ -110,9 +110,9 @@ describe('exited and trackChild — a child that never started is let go (G1)', 
   }, 20_000);
 });
 
-// SMA-437, PR #292, fix round 3, K1 (CodeRabbit, both surfaces, Major) — a
+// SMA-437 — a
 // kill the system refuses. Node reports it with `error`, and the child runs
-// on; since G1, `exited()` and `trackChild()` took every `error` for an end,
+// on; `exited()` and `trackChild()` took every `error` for an end,
 // so `terminateChildren()` settled on a LIVE Chrome and dropped it from its
 // list. The refusal is injected under Node's own `kill()` (`refuseKills`: the
 // child's handle answers `EPERM`), on a real `node` that never exits, and each

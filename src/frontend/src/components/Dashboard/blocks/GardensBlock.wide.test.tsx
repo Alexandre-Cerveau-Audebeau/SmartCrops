@@ -279,14 +279,14 @@ describe('GardensBlock in the Full width — on a phone, the rows of the A9 form
   });
 });
 
-// PR #300, fix round 1, A (Extension EXT-1 / EXT-2, GitHub 4132607962) — THE
+// SMA-448, lot F5-b — THE
 // RANK OF A GARDEN A SEARCH FOUND, read from an index built once per sort. A
 // search draws EVERY garden it finds, each marked when it lies beyond the cut;
 // `beyondOf` read that rank with `sorted.indexOf(garden)`, and the Large
 // carried the same scan inline — one scan of the sorted list per row, O(n²)
 // for an Expert, who has no limit on gardens. The marks are unchanged by
 // construction (the tests above hold them): what is proven here is the
-// mechanism, as for A of #299 — the renders look no garden up in a list.
+// mechanism — the renders look no garden up in a list.
 
 /** The array lookups by value, then by predicate. */
 const VALUE_LOOKUPS = ['indexOf', 'lastIndexOf', 'includes'] as const;

@@ -1,5 +1,5 @@
 /**
- * SMA-336 mobile lot, fix round 1 (#5) — the results of a run, as the text of
+ * SMA-336 mobile lot — the results of a run, as the text of
  * the ONE `<pre>` that `--dump-dom` prints: base64 of the UTF-8 bytes of
  * their JSON, so the HTML serialisation touches nothing.
  *

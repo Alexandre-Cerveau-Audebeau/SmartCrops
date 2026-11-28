@@ -882,7 +882,7 @@ describe('TipsBlock — each announced sentence follows the flag of ITS aggregat
   });
 });
 
-// SMA-437, PR #303, fix round 1, R1 (Alexandre, 30/09 — the [P] n° 14): the
+// SMA-437 (Alexandre, 30/09): the
 // visible notes are no longer emptied; the 5 s emptying is kept for the
 // regions no one sees — this card's is off screen (`visuallyHidden`), so
 // emptying it moves nothing, and the note drawn on the card stays. Green
@@ -1065,7 +1065,7 @@ describe('TipsBlock — Medium: the list clips, and the foot yields to an invita
   });
 });
 
-// ── SMA-336 mobile lot, fix round 1, #2 (GitHub `4059024239`): the Medium
+// ── SMA-336 mobile lot: the Medium
 // list is capped by MEASURE, the To-do card's pattern (arbitrage 3). A tip is
 // a sentence of unbounded garden and plant names over its link: on a narrow
 // card it wraps to three lines and stands taller than its slot, and the

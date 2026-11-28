@@ -177,7 +177,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  // Unmount FIRST (PR #300, fix round 1, I1): this hook runs before Testing
+  // Unmount FIRST: this hook runs before Testing
   // Library's automatic cleanup (vitest's `sequence.hooks = 'stack'`), and the
   // page SENDS a pending layout save as it unmounts — cleared first, the mocks
   // would record that write for the NEXT test.
@@ -213,8 +213,8 @@ describe('Statistics in the Full width, on the page (SMA-437, lot V3-08, S2 — 
     await renderPage('Terrasse');
     const lines = () => [...card('stats').querySelectorAll('[data-stat-row]')].map((row) => row.firstElementChild!.textContent);
     expect(lines()).toHaveLength(10);
-    // The debounce's time is ADVANCED, never waited (PR #300, fix round 1,
-    // T1): the clock is simulated from the gestures on, once the page has
+    // The debounce's time is ADVANCED, never waited:
+    // the clock is simulated from the gestures on, once the page has
     // loaded on the real one — `setTimeout` and `clearTimeout` only.
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 

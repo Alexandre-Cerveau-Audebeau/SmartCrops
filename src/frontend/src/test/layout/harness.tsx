@@ -46,7 +46,7 @@ import { RESULTS_ID, drawnOf, gridCellsOf, measureCard, measureControls, wrapped
  * theme — waits for the fonts and for React to settle, measures the card with
  * `measure.ts`, unmounts, and finally replaces the document with one `<pre>`
  * carrying the measurements, which `--dump-dom` prints. After the scenes, the
- * PROBES of `probes.tsx` (fix round 2, #11; fix round 3, #12): synthetic cards
+ * PROBES of `probes.tsx`: synthetic cards
  * with a known cut, mounted and measured the same way, so the suite can check
  * the instrument — each one also reporting the computed `overflow` of its
  * zone, read here in the engine.
@@ -152,7 +152,7 @@ export interface SceneMeasure extends CardMeasure {
     monthAxis: 'long' | 'short' | 'initial' | null;
   } | null;
   /**
-   * PR #301, fix round 1, R3 — every row of This month in the Full width: the
+   * Every row of This month in the Full width: the
    * lanes its painted bars fill, and how far, in px, the vertical centre of
    * those bars lies from the centre of the row's name — below it when
    * positive. Empty on every other card.
@@ -706,7 +706,7 @@ function cardExtras(card: HTMLElement) {
     // The Full width of Statistics, Counts and This month (SMA-437, lot V3-08, S6).
     wideWidget: wideWidgetOf(card),
     // Each row of This month in the Full width: its painted bars as one box,
-    // against its name (PR #301, fix round 1, R3).
+    // against its name.
     monthBars: Array.from(card.querySelectorAll('[data-month-wide] [data-month-plant]')).flatMap((row) => {
       const name = row.querySelector('[data-month-name]');
       const bars = Array.from(row.querySelectorAll('[data-month-bar]'));

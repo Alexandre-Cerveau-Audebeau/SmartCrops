@@ -21,7 +21,7 @@ vi.mock('../services/gardenApi', () => ({
   deleteGarden: vi.fn(),
 }));
 
-// The module's own `refusalOf` stays real (SMA-448, PR #293, A1): it is what
+// The module's own `refusalOf` stays real (SMA-448): it is what
 // turns a refused switch into what the chooser says.
 vi.mock('../services/dashboardApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../services/dashboardApi')>()),
@@ -142,7 +142,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  // Unmount FIRST (SMA-452, the rule of PR #300's I1): this hook runs before
+  // Unmount FIRST (SMA-452): this hook runs before
   // Testing Library's automatic cleanup (vitest's `sequence.hooks = 'stack'`),
   // and the page sends its pending layout save as it unmounts — cleared first,
   // the mocks would record that write for the next test.
@@ -497,7 +497,7 @@ describe('the Novice page — the provisional exit: the chip opens a choice of f
     // while it loads the loading region says « Loading the formulas… » —
     // emptied by an effect that runs AFTER the commit drawing the offers, so
     // a wait for the offers could end before it. Held, then landed inside
-    // `act` (PR #306, fix round 1, R0).
+    // `act`.
     await act(async () => catalogue.resolve(catalogFor('novice', { gardenCount: 3 })));
     expect(within(dialog).getByRole('button', { name: 'Keep Novice' })).toBeInTheDocument();
 
@@ -681,7 +681,7 @@ describe('the Novice page — at the keyboard and for a screen reader (SMA-448 l
     // CI of `e640de7` and of `7e5069d`, when that region was inserted with
     // its text; since M5 an effect empties it AFTER the commit drawing the
     // offers, and a wait for them could still end before it. Held, then
-    // landed inside `act` (PR #306, fix round 1, R0). Both regions of the
+    // landed inside `act`. Both regions of the
     // chooser, empty once the offers landed, and kept mounted (SMA-437
     // review, M5).
     await act(async () => catalogue.resolve(catalogFor('novice', { gardenCount: 3 })));

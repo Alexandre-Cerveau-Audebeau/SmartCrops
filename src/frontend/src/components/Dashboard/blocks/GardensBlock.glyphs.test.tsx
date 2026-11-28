@@ -14,8 +14,7 @@ import GardensBlock from './GardensBlock';
 // need 282 px of a 272.5 px group. jsdom lays nothing out: the group answers
 // the width the test sets, the name and the chip line their natural widths —
 // the chip line narrower once its glyphs are gone. The ResizeObserver fires
-// when the test says so, and never once disconnected, as a real one (PR #287,
-// fix round 1, S5).
+// when the test says so, and never once disconnected, as a real one.
 
 class ManualResizeObserver {
   static instances: ManualResizeObserver[] = [];
@@ -145,7 +144,7 @@ describe('GardensBlock — the Medium chips’ glyphs, wherever they fit (SMA-43
     expect(screen.getByRole('link', { name: 'Open Balcon sud' })).toBeInTheDocument();
   });
 
-  // PR #287, fix round 1, S5 (CodeRabbit, GitHub) — a resize the bare rows
+  // A resize the bare rows
   // still hold answers with ONE verdict. Every flip of the form re-arms the
   // hook's effect, which disconnects its observer and creates the next one; a
   // resize that flipped the card to its glyphs and back — the work of an
@@ -173,7 +172,7 @@ describe('GardensBlock — the Medium chips’ glyphs, wherever they fit (SMA-43
     expect(chip('Ornamental').querySelector('svg')).not.toBeNull();
   });
 
-  // PR #287, fix round 1, S1 (CodeRabbit, both surfaces) — the Medium body is
+  // The Medium body is
   // not drawn while the card loads or shows its error, so the rows the hook
   // measures do not exist yet. When they arrive with the SAME content — the
   // same gardens, the same language — nothing the hook depends on changes:

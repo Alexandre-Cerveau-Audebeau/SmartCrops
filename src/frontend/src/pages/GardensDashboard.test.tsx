@@ -31,7 +31,7 @@ vi.mock('../services/gardenApi', () => ({
   deleteGarden: vi.fn(),
 }));
 
-// SMA-448, PR #293, fix round 2 (A1) — the module's own `refusalOf` stays
+// SMA-448 — the module's own `refusalOf` stays
 // real: it is what turns a refused switch into what the panel says, and a
 // mock of it would test nothing.
 vi.mock('../services/dashboardApi', async (importOriginal) => ({
@@ -159,12 +159,12 @@ beforeEach(() => {
     hasPassword: true,
   });
   servePreferences('gardener');
-  // The catalogue the choice screen reads when a door opens it (SMA-448, PR #297, A1).
+  // The catalogue the choice screen reads when a door opens it (SMA-448).
   vi.mocked(fetchFormulas).mockResolvedValue(catalogFor('gardener', { gardenCount: 1 }));
 });
 
 afterEach(() => {
-  // Unmount FIRST (SMA-452, the rule of PR #300's I1): this hook runs before
+  // Unmount FIRST (SMA-452): this hook runs before
   // Testing Library's automatic cleanup (vitest's `sequence.hooks = 'stack'`),
   // and the page sends its pending layout save as it unmounts — cleared first,
   // the mocks would record that write for the next test.
@@ -179,7 +179,7 @@ describe('GardensDashboard — grid from the stored preferences (SMA-336)', () =
   it('renders the nine widgets of the Expert preset: the Key figures band first, then the Gardens and the Weather, Tips, To-do and Harvest, then This month, Counts and Statistics', async () => {
     // SMA-437 lot 1, PR B, step B1 — « en tête du preset Expert »; lot V3-08,
     // step S5 (A-15) — the Gardens, then the Weather, the preset without a
-    // hole; PR #301, fix round 1, R1 — the alternative B (Alexandre, 29/09).
+    // hole; then the alternative B (Alexandre, 29/09).
     servePreferences('expert');
 
     renderPage();
@@ -982,7 +982,7 @@ describe('GardensDashboard — Customize panel (SMA-336)', () => {
     return await screen.findByRole('heading', { name: 'Customize' });
   };
 
-  // SMA-448, PR #297, fix round 1 (A1) — Alexandre, 27/09: « Pourquoi on peut
+  // SMA-448 — Alexandre, 27/09: « Pourquoi on peut
   // quand même switch de formule depuis le menu Personnaliser ? Il faut
   // centraliser cette fonctionnalité. » The panel used to offer the three
   // levels as radios with their taglines, and choosing one switched the
@@ -1041,7 +1041,7 @@ describe('GardensDashboard — Customize panel (SMA-336)', () => {
   // SMA-448, lot F1, S5 — this test used to pin « choosing a level applies its
   // preset and persists it »: the page wrote the Expert preset over the layout
   // it left (V4, fact F1 of the contract). Since lot F1 the choice switches the
-  // account's formula on the server, and since PR #297 (A1) it is made on the
+  // account's formula on the server, and it is made on the
   // choice screen the panel's link opens; the page draws what the server then
   // holds — here the Expert preset, for a formula never visited.
   it('« Change formula » opens the choice screen; choosing Expert there switches the formula on the server, then the page draws the layout the server holds', async () => {
@@ -1207,9 +1207,9 @@ describe('GardensDashboard — Customize panel (SMA-336)', () => {
     expect(within(panel).queryByRole('switch', { name: 'Show — Statistics' })).toBeNull();
   });
 
-  // SMA-448, PR #297, fix round 1 (A1) — the panel chooses no formula any
+  // SMA-448 — the panel chooses no formula any
   // more: its « Change formula » opens the choice screen, where the choice is
-  // made. What lot F1 and PR #293 pinned on the panel's radios — the switch
+  // made. What lot F1 pinned on the panel's radios — the switch
   // on the server, the panel inert while it flies, the panel closed when the
   // layout cannot be read back, the refusal said where the user acted —
   // holds through the screen the link opens.
@@ -1251,7 +1251,7 @@ describe('GardensDashboard — Customize panel (SMA-336)', () => {
     ).toEqual([]);
   });
 
-  // SMA-448, PR #293, fix round 1 — S5: while a switch is on the wire the
+  // SMA-448: while a switch is on the wire the
   // panel takes no gesture, so none can be made and then lost — its link to
   // the choice, its list and its reset are disabled until the page stands at
   // the new formula; the screen's own buttons with them. The list took the
@@ -1287,7 +1287,7 @@ describe('GardensDashboard — Customize panel (SMA-336)', () => {
     expect(within(panelAfter).getByRole('button', { name: 'Reset the Expert layout' })).toBeEnabled();
   });
 
-  // SMA-448, PR #293, fix round 1 — S6: the switch lands but its layout
+  // SMA-448: the switch lands but its layout
   // cannot be read back. The page used to keep the formula left on screen,
   // under its name, the panel still open on it; it shows its load error and
   // its retry — the panel and the screen closed, no « Changes not saved » for
@@ -1312,11 +1312,11 @@ describe('GardensDashboard — Customize panel (SMA-336)', () => {
     expect(await screen.findByText('Expert view')).toBeInTheDocument();
   });
 
-  // SMA-448, PR #293, fix round 2 — A1 (Alexandre's visual finding, 26/09):
+  // SMA-448 (Alexandre's visual finding, 26/09):
   // a formula the server refused showed « Changes not saved » in the header —
   // false, nothing was unsaved — and nothing else. The refusal and each
   // reason the server served are said where the user just acted — on the
-  // choice screen, since PR #297 (A1) —; the indicator says nothing false;
+  // choice screen —; the indicator says nothing false;
   // the formula and the layout stay.
   const refuseNovice = () =>
     vi.mocked(changeFormula).mockRejectedValue(
@@ -1391,11 +1391,11 @@ describe('GardensDashboard — Customize panel (SMA-336)', () => {
     expect(screen.queryByText('Modifications non enregistrées')).toBeNull();
   });
 
-  // SMA-448, PR #293, fix round 2 — R2-E1 (the Extension, on the correction
-  // of S6): the panel was hidden by its condition while `panelOpen` stayed
+  // SMA-448 — after a switch whose layout cannot be read back:
+  // the panel was hidden by its condition while `panelOpen` stayed
   // true, so it came back by itself once « Try again » had succeeded, and its
   // closing never ran the effect that gives the focus back. The handler that
-  // sees the failure closes the panel (and the screen, since PR #297 — A1);
+  // sees the failure closes the panel (and the screen);
   // the focus goes to « Try again », the one action the page offers while its
   // layout is unavailable.
   it('after a switch whose layout cannot be read back, the focus goes to « Try again », and the panel does not come back by itself once the retry succeeds', async () => {
@@ -1698,8 +1698,8 @@ describe('GardensDashboard — no widget draws outside its card (V7)', () => {
 describe('GardensDashboard — Weather names two things, and Harvest one since SMA-482 (E″7)', () => {
   it('at Expert, the widget and the table column carry the same word, Weather — Harvest is the widget’s heading alone', async () => {
     // The Gardens widget in LARGE, the table whose columns reuse the widget
-    // titles: the Expert preset puts it in the Full width since PR #300 (fix
-    // round 1, P1), whose seven columns carry no RÉCOLTE (C.4).
+    // titles: the Expert preset puts it in the Full width (SMA-448, lot F5-b),
+    // whose seven columns carry no RÉCOLTE (C.4).
     servePreferences(
       'expert',
       presetFor('expert').map((block) => (block.key === 'gardens' ? { ...block, size: 'large' } : block))

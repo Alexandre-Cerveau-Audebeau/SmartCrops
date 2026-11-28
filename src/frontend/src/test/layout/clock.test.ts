@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LAYOUT_NOW_MS, freezeClock } from './clock';
 
-// SMA-336 mobile lot, fix round 1 (#8) — the harness's clock.
+// SMA-336 mobile lot — the harness's clock.
 
 afterEach(() => {
   vi.useRealTimers();

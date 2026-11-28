@@ -45,7 +45,7 @@ import {
  * 600 px breakpoint), French at 1280 px (the desktop — its 24 scenes at zero
  * on `5282852` are pinned here, and the four this lot corrected), English at
  * 360, where « 2 PM » is wider than « 14 h » — and, for the harness's own
- * guards (fix round 1, #4 and #8), French at 360 a SECOND time, identical,
+ * guards, French at 360 a SECOND time, identical,
  * and French at 360 with the wall clock told another day. Day and night were
  * measured identical on 290 runs by the pre-flight, so the light theme alone
  * runs.
@@ -57,8 +57,8 @@ import {
  * Contacts under {@link VISIBLE_OVERLAP_PX} — line boxes touching without a
  * glyph under another — are reported, not failed.
  *
- * The instrument is checked too (fix round 2, #11; fix round 3, #12; SMA-446,
- * #13): five PROBES of `probes.tsx` — synthetic cards with a known cut — are
+ * The instrument is checked too (SMA-446):
+ * five PROBES of `probes.tsx` — synthetic cards with a known cut — are
  * measured in every run, apart from the scenes, and the suite asserts what
  * the measure must see in them: a line a scrolling zone holds but the card
  * cuts is a clip by the card, a line under a zone's fold is not, a zone that
@@ -663,7 +663,7 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
     });
   });
 
-  // PR #301, fix round 1, R3 — THE BARS OF THIS MONTH IN THE FULL WIDTH,
+  // THE BARS OF THIS MONTH IN THE FULL WIDTH,
   // CENTRED IN THEIR ROW (Alexandre, 29/09: « Je suis ok avec ton point 3 »;
   // P-S4-2 reversed). A plant with one bar saw it on its lane's own slot — a
   // pruning on the top one —, nearer the name above than its own. Each row's
@@ -697,7 +697,7 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
   // every run, no cell of the preset's grid is left empty — between two cards
   // or after the last —, read in the engine, cell by cell (`gridCellsOf`). And
   // the instrument is shown the hole it exists to see (SMA-446): the preset as
-  // PR #300 left it, 566 × 566 px empty right of the Weather at 1 280 px.
+  // it stood before, 566 × 566 px empty right of the Weather at 1 280 px.
   describe('the Expert preset without a hole (SMA-437, lot V3-08, S5 — A-15)', () => {
     it.each(RUNS.map((run) => run.id))('%s: the Expert preset leaves no cell empty — none between two cards, none after the last — at rest and in Edit mode', (id) => {
       const run = runOf(id);
@@ -727,7 +727,7 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
       }
     });
 
-    // PR #301, fix round 1, R2 — the Gardener preset too, since To-do takes
+    // The Gardener preset too, since To-do takes
     // the Large: the half row four columns left at the end of its page is
     // gone, read in the engine as the Expert's grid is.
     it.each(RUNS.map((run) => run.id))('%s: the Gardener preset leaves no cell empty either — no half row at the end of the page — at rest and in Edit mode (PR #301, fix round 1, R2)', (id) => {
@@ -1137,7 +1137,7 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
       expect(faults).toEqual([]);
     });
 
-    // In BOTH modes since the fix round 1 of #291, C1 (A-7 amended, Alexandre
+    // In BOTH modes (A-7 amended, Alexandre
     // 25/09): « Créer un jardin » stays in Edit mode, on its line under the
     // pair, so « Terminé » stands exactly where « Modifier » stood — the same
     // box, state for state.
@@ -1162,7 +1162,7 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
       expect(faults).toEqual([]);
     });
 
-    // The desktop (fix round 1 of #291, C1): the header aligns its zone to
+    // The desktop: the header aligns its zone to
     // the right, so what places « Terminé » is its distance to the END of the
     // zone's row — « Personnaliser » and « Créer un jardin » after it. The
     // same distance in both modes keeps its right edge at « Modifier »'s; the

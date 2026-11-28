@@ -166,8 +166,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  // Unmount FIRST (PR #300, fix round 1, I1 — the family of the `cleanup()`
-  // before the language reset of #294, SMA-174). This hook runs before Testing
+  // Unmount FIRST (the family of the `cleanup()` before the language reset,
+  // SMA-174). This hook runs before Testing
   // Library's automatic cleanup (vitest's `sequence.hooks = 'stack'`), and the
   // page SENDS its pending layout save as it unmounts (`useDashboardPreferences`,
   // `flushNow()`): cleared first, the mocks then recorded that write for the
@@ -253,8 +253,8 @@ describe('the settings of lot F5-a hold in the Full width (SMA-448, lot F5-b, W3
   it('unfolds the table IN PLACE under the rule « Beyond the 8 shown », folds it back — and writes NOTHING (A-N23)', async () => {
     serve('expert', 'wide', { gardens: gardensTwelve });
     await renderPage();
-    // The debounce's time is ADVANCED, never waited (PR #300, fix round 1,
-    // T1): see the same test of `GardensDashboard.gardensSettings.test.tsx`,
+    // The debounce's time is ADVANCED, never waited:
+    // see the same test of `GardensDashboard.gardensSettings.test.tsx`,
     // whose wait this one copied — only `setTimeout` and `clearTimeout` are
     // simulated, from the gestures on; `Date` and the promises stay real.
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
@@ -404,7 +404,7 @@ describe('the MÉTÉO column is the Gardens widget’s own setting, never the We
   });
 });
 
-// PR #300, fix round 1, P1 — THE EXPERT PRESET PUTS THE GARDENS WIDGET IN THE
+// SMA-448, lot F5-b — THE EXPERT PRESET PUTS THE GARDENS WIDGET IN THE
 // FULL WIDTH (Alexandre, 29/09: « personnellement je préfère que de base, en
 // Expert, le widget Jardins soit en large comme ça »). Its reach: an account
 // arriving at the Expert formula with no layout of its own, and « Réinitialiser
@@ -413,7 +413,7 @@ describe('the MÉTÉO column is the Gardens widget’s own setting, never the We
 // `capabilities.preset`), whose contract is the reference file these fixtures
 // read. A layout the account STORED does not change. SMA-437, lot V3-08, step
 // S5 (A-15): the preset without a hole — the Weather after the Gardens, in the
-// Full width too. PR #301, fix round 1, R1 (Alexandre, 29/09 — the alternative
+// Full width too. Then (Alexandre, 29/09 — the alternative
 // B): Tips in Large beside To-do and Harvest in Medium, then This month,
 // Counts and Statistics in the Full width.
 

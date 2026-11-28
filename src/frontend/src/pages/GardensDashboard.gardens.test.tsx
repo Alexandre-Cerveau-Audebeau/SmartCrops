@@ -145,7 +145,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  // Unmount FIRST (SMA-452, the rule of PR #300's I1): this hook runs before
+  // Unmount FIRST (SMA-452): this hook runs before
   // Testing Library's automatic cleanup (vitest's `sequence.hooks = 'stack'`),
   // and the page sends its pending layout save as it unmounts — cleared first,
   // the mocks would record that write for the next test.
@@ -2254,8 +2254,8 @@ describe('Gardens Medium row on a phone — the A9 line, the actions kept (mobil
     );
   });
 
-  // The page is unmounted BEFORE `matchMedia` is unstubbed (fix round 1,
-  // #3 — GitHub `4059024241`): with vitest's stacked hooks this `afterEach`
+  // The page is unmounted BEFORE `matchMedia` is unstubbed:
+  // with vitest's stacked hooks this `afterEach`
   // runs before Testing Library's automatic cleanup, and a React tree still
   // mounted could read the global the stub had installed.
   afterEach(() => {

@@ -1,7 +1,7 @@
 import { LAYOUT_NOW_MS, freezeClock } from './clock';
 
 /**
- * SMA-336 mobile lot, fix round 1 (#8) — imported FIRST by `harness.tsx`,
+ * SMA-336 mobile lot — imported FIRST by `harness.tsx`,
  * before the scenes module evaluates its fixtures and before React mounts
  * anything, so that everything in the page reads `LAYOUT_NOW_MS`.
  *

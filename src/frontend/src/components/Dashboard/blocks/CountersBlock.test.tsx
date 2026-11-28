@@ -1040,8 +1040,8 @@ describe('CountersBlock in the Full width (SMA-437, lot V3-08, S3 — A-14)', ()
   /** The page believes it is `width` px wide: each `useMediaQuery` answers by its bounds. */
   const stubWidth = (width: number) => stubMatchMedia(atWidth(width));
 
-  // Unmounted BEFORE `matchMedia` is unstubbed (the trap of fix round 1, #3 —
-  // GitHub `4059024241`).
+  // Unmounted BEFORE `matchMedia` is unstubbed: this hook runs before Testing
+  // Library's own cleanup, and a tree still mounted would read the stub.
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();

@@ -57,8 +57,8 @@ afterEach(() => {
 
 describe('FormulaChooserDialog — the choice screen (SMA-448, lot F3, L5)', () => {
   it('says it is loading the formulas, then draws the three offers in the catalogue’s order, the current one « Keep »', async () => {
-    // The catalogue HELD, then landed inside `act` (SMA-452 § 12; PR #306,
-    // fix round 1, R0): the loading region is emptied by an effect that runs
+    // The catalogue HELD, then landed inside `act` (SMA-452 § 12): the
+    // loading region is emptied by an effect that runs
     // AFTER the commit drawing the offers, and a wait for the offers could
     // end between the two — the read below would find the sentence still there.
     const catalogue = deferred<FormulasCatalog>();
@@ -160,7 +160,7 @@ describe('FormulaChooserDialog — the choice screen (SMA-448, lot F3, L5)', () 
     expect(within(dialog()).getByRole('button', { name: 'Keep Gardener' })).toBeInTheDocument();
     // Two regions on the screen since M5 (SMA-437 review): its loading one,
     // empty once the offers landed, then the refusal's. The catalogue held,
-    // then landed inside `act` (SMA-452 § 12; PR #306, fix round 1, R0): the
+    // then landed inside `act` (SMA-452 § 12): the
     // loading one is emptied by an effect that runs after the commit drawing
     // the offers — a wait for them could end before it, and this read lost
     // that race under load.
@@ -445,7 +445,7 @@ describe('the loading region of the choice screen (SMA-437 review, M5)', () => {
   });
 });
 
-// PR #306, fix round 1, D2 (Alexandre's visual pass, 01/10: « il y a 2
+// SMA-448 (Alexandre's visual pass, 01/10: « il y a 2
 // scrollbars sur le côté de l'écran quand ce dialog container s'ouvre ») —
 // the screen locks the page under it ITSELF: `disableScrollLock` stays (the
 // overlays' rule, `docs/coding-guidelines.md`), and MUI's lock is decided by
@@ -456,7 +456,7 @@ describe('the loading region of the choice screen (SMA-437 review, M5)', () => {
 // left open under it or the creation dialog « Voir les formules » closes —
 // stands after. The catalogue held: the lock is the screen's, whatever it
 // draws. What the page does in a real engine is read in Chrome
-// (`pageLayout.test.tsx`, D2).
+// (`pageLayout.test.tsx`).
 describe('the page under the choice screen, locked by the screen itself (PR #306, fix round 1, D2)', () => {
   const page = () => document.documentElement.style;
   const overflow = () => ({ x: page().getPropertyValue('overflow-x'), y: page().getPropertyValue('overflow-y') });

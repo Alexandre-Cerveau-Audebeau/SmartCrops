@@ -7,7 +7,7 @@ import { useGlyphsFit } from './useGlyphsFit';
 // as `useRowBudget.test.tsx` stubs it: a row answers the width its `data-w`
 // declares, a child the natural width its `data-sw` declares (`scrollWidth`),
 // and a ResizeObserver fires when the test says so — never once disconnected,
-// as a real one (PR #287, fix round 1, S5).
+// as a real one.
 
 class ManualResizeObserver {
   static instances: ManualResizeObserver[] = [];
@@ -182,7 +182,7 @@ describe('useGlyphsFit — the chips keep their glyphs wherever they fit (SMA-43
     expect(bare()).toBe('false');
   });
 
-  // PR #287, fix round 1, S5 (CodeRabbit, GitHub) — a resize that leaves the
+  // A resize that leaves the
   // rows short of the full form keeps them bare THROUGHOUT: no render in
   // between draws the glyphs back. An observer the hook has disconnected
   // holds the closure of the form it was created for; had it still fired, it
@@ -214,7 +214,7 @@ describe('useGlyphsFit — the chips keep their glyphs wherever they fit (SMA-43
     expect(observer.targets.size).toBe(0);
   });
 
-  // PR #287, fix round 1, S1 — the node's own mounting starts the measure.
+  // The node's own mounting starts the measure.
   it('measures the rows when the node mounts late with the same content — its mounting, not a prop, starts the measure', () => {
     const { rerender } = render(<Rows rows={[balcon(272.5)]} mounted={false} />);
     expect(ManualResizeObserver.instances).toHaveLength(0);

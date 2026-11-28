@@ -5,8 +5,8 @@ import { LIVE_REGION_CLEAR_MS, useLiveRegion } from './useLiveRegion';
 
 // SMA-437, lot V3-07, P3 (contract v3 A-6, A-20) — the live region the
 // dashboard's surfaces share: mounted once, born empty, written by its ref;
-// `announce(text)` replaces and writes nothing twice. PR #303, fix round 1,
-// R1 (Alexandre, 30/09 — the [P] n° 14): a note ON SCREEN keeps its
+// `announce(text)` replaces and writes nothing twice. Decided by Alexandre
+// on 30/09: a note ON SCREEN keeps its
 // sentence; a region only assistive technology hears is emptied after 5 s.
 
 /** A surface with its region — a note on screen unless `visible` says otherwise —, and a button that says `text`. */
@@ -144,7 +144,7 @@ describe('useLiveRegion — an INVISIBLE region, emptied after five seconds (the
   });
 });
 
-// PR #303, fix round 1, R1 — Alexandre, 30/09, on the [P] n° 14 (« ok »):
+// SMA-437 — Alexandre, 30/09:
 // emptied 5 s after its sentence, a note ON SCREEN folded, and the button
 // under it moved up without a gesture — « un bouton ne change jamais de
 // place sous le doigt » —; a confirmation that stays shown follows his

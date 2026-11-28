@@ -333,8 +333,8 @@ describe('« See the formulas » on a modified plan asks before leaving (SMA-437
     expect(screen.queryByText('gardens — formulas open')).toBeNull();
   });
 
-  // SMA-457, PR #319, fix round 3 — E9 (the Extension's minor on the dialog
-  // above): MUI paints snackbars (1400) above modals (1300), and the refusal
+  // SMA-457 — the toast under the question of the dialog above:
+  // MUI paints snackbars (1400) above modals (1300), and the refusal
   // toast stays open under the question — on purpose, « Rester » finds it
   // again. On a short viewport its box covered « Rester » / « Quitter sans
   // enregistrer » and took their clicks. While the question is open the

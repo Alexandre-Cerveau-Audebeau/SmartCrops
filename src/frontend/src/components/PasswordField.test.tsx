@@ -88,7 +88,7 @@ describe('PasswordField — hold to reveal (SMA-350)', () => {
     expect(input).toHaveAttribute('type', 'password');
   });
 
-  // PR #212 round 2: keyup fired for EVERY key, so releasing an unrelated key
+  // SMA-350: keyup fired for EVERY key, so releasing an unrelated key
   // — a modifier, a stray letter — while Enter or Space was still held masked
   // the field under the user's finger. Only the reveal keys may end the hold.
   it('stays revealed when an unrelated key is released mid-hold', () => {

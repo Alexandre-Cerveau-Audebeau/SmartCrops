@@ -5,7 +5,7 @@ import i18n from '../i18n/i18n';
 import type { RequestFailureKind } from '../services/requestFailure';
 import RequestFailureAlert from './RequestFailureAlert';
 
-// SMA-457, PR #319, fix round 1 — S3: the one Alert the rename and the
+// SMA-457: the one Alert the rename and the
 // deletion of a garden share, pinned on its own — the two sentences every
 // surface shares, the caller's own fallback, and the way back on a 401 alone.
 // The dialogs' suites pin the same contract through the dialogs

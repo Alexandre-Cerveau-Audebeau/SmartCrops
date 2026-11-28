@@ -56,7 +56,7 @@ import {
 // own location dialog on it — one dialog, several doors: the same target,
 // read from the same weather aggregate by the same derivation, the same
 // writes, the same re-read after a write, the same honest failures. So does
-// the first setup of a garden without a plan (fix round 1, R2).
+// the first setup of a garden without a plan.
 
 const GARDEN = {
   id: 'g1',
@@ -326,8 +326,8 @@ describe('the planner — the city of a garden, in « Réglages » and at its fi
   });
 });
 
-// SMA-454 — WHAT A CITY CHANGES BESIDE IT. The city is authoritative (fix
-// round 1, Alexandre's decision of 01/10/2026): `PUT /api/gardens/{id}/location`
+// SMA-454 — WHAT A CITY CHANGES BESIDE IT. The city is authoritative
+// (Alexandre's decision of 01/10/2026): `PUT /api/gardens/{id}/location`
 // writes the hemisphere and the latitude band from the city's latitude, always,
 // and « Back to the profile city » from the profile's (GardensController
 // PutLocation / DeleteLocation). Set from « Réglages », where those two fields

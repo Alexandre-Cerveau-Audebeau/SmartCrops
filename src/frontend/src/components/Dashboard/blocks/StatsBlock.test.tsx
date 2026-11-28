@@ -669,8 +669,8 @@ describe('StatsBlock in the Full width (SMA-437, lot V3-08 — A-14)', () => {
   /** The page believes it is 900 px wide or more: `useMediaQuery(up('md'))` answers true. */
   const stubDesktop = () => stubMatchMedia(only('min-width:900px'));
 
-  // Unmounted BEFORE `matchMedia` is unstubbed (the trap of fix round 1, #3 —
-  // GitHub `4059024241`): this `afterEach` runs before Testing Library's own
+  // Unmounted BEFORE `matchMedia` is unstubbed: this `afterEach` runs before
+  // Testing Library's own
   // cleanup under vitest's stacked hooks, and a tree still mounted could read
   // the global the stub installed.
   afterEach(() => {

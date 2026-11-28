@@ -125,7 +125,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  // Unmount FIRST (SMA-452, the rule of PR #300's I1): this hook runs before
+  // Unmount FIRST (SMA-452): this hook runs before
   // Testing Library's automatic cleanup (vitest's `sequence.hooks = 'stack'`),
   // and the page sends its pending layout save as it unmounts — cleared first,
   // the mocks would record that write for the next test.
@@ -312,7 +312,7 @@ describe('the compact action bar in Edit mode (SMA-437, lot V39, B5)', () => {
   });
 
   it('shows the save state as an aria-hidden COPY — the page keeps ONE role="status" for the save, the header’s, born empty and never in an inert row', async () => {
-    // The save HELD until the test lets it go (fix round 1, R1): « Saving… »
+    // The save HELD until the test lets it go: « Saving… »
     // is transient, and the region and its copy are read one after the other
     // — a save ending between the two reads once failed this test under load.
     let release!: () => void;
