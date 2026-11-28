@@ -676,6 +676,42 @@ export function wrappedTexts(root: Element): string[] {
   return found;
 }
 
+/**
+ * SMA-452 — how an element is DRAWN, against how it is laid out: the scale its
+ * own transform and every ancestor's give its box, and the opacity it is
+ * painted at, every ancestor's included. At rest both are 1. An overlay still
+ * in its entrance transition is not: MUI's Grow starts a Popover's paper and a
+ * toast at 75 % of their width and 56.25 % of their height, transparent, and
+ * every rect read on them then measures the animation, not the panel — a
+ * paper taller than the screen passes for one that fits. The measure of an
+ * overlay carries this reading, and its suite holds it to {@link DRAWN_AT_REST}.
+ */
+export interface DrawnMeasure {
+  scale: { x: number; y: number };
+  opacity: number;
+}
+
+/** What {@link drawnOf} reads on an element at rest. */
+export const DRAWN_AT_REST: DrawnMeasure = { scale: { x: 1, y: 1 }, opacity: 1 };
+
+/** The scale and the opacity `el` is drawn at, read from the computed styles of the element and of its ancestors. */
+export function drawnOf(el: Element): DrawnMeasure {
+  const thousandth = (value: number) => Math.round(value * 1000) / 1000;
+  let x = 1;
+  let y = 1;
+  let opacity = 1;
+  for (let node: Element | null = el; node; node = node.parentElement) {
+    const style = getComputedStyle(node);
+    opacity *= Number(style.opacity);
+    if (style.transform === 'none') continue;
+    // A translation leaves the scale at 1 (the Snackbar centres itself with one).
+    const matrix = new DOMMatrixReadOnly(style.transform);
+    x *= matrix.a;
+    y *= matrix.d;
+  }
+  return { scale: { x: thousandth(x), y: thousandth(y) }, opacity: thousandth(opacity) };
+}
+
 /** One Edit-mode control of a card, measured against the card it sits on (SMA-437, pre-flight D19). */
 export interface ControlMeasure {
   /** Its accessible name — the language of the run — or its tag. */

@@ -3,7 +3,7 @@ import { IS_CI, findChrome, makeOutDir, removeOutDir, terminateChildren } from '
 import { buildPageHarness, openPage, writePageHarness, type PageSession } from './pageChrome.mjs';
 import type { ChoiceMeasure, DialogMeasure, EdgeCardMeasure, GardensMeasure, NoviceMeasure, PageGridMeasure, PageMeasure, PanelFocus, PanelMeasure, PanelText, PlannerLimitMeasure, PlantingMeasure, ScrollMeasure, TitleMeasure, WeatherMeasure } from './pageHarness';
 import { CHOICE_SCENES, GARDENS_LIST_KINDS, NOVICE_LONG_NAMES, NOVICE_SCENES, WEATHER_CITY_NAMES, WEATHER_CITY_SCENES, edgesSceneData, gardensSceneData, weatherCitySceneData, type GardensListKind, type WeatherCityScene } from './scenes';
-import { VISIBLE_OVERLAP_PX, type CardMeasure } from './measure';
+import { DRAWN_AT_REST, VISIBLE_OVERLAP_PX, type CardMeasure } from './measure';
 import { COVER_PLANT_INSET, plantInsetPx } from '../../utils/gardenPreview';
 import { capabilitiesFor, presetFor } from '../fixtures/formulas';
 import { permitsBlock, sizesFor } from '../../constants/dashboardCapabilities';
@@ -323,6 +323,13 @@ const choiceRunOf = (id: string): ChoiceRun & { vw: number; viewId: string } => 
 };
 
 const OFFERS_DRAWN = 'document.querySelectorAll("[data-formula-offer]").length === 3';
+/**
+ * SMA-452 — the dialog, or the toast, around `anchor` has finished appearing
+ * (`atRest` of the page harness): drawn at its size, opaque, nothing in it
+ * still moving. Waited on before a dialog or a toast is measured — measured
+ * while it fades or grows in, it is the animation that is measured.
+ */
+const AT_REST = (anchor: string) => `window.__page.atRest(${JSON.stringify(anchor)})`;
 
 /** The choice screen gone: MUI unmounts its root once the closing transition is over. */
 const SCREEN_GONE = '!document.querySelector("[data-formula-choice-dialog]")';
@@ -358,6 +365,7 @@ async function runChoiceView(view: ChoiceView): Promise<Map<string, Map<string, 
         await session.navigate(`choice=${scene.name}&theme=${run.theme}&lang=${run.lang}`);
         if (scene.opened === 'chip') await session.evaluate('window.__page.click("[data-level-chip]")');
         await session.waitFor(OFFERS_DRAWN, `the three offers of ${scene.name}`);
+        await session.waitFor(AT_REST('[data-formula-choice]'), `the screen of ${scene.name} at rest`);
         await settle(session);
         byScene.set(scene.name, await session.evaluate<ChoiceMeasure>('window.__page.measureChoice()'));
       }
@@ -467,6 +475,7 @@ async function runRefusalView(view: PageView): Promise<{ limit: DialogMeasure; u
       await session.waitFor('!document.querySelector("[data-create-submit]").disabled', 'the submit button live');
       await session.evaluate('window.__page.click("[data-create-submit]")');
       await session.waitFor('document.querySelector("[data-create-refusal]")', 'the refusal said');
+      await session.waitFor(AT_REST('[data-create-refusal]'), 'the creation dialog at rest');
       await settle(session);
       return session.evaluate<DialogMeasure>('window.__page.measureDialog("[data-create-refusal]")');
     };
@@ -566,6 +575,8 @@ async function runPlannerView(view: PageView): Promise<{ limit: PlannerLimitMeas
     const limit = await session.evaluate<PlannerLimitMeasure>('window.__page.measurePlannerLimit()');
     const save = async (outcome: 'refused' | 'unauthorized') => {
       await saveModifiedPlan(session, outcome);
+      // The toast grows in: measured once it has (SMA-452), as `readToastOverBar` reads it.
+      await session.waitFor(AT_REST('[data-planner-toast]'), 'the toast at rest');
       return session.evaluate<DialogMeasure>('window.__page.measureDialog("[data-planner-toast]")');
     };
     const refused = await save('refused');
@@ -714,6 +725,7 @@ async function openPlannerSettings(session: PageSession, locationCase: PlannerLo
   await session.navigate(`page=planner&theme=${locationCase.theme}&lang=${locationCase.lang}`);
   await call(session, 'click("[data-planner-settings]")');
   await session.waitFor(`document.querySelector("[data-location-line]")?.textContent === ${JSON.stringify(placeLineOf(locationCase))}`, 'the place the garden reads, landed');
+  await session.waitFor(AT_REST('[data-config-location]'), '« Réglages » at rest');
   await settle(session);
 }
 
@@ -721,6 +733,7 @@ async function openPlannerSettings(session: PageSession, locationCase: PlannerLo
 async function openPlannerSetup(session: PageSession, locationCase: PlannerLocationCase) {
   await session.navigate(`page=planner&setup=first&theme=${locationCase.theme}&lang=${locationCase.lang}`);
   await session.waitFor(`document.querySelector("[data-location-line]")?.textContent === ${JSON.stringify(placeLineOf(locationCase))}`, 'the place the garden reads, landed in the first setup');
+  await session.waitFor(AT_REST('[data-config-location]'), 'the first setup at rest');
   await settle(session);
 }
 
@@ -738,6 +751,7 @@ async function measureLocationDoor(session: PageSession): Promise<Pick<PlannerLo
   await call(session, `focus(${JSON.stringify(LOCATION_DOOR)})`);
   await session.press('Enter');
   await session.waitFor('document.querySelector("[data-location-current]")', 'the location dialog open');
+  await session.waitFor(AT_REST('[data-location-current]'), 'the location dialog at rest');
   await settle(session);
   const dialog = await session.evaluate<DialogMeasure>('window.__page.measureDialog("[data-location-current]")');
   const stack = await session.evaluate<LocationStackMeasure>(MEASURE_LOCATION_STACK);
@@ -1595,6 +1609,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
         for (const name of SCENE_NAMES) {
           const screen = choiceOf(run.id, name);
           expect(screen.viewport, `${run.id} ${name}`).toBe(run.vw);
+          expect(screen.drawn, `${run.id} ${name}: the screen measured before it is at rest`).toEqual(DRAWN_AT_REST);
           expect(screen.fontLoaded, `${run.id} ${name}: Inter not loaded`).toBe(true);
           expect(screen.offers.map((offer) => offer.key), `${run.id} ${name}`).toEqual(['novice', 'gardener', 'expert']);
         }
@@ -1837,6 +1852,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
 
     it.each(REFUSAL_VIEWS.map((view) => view.id))('%s: a fourth garden refused — the creation dialog says the limit with its numbers and offers « Voir les formules », clean', (id) => {
       const { limit } = refusalOf(id);
+      expect(limit.drawn, `${id}: the dialog measured before it is at rest`).toEqual(DRAWN_AT_REST);
       expect(defects(limit), id).toEqual(clean);
       expect(limit.ellipsized, id).toEqual([]);
       expect(limit.text, id).toMatch(/Novice/);
@@ -1847,6 +1863,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
 
     it.each(REFUSAL_VIEWS.map((view) => view.id))('%s: a session that expired on the creation — « Se reconnecter », never « réessayer », clean', (id) => {
       const { unauthorized } = refusalOf(id);
+      expect(unauthorized.drawn, `${id}: the dialog measured before it is at rest`).toEqual(DRAWN_AT_REST);
       expect(defects(unauthorized), id).toEqual(clean);
       expect(unauthorized.text, id).toMatch(/Votre session a expiré/);
       expect(names(unauthorized), id).toContain('Se reconnecter');
@@ -1868,6 +1885,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
 
     it.each(PLANNER_VIEWS.map((view) => view.id))('%s: a plan the server refuses for its size — the toast says the formula, its limit and the size asked, with « Voir les formules », clean', (id) => {
       const { refused } = plannerOf(id);
+      expect(refused.drawn, `${id}: the toast measured before it is at rest`).toEqual(DRAWN_AT_REST);
       expect(defects(refused), id).toEqual(clean);
       expect(refused.ellipsized, id).toEqual([]);
       expect(refused.text, id).toMatch(/Novice/);
@@ -1878,6 +1896,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
 
     it.each(PLANNER_VIEWS.map((view) => view.id))('%s: a session that expired on the save — « Se reconnecter », clean', (id) => {
       const { unauthorized } = plannerOf(id);
+      expect(unauthorized.drawn, `${id}: the toast measured before it is at rest`).toEqual(DRAWN_AT_REST);
       expect(defects(unauthorized), id).toEqual(clean);
       expect(unauthorized.text, id).toMatch(/Votre session a expiré/);
       expect(names(unauthorized), id).toContain('Se reconnecter');
@@ -2001,6 +2020,8 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
           expect(run.section.viewport, `${view.id} ${id}`).toBe(view.width);
           expect(run.settings.fontLoaded, `${view.id} ${id}: Inter not loaded`).toBe(true);
           expect(run.dialog.fontLoaded, `${view.id} ${id}: Inter not loaded`).toBe(true);
+          expect(run.settings.drawn, `${view.id} ${id}: « Réglages » measured before it is at rest`).toEqual(DRAWN_AT_REST);
+          expect(run.dialog.drawn, `${view.id} ${id}: the location dialog measured before it is at rest`).toEqual(DRAWN_AT_REST);
         }
       }
     });
@@ -2092,6 +2113,8 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
             expect(run.section.viewport, `${view.id} ${id}`).toBe(view.width);
             expect(run.settings.fontLoaded, `${view.id} ${id}: Inter not loaded`).toBe(true);
             expect(run.dialog.fontLoaded, `${view.id} ${id}: Inter not loaded`).toBe(true);
+            expect(run.settings.drawn, `${view.id} ${id}: the first setup measured before it is at rest`).toEqual(DRAWN_AT_REST);
+            expect(run.dialog.drawn, `${view.id} ${id}: the location dialog measured before it is at rest`).toEqual(DRAWN_AT_REST);
           }
         }
       });

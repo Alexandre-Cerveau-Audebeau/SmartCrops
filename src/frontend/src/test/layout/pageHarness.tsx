@@ -38,7 +38,7 @@ import {
   type NoviceScene,
   type WeatherCityScene,
 } from './scenes';
-import { gridCellsOf, measureCard, ownText, visible, wrappedTexts, type CardMeasure, type GridCellsMeasure } from './measure';
+import { drawnOf, gridCellsOf, measureCard, ownText, visible, wrappedTexts, type CardMeasure, type DrawnMeasure, type GridCellsMeasure } from './measure';
 
 /**
  * SMA-437, lot V39, PR B, step B9 — the BROWSER side of the page launcher
@@ -513,6 +513,8 @@ export interface NoviceMeasure extends CardMeasure {
  */
 export interface DialogMeasure extends CardMeasure {
   rect: Rect;
+  /** How the card is drawn — at rest, or still in its entrance (SMA-452): the suite holds it to the rest. */
+  drawn: DrawnMeasure;
   text: string;
   buttons: Array<{ text: string; disabled: boolean }>;
 }
@@ -696,6 +698,9 @@ declare global {
 
 /** One decimal: what the suite compares. */
 const round = (value: number) => Math.round(value * 10) / 10;
+
+/** The properties whose transition moves or resizes a box while it runs — what `atRest` waits out (SMA-452). */
+const MOVES_A_BOX = new Set(['transform', 'width', 'height', 'max-width', 'max-height', 'top', 'right', 'bottom', 'left']);
 
 const rectOf = (element: Element): Rect => {
   const box = element.getBoundingClientRect();
@@ -1355,6 +1360,24 @@ const page = {
     return true;
   },
 
+  /**
+   * SMA-452 — the dialog, or the toast, around `anchor` has FINISHED appearing:
+   * drawn at its own size, opaque, and nothing in it still moving. A dialog
+   * fades in, a toast grows in from 75 % × 56.25 % of its box, and the label
+   * of a field that takes the focus slides up to its border: a card measured
+   * before that is the measure of an animation. The launcher waits on this
+   * before `measureDialog` and `measureChoice`, which report the same reading.
+   */
+  atRest(anchor: string): boolean {
+    const card = document.querySelector<HTMLElement>(anchor)?.closest<HTMLElement>('.MuiDialog-paper, .MuiAlert-root');
+    if (!card) return false;
+    const { scale, opacity } = drawnOf(card);
+    if (scale.x !== 1 || scale.y !== 1 || opacity !== 1) return false;
+    return card
+      .getAnimations({ subtree: true })
+      .every((animation) => !(animation instanceof CSSTransition) || !MOVES_A_BOX.has(animation.transitionProperty));
+  },
+
   /** A dialog's paper — or a toast — as one card, from any element inside it (SMA-448, lot F3, L7). */
   measureDialog(anchor: string): DialogMeasure {
     const inside = document.querySelector<HTMLElement>(anchor);
@@ -1363,6 +1386,7 @@ const page = {
     return {
       ...measureCard(card),
       rect: rectOf(card),
+      drawn: drawnOf(card),
       text: card.textContent ?? '',
       buttons: [...card.querySelectorAll<HTMLButtonElement>('button')].map((button) => ({
         text: button.textContent ?? '',

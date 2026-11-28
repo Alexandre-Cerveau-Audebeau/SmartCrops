@@ -5,7 +5,7 @@ import { EMPTY_WEATHER_DATA } from '../../types/DashboardWeather';
 import { ACTIONS_PROBES, FORCED_ACTION_LABEL, PROBE_SCENES, WIDE_LINE, WIDE_SHORT_HEIGHT } from './probes';
 import type { ActionsMeasure, GridMeasure, HeaderMeasure, PanelMeasure, SceneMeasure } from './harness';
 import type { FocusMeasure } from './focusProbe';
-import { VISIBLE_OVERLAP_PX, type CardMeasure } from './measure';
+import { DRAWN_AT_REST, VISIBLE_OVERLAP_PX, type CardMeasure } from './measure';
 import { sizesFor } from '../fixtures/formulas';
 import type { DashboardBlockKey } from '../../types/Dashboard';
 import en from '../../i18n/en.json';
@@ -338,6 +338,8 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
       const scene = PANEL_SCENES.find((candidate) => candidate.name === name)!;
       for (const run of RUNS) {
         const panel = panelOf(run, name);
+        // Read at rest, or the boxes below are those of an animation (SMA-452).
+        expect(panel.paper.drawn, `${run.id}: the paper measured before it is at rest`).toEqual(DRAWN_AT_REST);
         expect(panel.rows, run.id).toBe(scene.gardens);
         expect(panel.newChips, run.id).toBeGreaterThan(0);
         expect(defects(panel), run.id).toEqual({ overlaps: [], clipped: [], spills: [], beyondCard: 0 });
@@ -348,6 +350,8 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
     it.each(PANEL_SCENES.map((scene) => scene.name))('%s: the Popover’s paper fits the screen and SCROLLS inside it, down to the last row, in every run', (name) => {
       for (const run of RUNS) {
         const panel = panelOf(run, name);
+        // At rest: a paper still growing in is drawn at 56 % of its height, and would fit any screen (SMA-452).
+        expect(panel.paper.drawn, `${run.id}: the paper measured before it is at rest`).toEqual(DRAWN_AT_REST);
         expect(panel.paper.top + panel.paper.h, `${run.id}: the paper past the screen`).toBeLessThanOrEqual(panel.paper.viewportH);
         expect(panel.paper.scrollH, `${run.id}: the paper does not scroll`).toBeGreaterThan(panel.paper.clientH);
         expect(panel.lastRowReachable, `${run.id}: the last row out of reach`).toBe(true);

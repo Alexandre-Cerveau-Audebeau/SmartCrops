@@ -35,7 +35,7 @@ import { ACTIONS_PROBES, PROBE_SCENES, probeWidget, type ProbeScene } from './pr
 import { measureFocus, type FocusMeasure } from './focusProbe';
 import { capabilitiesFor } from '../fixtures/formulas';
 import { encodeResults } from './encode';
-import { RESULTS_ID, gridCellsOf, measureCard, measureControls, wrappedTexts, type CardMeasure, type ControlMeasure, type GridCellsMeasure } from './measure';
+import { RESULTS_ID, drawnOf, gridCellsOf, measureCard, measureControls, wrappedTexts, type CardMeasure, type ControlMeasure, type DrawnMeasure, type GridCellsMeasure } from './measure';
 
 /**
  * SMA-336 mobile lot, step 7 (pre-flight D7) — the BROWSER side of the layout
@@ -171,7 +171,8 @@ export interface SceneMeasure extends CardMeasure {
 export interface PanelMeasure extends CardMeasure {
   scene: string;
   viewport: number;
-  paper: { top: number; h: number; clientH: number; scrollH: number; viewportH: number };
+  /** Its box, what it can scroll, the screen's height — and how it is drawn: at rest, or still in its entrance (SMA-452). */
+  paper: { top: number; h: number; clientH: number; scrollH: number; viewportH: number; drawn: DrawnMeasure };
   /** The rows of the order's list. */
   rows: number;
   /** The « Nouveau » chips — the gardens not yet ranked. */
@@ -521,6 +522,15 @@ function measureHeader(scene: ActionsScene, host: HTMLElement): HeaderMeasure {
  * real MUI `Popover` — the container the gear draws it in, its paper 320 px
  * wide, `backgroundImage: 'none'` as `SortableWidget` sets it — under the
  * app's theme. Two plain wrappers above the panel, for `measureCard`.
+ *
+ * Drawn WITHOUT its entrance transition (`transitionDuration={0}`, SMA-452):
+ * a Popover opens through Grow, from 75 % × 56.25 % of its paper and
+ * transparent, and under the virtual time this page runs on the transition
+ * had not moved — or had moved by an unknown share — when the scene was
+ * measured: the paper was read 403 px high for 717. What a user reads once
+ * the panel is open is the paper at rest, which is what Grow leaves when it
+ * has nothing to play; `measurePanel` reports how the paper is drawn, and the
+ * suite holds it to the rest.
  */
 function panelTree(scene: PanelScene, mode: 'light' | 'dark') {
   const data = panelSceneData(scene);
@@ -528,6 +538,7 @@ function panelTree(scene: PanelScene, mode: 'light' | 'dark') {
     <ThemeProvider theme={createAppTheme(mode)}>
       <Popover
         open
+        transitionDuration={0}
         anchorReference="anchorPosition"
         anchorPosition={{ top: 8, left: 8 }}
         slotProps={{ paper: { sx: { width: 320, backgroundImage: 'none' } } }}
@@ -598,6 +609,7 @@ function measurePanel(scene: PanelScene): PanelMeasure {
       clientH: paper.clientHeight,
       scrollH: paper.scrollHeight,
       viewportH: window.innerHeight,
+      drawn: drawnOf(paper),
     },
     rows: rows.length,
     newChips: card.querySelectorAll('[data-gardens-order-new]').length,
