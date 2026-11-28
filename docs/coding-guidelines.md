@@ -88,6 +88,7 @@ Conventions may evolve; significant changes should be made via PR and discussed.
 - **No integration tests against PostgreSQL** without Testcontainers. EF Core's in-memory provider does not enforce check constraints. (Issue #39 tracks Testcontainers introduction.)
 - **Frontend**: Vitest + Testing Library. Component tests assert observable behavior, not implementation details.
 - **No mocks of own code** unless the mock is justified by a clear architectural boundary (e.g. mocking a third-party HTTP client at the boundary).
+- **Test comments say what the test guards, and why.** A comment in a test file states the behavior the test protects and the reason it matters — never how the test was reviewed: no PR number, no review round, no reviewer, no "proven by mutation". That history lives in git and in Linear. References to a requirement stay: a ticket (`SMA-123`), an amendment of the visual contract (`A-14`), an artboard.
 - **Validation suite** before every commit: `dotnet build` / `dotnet test` / `dotnet format --verify-no-changes` / `npm run lint` / `npm test`. All must pass.
 
 ## 6. Documentation
