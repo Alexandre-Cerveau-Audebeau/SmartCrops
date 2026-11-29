@@ -1,5 +1,5 @@
 /**
- * SMA-336 mobile lot, fix round 1 (#8) — the layout harness's ONE instant.
+ * SMA-336 mobile lot — the layout harness's ONE instant.
  *
  * Four things in a scene read the clock: the calendar fixtures of
  * `scenes.tsx` are keyed on a month, the calendar widget tints the current
@@ -19,8 +19,8 @@ export const LAYOUT_NOW_MS = Date.UTC(2026, 8, 14, 18, 36, 12);
  * from components, from a wire string — and every method stay the engine's
  * own. Returns the function that puts the previous `Date` back.
  *
- * The replacement is a FUNCTION, not a class (fix round 2, #10 — ledger
- * `e8e83b2a`): the engine's `Date` is callable as well as constructible —
+ * The replacement is a FUNCTION, not a class:
+ * the engine's `Date` is callable as well as constructible —
  * `Date()` without `new` is the current instant as a string — and a class
  * cannot be called, so a caller of that form would have thrown under the
  * freeze. Called, it answers the frozen instant's string; constructed, it

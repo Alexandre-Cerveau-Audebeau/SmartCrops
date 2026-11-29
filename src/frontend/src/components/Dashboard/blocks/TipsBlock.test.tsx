@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { MemoryRouter } from 'react-router-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PHONE, stubMatchMedia } from '../../../test/matchMedia';
 import '../../../i18n/i18n';
 import { LanguageProvider } from '../../../contexts/LanguageContext';
 import { UnitSystemProvider } from '../../../contexts/UnitSystemContext';
@@ -881,7 +882,7 @@ describe('TipsBlock — each announced sentence follows the flag of ITS aggregat
   });
 });
 
-// SMA-437, PR #303, fix round 1, R1 (Alexandre, 30/09 — the [P] n° 14): the
+// SMA-437 (Alexandre, 30/09): the
 // visible notes are no longer emptied; the 5 s emptying is kept for the
 // regions no one sees — this card's is off screen (`visuallyHidden`), so
 // emptying it moves nothing, and the note drawn on the card stays. Green
@@ -1064,7 +1065,7 @@ describe('TipsBlock — Medium: the list clips, and the foot yields to an invita
   });
 });
 
-// ── SMA-336 mobile lot, fix round 1, #2 (GitHub `4059024239`): the Medium
+// ── SMA-336 mobile lot: the Medium
 // list is capped by MEASURE, the To-do card's pattern (arbitrage 3). A tip is
 // a sentence of unbounded garden and plant names over its link: on a narrow
 // card it wraps to three lines and stands taller than its slot, and the
@@ -1096,20 +1097,7 @@ describe('TipsBlock — Medium: the rows are capped by measure, whole (fix round
   }
 
   /** The page believes it is under 600px: `useMediaQuery(down('sm'))` answers true. */
-  const stubPhone = () =>
-    vi.stubGlobal(
-      'matchMedia',
-      vi.fn().mockImplementation((query: string) => ({
-        matches: query.includes('max-width:599.95px'),
-        media: query,
-        onchange: null,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      }))
-    );
+  const stubPhone = () => stubMatchMedia(PHONE);
 
   /** The list answers `listHeight`; every tip row a THREE-line sentence over its link — 3 × 20.3 + 4 + 20 ≈ 85 px; everything else zero. */
   const listHeight = { value: 150 };

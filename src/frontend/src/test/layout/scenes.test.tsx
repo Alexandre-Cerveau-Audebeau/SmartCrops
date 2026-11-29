@@ -8,7 +8,7 @@ import { createAppTheme } from '../../theme';
 import { LAYOUT_NOW_MS, freezeClock } from './clock';
 import { LAYOUT_SCENES, sceneWidget } from './scenes';
 
-// SMA-336 mobile lot, fix round 1 (#8) — the layout scenes read NO wall clock.
+// SMA-336 mobile lot — the layout scenes read NO wall clock.
 // The harness measures wrapping to the pixel, and a fixture month that
 // followed the machine's date would move the calendar's tinted column and
 // the month in every To-do sentence from one month to the next: the same

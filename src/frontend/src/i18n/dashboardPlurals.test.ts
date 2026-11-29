@@ -215,7 +215,7 @@ describe('the figures are written in the reader’s language', () => {
   });
 });
 
-// SMA-448, PR #293, fix round 2 (A1) — the reasons a formula is refused for
+// SMA-448 — the reasons a formula is refused for
 // carry a count of gardens.
 describe('the reasons a formula is refused for (SMA-448, A1)', () => {
   describe.each(LANGUAGES)('%s', (language) => {

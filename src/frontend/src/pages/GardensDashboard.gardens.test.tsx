@@ -13,6 +13,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { ThemeProvider } from '@mui/material/styles';
 import { createAppTheme } from '../theme';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PHONE, stubMatchMedia } from '../test/matchMedia';
 import '../i18n/i18n';
 import { LanguageProvider } from '../contexts/LanguageContext';
 import { UnitSystemProvider } from '../contexts/UnitSystemContext';
@@ -144,7 +145,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  // Unmount FIRST (SMA-452, the rule of PR #300's I1): this hook runs before
+  // Unmount FIRST (SMA-452): this hook runs before
   // Testing Library's automatic cleanup (vitest's `sequence.hooks = 'stack'`),
   // and the page sends its pending layout save as it unmounts — cleared first,
   // the mocks would record that write for the next test.
@@ -2238,20 +2239,7 @@ describe('Gardens — an unreadable `updatedAt` is never displayed as « now » 
 // the pixels after this step are the layout harness's. Here, the shape.
 describe('Gardens Medium row on a phone — the A9 line, the actions kept (mobile lot, step 6)', () => {
   /** The page believes it is under 600px: `useMediaQuery(down('sm'))` answers true. */
-  const stubPhone = () =>
-    vi.stubGlobal(
-      'matchMedia',
-      vi.fn().mockImplementation((query: string) => ({
-        matches: query.includes('max-width:599.95px'),
-        media: query,
-        onchange: null,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      }))
-    );
+  const stubPhone = () => stubMatchMedia(PHONE);
 
   beforeEach(() => {
     localStorage.setItem('smartcrops-language', 'en');
@@ -2266,8 +2254,8 @@ describe('Gardens Medium row on a phone — the A9 line, the actions kept (mobil
     );
   });
 
-  // The page is unmounted BEFORE `matchMedia` is unstubbed (fix round 1,
-  // #3 — GitHub `4059024241`): with vitest's stacked hooks this `afterEach`
+  // The page is unmounted BEFORE `matchMedia` is unstubbed:
+  // with vitest's stacked hooks this `afterEach`
   // runs before Testing Library's automatic cleanup, and a React tree still
   // mounted could read the global the stub had installed.
   afterEach(() => {

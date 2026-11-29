@@ -20,19 +20,19 @@
  *   the visual pass — apart from what a scrolling zone merely keeps below its
  *   fold, which rule 5 of the design contract allows. Measured against EVERY
  *   clipping ancestor at once, each edge of the cut owned by the ancestor
- *   whose box is tightest there (fix round 2, #11 — GitHub `5263906213`): a
+ *   whose box is tightest there: a
  *   line a zone holds but the card cuts — a zone running past the card — is
  *   the card's clip, not a fold, whatever the nearest ancestor scrolls. Each
- *   edge is then read on ITS OWN axis (fix round 3, #12 — ledger `ac9da25d`):
+ *   edge is then read on ITS OWN axis:
  *   an ancestor that hides its horizontal overflow beside a scrolling
  *   vertical one cuts its left and right edges for good, and a single flag
  *   for both axes made that cut pass for a fold. What falls BELOW the card
- *   (`beyondCard`) is read outside every scrolling zone up to the card (fix
- *   round 4, #14 — SMA-448 lot F5-a): an `overflow: hidden` box INSIDE a
+ *   (`beyondCard`) is read outside every scrolling zone up to the card
+ *   (SMA-448 lot F5-a): an `overflow: hidden` box INSIDE a
  *   scrolling zone is reached by the zone's scroll like the row around it;
  * - the text wider than its own block (a spill), the ellipsized lines, the
  *   scrolling zones and their excess, the smallest font drawn;
- * - a CROP BY DESIGN (`data-crop` — SMA-448, PR #296, fix round 1, V1): a
+ * - a CROP BY DESIGN (`data-crop` — SMA-448): a
  *   picture that covers its frame and is cut by it, the Novice card's plan
  *   band, is read as the frame shows it, never as a clip; a text the frame
  *   cuts is a clip still.
@@ -136,7 +136,7 @@ export interface CardMeasure {
   /**
    * Every text or glyph under 14 px, with whether it belongs to a chip, a
    * pill or a missing-data mark of the design — the one exception V11
-   * grants to 13 px (PR #296, fix round 1, S2: the exception is theirs, not
+   * grants to 13 px (the exception is theirs, not
    * every 13 px text's).
    */
   smallFonts: { label: string; px: number; chip: boolean }[];
@@ -251,7 +251,7 @@ export function visible(el: Element): boolean {
 const clips = (cs: CSSStyleDeclaration) => cs.overflowX !== 'visible' || cs.overflowY !== 'visible';
 /**
  * ONE axis of an `overflow` lets its excess scroll (`auto` or `scroll`)
- * rather than hiding it. Read per axis (fix round 3, #12): the two values
+ * rather than hiding it. Read per axis: the two values
  * added together answered « scrolls » for a style that scrolls one axis and
  * hides the other, and every cut of such an ancestor then passed for a fold.
  */
@@ -674,6 +674,42 @@ export function wrappedTexts(root: Element): string[] {
     if (wraps) found.push(`"${ownText(el).slice(0, 44)}"`);
   }
   return found;
+}
+
+/**
+ * SMA-452 — how an element is DRAWN, against how it is laid out: the scale its
+ * own transform and every ancestor's give its box, and the opacity it is
+ * painted at, every ancestor's included. At rest both are 1. An overlay still
+ * in its entrance transition is not: MUI's Grow starts a Popover's paper and a
+ * toast at 75 % of their width and 56.25 % of their height, transparent, and
+ * every rect read on them then measures the animation, not the panel — a
+ * paper taller than the screen passes for one that fits. The measure of an
+ * overlay carries this reading, and its suite holds it to {@link DRAWN_AT_REST}.
+ */
+export interface DrawnMeasure {
+  scale: { x: number; y: number };
+  opacity: number;
+}
+
+/** What {@link drawnOf} reads on an element at rest. */
+export const DRAWN_AT_REST: DrawnMeasure = { scale: { x: 1, y: 1 }, opacity: 1 };
+
+/** The scale and the opacity `el` is drawn at, read from the computed styles of the element and of its ancestors. */
+export function drawnOf(el: Element): DrawnMeasure {
+  const thousandth = (value: number) => Math.round(value * 1000) / 1000;
+  let x = 1;
+  let y = 1;
+  let opacity = 1;
+  for (let node: Element | null = el; node; node = node.parentElement) {
+    const style = getComputedStyle(node);
+    opacity *= Number(style.opacity);
+    if (style.transform === 'none') continue;
+    // A translation leaves the scale at 1 (the Snackbar centres itself with one).
+    const matrix = new DOMMatrixReadOnly(style.transform);
+    x *= matrix.a;
+    y *= matrix.d;
+  }
+  return { scale: { x: thousandth(x), y: thousandth(y) }, opacity: thousandth(opacity) };
 }
 
 /** One Edit-mode control of a card, measured against the card it sits on (SMA-437, pre-flight D19). */

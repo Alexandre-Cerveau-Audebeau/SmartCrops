@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 import { ThemeProvider, createTheme, type Theme } from '@mui/material/styles';
 import i18next from 'i18next';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { atWidth, PHONE, stubMatchMedia } from '../../../test/matchMedia';
 import '../../../i18n/i18n';
 import { LanguageProvider } from '../../../contexts/LanguageContext';
 import { UnitSystemProvider } from '../../../contexts/UnitSystemContext';
@@ -826,7 +827,7 @@ describe('MonthBlock — Large on a phone: one letter a month, an 84px name colu
   const INITIALS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 
   // The shared i18next instance is put back to English after EVERY test of
-  // this suite (fix round 1, #1 — GitHub `4059024236`): a French assertion
+  // this suite: a French assertion
   // that throws would otherwise leave it French for whatever runs next.
   afterEach(async () => {
     // Unmount FIRST (SMA-452 § 13), then the language: a reset into a tree
@@ -888,26 +889,12 @@ describe('MonthBlock — Large on a phone: one letter a month, an 84px name colu
 
   describe('the tooltip of a clipped name follows the phone’s column (V32, at 84px)', () => {
     /** The page believes it is under 600px: `useMediaQuery(down('sm'))` answers true. */
-    const stubPhone = () =>
-      vi.stubGlobal(
-        'matchMedia',
-        vi.fn().mockImplementation((query: string) => ({
-          matches: query.includes('max-width:599.95px'),
-          media: query,
-          onchange: null,
-          addEventListener: vi.fn(),
-          removeEventListener: vi.fn(),
-          addListener: vi.fn(),
-          removeListener: vi.fn(),
-          dispatchEvent: vi.fn(),
-        }))
-      );
+    const stubPhone = () => stubMatchMedia(PHONE);
 
-    // Unmounted BEFORE `matchMedia` is unstubbed (the trap of fix round 1, #3 —
-    // GitHub `4059024241`), as the Full width's hook below does: this hook runs
-    // before Testing Library's own cleanup under vitest's stacked hooks, and a
-    // tree still mounted could read the global the stub installed (PR #301,
-    // fix round 1, R4 — the family, in the code the lot rewrites).
+    // Unmounted BEFORE `matchMedia` is unstubbed, as the Full width's hook below
+    // does: this hook runs before Testing Library's own cleanup under vitest's
+    // stacked hooks, and a tree still mounted could read the global the stub
+    // installed.
     afterEach(() => {
       cleanup();
       vi.unstubAllGlobals();
@@ -938,28 +925,10 @@ describe('MonthBlock — Large on a phone: one letter a month, an 84px name colu
 // the axis, with no scrolling zone to stick to, heads the grid.
 describe('MonthBlock in the Full width (SMA-437, lot V3-08, S4 — A-14)', () => {
   /** The page believes it is `width` px wide: each `useMediaQuery` answers by its bounds. */
-  const stubWidth = (width: number) =>
-    vi.stubGlobal(
-      'matchMedia',
-      vi.fn().mockImplementation((query: string) => {
-        const min = /min-width:\s*([\d.]+)px/.exec(query);
-        const max = /max-width:\s*([\d.]+)px/.exec(query);
-        return {
-          matches: Boolean(min || max) && (!min || width >= Number(min[1])) && (!max || width <= Number(max[1])),
-          media: query,
-          onchange: null,
-          addEventListener: vi.fn(),
-          removeEventListener: vi.fn(),
-          addListener: vi.fn(),
-          removeListener: vi.fn(),
-          dispatchEvent: vi.fn(),
-        };
-      })
-    );
+  const stubWidth = (width: number) => stubMatchMedia(atWidth(width));
 
-  // Unmounted BEFORE `matchMedia` is unstubbed (the trap of fix round 1, #3 —
-  // GitHub `4059024241`), and English again whatever a French case left
-  // (fix round 1, #1 — GitHub `4059024236`).
+  // Unmounted BEFORE `matchMedia` is unstubbed — a tree still mounted would
+  // read the stub —, and English again whatever a French case left.
   afterEach(async () => {
     cleanup();
     vi.unstubAllGlobals();
@@ -1091,7 +1060,7 @@ describe('MonthBlock in the Full width (SMA-437, lot V3-08, S4 — A-14)', () =>
   });
 });
 
-// PR #301, fix round 1, R3 — THE BARS OF A ROW CENTRED ON ITS NAME, in the Full
+// THE BARS OF A ROW CENTRED ON ITS NAME, in the Full
 // width (Alexandre, 29/09: « Je suis ok avec ton point 3 »; P-S4-2 reversed): a
 // row's stack holds the lanes its variety HAS, stretched to the row's height
 // and centred in it, where the Large keeps its four lanes in their places. The

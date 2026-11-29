@@ -151,7 +151,7 @@ const pastThePause = () =>
   });
 
 afterEach(() => {
-  // Unmount FIRST (PR #300, fix round 1, I1): this hook runs before Testing
+  // Unmount FIRST: this hook runs before Testing
   // Library's automatic cleanup, and the page sends its pending layout save as
   // it unmounts — cleared first, the mocks recorded that write for the next
   // test (the `beforeEach` above clears that mock again; this hook no longer
@@ -251,7 +251,7 @@ describe('the custom order (A-N5) — the Expert alone', () => {
   });
 
   it('says where the widget’s cut falls: the rule on the FIRST row beyond the count, and on no other row', async () => {
-    // Six gardens under a count of 5 (PR #299, fix round 1, B): a sixth,
+    // Six gardens under a count of 5: a sixth,
     // ranked LAST, so the five shown keep the five names the page waits for.
     const sixth = gardenFixture({
       id: 'g5',
@@ -442,8 +442,7 @@ describe('the custom order (A-N5) — the Expert alone', () => {
       expect(screen.getByText('login page')).toBeInTheDocument();
     });
 
-    // SMA-457, PR #319, fix round 1 — S1 (CodeRabbit Extension, draw 1a5247d8,
-    // minor): the hook is the page's and outlives the panel. A panel closed and
+    // SMA-457: the hook is the page's and outlives the panel. A panel closed and
     // reopened while the hook still holds an 'error' must say it — a failure is
     // the PRESENT until the next move clears it (`schedule`), not the past a
     // « saved » that landed is. The reopened panel is a FRESH mount: the

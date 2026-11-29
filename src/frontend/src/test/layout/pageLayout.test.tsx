@@ -3,7 +3,7 @@ import { IS_CI, findChrome, makeOutDir, removeOutDir, terminateChildren } from '
 import { buildPageHarness, openPage, writePageHarness, type PageSession } from './pageChrome.mjs';
 import type { ChoiceMeasure, DialogMeasure, EdgeCardMeasure, GardensMeasure, NoviceMeasure, PageGridMeasure, PageMeasure, PanelFocus, PanelMeasure, PanelText, PlannerLimitMeasure, PlantingMeasure, ScrollMeasure, TitleMeasure, WeatherMeasure } from './pageHarness';
 import { CHOICE_SCENES, GARDENS_LIST_KINDS, NOVICE_LONG_NAMES, NOVICE_SCENES, WEATHER_CITY_NAMES, WEATHER_CITY_SCENES, edgesSceneData, gardensSceneData, weatherCitySceneData, type GardensListKind, type WeatherCityScene } from './scenes';
-import { VISIBLE_OVERLAP_PX, type CardMeasure } from './measure';
+import { DRAWN_AT_REST, VISIBLE_OVERLAP_PX, type CardMeasure } from './measure';
 import { COVER_PLANT_INSET, plantInsetPx } from '../../utils/gardenPreview';
 import { capabilitiesFor, presetFor } from '../fixtures/formulas';
 import { permitsBlock, sizesFor } from '../../constants/dashboardCapabilities';
@@ -25,7 +25,7 @@ import { contrast, resolveColor } from '../contrast';
  * a desktop, a phone in landscape — at the Gardener and the Expert formulas,
  * out of and in Edit mode; at night and in English at 360 and 1 280 px.
  *
- * SMA-448, lot F2 — PR #296, fix round 1, S1: THE NOVICE PAGE too, as the app
+ * SMA-448, lot F2: THE NOVICE PAGE too, as the app
  * mounts it — six scenes at 360, 390, 600, 768, 1 024 and 1 280 px, measured
  * as one card and card by card, where the scenes' harness measured a tree
  * rebuilt beside the page (the last describe).
@@ -37,12 +37,12 @@ import { contrast, resolveColor } from '../contrast';
  * SMA-437, lot V3-07, P5: THE CUSTOMIZE DRAWER too, opened from the header —
  * forty cases at the five widths, measured as one card, every text's contrast
  * read on what is painted behind it, the keyboard driven for real — in the
- * Weather group's hook (the second describe). PR #303, fix round 1, R1: its
+ * Weather group's hook (the second describe). SMA-437: its
  * note and « Réinitialiser » under it, read just after a switch and six
  * seconds later on the page's simulated timers — the button never moves by
  * itself.
  *
- * SMA-448, PR #306, fix round 1, D2: THE CHOICE SCREEN'S ONE SCROLL — what
+ * SMA-448: THE CHOICE SCREEN'S ONE SCROLL — what
  * scrolls while it is open, the page under it locked, and the page given
  * back, where it stood, once the screen is gone — at its four doors: the
  * mandatory screen, the chip, the Customize panel left open under it, and
@@ -153,7 +153,7 @@ const lineOf = (m: PageMeasure) => m.navbar.y + m.navbar.h + (m.bar?.height ?? 0
 /** The scroll position the header's repeated buttons cross that line. */
 const relayOf = (m: PageMeasure) => m.headerRow.docBottom - lineOf(m);
 
-// ── The Novice page (SMA-448, lot F2 — PR #296, fix round 1, S1) ────────────
+// ── The Novice page (SMA-448, lot F2) ──────────────────────────────────────
 
 /**
  * One run of the Novice page: the language, the theme and the wall clock the
@@ -292,7 +292,7 @@ const CHOICE_VIEWS: ChoiceView[] = [
       { id: 'en@1280', lang: 'en', theme: 'light' },
     ],
   },
-  // SMA-448, PR #297, fix round 1 (A2, Alexandre 27/09): the desktop windows
+  // SMA-448 (Alexandre, 27/09): the desktop windows
   // where the three « Choisir » must be seen without scrolling — a common
   // laptop's, the browser's bar deducted, and a larger one.
   { id: '1280x720', width: 1280, height: 720, mobile: false, runs: [{ id: 'fr@1280x720', lang: 'fr', theme: 'light' }] },
@@ -323,12 +323,19 @@ const choiceRunOf = (id: string): ChoiceRun & { vw: number; viewId: string } => 
 };
 
 const OFFERS_DRAWN = 'document.querySelectorAll("[data-formula-offer]").length === 3';
+/**
+ * SMA-452 — the dialog, or the toast, around `anchor` has finished appearing
+ * (`atRest` of the page harness): drawn at its size, opaque, nothing in it
+ * still moving. Waited on before a dialog or a toast is measured — measured
+ * while it fades or grows in, it is the animation that is measured.
+ */
+const AT_REST = (anchor: string) => `window.__page.atRest(${JSON.stringify(anchor)})`;
 
 /** The choice screen gone: MUI unmounts its root once the closing transition is over. */
 const SCREEN_GONE = '!document.querySelector("[data-formula-choice-dialog]")';
 
 /**
- * PR #306, fix round 1, D2 — the page scrolled a little before the chip is
+ * SMA-448 — the page scrolled a little before the chip is
  * pressed: 16 px, under the 27.7 px at which the compact bar comes down on a
  * desktop (measured), so the chip stays clear of every bar and pressable —
  * and closing gives the focus back to it.
@@ -358,6 +365,7 @@ async function runChoiceView(view: ChoiceView): Promise<Map<string, Map<string, 
         await session.navigate(`choice=${scene.name}&theme=${run.theme}&lang=${run.lang}`);
         if (scene.opened === 'chip') await session.evaluate('window.__page.click("[data-level-chip]")');
         await session.waitFor(OFFERS_DRAWN, `the three offers of ${scene.name}`);
+        await session.waitFor(AT_REST('[data-formula-choice]'), `the screen of ${scene.name} at rest`);
         await settle(session);
         byScene.set(scene.name, await session.evaluate<ChoiceMeasure>('window.__page.measureChoice()'));
       }
@@ -377,7 +385,7 @@ async function runChoiceView(view: ChoiceView): Promise<Map<string, Map<string, 
 }
 
 /**
- * PR #306, fix round 1, D2 — the choice screen as it CLOSES. Reopened from
+ * SMA-448 — the choice screen as it CLOSES. Reopened from
  * the chip on a page scrolled a little — the chip pressed where a reader can
  * press it —, then closed by its button; and mandatory, closed by the first
  * choice, which the page stamps as the server does. What scrolls before,
@@ -408,7 +416,7 @@ async function runChoiceClosing(session: PageSession, run: ChoiceRun): Promise<C
   await settle(session);
   const mandatoryClosed = await scrollNow();
 
-  // PR #306, fix round 1, R2 — the two doors where an overlay of the page is
+  // The two doors where an overlay of the page is
   // there as the screen opens, each holding MUI's own lock (neither passes
   // `disableScrollLock`): the Customize panel, left open under the screen;
   // and « Voir les formules » of a refused creation, which closes the
@@ -467,6 +475,7 @@ async function runRefusalView(view: PageView): Promise<{ limit: DialogMeasure; u
       await session.waitFor('!document.querySelector("[data-create-submit]").disabled', 'the submit button live');
       await session.evaluate('window.__page.click("[data-create-submit]")');
       await session.waitFor('document.querySelector("[data-create-refusal]")', 'the refusal said');
+      await session.waitFor(AT_REST('[data-create-refusal]'), 'the creation dialog at rest');
       await settle(session);
       return session.evaluate<DialogMeasure>('window.__page.measureDialog("[data-create-refusal]")');
     };
@@ -566,6 +575,8 @@ async function runPlannerView(view: PageView): Promise<{ limit: PlannerLimitMeas
     const limit = await session.evaluate<PlannerLimitMeasure>('window.__page.measurePlannerLimit()');
     const save = async (outcome: 'refused' | 'unauthorized') => {
       await saveModifiedPlan(session, outcome);
+      // The toast grows in: measured once it has (SMA-452), as `readToastOverBar` reads it.
+      await session.waitFor(AT_REST('[data-planner-toast]'), 'the toast at rest');
       return session.evaluate<DialogMeasure>('window.__page.measureDialog("[data-planner-toast]")');
     };
     const refused = await save('refused');
@@ -637,7 +648,7 @@ interface LocationStackMeasure {
 
 /**
  * One case: the dialog that carries the section — « Réglages », or the first
- * setup (fix round 1, R2) — as one card, and its section; whether a plan is
+ * setup — as one card, and its section; whether a plan is
  * drawn behind it; the location dialog over it; after Escape, whether the
  * focus is back on the door.
  */
@@ -652,7 +663,7 @@ interface PlannerLocationRun {
 
 /** « Réglages » and the location dialog, by width then by case; the probes, at 1 280 px. */
 const plannerLocationCases = new Map<string, Map<string, PlannerLocationRun>>();
-/** The first setup of a garden without a plan and the location dialog over it, by width then by case (fix round 1, R2). */
+/** The first setup of a garden without a plan and the location dialog over it, by width then by case. */
 const plannerSetupCases = new Map<string, Map<string, PlannerLocationRun>>();
 const plannerLocationProbes = new Map<string, LocationSectionMeasure>();
 let plannerLocationStackProbe: { stack: LocationStackMeasure; focusBack: boolean } | null = null;
@@ -714,13 +725,15 @@ async function openPlannerSettings(session: PageSession, locationCase: PlannerLo
   await session.navigate(`page=planner&theme=${locationCase.theme}&lang=${locationCase.lang}`);
   await call(session, 'click("[data-planner-settings]")');
   await session.waitFor(`document.querySelector("[data-location-line]")?.textContent === ${JSON.stringify(placeLineOf(locationCase))}`, 'the place the garden reads, landed');
+  await session.waitFor(AT_REST('[data-config-location]'), '« Réglages » at rest');
   await settle(session);
 }
 
-/** The planner's page on a garden without a plan: its first setup open by itself, and the place the garden reads landed in its section (fix round 1, R2). */
+/** The planner's page on a garden without a plan: its first setup open by itself, and the place the garden reads landed in its section. */
 async function openPlannerSetup(session: PageSession, locationCase: PlannerLocationCase) {
   await session.navigate(`page=planner&setup=first&theme=${locationCase.theme}&lang=${locationCase.lang}`);
   await session.waitFor(`document.querySelector("[data-location-line]")?.textContent === ${JSON.stringify(placeLineOf(locationCase))}`, 'the place the garden reads, landed in the first setup');
+  await session.waitFor(AT_REST('[data-config-location]'), 'the first setup at rest');
   await settle(session);
 }
 
@@ -738,6 +751,7 @@ async function measureLocationDoor(session: PageSession): Promise<Pick<PlannerLo
   await call(session, `focus(${JSON.stringify(LOCATION_DOOR)})`);
   await session.press('Enter');
   await session.waitFor('document.querySelector("[data-location-current]")', 'the location dialog open');
+  await session.waitFor(AT_REST('[data-location-current]'), 'the location dialog at rest');
   await settle(session);
   const dialog = await session.evaluate<DialogMeasure>('window.__page.measureDialog("[data-location-current]")');
   const stack = await session.evaluate<LocationStackMeasure>(MEASURE_LOCATION_STACK);
@@ -753,7 +767,7 @@ async function measureLocationDoor(session: PageSession): Promise<Pick<PlannerLo
  * garden reads has landed — its paper as one card, its LOCATION section —;
  * the door focused and Enter, the location dialog over « Réglages » measured
  * as one card; Escape, and where the focus went. Then the same for the first
- * setup of a garden without a plan (fix round 1, R2) — its failure recorded
+ * setup of a garden without a plan — its failure recorded
  * on its own, « Réglages » measured above kept. At 1 280 px, the probes: the
  * section broken on purpose, then read by the same means.
  */
@@ -829,7 +843,7 @@ async function runPlannerLocationView(
 /**
  * The plantings whose drawn box is not the box they owe — their area inset
  * by `inset(cell)` on each side, to `tolerance` —, each with its drawn sizes
- * against the expected ones (PR #296, fix round 2, U2).
+ * against the expected ones.
  */
 function plantingFaults(
   plantings: PlantingMeasure[],
@@ -1001,7 +1015,7 @@ async function runLevel(session: PageSession, level: Level): Promise<LevelRun> {
   };
 
   // A gesture: a widget hidden. The header's region says it, the same node, and the bar's copy with it.
-  // The save is HELD (fix round 1, R1): « Enregistrement… » cannot end under the measurement that reads it.
+  // The save is HELD: « Enregistrement… » cannot end under the measurement that reads it.
   const idle = await measure(session);
   const writes = await session.evaluate<number>('window.__page.saves()');
   await call(session, 'holdSaves()');
@@ -1266,7 +1280,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
 
     it.each(CASES)('$id $level: the bar does not grow at the first gesture — the state’s place is kept', ({ id, level }) => {
       const { save } = levelOf(id, level);
-      // The bar is there in each state measured (fix round 1, G10): without it,
+      // The bar is there in each state measured: without it,
       // the two heights below were `undefined` and `undefined`, and passed.
       expect(save.idle.bar, 'idle').not.toBeNull();
       expect(save.pending.bar, 'pending').not.toBeNull();
@@ -1366,8 +1380,8 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
   });
 
   // SMA-448, lot F2, step N5 (V5: « toute forme nouvelle de la v3 entre dans
-  // le harnais comme une scène ») — THE NOVICE PAGE, as the app mounts it
-  // (PR #296, fix round 1, S1): the header in its cards form, one card per
+  // le harnais comme une scène ») — THE NOVICE PAGE, as the app mounts it:
+  // the header in its cards form, one card per
   // garden, the foot message and the warning, with 0, 1, 3 and 5 gardens,
   // very long names and a garden without a city — at 360 and 390 (the
   // phones), 600, 768 and 1 024 (the tablets), 1 280 (the desktop), in French
@@ -1579,7 +1593,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
   describe('the choice screen, as the app opens it (SMA-448, lot F3, L7 — V3-01)', () => {
     const choiceOf = (runId: string, name: string): ChoiceMeasure => {
       const measure = choiceCases.get(runId)?.get(name);
-      // The failure of a view is recorded under `choice-${view.id}` (SMA-448, PR #297, fix round 1, S4 — Extension E3): looked up by that id, so the message says the real cause, not the list of keys.
+      // The failure of a view is recorded under `choice-${view.id}` (SMA-448): looked up by that id, so the message says the real cause, not the list of keys.
       if (!measure) throw new Error(`No measurement for the choice scene ${name} in ${runId}: ${String(failures.get(`choice-${choiceRunOf(runId).viewId}`) ?? [...failures.keys()].join(', '))}`);
       return measure;
     };
@@ -1595,6 +1609,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
         for (const name of SCENE_NAMES) {
           const screen = choiceOf(run.id, name);
           expect(screen.viewport, `${run.id} ${name}`).toBe(run.vw);
+          expect(screen.drawn, `${run.id} ${name}: the screen measured before it is at rest`).toEqual(DRAWN_AT_REST);
           expect(screen.fontLoaded, `${run.id} ${name}: Inter not loaded`).toBe(true);
           expect(screen.offers.map((offer) => offer.key), `${run.id} ${name}`).toEqual(['novice', 'gardener', 'expert']);
         }
@@ -1693,7 +1708,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
       }
     });
 
-    // SMA-448, PR #297, fix round 1 (A2, Alexandre 27/09): « un poil plus haut
+    // SMA-448 (Alexandre, 27/09): « un poil plus haut
     // d'un cran, histoire que les boutons "Choisir Novice / Jardinier / Expert"
     // soient visibles dès le début dans la vue desktop » — measured against
     // the fold of a common laptop's window (1 280 × 720, the browser's bar
@@ -1709,7 +1724,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
       }
     });
 
-    // SMA-448, PR #306, fix round 1 (L1, Alexandre 01/10: « Oui on peut la
+    // SMA-448 (Alexandre, 01/10: « Oui on peut la
     // rendre plus visible, ça me va bien »): the line of the Terms in the
     // colour of the lead it follows — no longer the secondary grey, in
     // which a visual pass once missed it —, « les lire » as it was. Read on
@@ -1733,7 +1748,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
       }
     });
 
-    // SMA-448, PR #306, fix round 1 (D2, Alexandre's visual pass 01/10: « il
+    // SMA-448 (Alexandre's visual pass, 01/10: « il
     // y a 2 scrollbars sur le côté de l'écran quand ce dialog container
     // s'ouvre […] on peut voir la page de fond scroller quand on scrolle plus
     // bas que le maximum ou plus haut que le max »): while the screen is
@@ -1767,7 +1782,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
       expect(given(mandatory.closed), `${viewId} mandatory, closed by the first choice`).toEqual({ overflowY: 'scroll', scrollable: true, scrollY: 0, screen: [] });
     });
 
-    // PR #306, fix round 1, R2 — the screen's own lock meets MUI's: the
+    // The screen's own lock meets MUI's: the
     // Customize panel and the creation dialog lock the page themselves (they
     // do not pass `disableScrollLock`). Over the panel left open, the screen
     // must give the page back to the panel's lock — still locked — and the
@@ -1787,7 +1802,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
       expect(state(create.closed), `${viewId} from « Voir les formules », closed`).toEqual(GIVEN_BACK);
     });
 
-    // SMA-448, PR #297, fix round 1 (S3 — GitHub G2): the tone of a cell of
+    // SMA-448: the tone of a cell of
     // the comparison comes from its MEANING, never from its text. Read from
     // the text, « No limit » — the best value of its row — was drawn in the
     // muted tone of a « No », and the two languages looked different.
@@ -1837,6 +1852,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
 
     it.each(REFUSAL_VIEWS.map((view) => view.id))('%s: a fourth garden refused — the creation dialog says the limit with its numbers and offers « Voir les formules », clean', (id) => {
       const { limit } = refusalOf(id);
+      expect(limit.drawn, `${id}: the dialog measured before it is at rest`).toEqual(DRAWN_AT_REST);
       expect(defects(limit), id).toEqual(clean);
       expect(limit.ellipsized, id).toEqual([]);
       expect(limit.text, id).toMatch(/Novice/);
@@ -1847,6 +1863,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
 
     it.each(REFUSAL_VIEWS.map((view) => view.id))('%s: a session that expired on the creation — « Se reconnecter », never « réessayer », clean', (id) => {
       const { unauthorized } = refusalOf(id);
+      expect(unauthorized.drawn, `${id}: the dialog measured before it is at rest`).toEqual(DRAWN_AT_REST);
       expect(defects(unauthorized), id).toEqual(clean);
       expect(unauthorized.text, id).toMatch(/Votre session a expiré/);
       expect(names(unauthorized), id).toContain('Se reconnecter');
@@ -1868,6 +1885,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
 
     it.each(PLANNER_VIEWS.map((view) => view.id))('%s: a plan the server refuses for its size — the toast says the formula, its limit and the size asked, with « Voir les formules », clean', (id) => {
       const { refused } = plannerOf(id);
+      expect(refused.drawn, `${id}: the toast measured before it is at rest`).toEqual(DRAWN_AT_REST);
       expect(defects(refused), id).toEqual(clean);
       expect(refused.ellipsized, id).toEqual([]);
       expect(refused.text, id).toMatch(/Novice/);
@@ -1878,6 +1896,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
 
     it.each(PLANNER_VIEWS.map((view) => view.id))('%s: a session that expired on the save — « Se reconnecter », clean', (id) => {
       const { unauthorized } = plannerOf(id);
+      expect(unauthorized.drawn, `${id}: the toast measured before it is at rest`).toEqual(DRAWN_AT_REST);
       expect(defects(unauthorized), id).toEqual(clean);
       expect(unauthorized.text, id).toMatch(/Votre session a expiré/);
       expect(names(unauthorized), id).toContain('Se reconnecter');
@@ -2001,6 +2020,8 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
           expect(run.section.viewport, `${view.id} ${id}`).toBe(view.width);
           expect(run.settings.fontLoaded, `${view.id} ${id}: Inter not loaded`).toBe(true);
           expect(run.dialog.fontLoaded, `${view.id} ${id}: Inter not loaded`).toBe(true);
+          expect(run.settings.drawn, `${view.id} ${id}: « Réglages » measured before it is at rest`).toEqual(DRAWN_AT_REST);
+          expect(run.dialog.drawn, `${view.id} ${id}: the location dialog measured before it is at rest`).toEqual(DRAWN_AT_REST);
         }
       }
     });
@@ -2092,6 +2113,8 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
             expect(run.section.viewport, `${view.id} ${id}`).toBe(view.width);
             expect(run.settings.fontLoaded, `${view.id} ${id}: Inter not loaded`).toBe(true);
             expect(run.dialog.fontLoaded, `${view.id} ${id}: Inter not loaded`).toBe(true);
+            expect(run.settings.drawn, `${view.id} ${id}: the first setup measured before it is at rest`).toEqual(DRAWN_AT_REST);
+            expect(run.dialog.drawn, `${view.id} ${id}: the location dialog measured before it is at rest`).toEqual(DRAWN_AT_REST);
           }
         }
       });
@@ -2317,7 +2340,7 @@ interface PanelKeyboard {
 }
 
 /**
- * PR #303, fix round 1, R1 — the drawer just after a switch, and six seconds
+ * SMA-437 — the drawer just after a switch, and six seconds
  * later on the page's simulated timers: what its note says, where
  * « Réinitialiser » stands in the window, and the layouts the page had
  * written — the save the switch set off leaves within those six seconds,
@@ -2399,7 +2422,7 @@ async function runPanelKeyboard(session: PageSession): Promise<PanelKeyboard> {
 }
 
 /**
- * PR #303, fix round 1, R1 — the Gardener's drawer, in French: the page's
+ * SMA-437 — the Gardener's drawer, in French: the page's
  * timers simulated once it is open, « Compteurs par variété » hidden by its
  * switch; the note and « Réinitialiser » read once the region has said it,
  * then six seconds later — past the five after which the note used to be
@@ -2830,7 +2853,7 @@ describe.skipIf(!CHROME)('the Weather widget by formula, as the app mounts it (S
 
   // SMA-437, lot V3-08, step S5 (A-15) — THE PAGE AT THE EXPERT PRESET, as the
   // app mounts it: no cell of its grid left empty, between two cards or after
-  // the last, at the five widths. PR #300's preset left 566 × 566 px empty
+  // the last, at the five widths. The preset before it left 566 × 566 px empty
   // right of the Weather at 1 280 px. Measured in the Gardens' Chrome, in this
   // group's own hook — no bound of its own.
   describe('the page at the Expert preset, without a hole (SMA-437, lot V3-08, S5 — A-15)', () => {
@@ -3003,7 +3026,7 @@ describe.skipIf(!CHROME)('the Weather widget by formula, as the app mounts it (S
       expect(keyboard.sized.pressed, 'sized: the pill pressed').toBe(2);
     });
 
-    // PR #303, fix round 1, R1 — Alexandre, 30/09, on the [P] n° 14 (« ok »):
+    // SMA-437 — Alexandre, 30/09:
     // « un bouton ne change jamais de place sous le doigt ». Emptied 5 s after
     // its sentence, the note folded, and « Réinitialiser » under it moved up
     // with no gesture. The note now stays until the next sentence or until

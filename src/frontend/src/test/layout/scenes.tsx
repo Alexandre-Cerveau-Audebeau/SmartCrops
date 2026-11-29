@@ -36,13 +36,13 @@ import type { DashboardWeatherData, WeatherLocation } from '../../types/Dashboar
  * SMA-336 mobile lot, step 7 (pre-flight D7) — the SCENE the layout harness
  * measures: the twenty-nine widget states the pre-flight measured `5282852`
  * with, on the same data, so the numbers of that report and the numbers of
- * this test are the same measurements — and, since fix round 2 (#9), the
+ * this test are the same measurements — and the
  * Medium Tips card with TWO gardens without orientation.
  *
  * Three gardens — Terrasse (10 × 8, south, a wall, a description), Balcon sud
  * (12 × 4, ornamental, NO orientation: the Tips invitation), Potager du fond
  * (13 × 6) — sixteen varieties and sixty-four placements, calendars keyed on
- * the month of the harness's FIXED instant (`clock.ts`, fix round 1 #8) so
+ * the month of the harness's FIXED instant (`clock.ts`) so
  * the calendar widget is never idle and the measure is the same whichever
  * month the suite runs in, and the weather of Écully on the shared five-day week
  * (`weekFixture`: 14:30, six slots from 14 h, wind on Tuesday). Two weather
@@ -75,7 +75,7 @@ const variety = (
 ) => varietyFixture({ plantId, commonName, scientificName, ...over });
 
 export const varieties: DashboardVarietyData[] = [
-  // PR #301, fix round 1, R3 — the one variety of the scenes with its FOUR
+  // The one variety of the scenes with its FOUR
   // lanes, so This month draws a four-bar row as well as one-bar ones: the
   // pruning, sowing and flowering of the repository's own four-lane tomato
   // (`plantCalendar.test.ts`, `lanesOf`), none of them in the harness's
@@ -163,7 +163,7 @@ const plant = (plantId: string, row: number, col: number) =>
 /** The same variety on several cells. */
 const many = (plantId: string, cells: Array<[number, number]>) =>
   cells.map(([row, col]) => plant(plantId, row, col));
-/** One planting over `spanRows` × `spanCols` cells from its top-left corner (PR #296, fix round 2, U2: the elongated ones). */
+/** One planting over `spanRows` × `spanCols` cells from its top-left corner — the elongated ones too. */
 const spread = (plantId: string, row: number, col: number, spanRows: number, spanCols: number) =>
   placement({ id: `${plantId}-${row}-${col}-${spanRows}x${spanCols}`, plantId, startRow: row, startCol: col, spanRows, spanCols });
 
@@ -255,7 +255,7 @@ const viewsLong = new Map(gardensLong.map((garden) => [garden.id, gardenViewOf(g
 /**
  * Potager du fond without its orientation either: two gardens the Tips card
  * invites to configure — both Medium slots taken by an invitation, every tip
- * in « +N conseils → » (fix round 2, #9 — GitHub `r4059946374`).
+ * in « +N conseils → ».
  */
 const gardensTwoUnoriented: DashboardGardenData[] = [
   terrasse,
@@ -316,7 +316,7 @@ export interface LayoutScene {
   weather: 'all' | 'partial';
   /** The long-named gardens. */
   long?: boolean;
-  /** Two gardens without orientation: both Medium Tips slots to an invitation (fix round 2, #9). */
+  /** Two gardens without orientation: both Medium Tips slots to an invitation. */
   twoInvites?: boolean;
   /** In Edit mode: the widget reserves the top padding its controls sit in (SMA-437, D19). */
   editing?: boolean;
@@ -354,7 +354,7 @@ export const GARDENS_LIST_KINDS: readonly GardensListKind[] = ['one', 'five', 't
 const SIZES: DashboardSize[] = ['small', 'medium', 'large'];
 const WIDGETS: DashboardBlockKey[] = ['gardens', 'counters', 'stats', 'weather', 'todo', 'month', 'tips'];
 
-/** The twenty-nine scenes of the pre-flight, in its order, then the two-invitation Tips card (fix round 2, #9). */
+/** The twenty-nine scenes of the pre-flight, in its order, then the two-invitation Tips card. */
 export const LAYOUT_SCENES: LayoutScene[] = (() => {
   const scenes: LayoutScene[] = [];
   for (const key of WIDGETS) {
@@ -442,11 +442,11 @@ const presetGrid = (level: DashboardLevel) =>
 
 /**
  * The Gardener preset (Weather M, Gardens L, Tips M, This month M, To-do L —
- * since PR #301's fix round 1, no half row left empty —, Counts M) and the
+ * no half row left empty —, Counts M) and the
  * Expert one (the band, the Gardens and the Weather in the Full width, Tips
  * in Large beside To-do and Harvest in Medium, then This month, Counts and
  * Statistics in the Full width — SMA-437, lot V3-08: the preset without a
- * hole, the alternative B since PR #301's fix round 1), at rest and in Edit
+ * hole, the alternative B), at rest and in Edit
  * mode.
  */
 export const GRID_SCENES: GridScene[] = [
@@ -491,7 +491,7 @@ export const GRID_SCENES: GridScene[] = [
   })),
   // SMA-437, lot V3-08, step S5 — THE PROBE of the hole measure (the rule of
   // SMA-446: an instrument never shown a defect proves nothing): the Expert
-  // preset as PR #300 left it, written out — the Weather in Large, then the
+  // preset as it stood before, written out — the Weather in Large, then the
   // Gardens in the Full width, which cannot share the Weather's two rows. At
   // four columns it leaves 566 × 566 px empty right of the Weather (SMA-448,
   // 29/09); at two and one, nothing. At rest.
@@ -543,8 +543,8 @@ export const NOVICE_SCENES: NoviceScene[] = [
 
 /**
  * Two more gardens, on the product's own fields — a greenhouse, a small
- * square of thyme. The greenhouse carries the ELONGATED plantings (PR #296,
- * fix round 2, U2 — GitHub `4115367541`): a row of courgettes over 1 × 7
+ * square of thyme. The greenhouse carries the ELONGATED plantings:
+ * a row of courgettes over 1 × 7
  * cells, a bean trellis over 7 × 1, a lettuce strip over 1 × 3, a potato bed
  * over 4 × 4, beside 1 × 1 herbs — the shapes a planting must keep in the
  * band, whatever it spans. Under the crop, at every width of the page.
@@ -744,7 +744,7 @@ const noviceWeather = (list: readonly DashboardGardenData[], partial: boolean): 
 /**
  * A Novice scene: its gardens, its cards as the page derives them, the
  * header's figures, whether the warning shows — and what the page launcher's
- * `fetch` serves the REAL page for it (PR #296, fix round 1, S1): the
+ * `fetch` serves the REAL page for it: the
  * aggregate and the weather the cards above are derived from, so what the
  * page draws and what the suite expects come from the same data.
  */

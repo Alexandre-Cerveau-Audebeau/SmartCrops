@@ -193,8 +193,8 @@ export async function openPage(binary, outDir, { label, width, height, mobile })
     /**
      * Loads the page with `query` and waits until it reports ready — or
      * rejects AT ONCE, naming it, when the page reports a failure
-     * (`__page.failed()`: its load error on screen — PR #296, fix round 1,
-     * the Extension's second draw): a page showing an error is never waited
+     * (`__page.failed()`: its load error on screen): a page showing an error
+     * is never waited
      * out, and never measured as if it were drawn.
      */
     async navigate(query) {

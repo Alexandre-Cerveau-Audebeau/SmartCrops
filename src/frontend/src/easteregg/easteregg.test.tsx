@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { always, stubMatchMedia } from '../test/matchMedia';
 import '../i18n/i18n';
 import i18next from '../i18n/i18n';
 import { AuthProvider } from '../contexts/AuthContext';
@@ -77,16 +78,7 @@ const NAME = 'えりな J';
 const DEBOUNCE_MS = 300;
 
 function mockMatchMedia(matches: boolean) {
-  window.matchMedia = ((query: string) => ({
-    matches,
-    media: query,
-    onchange: null,
-    addListener: () => {},
-    removeListener: () => {},
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    dispatchEvent: () => false,
-  })) as unknown as typeof window.matchMedia;
+  stubMatchMedia(always(matches));
 }
 
 beforeEach(() => {
@@ -107,7 +99,7 @@ afterEach(async () => {
   cleanup();
   vi.clearAllMocks();
   localStorage.clear();
-  delete (window as { matchMedia?: unknown }).matchMedia;
+  vi.unstubAllGlobals();
   await i18next.changeLanguage('en');
 });
 

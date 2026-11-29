@@ -15,7 +15,7 @@ import { capabilitiesFor, presetFor } from '../test/fixtures/formulas';
 import { deferred } from '../test/responses';
 import type { DashboardBlock, DashboardLevel, DashboardPreferences } from '../types/Dashboard';
 
-// SMA-448, PR #293, fix round 2 (A1) — the module's own `refusalOf` stays
+// SMA-448 — the module's own `refusalOf` stays
 // real: it is what turns a refused switch into what the panel says, and a
 // mock of it would test nothing.
 vi.mock('../services/dashboardApi', async (importOriginal) => ({
@@ -69,8 +69,8 @@ function serveFormulas(formula: DashboardLevel, blocks: DashboardBlock[] | null)
   vi.mocked(saveDashboardPreferences).mockImplementation(async ({ level, blocks: saved }) => {
     // The real server's refusal of a level that is not the account's formula
     // (SMA-437, review of the v3, M11): `formula.stale`, the account's formula
-    // named — the tab that wrote it is stale. At 409 since SMA-457 (PR #319,
-    // fix round 1, [P11]) — a state conflict, like the switch's
+    // named — the tab that wrote it is stale. At 409 since SMA-457
+    // — a state conflict, like the switch's
     // `formula.tooSmall`; the hook reads the code, never the status.
     if (level !== server.formula) {
       throw new HttpStatusError('Request failed (409)', 409, { status: 409, code: 'formula.stale', formula: server.formula });
@@ -321,9 +321,9 @@ describe('useDashboardPreferences — deferred saving (SMA-336)', () => {
   // les réglages de chaque widget conservés »). The reset used to write the
   // preset WHOLE, erasing every widget's options with the arrangement.
   //
-  // PR #303, fix round 1, R2 — and the WRITE it sends carries them. This test
-  // read the layout on screen alone: a hook that drew the settings and sent
-  // the request without them passed it (proven by mutation). What the server
+  // And the WRITE it sends carries them: read on the layout on screen alone,
+  // a hook that drew the settings and sent
+  // the request without them would pass. What the server
   // does with them is DashboardPreferencesControllerTests'
   // PutThenGetPreferences_ALayoutBackAtThePreset_KeepsEachWidgetsSettings.
   it('the reset puts back the preset’s order, sizes and visibility — and KEEPS every widget’s own settings, on screen and in the write it sends', async () => {
@@ -688,7 +688,7 @@ describe('useDashboardPreferences — deferred saving (SMA-336)', () => {
   });
 });
 
-// SMA-448, PR #293, fix round 1 — S2 (the Extension, `major`): a write that
+// SMA-448: a write that
 // failed BEFORE the switch used to let it go on. `flush` owed nothing, the
 // chain swallowed the rejection, and the server archived the last layout it
 // held, not the one on screen — which was then gone, under « Saved ».
@@ -778,7 +778,7 @@ describe('useDashboardPreferences — a switch never loses a layout that is not 
   });
 });
 
-// SMA-448, PR #293, fix round 1 — S5 (GitHub 4109933667): an edit made while
+// SMA-448: an edit made while
 // a switch was on the wire was drawn, then replaced by the layout of the
 // formula entered, and written under the formula LEFT — refused by R8, so
 // « Changes not saved » after a switch that had succeeded.
@@ -872,7 +872,7 @@ describe('useDashboardPreferences — no edit is taken while a switch is in flig
   });
 });
 
-// SMA-448, PR #293, fix round 1 — S6 (GitHub 4109933669): when the switch
+// SMA-448: when the switch
 // landed but reading the new layout back failed, the page kept the layout of
 // the formula LEFT under its name while the account stood at the new one, and
 // every later edit was refused by R8.
@@ -909,8 +909,8 @@ describe('useDashboardPreferences — a switch whose read-back fails says so hon
   });
 });
 
-// SMA-448, PR #293, fix round 2 — A1 (Alexandre's visual finding, 26/09), and
-// the family. A formula the server refused (409 `formula.tooSmall`) used to
+// SMA-448 (Alexandre's visual finding, 26/09) — what a switch that does not
+// go through says. A formula the server refused (409 `formula.tooSmall`) used to
 // show « Modifications non enregistrées » — false: nothing was unsaved, and
 // the server had sent its reasons. The three ends of a switch that does not
 // go through now each say the truth, and nothing else: the layout that could
@@ -1313,8 +1313,8 @@ describe('useDashboardPreferences — a tab whose formula changed elsewhere re-r
     expect(result.current.formulaChangedElsewhere).toBe(true);
   });
 
-  // SMA-457, PR #319, fix round 2 — E7 (the Extension's minor on flush's two
-  // arms): the MIRROR of the case above. The second write went out behind the
+  // SMA-457 — flush's other arm:
+  // the MIRROR of the case above. The second write went out behind the
   // first, under the formula left; its refusal lands AFTER the re-read did.
   // That refusal is moot — the read has already answered it: no second
   // re-read, the notice not raised again, and an edit of the fresh page still
@@ -1398,8 +1398,8 @@ describe('useDashboardPreferences — a tab whose formula changed elsewhere re-r
     expect(result.current.saveState).toBe('saved');
   });
 
-  // SMA-457, PR #319, fix round 3 — G2 (GitHub, the Major on flush's moot arm,
-  // E7): a change of formula asked while two writes are out waits in `persist`
+  // SMA-457 — the moot arm of flush, for a SWITCH:
+  // a change of formula asked while two writes are out waits in `persist`
   // behind them (S2). The first refusal re-reads the page; the second write's
   // refusal lands AFTER that read — moot for an edit (E7), not for the switch:
   // it was asked from the formula LEFT, and the read that landed while it

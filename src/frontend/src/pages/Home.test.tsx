@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import { ThemeProvider } from '@mui/material/styles';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { always, stubMatchMedia } from '../test/matchMedia';
 import i18next from '../i18n/i18n';
 import { AuthProvider } from '../contexts/AuthContext';
 import { LanguageProvider } from '../contexts/LanguageContext';
@@ -38,16 +39,7 @@ const signedInUser: AuthUser = {
 // jsdom has no matchMedia and MUI's useMediaQuery drives the testimonials
 // carousel's items-per-page. Desktop is stubbed once for the whole suite.
 function mockMatchMedia(matches: boolean) {
-  window.matchMedia = ((query: string) => ({
-    matches,
-    media: query,
-    onchange: null,
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  })) as unknown as typeof window.matchMedia;
+  stubMatchMedia(always(matches));
 }
 
 function renderHome() {

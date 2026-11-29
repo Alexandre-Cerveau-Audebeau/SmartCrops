@@ -871,7 +871,7 @@ describe('TodoBlock — the note’s announcement follows the WEATHER flag alone
   });
 });
 
-// SMA-437, PR #303, fix round 1, R1 (Alexandre, 30/09 — the [P] n° 14): the
+// SMA-437 (Alexandre, 30/09): the
 // visible notes are no longer emptied; the 5 s emptying is kept for the
 // regions no one sees — this card's is off screen (`visuallyHidden`), so
 // emptying it moves nothing, and the note drawn on the card stays. Green

@@ -1,6 +1,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { always, stubMatchMedia } from '../test/matchMedia';
 import i18next from '../i18n/i18n';
 import Privacy from './Privacy';
 
@@ -86,19 +87,7 @@ describe('Privacy (SMA-35)', () => {
   });
 
   it('renders real tables on desktop (md+)', () => {
-    vi.stubGlobal(
-      'matchMedia',
-      vi.fn().mockImplementation((query: string) => ({
-        matches: true,
-        media: query,
-        onchange: null,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      }))
-    );
+    stubMatchMedia(always(true));
     renderPage();
     expect(
       screen.getByRole('table', {
@@ -154,19 +143,7 @@ describe('the formulas in the policy (SMA-448)', () => {
   });
 
   it('places the formula row between « Profile » and « Created content » (desktop table)', () => {
-    vi.stubGlobal(
-      'matchMedia',
-      vi.fn().mockImplementation((query: string) => ({
-        matches: true,
-        media: query,
-        onchange: null,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      }))
-    );
+    stubMatchMedia(always(true));
     renderPage();
     const table = screen.getByRole('table', { name: 'Data collected, purposes and legal bases' });
     const names = within(table)

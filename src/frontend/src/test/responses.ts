@@ -1,6 +1,6 @@
 /**
  * SMA-452 § 12 — a simulated response the test HOLDS, then lets go when it
- * decides: the pattern of R1 (PR #292, fix round 1) and of `holdWeather()`.
+ * decides: the pattern of `holdWeather()`.
  * Let go inside `await act(async () => …)`, the landing and every render it
  * triggers are done before the next line reads the DOM or a hook's answer — no
  * `waitFor`, no bound, no order of the event loop to count on. A wait whose

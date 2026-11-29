@@ -10,6 +10,7 @@ import {
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { always, stubMatchMedia } from '../test/matchMedia';
 import i18next from '../i18n/i18n';
 import { LanguageProvider } from '../contexts/LanguageContext';
 import { UnitSystemProvider } from '../contexts/UnitSystemContext';
@@ -42,16 +43,7 @@ import { fetchPlantTypes, findPlants } from '../services/plantApi';
 // drawer (below md) split. Desktop is this suite's default; the mobile test
 // remocks with false.
 function mockMatchMedia(matches: boolean) {
-  window.matchMedia = ((query: string) => ({
-    matches,
-    media: query,
-    onchange: null,
-    addListener: () => {},
-    removeListener: () => {},
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    dispatchEvent: () => false,
-  })) as unknown as typeof window.matchMedia;
+  stubMatchMedia(always(matches));
 }
 
 beforeEach(() => {
@@ -75,7 +67,7 @@ afterEach(async () => {
   vi.clearAllMocks();
   vi.useRealTimers();
   localStorage.clear();
-  delete (window as { matchMedia?: unknown }).matchMedia;
+  vi.unstubAllGlobals();
   // A test below flips the language; reset the shared i18next singleton so the
   // English-label assertions in the other tests stay deterministic.
   await i18next.changeLanguage('en');

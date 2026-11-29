@@ -44,6 +44,8 @@ afterEach(() => {
   // automatic cleanup (vitest's `sequence.hooks = 'stack'`); what it puts
   // back below stays in place until the tree that reads it is gone.
   cleanup();
+  // The clock a test simulated once its dialog was up: real again, after the unmount.
+  vi.useRealTimers();
   vi.clearAllMocks();
 });
 
@@ -79,18 +81,31 @@ function renderProfileWithRoutesAs(user: AuthUser) {
   );
 }
 
-// Opens the deletion dialog, types the matching address, submits.
-async function armAndConfirmDeletion() {
+/** MUI keeps a closing dialog mounted for its exit transition (195 ms): past it, in simulated time. */
+const PAST_THE_EXIT = 400;
+
+// Opens the deletion dialog and types the matching address: armed, not submitted.
+async function armDeletion() {
   fireEvent.click(screen.getByRole('button', { name: 'Delete my account' }));
   await screen.findByRole('dialog');
   fireEvent.change(screen.getByLabelText('Your email address'), {
     target: { value: 'user@example.com' },
   });
+}
+
+// Submits the armed dialog.
+async function confirmDeletion() {
   // A settled answer lands inside act, not in the hop back to the caller of
   // this async helper (SMA-452 § 3).
   await act(async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete permanently' }));
   });
+}
+
+// Opens the deletion dialog, types the matching address, submits.
+async function armAndConfirmDeletion() {
+  await armDeletion();
+  await confirmDeletion();
 }
 
 const baseUser: AuthUser = {
@@ -186,10 +201,22 @@ describe('Danger zone (SMA-341)', () => {
     renderProfileAs(baseUser);
     await screen.findByText('My Profile');
 
-    await armAndConfirmDeletion();
+    await armDeletion();
+    // From here the time of the dialog's exit is ADVANCED, never waited: the
+    // clock is simulated once the dialog is up, before the gesture — no
+    // `findBy`, no `waitFor` after it.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await confirmDeletion();
 
-    await screen.findByText('Deletion failed. Please try again.');
+    // The refusal landed inside the `act` of the gesture: read without a wait.
+    expect(screen.getByText('Deletion failed. Please try again.')).toBeInTheDocument();
     expect(screen.queryByText(DELETE_FAILED)).not.toBeInTheDocument();
+    // « Kept open » is read PAST the exit: a dialog the failure had closed is
+    // still mounted while it fades out, and a read made at once would pass
+    // whatever the dialog did.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(PAST_THE_EXIT);
+    });
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 

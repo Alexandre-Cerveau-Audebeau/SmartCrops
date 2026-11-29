@@ -121,7 +121,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  // Unmount FIRST (SMA-452, the rule of PR #300's I1): this hook runs before
+  // Unmount FIRST (SMA-452): this hook runs before
   // Testing Library's automatic cleanup (vitest's `sequence.hooks = 'stack'`),
   // and the page sends its pending layout save as it unmounts — cleared first,
   // the mocks would record that write for the next test.
@@ -229,7 +229,7 @@ describe('a tab whose formula changed on another device (SMA-437, review of the 
       await vi.advanceTimersByTimeAsync(0);
     });
     expect(saveDashboardPreferences).toHaveBeenCalledTimes(1);
-    // SMA-457, PR #319, fix round 2 (G1): the notice says the page HAS BEEN
+    // SMA-457: the notice says the page HAS BEEN
     // refreshed — not while the read is still out; it is read below, once
     // the read has landed.
     expect(screen.queryByText(SAID)).toBeNull();
@@ -280,8 +280,8 @@ describe('a tab whose formula changed on another device (SMA-437, review of the 
     expect(changeFormula).not.toHaveBeenCalled();
   });
 
-  // SMA-457, PR #319, fix round 2 — G1 (the GitHub review's outside-diff
-  // Minor on the Snackbar's `open`): the notice is a sentence in the past
+  // SMA-457 — when the Snackbar opens:
+  // the notice is a sentence in the past
   // tense, so it follows the read it names — never on the skeletons, never
   // beside the load error, and after a « Try again » that lands.
   it('a stale refusal whose re-read FAILS: the load error and « Try again », no notice — and the retry that lands brings the notice, on the Expert’s page', async () => {

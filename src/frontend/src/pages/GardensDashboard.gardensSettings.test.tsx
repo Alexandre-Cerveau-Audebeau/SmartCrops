@@ -152,7 +152,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  // Unmount FIRST (PR #300, fix round 1, I1): this hook runs before Testing
+  // Unmount FIRST: this hook runs before Testing
   // Library's automatic cleanup, and the page sends its pending layout save as
   // it unmounts — cleared first, the mocks recorded that write for the next
   // test. Unmounted here, it is cleared with them.
@@ -176,8 +176,8 @@ describe('the Large list under its count (A-N4)', () => {
 
   it('unfolds the list IN PLACE, folds it back — and writes NOTHING (A-N23)', async () => {
     await renderWith('expert', null);
-    // The debounce's time is ADVANCED, never waited (PR #300, fix round 1,
-    // T1): a real wait proves an absence only if the engine keeps time, and
+    // The debounce's time is ADVANCED, never waited:
+    // a real wait proves an absence only if the engine keeps time, and
     // may conclude too early under load. From the gestures on, only
     // `setTimeout` and `clearTimeout` — the debounce's two — are simulated:
     // `Date` keeps the wall clock and the promises settle as they do (the
@@ -350,8 +350,7 @@ describe('the Medium list is unchanged (A-N4)', () => {
 });
 
 // SMA-448, lot F5-a — the widget's door to the creation dialog ends the Edit
-// mode first, as the header's does (A-7 amended 25/09, decided by Alexandre;
-// the constat C1 of PR #291 versed to this lot).
+// mode first, as the header's does (A-7 amended 25/09, decided by Alexandre).
 describe('the widget’s « Créer un jardin » door', () => {
   it('in Edit mode, ends the mode FIRST, then opens the dialog — like the header’s', async () => {
     await renderWith('gardener', null, 'medium');

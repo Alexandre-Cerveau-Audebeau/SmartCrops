@@ -238,7 +238,7 @@ describe('the dashboard sorting strategy — a Full-width row of its own height 
     'without a Full width, translates exactly as the model of round 3 did — the 30 couples of the Gardener preset at %i columns',
     (columns) => {
       // The preset's six visible widgets, as served — read, no longer copied
-      // (PR #301, fix round 1, R2): Weather M, Gardens L, Tips M, This month
+      // here: Weather M, Gardens L, Tips M, This month
       // M, To-do L, Counters M.
       const gardener: GridItem[] = presetFor('gardener')
         .filter((block) => !block.hidden)

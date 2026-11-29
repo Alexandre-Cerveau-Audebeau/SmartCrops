@@ -11,6 +11,7 @@ import {
   it,
   vi,
 } from 'vitest';
+import { always, stubMatchMedia } from '../../test/matchMedia';
 import i18next from '../../i18n/i18n';
 import { AuthContext } from '../../contexts/authContextValue';
 import { LanguageProvider } from '../../contexts/LanguageContext';
@@ -43,19 +44,7 @@ function makeAuth(overrides: Partial<AuthContextValue> = {}): AuthContextValue {
 }
 
 function setMatchMedia(matches: boolean) {
-  vi.stubGlobal(
-    'matchMedia',
-    vi.fn().mockImplementation((query: string) => ({
-      matches,
-      media: query,
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }))
-  );
+  stubMatchMedia(always(matches));
 }
 
 function renderNavbar(

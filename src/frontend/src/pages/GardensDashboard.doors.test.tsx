@@ -50,7 +50,7 @@ import {
 } from '../services/dashboardApi';
 import { HttpStatusError } from '../services/httpStatusError';
 
-// SMA-448, PR #297, fix round 1 (A1) — Alexandre, 27/09: « Pourquoi on peut
+// SMA-448 — Alexandre, 27/09: « Pourquoi on peut
 // quand même switch de formule depuis le menu Personnaliser ? Il faut
 // centraliser cette fonctionnalité. » THE CHOICE SCREEN IS THE ONE PLACE
 // WHERE THE FORMULA CHANGES. Every other control is a DOOR to it — the chip
@@ -139,7 +139,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  // Unmount FIRST (SMA-452, the rule of PR #300's I1): this hook runs before
+  // Unmount FIRST (SMA-452): this hook runs before
   // Testing Library's automatic cleanup (vitest's `sequence.hooks = 'stack'`),
   // and the page sends its pending layout save as it unmounts — cleared first,
   // the mocks would record that write for the next test.

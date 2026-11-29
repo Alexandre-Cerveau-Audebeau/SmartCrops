@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { always, stubMatchMedia } from '../test/matchMedia';
 import i18n from '../i18n/i18n';
 
 // Force the scroll trigger on so the FAB is rendered (jsdom doesn't compute scroll).
@@ -46,7 +47,7 @@ describe('BackToTop (SMA-126)', () => {
   ])('uses behavior:$behavior when reduced-motion matches=$matches', async ({ matches, behavior }) => {
     const scrollSpy = vi.fn();
     vi.stubGlobal('scrollTo', scrollSpy);
-    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches })));
+    stubMatchMedia(always(matches));
 
     const user = userEvent.setup();
     render(<BackToTop />);

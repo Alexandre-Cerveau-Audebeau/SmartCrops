@@ -16,7 +16,7 @@ import { saveGardenOrder } from '../services/gardenSettingsApi';
 // written after the pause the layout takes, said in the panel's own region;
 // a failed write keeps the user's order and the next move retries — and is
 // named for what it is (SMA-437, review of the v3, M3: R3-E1). ONE write on
-// the wire at a time, always the latest list (PR #299, fix round 1, C).
+// the wire at a time, always the latest list.
 
 const ranked = (id: string, sortOrder: number | null, createdAt: string) =>
   gardenFixture({ id, name: id, sortOrder, createdAt });

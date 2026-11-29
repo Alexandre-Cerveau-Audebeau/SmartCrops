@@ -15,7 +15,7 @@ import {
   isWeatherMode,
 } from '../types/Dashboard';
 
-// PR #287, fix round 1, S2 (CodeRabbit, both surfaces) — the dashboard's
+// The dashboard's
 // vocabulary, its size table and its presets existed twice, here and in
 // `SmartCrops.Core/Dashboard`, each pinned by its own literals: both suites
 // compared THEIR constants to the one reference file,

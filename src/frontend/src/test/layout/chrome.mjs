@@ -1,7 +1,7 @@
 // SMA-336 mobile lot, step 7 (pre-flight D7) — the NODE side of the layout
 // harness: find Chrome, bundle `harness.tsx` with Vite, write the `file://`
-// page, run Chrome headless — bounded, killed past its delay (fix round 1,
-// S1) — and read its dump. Plain JavaScript on purpose: the app's TypeScript
+// page, run Chrome headless — bounded, killed past its delay —
+// and read its dump. Plain JavaScript on purpose: the app's TypeScript
 // project (`tsconfig.app.json`, `types: ["vite/client"]`) carries no Node
 // types, and one `import 'node:fs'` in a `.ts` file under `src` would pull
 // `@types/node`'s globals into EVERY file it checks — the planner's
@@ -326,9 +326,9 @@ function trackedChild(pid) {
 /**
  * The events that end a child for the harness, the first one that comes: its
  * `exit`, or the `close` of its streams — and its `error` only when it has no
- * `pid`, a spawn that failed: Node never sends `exit` for it (fix round 2,
- * G1). The `error` of a child that did start is a kill the system refused, and
- * that child runs on (fix round 3, K1).
+ * `pid`, a spawn that failed: Node never sends `exit` for it.
+ * The `error` of a child that did start is a kill the system refused, and
+ * that child runs on.
  */
 function endsOf(child) {
   return child.pid === undefined ? ['exit', 'error', 'close'] : ['exit', 'close'];

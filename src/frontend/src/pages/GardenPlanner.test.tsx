@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { atWidth, stubMatchMedia } from '../test/matchMedia';
 import i18n from '../i18n/i18n';
 import { LanguageProvider } from '../contexts/LanguageContext';
 import { useLanguage } from '../hooks/useLanguage';
@@ -31,6 +32,24 @@ vi.mock('../services/gardenLayoutApi', () => ({
 vi.mock('../services/formulasApi', async () => {
   const { catalogFor } = await import('../test/fixtures/formulas');
   return { fetchFormulas: vi.fn(async () => catalogFor('gardener')) };
+});
+
+// SMA-452: « Réglages » and the first setup carry the garden's LOCATION
+// section (SMA-454), which reads the weather aggregate while its dialog is
+// open (`useDashboardWeather`). The service is mocked whole, the way
+// GardenPlanner.location.test.tsx — whose subject it is — mocks it; served
+// here as an account with no place stored, so nothing this suite pins
+// changes, and no request ever leaves.
+vi.mock('../services/weatherApi', async () => {
+  const { weatherFixture } = await import('../test/fixtures/weather');
+  return {
+    fetchDashboardWeather: vi.fn(async () => weatherFixture([], [])),
+    searchLocations: vi.fn(),
+    saveGardenLocation: vi.fn(),
+    clearGardenLocation: vi.fn(),
+    saveProfileLocation: vi.fn(),
+    clearProfileLocation: vi.fn(),
+  };
 });
 
 import GardenPlanner from './GardenPlanner';
@@ -2135,44 +2154,11 @@ const PHONE = 390;
 const TABLET = 1024;
 const DESKTOP = 1280;
 
-type MediaListener = (e: { matches: boolean }) => void;
-
 function mockMatchMedia(initialWidth: number) {
-  let width = initialWidth;
-  const matchesAt = (query: string) => {
-    const min = /min-width:\s*([\d.]+)px/.exec(query);
-    const max = /max-width:\s*([\d.]+)px/.exec(query);
-    return (
-      Boolean(min || max) &&
-      (!min || width >= Number(min[1])) &&
-      (!max || width <= Number(max[1]))
-    );
-  };
-  const listeners = new Map<MediaListener, string>();
-  window.matchMedia = ((query: string) => ({
-    get matches() {
-      return matchesAt(query);
-    },
-    media: query,
-    onchange: null,
-    addListener: (fn: MediaListener) => {
-      listeners.set(fn, query);
-    },
-    removeListener: (fn: MediaListener) => {
-      listeners.delete(fn);
-    },
-    addEventListener: (_: string, fn: MediaListener) => {
-      listeners.set(fn, query);
-    },
-    removeEventListener: (_: string, fn: MediaListener) => {
-      listeners.delete(fn);
-    },
-    dispatchEvent: () => false,
-  })) as unknown as typeof window.matchMedia;
+  const media = stubMatchMedia(atWidth(initialWidth));
   return {
     set(next: number) {
-      width = next;
-      listeners.forEach((query, fn) => fn({ matches: matchesAt(query) }));
+      media.set(atWidth(next));
     },
   };
 }
@@ -2182,7 +2168,7 @@ describe('SMA-18 mobile layout — bottom sheet, trigger, toolbar names', () => 
     // Unmount FIRST (SMA-452 § 13): the planner reads the stubbed
     // `matchMedia` until it is gone — only then is the stub dropped.
     cleanup();
-    delete (window as { matchMedia?: unknown }).matchMedia;
+    vi.unstubAllGlobals();
   });
 
   async function renderLoadedPlanner(plants: Plant[] = [basil]) {
@@ -2445,7 +2431,7 @@ describe('SMA-18 mobile touch (lot 2)', () => {
     // Unmount FIRST (SMA-452 § 13): the planner reads the stubbed
     // `matchMedia` until it is gone — only then is the stub dropped.
     cleanup();
-    delete (window as { matchMedia?: unknown }).matchMedia;
+    vi.unstubAllGlobals();
   });
 
   // MOBILE coordinates (R4, GitHub Minor 2955d067): the touch tests run at
@@ -2808,7 +2794,7 @@ describe('SMA-18 lot 2 R2 — in-grid undo/zoom row (mobile)', () => {
     // Unmount FIRST (SMA-452 § 13): the planner reads the stubbed
     // `matchMedia` until it is gone — only then is the stub dropped.
     cleanup();
-    delete (window as { matchMedia?: unknown }).matchMedia;
+    vi.unstubAllGlobals();
   });
 
   async function renderMobile() {

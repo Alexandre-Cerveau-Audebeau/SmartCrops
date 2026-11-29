@@ -326,8 +326,8 @@ describe('CustomizePanel — the drawer at night (A-18)', () => {
   });
 });
 
-// SMA-437, PR #303, fix round 1, R1 — Alexandre, 30/09, on the [P] n° 14
-// (« ok »): the panel's note is ON SCREEN, so it stays until the next
+// SMA-437 — Alexandre, 30/09: a note on screen keeps its sentence.
+// The panel's note is ON SCREEN, so it stays until the next
 // sentence replaces it or the drawer closes with it. Emptied 5 s after its
 // sentence, it folded, and « Réinitialiser » under it moved up with no
 // gesture — « un bouton ne change jamais de place sous le doigt ». Where the

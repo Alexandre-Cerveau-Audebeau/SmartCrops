@@ -154,7 +154,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  // Unmount FIRST (SMA-452, the rule of PR #300's I1): this hook runs before
+  // Unmount FIRST (SMA-452): this hook runs before
   // Testing Library's automatic cleanup (vitest's `sequence.hooks = 'stack'`),
   // and the page sends its pending layout save as it unmounts — cleared first,
   // the mocks would record that write for the next test. The real
@@ -355,8 +355,8 @@ describe('the band’s gear — four emplacements, « Toujours quatre »', () =>
     expect(screen.queryByText('Expert view · adjusted')).toBeNull();
   });
 
-  // SMA-437, PR #303, fix round 1, R1 — Alexandre, 30/09, on the [P] n° 14
-  // (« ok »): the band's note is on screen too, so it stays until the next
+  // SMA-437 — Alexandre, 30/09: a note on screen keeps its sentence.
+  // The band's note is on screen too, so it stays until the next
   // sentence replaces it or the panel closes with it — never emptied 5 s
   // after it was said.
   it('keeps the note on screen: six seconds after ▲, it still says the new place (PR #303, fix round 1, R1)', async () => {

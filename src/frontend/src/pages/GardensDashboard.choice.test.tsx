@@ -172,7 +172,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  // Unmount FIRST (SMA-452, the rule of PR #300's I1): this hook runs before
+  // Unmount FIRST (SMA-452): this hook runs before
   // Testing Library's automatic cleanup (vitest's `sequence.hooks = 'stack'`),
   // and the page sends its pending layout save as it unmounts — cleared first,
   // the mocks would record that write for the next test.
@@ -384,7 +384,7 @@ describe('the choice screen, shown once (SMA-448, lot F3, L5 — N18)', () => {
     expect(within(screenOfChoice).getByRole('table')).toBeInTheDocument();
   });
 
-  // SMA-448, PR #297, fix round 1 (A3) — Alexandre, 27/09 (Linear, 22:04):
+  // SMA-448 — Alexandre, 27/09:
   // the Expert offer carries EXACTLY three lines — its two of lot F3,
   // unchanged, and « Météo pour plusieurs jardins, dans plusieurs villes
   // différentes en même temps » —, no other (SMA-453 for the rest). So that
@@ -436,7 +436,7 @@ describe('the choice screen, shown once (SMA-448, lot F3, L5 — N18)', () => {
     });
   });
 
-  // SMA-448, PR #297, fix round 1 (S3 — GitHub G2): the tone of a cell comes
+  // SMA-448: the tone of a cell comes
   // from its meaning — the English « No limit » is the best value of its row,
   // not a « No » —, declared on the cell for the harness to read its colour.
   describe('the comparison declares the tone of each cell by its meaning, never by its text (S3)', () => {

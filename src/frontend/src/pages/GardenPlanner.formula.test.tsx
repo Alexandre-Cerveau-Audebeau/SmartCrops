@@ -27,6 +27,24 @@ vi.mock('../services/gardenLayoutApi', () => ({
 }));
 vi.mock('../services/formulasApi', () => ({ fetchFormulas: vi.fn() }));
 
+// SMA-452: the settings dialog carries the garden's LOCATION section
+// (SMA-454), which reads the weather aggregate while the dialog is open
+// (`useDashboardWeather`). The service is mocked whole, the way
+// GardenPlanner.location.test.tsx — whose subject it is — mocks it; served
+// here as an account with no place stored, so nothing this suite pins
+// changes, and no request ever leaves.
+vi.mock('../services/weatherApi', async () => {
+  const { weatherFixture } = await import('../test/fixtures/weather');
+  return {
+    fetchDashboardWeather: vi.fn(async () => weatherFixture([], [])),
+    searchLocations: vi.fn(),
+    saveGardenLocation: vi.fn(),
+    clearGardenLocation: vi.fn(),
+    saveProfileLocation: vi.fn(),
+    clearProfileLocation: vi.fn(),
+  };
+});
+
 import GardenPlanner from './GardenPlanner';
 import { fetchGarden } from '../services/gardenApi';
 import { fetchLayout, saveLayout } from '../services/gardenLayoutApi';
@@ -315,8 +333,8 @@ describe('« See the formulas » on a modified plan asks before leaving (SMA-437
     expect(screen.queryByText('gardens — formulas open')).toBeNull();
   });
 
-  // SMA-457, PR #319, fix round 3 — E9 (the Extension's minor on the dialog
-  // above): MUI paints snackbars (1400) above modals (1300), and the refusal
+  // SMA-457 — the toast under the question of the dialog above:
+  // MUI paints snackbars (1400) above modals (1300), and the refusal
   // toast stays open under the question — on purpose, « Rester » finds it
   // again. On a short viewport its box covered « Rester » / « Quitter sans
   // enregistrer » and took their clicks. While the question is open the

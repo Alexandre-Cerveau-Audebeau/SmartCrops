@@ -11,6 +11,7 @@ import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { stubMatchMedia } from '../test/matchMedia';
 import '../i18n/i18n';
 import { LanguageProvider } from '../contexts/LanguageContext';
 import { UnitSystemProvider } from '../contexts/UnitSystemContext';
@@ -228,21 +229,7 @@ function stubColumns(columns: 1 | 2 | 4) {
   // the pending effects of the unmount after that. Same trap the shared
   // ResizeObserver stub documents in src/test/setup.ts, and it showed up the
   // same way: a later test whose render never completed.
-  vi.stubGlobal(
-    'matchMedia',
-    vi.fn().mockImplementation((query: string) => ({
-      matches:
-        (query.includes('1200px') && columns >= 4) ||
-        (query.includes('600px') && columns >= 2),
-      media: query,
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }))
-  );
+  stubMatchMedia((query) => (query.includes('1200px') && columns >= 4) || (query.includes('600px') && columns >= 2));
 }
 
 /** The `translate3d(Xpx, Ypx, 0)` a node carries, or (0, 0). */
@@ -510,7 +497,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  // Unmount FIRST (SMA-452, the rule of PR #300's I1): this hook runs before
+  // Unmount FIRST (SMA-452): this hook runs before
   // Testing Library's automatic cleanup (vitest's `sequence.hooks = 'stack'`),
   // and the page sends its pending layout save as it unmounts — cleared first,
   // the mocks would record that write for the next test.
@@ -526,8 +513,8 @@ describe('GardensDashboard — Edit mode chrome (SMA-336)', () => {
   // bar carries « Personnaliser » in Edit mode and never adds a control the
   // header lacks, so the header keeps it too.
   //
-  // REWRITTEN AGAIN by the fix round 1 of #291, C1 (A-7 amended, Alexandre
-  // 25/09): it pinned « Créer un jardin » gone in Edit mode, the one button
+  // A-7 as amended (Alexandre, 25/09): « Créer un jardin » was gone in Edit
+  // mode too, the one button
   // that depended on the mode. It stays, and active — the header no longer
   // changes its arrangement when the page enters Edit mode.
   it('keeps Create Garden in the header in Edit mode, beside Customize — Done in Edit’s place — and back again (A-7, amended 25/09)', async () => {
@@ -549,7 +536,7 @@ describe('GardensDashboard — Edit mode chrome (SMA-336)', () => {
     expect(header.getByRole('button', { name: 'Create Garden' })).toBe(create);
   });
 
-  // SMA-437, fix round 1 of #291, C1 (A-7 amended — Alexandre, 25/09: « Cette
+  // SMA-437 (A-7 amended — Alexandre, 25/09: « Cette
   // troisième option me plaît oui. ») — in Edit mode, « Créer un jardin » ends
   // the mode FIRST, then opens the create dialog: behind the dialog's veil the
   // page is already back at rest. The layout the user was editing is not lost
@@ -660,8 +647,8 @@ describe('GardensDashboard — Edit mode chrome (SMA-336)', () => {
   // MutationObserver): mounted once, born empty, the same node then carries
   // each state — the idiom of the create dialog's region in the same page.
   it('mounts the save indicator’s status region EMPTY before any change, and the same node then says « Saving… » and « Saved » (A-10.6)', async () => {
-    // The save HELD until the test lets it go (SMA-437, PR #292, fix round 1,
-    // R1): « Saving… » is transient, and the region is checked again after
+    // The save HELD until the test lets it go (SMA-437):
+    // « Saving… » is transient, and the region is checked again after
     // the wait — a save ending in between would check « Saved » instead.
     let release!: () => void;
     vi.mocked(saveDashboardPreferences).mockImplementation(

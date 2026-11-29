@@ -53,6 +53,24 @@ vi.mock('../services/formulasApi', async () => {
   return { fetchFormulas: vi.fn(async () => catalogFor('gardener')) };
 });
 
+// SMA-452: the first setup of a garden without a plan carries the garden's
+// LOCATION section (SMA-454), which reads the weather aggregate while the
+// dialog is open (`useDashboardWeather`). The service is mocked whole, the way
+// GardenPlanner.location.test.tsx — whose subject it is — mocks it; served
+// here as an account with no place stored, so nothing this suite pins
+// changes, and no request ever leaves.
+vi.mock('../services/weatherApi', async () => {
+  const { weatherFixture } = await import('../test/fixtures/weather');
+  return {
+    fetchDashboardWeather: vi.fn(async () => weatherFixture([], [])),
+    searchLocations: vi.fn(),
+    saveGardenLocation: vi.fn(),
+    clearGardenLocation: vi.fn(),
+    saveProfileLocation: vi.fn(),
+    clearProfileLocation: vi.fn(),
+  };
+});
+
 import GardenPlanner from './GardenPlanner';
 import { fetchGarden, updateGarden } from '../services/gardenApi';
 import { fetchLayout } from '../services/gardenLayoutApi';
