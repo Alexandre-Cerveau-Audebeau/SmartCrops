@@ -58,36 +58,45 @@ type MediaListener = (event: { matches: boolean }) => void;
 
 /**
  * Installs `window.matchMedia`, answering each query by `answer`. `set`
- * changes the answer and tells every listener of every query what its query
- * answers now. Given back by `vi.unstubAllGlobals()`.
+ * changes the answer and tells the listeners of every list handed out what
+ * the query of THAT list answers now. Given back by `vi.unstubAllGlobals()`.
+ *
+ * A listener belongs to the list it was added to, as in a browser: the same
+ * function added to two lists is told by each, and removing it from one
+ * leaves the other.
  */
 export function stubMatchMedia(answer: MediaAnswer): { set(next: MediaAnswer): void } {
   let current = answer;
-  const listeners = new Map<MediaListener, string>();
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    get matches() {
-      return current(query);
-    },
-    media: query,
-    onchange: null,
-    addListener: (listener: MediaListener) => {
-      listeners.set(listener, query);
-    },
-    removeListener: (listener: MediaListener) => {
-      listeners.delete(listener);
-    },
-    addEventListener: (_type: string, listener: MediaListener) => {
-      listeners.set(listener, query);
-    },
-    removeEventListener: (_type: string, listener: MediaListener) => {
-      listeners.delete(listener);
-    },
-    dispatchEvent: () => false,
-  }));
+  const lists: { query: string; listeners: Set<MediaListener> }[] = [];
+  vi.stubGlobal('matchMedia', (query: string) => {
+    const listeners = new Set<MediaListener>();
+    lists.push({ query, listeners });
+    return {
+      get matches() {
+        return current(query);
+      },
+      media: query,
+      onchange: null,
+      addListener: (listener: MediaListener) => {
+        listeners.add(listener);
+      },
+      removeListener: (listener: MediaListener) => {
+        listeners.delete(listener);
+      },
+      addEventListener: (_type: string, listener: MediaListener) => {
+        listeners.add(listener);
+      },
+      removeEventListener: (_type: string, listener: MediaListener) => {
+        listeners.delete(listener);
+      },
+      dispatchEvent: () => false,
+    };
+  });
   return {
     set(next) {
       current = next;
-      listeners.forEach((query, listener) => listener({ matches: current(query) }));
+      // Copies: a listener may stop listening, or ask for a new list, while it is told.
+      [...lists].forEach(({ query, listeners }) => [...listeners].forEach((listener) => listener({ matches: current(query) })));
     },
   };
 }

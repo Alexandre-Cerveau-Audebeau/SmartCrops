@@ -72,6 +72,27 @@ describe('stubMatchMedia (SMA-452) — the stub', () => {
     expect(onDesktop).toHaveBeenCalledTimes(1);
     expect(onPhone).toHaveBeenCalledTimes(1);
   });
+
+  it('keeps the listeners of each list apart: one function on two lists is told by each, and leaving one list leaves the other', () => {
+    const media = stubMatchMedia(atWidth(390));
+    const onChange = vi.fn();
+    const desktop = window.matchMedia('(min-width:900px)');
+    const phone = window.matchMedia('(max-width:599.95px)');
+    desktop.addEventListener('change', onChange);
+    phone.addEventListener('change', onChange);
+
+    media.set(atWidth(1280));
+
+    // Once per list, each with what ITS query answers — as a browser does:
+    // a listener belongs to the list it was added to.
+    expect(onChange.mock.calls).toEqual([[{ matches: true }], [{ matches: false }]]);
+
+    phone.removeEventListener('change', onChange);
+    media.set(atWidth(390));
+
+    // The desktop list still tells it; the phone list no longer does.
+    expect(onChange.mock.calls).toEqual([[{ matches: true }], [{ matches: false }], [{ matches: false }]]);
+  });
 });
 
 describe('stubMatchMedia (SMA-452) — the answers', () => {
@@ -126,13 +147,20 @@ const renderBreakpoints = () =>
     </ThemeProvider>
   );
 
+/**
+ * The WHOLE text the probe wrote. `toHaveTextContent('down sm')` would also
+ * pass on « down sm, up md, up lg »: it looks for a part of the text, and an
+ * answer that said yes to every breakpoint would go unseen.
+ */
+const answered = () => screen.getByTestId('breakpoints').textContent;
+
 describe('stubMatchMedia (SMA-452) — under MUI’s useMediaQuery and the app’s theme', () => {
   it('PHONE is the query MUI writes for down("sm"): that breakpoint alone answers true', () => {
     stubMatchMedia(PHONE);
 
     renderBreakpoints();
 
-    expect(screen.getByTestId('breakpoints')).toHaveTextContent('down sm');
+    expect(answered()).toBe('down sm');
   });
 
   it.each([
@@ -145,22 +173,22 @@ describe('stubMatchMedia (SMA-452) — under MUI’s useMediaQuery and the app�
 
     renderBreakpoints();
 
-    expect(screen.getByTestId('breakpoints')).toHaveTextContent(expected);
+    expect(answered()).toBe(expected);
   });
 
   it('a width that moves is followed: the handle tells MUI, and the tree re-renders', () => {
     const media = stubMatchMedia(atWidth(390));
     renderBreakpoints();
-    expect(screen.getByTestId('breakpoints')).toHaveTextContent('down sm');
+    expect(answered()).toBe('down sm');
 
     act(() => media.set(atWidth(1280)));
 
-    expect(screen.getByTestId('breakpoints')).toHaveTextContent('up md, up lg');
+    expect(answered()).toBe('up md, up lg');
   });
 
   it('without a stub every breakpoint answers false — what a suite gets when it installs none', () => {
     renderBreakpoints();
 
-    expect(screen.getByTestId('breakpoints')).toHaveTextContent('none');
+    expect(answered()).toBe('none');
   });
 });
