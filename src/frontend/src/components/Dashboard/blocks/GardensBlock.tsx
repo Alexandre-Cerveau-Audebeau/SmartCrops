@@ -273,6 +273,16 @@ const ROW_CONTROL_SX = { position: 'relative', zIndex: 1 } as const;
  */
 const keepFocusOff = (event: React.MouseEvent) => event.preventDefault();
 
+/** The row with the pointer on one of its links. */
+const ROW_POINTED = '&:has(a:hover)';
+/**
+ * The row with the keyboard's focus on its name — unless the pointer is on one
+ * of its buttons: Alexandre's rule, « pas d'effet hover de la ligne quand le
+ * user est au-dessus des boutons, juste des effets sur les boutons », holds
+ * whatever lit the row.
+ */
+const ROW_FOCUSED = '&:has(a:focus-visible):not(:has(button:hover))';
+
 /**
  * The row LIT: a pointer on anything that opens the garden — every link of a
  * row does: its name, its covers, its chevron — or the keyboard's focus on
@@ -289,16 +299,6 @@ const keepFocusOff = (event: React.MouseEvent) => event.preventDefault();
  * depend on it. The token is resolved by the caller, as the frozen cell's
  * colours are: the gradient is a string.
  */
-/** The row with the pointer on one of its links. */
-const ROW_POINTED = '&:has(a:hover)';
-/**
- * The row with the keyboard's focus on its name — unless the pointer is on one
- * of its buttons: Alexandre's rule, « pas d'effet hover de la ligne quand le
- * user est au-dessus des boutons, juste des effets sur les boutons », holds
- * whatever lit the row.
- */
-const ROW_FOCUSED = '&:has(a:focus-visible):not(:has(button:hover))';
-
 const tableRowLitSx = (subtle: string) => ({
   [`${ROW_POINTED} > th, ${ROW_POINTED} > td, ${ROW_FOCUSED} > th, ${ROW_FOCUSED} > td`]: {
     backgroundColor: subtle,

@@ -3840,6 +3840,12 @@ describe.skipIf(!CHROME)('the Weather widget by formula, as the app mounts it (S
       // The first click finds the focus on nothing, and leaves it there.
       expect(pressed.zone).toMatchObject({ row: -1, on: 'nothing' });
       expect(pressed.name).toMatchObject({ row: UNLOCATED_ROW, on: 'name' });
+      // The chevron is clicked after the name, the description after the MÉTÉO
+      // button of a located garden: each leaves the focus where the click
+      // before it had put it — not merely off the hidden links.
+      expect(pressed.chevron, 'a click on the chevron').toEqual(pressed.name);
+      expect(pressed.located, 'a click on the MÉTÉO button of a located garden').toBeDefined();
+      expect(pressed.description, 'a click on the description').toEqual(pressed.located);
     });
 
     it.each(WHOLE_ROW)('$id: a real click on the pencil opens the rename dialog, on the bin the deletion, on a MÉTÉO button the location of that garden — and the route does not move', ({ viewId, caseId }) => {
