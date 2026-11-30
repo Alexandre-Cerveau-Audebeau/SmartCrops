@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import Box from '@mui/material/Box';
@@ -698,7 +698,7 @@ function ComingSoonSection() {
   );
 }
 
-export default function FilterPanel({
+function FilterPanel({
   open,
   onClose,
   plantTypes,
@@ -1044,3 +1044,9 @@ export default function FilterPanel({
     </Drawer>
   );
 }
+
+// Memoized (SMA-452 § 1): a keystroke in the Library's search field re-renders
+// the page, and none of this panel's props changes with it (the page holds its
+// handlers with useCallback), so the panel skips that render. A filter change,
+// new results or the open state still re-render it.
+export default memo(FilterPanel);

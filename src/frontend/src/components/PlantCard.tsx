@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
 import Box from '@mui/material/Box';
@@ -30,7 +31,7 @@ interface PlantCardProps {
  * Sizing-agnostic: fills its parent (height:100%), so the caller controls width and
  * row-stretch — a `<Grid>` cell in the Library, a flex item on the homepage.
  */
-export default function PlantCard({ plant, typeName, ariaLabel }: PlantCardProps) {
+function PlantCard({ plant, typeName, ariaLabel }: PlantCardProps) {
   const { t } = useTranslation();
 
   // SMA-120: sentence-case the common name for display only (Trefle/Perenual names
@@ -148,3 +149,9 @@ export default function PlantCard({ plant, typeName, ariaLabel }: PlantCardProps
     </Box>
   );
 }
+
+// Memoized (SMA-452 § 1): the Library re-renders on every keystroke in its
+// search field, while a card's props — the plant, its type name, its label —
+// stay the same until new results arrive. The cards on screen skip those
+// renders.
+export default memo(PlantCard);

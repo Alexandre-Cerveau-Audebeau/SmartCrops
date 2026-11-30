@@ -225,7 +225,7 @@ export default function PlantLibrary() {
   // Perennial + HerbaceousPerennial) add or remove ALL their wire values
   // together — all-selected means remove all, anything missing means add the
   // missing ones.
-  const handleToggleValues = (
+  const handleToggleValues = useCallback((
     field: ArrayFilterKey,
     wireValues: Array<string | number>
   ) => {
@@ -240,20 +240,20 @@ export default function PlantLibrary() {
       return { ...prev, [field]: next } as PlantFinderFilters;
     });
     resetToFirstPage();
-  };
+  }, [resetToFirstPage]);
 
   // Checkbox flip — one boolean facet on/off (SMA-9 T3).
-  const handleToggleBoolean = (field: BooleanFilterKey) => {
+  const handleToggleBoolean = useCallback((field: BooleanFilterKey) => {
     setFilters((prev) => ({ ...prev, [field]: !prev[field] }));
     resetToFirstPage();
-  };
+  }, [resetToFirstPage]);
 
   // Slider commit (SMA-9 T4) — the panel maps thumb positions to
   // RangeBounds (null = full track = inactive); a chip delete passes null.
-  const handleSetRange = (field: RangeFilterKey, range: RangeBounds | null) => {
+  const handleSetRange = useCallback((field: RangeFilterKey, range: RangeBounds | null) => {
     setFilters((prev) => ({ ...prev, [field]: range }));
     resetToFirstPage();
-  };
+  }, [resetToFirstPage]);
 
   // "All" quick chip — clears the type selection only (the other facets and
   // the search text are untouched).
@@ -264,12 +264,12 @@ export default function PlantLibrary() {
 
   // Reset clears every facet selection but NOT the search text (design
   // brief); the panel stays open.
-  const handleReset = () => {
+  const handleReset = useCallback(() => {
     setFilters(EMPTY_FILTERS);
     resetToFirstPage();
-  };
+  }, [resetToFirstPage]);
 
-  const closePanel = () => setPanelOpen(false);
+  const closePanel = useCallback(() => setPanelOpen(false), []);
 
   // SMA-271 follow-up: the mount-only types fetch can have died with the
   // same outage Retry recovers from — re-attempt it alongside the finder
@@ -284,6 +284,10 @@ export default function PlantLibrary() {
     refetch();
   };
 
+  // Every prop of the panel keeps its identity while the user types in the
+  // search field (SMA-452 § 1) — the five handlers above are held by
+  // useCallback for that. The panel is memoized: a keystroke re-renders this
+  // page, not the panel; a filter change still re-renders it.
   const filterPanel = (
     <FilterPanel
       open={panelOpen}
