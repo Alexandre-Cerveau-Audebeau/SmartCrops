@@ -3830,7 +3830,8 @@ describe.skipIf(!CHROME)('the Weather widget by formula, as the app mounts it (S
     });
 
     it.each(WHOLE_ROW)('$id: no link hidden from assistive technology holds the focus after a real click — on a data cell, the chevron or the description it stays where it was; on the name it goes to the name', ({ viewId, caseId }) => {
-      const { pressed } = rowsOf(viewId, caseId);
+      const { rest, pressed } = rowsOf(viewId, caseId);
+      const described = namesOf(gardenOf(rest.rows[DESCRIBED_ROW]!.name));
       // `cover` and `chevron` are the row's hidden links: an element a screen
       // reader is not told of must never be where the focus stands.
       for (const part of ['zone', 'chevron', 'description']) {
@@ -3844,7 +3845,10 @@ describe.skipIf(!CHROME)('the Weather widget by formula, as the app mounts it (S
       // button of a located garden: each leaves the focus where the click
       // before it had put it — not merely off the hidden links.
       expect(pressed.chevron, 'a click on the chevron').toEqual(pressed.name);
-      expect(pressed.located, 'a click on the MÉTÉO button of a located garden').toBeDefined();
+      // Its dialog closed, the MÉTÉO button has the focus back: the
+      // description's click is held against a focus that stands on a control —
+      // two clicks that both left it on nothing would be equal too.
+      expect(pressed.located, 'a click on the MÉTÉO button of a located garden').toMatchObject({ row: DESCRIBED_ROW, on: described.located });
       expect(pressed.description, 'a click on the description').toEqual(pressed.located);
     });
 
