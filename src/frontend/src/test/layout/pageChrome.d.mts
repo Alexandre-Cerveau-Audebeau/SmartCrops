@@ -7,7 +7,7 @@ export const PAGE_SESSION_TIMEOUT_MS: number;
 export const PAGE_WAIT_MS: number;
 
 /** The keys a scenario presses. */
-export type PageKey = 'Enter' | 'Space' | 'Escape' | 'ArrowUp' | 'ArrowDown';
+export type PageKey = 'Enter' | 'Space' | 'Escape' | 'ArrowUp' | 'ArrowDown' | 'Tab';
 
 /** One Chrome on the page harness, its viewport emulated. */
 export interface PageSession {
@@ -19,6 +19,10 @@ export interface PageSession {
   navigate(query: string): Promise<void>;
   /** A real key, through the browser's input pipeline, to the focused element. */
   press(key: PageKey): Promise<void>;
+  /** A real pointer, through the browser's input pipeline, moved to a point of the window: `:hover` follows. */
+  pointer(x: number, y: number): Promise<void>;
+  /** A real click of the main button at a point of the window: whatever the engine finds under it takes it. */
+  click(x: number, y: number): Promise<void>;
   /** Ends the browser and waits for it to exit. */
   close(): Promise<void>;
 }

@@ -38,6 +38,8 @@ const KEYS = {
   Escape: { key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 },
   ArrowUp: { key: 'ArrowUp', code: 'ArrowUp', windowsVirtualKeyCode: 38 },
   ArrowDown: { key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40 },
+  // No text: the engine moves the focus on the key itself (SMA-432).
+  Tab: { key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 },
 };
 
 /** Bundles `pageHarness.tsx` into `outDir/page-harness.js`, in production mode. */
@@ -72,7 +74,8 @@ body{margin:0}
  * a session: `navigate(query)` loads the page
  * with that query and waits until it says it is ready; `evaluate(expression)`
  * runs an expression in it — awaited, returned by value; `press(key)` sends a
- * real key through the input pipeline; `close()` ends the browser. Past
+ * real key through the input pipeline, `pointer(x, y)` and `click(x, y)` a
+ * real pointer (SMA-432); `close()` ends the browser. Past
  * {@link PAGE_SESSION_TIMEOUT_MS} the browser is killed and every call
  * rejects, naming `label`.
  */
@@ -222,6 +225,27 @@ export async function openPage(binary, outDir, { label, width, height, mobile })
       const base = { ...key, nativeVirtualKeyCode: key.windowsVirtualKeyCode, unmodifiedText: key.text };
       await call('Input.dispatchKeyEvent', { type: 'keyDown', ...base });
       await call('Input.dispatchKeyEvent', { type: 'keyUp', ...base, text: undefined, unmodifiedText: undefined });
+    },
+    /**
+     * A real pointer, through the browser's input pipeline, moved to a point
+     * of the window (SMA-432): the engine itself decides what is under it —
+     * `:hover` and the events follow, as under a mouse. A scripted
+     * `mouseover` reaches the listeners and leaves `:hover` untouched.
+     */
+    async pointer(x, y) {
+      await call('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'none', buttons: 0, pointerType: 'mouse' });
+    },
+    /**
+     * A real click of the main button at a point of the window: the pointer
+     * moved there, pressed, released. Whatever the engine finds under the
+     * point takes it — a link is followed, a button is pressed —, where a
+     * scripted `click()` goes to the element it is called on, covered or not.
+     */
+    async click(x, y) {
+      const at = { x, y, pointerType: 'mouse' };
+      await call('Input.dispatchMouseEvent', { type: 'mouseMoved', ...at, button: 'none', buttons: 0 });
+      await call('Input.dispatchMouseEvent', { type: 'mousePressed', ...at, button: 'left', buttons: 1, clickCount: 1 });
+      await call('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at, button: 'left', buttons: 0, clickCount: 1 });
     },
     /** Ends the browser and waits for it to exit. */
     async close() {

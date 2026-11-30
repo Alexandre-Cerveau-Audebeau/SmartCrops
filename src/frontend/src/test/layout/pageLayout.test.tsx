@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { IS_CI, findChrome, makeOutDir, removeOutDir, terminateChildren } from './chrome.mjs';
 import { buildPageHarness, openPage, writePageHarness, type PageSession } from './pageChrome.mjs';
-import type { ChoiceMeasure, DialogMeasure, EdgeCardMeasure, GardensMeasure, NoviceMeasure, PageGridMeasure, PageMeasure, PanelFocus, PanelMeasure, PanelText, PlannerLimitMeasure, PlantingMeasure, ScrollMeasure, TitleMeasure, WeatherMeasure } from './pageHarness';
+import type { ChoiceMeasure, DialogMeasure, EdgeCardMeasure, GardenRowHit, GardenRowsMeasure, GardensMeasure, NoviceMeasure, PageGridMeasure, PageMeasure, PanelFocus, PanelMeasure, PanelText, PlannerLimitMeasure, PlantingMeasure, ScrollMeasure, TitleMeasure, WeatherMeasure } from './pageHarness';
 import { CHOICE_SCENES, GARDENS_LIST_KINDS, NOVICE_LONG_NAMES, NOVICE_SCENES, WEATHER_CITY_NAMES, WEATHER_CITY_SCENES, edgesSceneData, gardensSceneData, weatherCitySceneData, type GardensListKind, type WeatherCityScene } from './scenes';
 import { DRAWN_AT_REST, VISIBLE_OVERLAP_PX, type CardMeasure } from './measure';
 import { COVER_PLANT_INSET, plantInsetPx } from '../../utils/gardenPreview';
@@ -9,7 +9,9 @@ import { capabilitiesFor, presetFor } from '../fixtures/formulas';
 import { permitsBlock, sizesFor } from '../../constants/dashboardCapabilities';
 import { LIVE_REGION_CLEAR_MS } from '../../hooks/useLiveRegion';
 import type { DashboardLevel, DashboardSize } from '../../types/Dashboard';
-import { contrast, resolveColor } from '../contrast';
+import { contrast, hex, resolveColor } from '../contrast';
+import { createAppTheme } from '../../theme';
+import fr from '../../i18n/fr.json';
 
 /**
  * SMA-437, lot V39, PR B, step B9 — the compact action bar ON THE WHOLE PAGE,
@@ -59,6 +61,14 @@ import { contrast, resolveColor } from '../contrast';
  * the `bottom` the page asks for, at 1 024 and 1 280 px; above it at a
  * phone's 360 px. What MUI's own `@media (min-width:600px)` rule undid from
  * 600 px up, and jsdom — which applies no such rule — could not see.
+ *
+ * SMA-432: A GARDEN'S WHOLE ROW OPENS IT AND LIGHTS UP in the Large and in the
+ * Full width of the Gardens widget — under a REAL pointer and a REAL keyboard
+ * (the launcher's `pointer`, `click` and its Tab key): what the engine finds
+ * at every point of a row, what paints the row with the pointer on a data
+ * cell, on the chevron, on the pencil, where a real click leads, and the
+ * Medium and the Small as they were — at the four sizes, by day and by night,
+ * on a phone, in Edit mode; in the Weather group's hook too.
  *
  * Chrome as the scenes' suite finds it: without it the suite is SKIPPED on a
  * workstation and FAILS on CI.
@@ -2565,6 +2575,274 @@ async function runEdgesView(view: PageView): Promise<Map<string, EdgeMeasure>> {
   }
 }
 
+// ── The rows of the Gardens widget, under a real pointer and a real keyboard (SMA-432 — A-35) ──
+
+/** A window the rows are read in, the theme they are drawn in there, and the sizes of the widget read in it. */
+interface RowsView extends PageView {
+  theme: 'light' | 'dark';
+  sizes: DashboardSize[];
+}
+
+/**
+ * The four sizes at 1 280 px, by day and by night; on a phone, the two whose
+ * whole row opens its garden: the Large keeps its table there, the Full
+ * width draws its rows.
+ */
+const ROWS_VIEWS: RowsView[] = [
+  { id: 'day@1280', width: 1280, height: 800, mobile: false, theme: 'light', sizes: ['small', 'medium', 'large', 'wide'] },
+  { id: 'night@1280', width: 1280, height: 800, mobile: false, theme: 'dark', sizes: ['small', 'medium', 'large', 'wide'] },
+  { id: 'day@360', width: 360, height: 780, mobile: true, theme: 'light', sizes: ['large', 'wide'] },
+];
+
+/** The window where the Large and the Full width are read again in Edit mode. */
+const ROWS_EDIT_VIEW = 'day@1280';
+
+/** The page's own route, and a route no page answers: pushed after a gesture, to read what the gesture left under it. */
+const DASHBOARD_ROUTE = '/gardens';
+const ROUTE_MARK = '/sma-432-mark';
+const ROUTE_NOW = 'window.__page.route()';
+
+/**
+ * The rows the gestures go to — the edges' `full` scene, five gardens:
+ * Terrasse, the first, has a description and a city; Balcon sud, the second,
+ * has no city, and its MÉTÉO cell carries « Ajouter ».
+ */
+const DESCRIBED_ROW = 0;
+const UNLOCATED_ROW = 1;
+
+const TOOLTIP_TEXT = "(document.querySelector('[role=\"tooltip\"]')?.textContent ?? null)";
+const TOOLTIP_GONE = "!document.querySelector('[role=\"tooltip\"]')";
+const DIALOG_TITLE = "(document.querySelector('.MuiDialog-paper h2')?.textContent ?? null)";
+
+/** What a real click left: the title of the dialog it opened, or none; and the route the page stood at once it was done. */
+interface RowGesture {
+  dialog: string | null;
+  route: string;
+}
+
+/** The rows of the widget at one size in one window — whatever its form draws of them. */
+interface RowsRun {
+  rest: GardenRowsMeasure;
+  /** What the engine finds across the data zones of every row. */
+  hits: GardenRowHit[][];
+  /** What it finds at the middle of a control, and of the chevron. */
+  parts: Record<string, Pick<GardenRowHit, 'kind' | 'what'>>;
+  /** Each row's MÉTÉO button once its table has scrolled it under the frozen column. */
+  underFrozen: string[];
+  /** The rows with the real pointer on a part. */
+  pointer: Record<string, GardenRowsMeasure>;
+  /** The description's tooltip, under the pointer and under the keyboard's focus. */
+  tooltip: { pointer: string | null; keyboard: string | null };
+  /** The real Tab key from the first row's link to the second's: where the focus stood after each press; the rows with it on the first row's pencil, then on the second row's link. */
+  keyboard: { stops: Array<GardenRowsMeasure['focus']>; pencil: GardenRowsMeasure | null; link: GardenRowsMeasure | null };
+  /** A real click on each part. */
+  clicks: Record<string, RowGesture>;
+}
+
+/** The rows, by window then by case: a size, or a size in Edit mode (`large/edit`). */
+const rowsCases = new Map<string, Map<string, RowsRun>>();
+const rowsFailures = new Map<string, unknown>();
+
+/** The garden a row's exposed link names: « Ouvrir Terrasse » → « Terrasse ». */
+const gardenOf = (label: string) => label.slice(fr.dashboard.blocks.gardens.open.replace('{{name}}', '').length);
+
+/** The real pointer at a point of the window: the engine has it there, and the Gardens widget is at rest again — a button's hover fade is over. */
+async function pointerTo(session: PageSession, point: { x: number; y: number }, what: string) {
+  await session.pointer(point.x, point.y);
+  await session.waitFor(`window.__page.pointerOn(${point.x}, ${point.y}) && window.__page.gardensAtRest()`, `the pointer on ${what}, the widget at rest`);
+}
+
+/**
+ * The route a gesture left the page at, read from the router's own history:
+ * a mark pushed after the gesture, then one entry back — the garden the
+ * gesture opened, or the dashboard when it opened none. A navigation is
+ * drawn some frames after its click; its entry is in the history at once.
+ * The router is brought back to the dashboard for the next gesture.
+ */
+async function routeUnderMark(session: PageSession): Promise<string> {
+  await call(session, `routeTo(${JSON.stringify(ROUTE_MARK)})`);
+  await session.waitFor(`${ROUTE_NOW} === ${JSON.stringify(ROUTE_MARK)}`, 'the mark on the router');
+  await call(session, 'routeBack()');
+  await session.waitFor(`${ROUTE_NOW} !== ${JSON.stringify(ROUTE_MARK)}`, 'the router back under the mark');
+  const route = await session.evaluate<string>(ROUTE_NOW);
+  if (route !== DASHBOARD_ROUTE) {
+    await call(session, `routeTo(${JSON.stringify(DASHBOARD_ROUTE)})`);
+    await session.waitFor(`${ROUTE_NOW} === ${JSON.stringify(DASHBOARD_ROUTE)}`, 'the router back on the dashboard');
+  }
+  return route;
+}
+
+/**
+ * A real click at a point of the window: where it led, and the dialog it
+ * opened — named by its title, a text and no measure, then closed and waited
+ * out: its veil would take the next click.
+ */
+async function rowGesture(session: PageSession, point: { x: number; y: number }): Promise<RowGesture> {
+  await session.click(point.x, point.y);
+  const route = await routeUnderMark(session);
+  // A dialog the click opened is mounted by now: the router has answered twice since.
+  const dialog = await session.evaluate<string | null>(DIALOG_TITLE);
+  if (dialog !== null) {
+    await session.press('Escape');
+    await session.waitFor("!document.querySelector('.MuiDialog-paper')", 'the dialog gone');
+  }
+  return { dialog, route };
+}
+
+/**
+ * The rows of the Gardens widget at `query`'s size, out of or in Edit mode:
+ * at rest; what the engine finds across them; then a real pointer, the real
+ * Tab key and real clicks, on the parts the form draws.
+ */
+async function runRows(session: PageSession, query: string, editing: boolean): Promise<RowsRun> {
+  const rowsNow = () => session.evaluate<GardenRowsMeasure>('window.__page.measureGardenRows()');
+  const pointOf = (row: number, part: string) =>
+    session.evaluate<{ x: number; y: number }>(`window.__page.gardenRowPoint(${row}, ${JSON.stringify(part)})`);
+
+  await session.navigate(query);
+  if (editing) {
+    await call(session, `click(${JSON.stringify(selectors.headerToggle)})`);
+    await session.waitFor(`document.querySelector(${JSON.stringify(selectors.drag)}) !== null`, 'Edit mode');
+  }
+  const run: RowsRun = {
+    rest: await rowsNow(),
+    hits: [],
+    parts: {},
+    underFrozen: [],
+    pointer: {},
+    tooltip: { pointer: null, keyboard: null },
+    keyboard: { stops: [], pencil: null, link: null },
+    clicks: {},
+  };
+  const { form } = run.rest;
+
+  if (form === 'none') {
+    // A Small card has no row: its one link, then its middle.
+    for (const [key, selector] of [['link', '[data-widget="gardens"] a'], ['card', '[data-widget="gardens"]']] as const) {
+      await pointerTo(session, await session.evaluate<{ x: number; y: number }>(`window.__page.pointAt(${JSON.stringify(selector)})`), `the Small card’s ${key}`);
+      run.pointer[key] = await rowsNow();
+    }
+    return run;
+  }
+
+  for (let row = 0; row < run.rest.rows.length; row += 1) {
+    run.hits.push(await session.evaluate<GardenRowHit[]>(`window.__page.gardenRowHits(${row})`));
+  }
+  /** The Medium's row is its link; the other forms carry a MÉTÉO cell and a description beside their data zones. */
+  const list = form === 'list';
+  /** A data zone that holds no control: the second cell of a table row, the one zone of a phone's. */
+  const zone = form === 'table' ? 1 : 0;
+
+  const controls: Array<[string, number, string]> = [
+    ['pencil', UNLOCATED_ROW, 'pencil'],
+    ['bin', UNLOCATED_ROW, 'bin'],
+    ...(list ? [] : ([['add', UNLOCATED_ROW, 'weather'], ['located', DESCRIBED_ROW, 'weather']] as Array<[string, number, string]>)),
+  ];
+  for (const [key, row, part] of [...controls, ['chevron', UNLOCATED_ROW, 'chevron'] as [string, number, string]]) {
+    run.parts[key] = await session.evaluate<Pick<GardenRowHit, 'kind' | 'what'>>(`window.__page.gardenRowHit(${row}, ${JSON.stringify(part)})`);
+  }
+  if (form === 'table') {
+    for (let row = 0; row < run.rest.rows.length; row += 1) {
+      run.underFrozen.push(await session.evaluate<string>(`window.__page.gardenRowUnderFrozen(${row})`));
+    }
+  }
+
+  // The real pointer, part by part — the description last: its tooltip opens over its neighbours.
+  const opening: Array<[string, number, string]> = [
+    ['zone', UNLOCATED_ROW, list ? 'zone:0' : `blank:${zone}`],
+    ...(list ? [] : ([['name', UNLOCATED_ROW, 'name']] as Array<[string, number, string]>)),
+    ['chevron', UNLOCATED_ROW, 'chevron'],
+  ];
+  for (const [key, row, part] of [...opening, ...controls]) {
+    await pointerTo(session, await pointOf(row, part), `the ${part} of the row ${row}`);
+    run.pointer[key] = await rowsNow();
+  }
+  if (!list) {
+    await pointerTo(session, await pointOf(DESCRIBED_ROW, 'description'), 'the description');
+    await session.waitFor(`${TOOLTIP_TEXT} !== null`, 'the description’s tooltip, the pointer on it');
+    run.tooltip.pointer = await session.evaluate<string | null>(TOOLTIP_TEXT);
+    run.pointer.description = await rowsNow();
+  }
+  await session.pointer(1, 1);
+  await session.waitFor(TOOLTIP_GONE, 'no tooltip left, the pointer away');
+
+  // The real Tab key, from the first row's link to the second's.
+  const pencilOfFirst = `${fr.gardens.edit} ${gardenOf(run.rest.rows[DESCRIBED_ROW]!.name)}`;
+  if (!(await session.evaluate<boolean>(`window.__page.focusGardenRow(${DESCRIBED_ROW})`))) throw new Error('The first row’s link did not take the focus.');
+  for (let press = 0; press < 8; press += 1) {
+    await session.press('Tab');
+    const now = await rowsNow();
+    run.keyboard.stops.push(now.focus);
+    if (now.focus.on === 'description') {
+      await session.waitFor(`${TOOLTIP_TEXT} !== null`, 'the description’s tooltip, the focus on it');
+      run.tooltip.keyboard = await session.evaluate<string | null>(TOOLTIP_TEXT);
+    }
+    if (now.focus.row === DESCRIBED_ROW && now.focus.on === pencilOfFirst) run.keyboard.pencil = now;
+    if (now.focus.row === UNLOCATED_ROW && now.focus.on === 'name') {
+      run.keyboard.link = now;
+      break;
+    }
+  }
+  await session.evaluate('(document.activeElement instanceof HTMLElement && document.activeElement.blur(), true)');
+  await session.waitFor(TOOLTIP_GONE, 'no tooltip left, the focus let go');
+
+  // Real clicks — the description last, for its tooltip.
+  const click = async (key: string, row: number, part: string) => {
+    run.clicks[key] = await rowGesture(session, await pointOf(row, part));
+  };
+  await click('zone', UNLOCATED_ROW, list ? 'zone:0' : `blank:${zone}`);
+  if (!list) await click('name', UNLOCATED_ROW, 'name');
+  await click('chevron', UNLOCATED_ROW, 'chevron');
+  for (const [key, row, part] of controls) await click(key, row, part);
+  if (!list) await click('description', DESCRIBED_ROW, 'description');
+  return run;
+}
+
+/** One Chrome of the rows: a window, and the cases read in it one after the other. */
+interface RowsSession {
+  view: RowsView;
+  label: string;
+  cases: Array<{ id: string; size: DashboardSize; editing: boolean }>;
+}
+
+/**
+ * The Chromes of the rows — ten at once. A case where the whole row opens its
+ * garden (the Large, the Full width; in the window of {@link ROWS_EDIT_VIEW},
+ * each again in Edit mode) has a Chrome of its own: its gestures wait on the
+ * page's own fades, not on the processor. The Small and the Medium of a
+ * window share one.
+ */
+const ROWS_SESSIONS: RowsSession[] = ROWS_VIEWS.flatMap((view) => {
+  const whole = view.sizes
+    .filter((size) => size === 'large' || size === 'wide')
+    .flatMap((size) => [
+      { view, label: size as string, cases: [{ id: size as string, size, editing: false }] },
+      ...(view.id === ROWS_EDIT_VIEW ? [{ view, label: `${size}-edit`, cases: [{ id: `${size}/edit`, size, editing: true }] }] : []),
+    ]);
+  const cards = view.sizes
+    .filter((size) => size === 'small' || size === 'medium')
+    .map((size) => ({ id: size as string, size, editing: false }));
+  return [...whole, ...(cards.length > 0 ? [{ view, label: 'cards', cases: cards }] : [])];
+});
+
+/** The cases of one session, in one Chrome. A case that fails is recorded on its own; the others are kept. */
+async function runRowsSession({ view, label, cases }: RowsSession): Promise<Map<string, RowsRun>> {
+  const session = await openPage(CHROME!, weatherOutDir, { label: `rows-${view.id}-${label}`, width: view.width, height: view.height, mobile: view.mobile });
+  try {
+    const byCase = new Map<string, RowsRun>();
+    for (const { id, size, editing } of cases) {
+      try {
+        byCase.set(id, await runRows(session, `level=expert&theme=${view.theme}&lang=fr&edges=full&gsize=${size}`, editing));
+      } catch (error) {
+        rowsFailures.set(`rows-${view.id} ${id}`, error);
+      }
+    }
+    return byCase;
+  } finally {
+    await session.close();
+  }
+}
+
 describe.skipIf(!CHROME)('the Weather widget by formula, as the app mounts it (SMA-448, lot F4, W5 — V3-02)', () => {
   beforeAll(async () => {
     weatherOutDir = makeOutDir();
@@ -2598,6 +2876,20 @@ describe.skipIf(!CHROME)('the Weather widget by formula, as the app mounts it (S
       edgesSettled.forEach((outcome, index) => {
         if (outcome.status === 'fulfilled') edgeCases.set(WEATHER_VIEWS[index]!.id, outcome.value);
         else edgeFailures.set(`edges-${WEATHER_VIEWS[index]!.id}`, outcome.reason);
+      });
+      // SMA-432 — the rows of the Gardens widget under a real pointer and a
+      // real keyboard, in this same hook: ten more Chromes at once, once the
+      // edges' have closed — no bound of its own.
+      const rowsSettled = await Promise.allSettled(ROWS_SESSIONS.map((rows) => runRowsSession(rows)));
+      rowsSettled.forEach((outcome, index) => {
+        const { view, label } = ROWS_SESSIONS[index]!;
+        if (outcome.status === 'rejected') {
+          rowsFailures.set(`rows-${view.id}-${label}`, outcome.reason);
+          return;
+        }
+        const byCase = rowsCases.get(view.id) ?? new Map<string, RowsRun>();
+        for (const [id, run] of outcome.value) byCase.set(id, run);
+        rowsCases.set(view.id, byCase);
       });
     } finally {
       await terminateChildren();
@@ -3291,6 +3583,264 @@ describe.skipIf(!CHROME)('the Weather widget by formula, as the app mounts it (S
           `${viewId} ${run.id}`
         ).toEqual({ text: run.lang === 'fr' ? 'Mes Jardins' : 'My Gardens', px, line: Math.round(px * 1.235 * 10) / 10, weight: 700, lines: 1 });
       }
+    });
+  });
+
+  // SMA-432 (contract v3, A-35) — A GARDEN'S WHOLE ROW OPENS IT AND LIGHTS UP,
+  // in the Large and in the Full width of the Gardens widget. Alexandre,
+  // 16/09: « cliquer partout dans la ligne […] SAUF si le curseur est
+  // au-dessus du bouton de modification ou de suppression. Il ne faut pas que
+  // 2 actions se lancent en même temps […] pas d'effet hover de la ligne quand
+  // le user est au-dessus des boutons, juste des effets sur les boutons ».
+  // jsdom holds the structure and the rules the row emits
+  // (`GardensDashboard.gardensRows.test.tsx`); what only an engine can say is
+  // said here, under a REAL pointer and a REAL keyboard: which element takes
+  // the pointer at each point of a row, what paints the row then, where a
+  // click leads. The scene is the edges' `full` one — five gardens, the first
+  // described and located, the second without a city. Measured in this
+  // group's own hook, once the edges' Chromes have closed — no bound of its
+  // own.
+  describe('a garden’s whole row opens it and lights up, under a real pointer and a real keyboard (SMA-432 — A-35)', () => {
+    /** The theme's `surfaceSubtle`, as the engine computes a colour. */
+    const tokenOf = (viewId: string) => `rgb(${hex(createAppTheme(viewOfRows(viewId).theme).palette.surfaceSubtle).join(', ')})`;
+    /** The fade before the frozen actions cell, as the engine computes it when it ends on `color`. */
+    const fadeTo = (color: string) => `linear-gradient(to right, rgba(0, 0, 0, 0), ${color})`;
+    const viewOfRows = (viewId: string) => ROWS_VIEWS.find((view) => view.id === viewId)!;
+    const rowsOf =(viewId: string, caseId: string): RowsRun => {
+      const run = rowsCases.get(viewId)?.get(caseId);
+      if (!run) {
+        const why = rowsFailures.get(`rows-${viewId} ${caseId}`) ?? rowsFailures.get(`rows-${viewId}`) ?? 'not run';
+        throw new Error(`No measurement of the rows for ${caseId} at ${viewId}: ${String(why)}`);
+      }
+      return run;
+    };
+    /** Where the whole row opens its garden: the Large and the Full width in every window, and again in Edit mode. */
+    const WHOLE_ROW = ROWS_VIEWS.flatMap((view) => [
+      ...(['large', 'wide'] as const).map((size) => ({ id: `${view.id} ${size}`, viewId: view.id, caseId: size as string })),
+      ...(view.id === ROWS_EDIT_VIEW
+        ? (['large', 'wide'] as const).map((size) => ({ id: `${view.id} ${size}, in Edit mode`, viewId: view.id, caseId: `${size}/edit` }))
+        : []),
+    ]);
+    /** The windows where the Medium and the Small are read. */
+    const FOUR_SIZES = ROWS_VIEWS.filter((view) => view.sizes.includes('medium')).map((view) => view.id);
+    /** The data zones of a row: a table row's cells but its actions cell; the one zone of the other forms. */
+    const zonesOf = (rest: GardenRowsMeasure, row: number) => (rest.form === 'table' ? rest.rows[row]!.grounds.length - 1 : 1);
+    /** The names the controls of a garden's row carry, and the titles of the dialogs they open. */
+    const namesOf = (garden: string) => ({
+      pencil: `${fr.gardens.edit} ${garden}`,
+      bin: `${fr.gardens.delete} ${garden}`,
+      add: fr.dashboard.blocks.weather.cellAddNamed.replace('{{name}}', garden),
+      located: fr.dashboard.blocks.weather.cellEditNamed.replace('{{name}}', garden),
+      location: fr.dashboard.location.titleGarden.replace('{{name}}', garden),
+    });
+
+    /**
+     * The rows as measured `now`, held against the rows at `rest`: the row
+     * `lit` — none when null — must carry the token on everything that paints
+     * its ground, the fade before its frozen cell ending on it; every other
+     * row must be painted as it was at rest.
+     */
+    function litFaults(now: GardenRowsMeasure | null | undefined, rest: GardenRowsMeasure, lit: number | null, token: string): string[] {
+      if (!now) return ['not measured'];
+      const faults: string[] = [];
+      now.rows.forEach((row, index) => {
+        row.grounds.forEach((ground, rank) => {
+          const was = rest.rows[index]!.grounds[rank]!;
+          const where = `${row.name}, <${ground.tag}> #${rank}${ground.actions ? ', the actions' : ''}`;
+          if (index === lit) {
+            if (ground.color !== token) faults.push(`${where}: ${ground.color}, not the token ${token}`);
+            if (ground.fade !== null && ground.fade !== fadeTo(token)) faults.push(`${where}: its fade is ${ground.fade}`);
+          } else {
+            if (ground.color !== was.color) faults.push(`${where}: ${ground.color}, where it was ${was.color} at rest`);
+            if (ground.fade !== was.fade) faults.push(`${where}: its fade is ${ground.fade}, where it was ${was.fade} at rest`);
+          }
+        });
+      });
+      return faults;
+    }
+
+    it('ran every window to its end: the four sizes at 1 280 px by day and by night, the Large and the Full width on a phone and in Edit mode — a table, a phone’s rows, a Medium list, a Small card without a row', () => {
+      expect([...rowsFailures.entries()].map(([id, reason]) => `${id}: ${String(reason)}`)).toEqual([]);
+      for (const view of ROWS_VIEWS) {
+        const expected: Record<string, { form: string; rows: number }> = {
+          small: { form: 'none', rows: 0 },
+          medium: { form: 'list', rows: 3 },
+          large: { form: 'table', rows: 5 },
+          wide: { form: view.width < 600 ? 'rows' : 'table', rows: 5 },
+        };
+        for (const size of view.sizes) {
+          const { rest } = rowsOf(view.id, size);
+          expect({ viewport: rest.viewport, form: rest.form, rows: rest.rows.length }, `${view.id} ${size}`).toEqual({ viewport: view.width, ...expected[size] });
+        }
+      }
+      for (const size of ['large', 'wide']) expect(rowsOf(ROWS_EDIT_VIEW, `${size}/edit`).rest.form, `${size}, in Edit mode`).toBe('table');
+    });
+
+    it.each(WHOLE_ROW)('$id: every point of a row’s data zone opens that row’s garden — the middle and the four corners of each zone, in every row —, and a point that lies on a control is the control’s', ({ viewId, caseId }) => {
+      const { rest, hits } = rowsOf(viewId, caseId);
+      expect(hits).toHaveLength(rest.rows.length);
+      hits.forEach((row, index) => {
+        const { name } = rest.rows[index]!;
+        const data = row.filter((hit) => hit.zone >= 0);
+        expect(data, name).toHaveLength(zonesOf(rest, index) * 5);
+        expect(
+          data.filter((hit) => hit.kind !== (hit.onControl ? 'control' : 'opens')).map((hit) => `zone ${hit.zone}, ${hit.at}: ${hit.kind} (${hit.what})`),
+          name
+        ).toEqual([]);
+      });
+    });
+
+    it.each(WHOLE_ROW)('$id: the pencil, the bin, « Ajouter » and the MÉTÉO button of a located garden each take the pointer at their middle — and the chevron opens the garden', ({ viewId, caseId }) => {
+      const { rest, parts } = rowsOf(viewId, caseId);
+      const unlocated = namesOf(gardenOf(rest.rows[UNLOCATED_ROW]!.name));
+      const described = namesOf(gardenOf(rest.rows[DESCRIBED_ROW]!.name));
+      expect(parts).toEqual({
+        pencil: { onControl: true, kind: 'control', what: unlocated.pencil },
+        bin: { onControl: true, kind: 'control', what: unlocated.bin },
+        add: { onControl: true, kind: 'control', what: unlocated.add },
+        located: { onControl: true, kind: 'control', what: described.located },
+        chevron: { onControl: false, kind: 'opens', what: 'chevron' },
+      });
+    });
+
+    it.each(WHOLE_ROW)('$id: one link per row is told to assistive technology and stands in the tab order; every other is hidden and out of it; all lead to the row’s garden — and in the actions zone the pointer finds no link but the chevron', ({ viewId, caseId }) => {
+      const { rest, hits } = rowsOf(viewId, caseId);
+      rest.rows.forEach((row, index) => {
+        expect(row.links.filter((link) => !link.hidden || link.tabIndex >= 0), row.name).toEqual([{ href: row.href, hidden: false, tabIndex: 0, chevron: false }]);
+        expect(row.links.filter((link) => link.href !== row.href), row.name).toEqual([]);
+        expect(row.links.filter((link) => link.chevron), row.name).toHaveLength(1);
+        // The middle and the four corners of the actions zone: a link laid
+        // over it would take the clicks meant for the pencil and the bin.
+        const actions = hits[index]!.filter((hit) => hit.zone === -1);
+        expect(actions, row.name).toHaveLength(5);
+        expect(actions.filter((hit) => hit.kind === 'opens' && hit.what !== 'chevron').map((hit) => `${hit.at}: ${hit.what}`), row.name).toEqual([]);
+      });
+    });
+
+    it.each(WHOLE_ROW)('$id: the real pointer on a data cell, on the name, on the chevron or on the description lights the whole row — every cell at the theme’s `surfaceSubtle`, the frozen actions cell and its fade with them — and no other row', ({ viewId, caseId }) => {
+      const { rest, pointer } = rowsOf(viewId, caseId);
+      const token = tokenOf(viewId);
+      // At rest nothing that paints a row's ground is at the token: a lit row is told from one at rest.
+      expect(rest.rows.flatMap((row) => row.grounds).filter((ground) => ground.color === token)).toEqual([]);
+      for (const [part, lit] of [['zone', UNLOCATED_ROW], ['name', UNLOCATED_ROW], ['chevron', UNLOCATED_ROW], ['description', DESCRIBED_ROW]] as const) {
+        expect(litFaults(pointer[part], rest, lit, token), `the pointer on the ${part}`).toEqual([]);
+      }
+    });
+
+    it.each(WHOLE_ROW)('$id: the real pointer on the pencil, on the bin or on a MÉTÉO button leaves every row at rest — the button’s own effects alone', ({ viewId, caseId }) => {
+      const { rest, pointer } = rowsOf(viewId, caseId);
+      for (const part of ['pencil', 'bin', 'add', 'located']) {
+        expect(litFaults(pointer[part], rest, null, tokenOf(viewId)), `the pointer on ${part}`).toEqual([]);
+      }
+    });
+
+    it.each(WHOLE_ROW)('$id: the highlight is immediate — nothing that paints a row’s ground declares a transition, at rest nor lit', ({ viewId, caseId }) => {
+      const { rest, pointer } = rowsOf(viewId, caseId);
+      for (const measured of [rest, pointer.zone]) {
+        expect(measured?.rows.flatMap((row) => row.grounds.map((ground) => ground.transition)).filter((duration) => duration !== '0s')).toEqual([]);
+      }
+    });
+
+    it.each(WHOLE_ROW)('$id: the real Tab key goes from a row’s link through its description, its MÉTÉO button, its pencil and its bin to the next row’s link — the one link of a row in the tab order', ({ viewId, caseId }) => {
+      const { rest, keyboard } = rowsOf(viewId, caseId);
+      const first = namesOf(gardenOf(rest.rows[DESCRIBED_ROW]!.name));
+      // On a phone the MÉTÉO cell stands among the row's chips, before its description.
+      const between = rest.form === 'rows' ? [first.located, 'description', first.pencil, first.bin] : ['description', first.located, first.pencil, first.bin];
+      expect(keyboard.stops.map((stop) => `${stop.row}: ${stop.on}`)).toEqual([...between.map((on) => `${DESCRIBED_ROW}: ${on}`), `${UNLOCATED_ROW}: name`]);
+    });
+
+    it.each(WHOLE_ROW)('$id: the row’s link focused at the keyboard lights its row as the pointer does and keeps its focus ring; a button focused lights no row', ({ viewId, caseId }) => {
+      const { rest, keyboard } = rowsOf(viewId, caseId);
+      const token = tokenOf(viewId);
+      expect(keyboard.link?.focus).toEqual({ row: UNLOCATED_ROW, on: 'name', visible: true, outline: 'auto' });
+      expect(litFaults(keyboard.link, rest, UNLOCATED_ROW, token), 'the focus on the row’s link').toEqual([]);
+      expect(keyboard.pencil?.focus.visible, 'the focus on a pencil').toBe(true);
+      expect(litFaults(keyboard.pencil, rest, null, token), 'the focus on a pencil').toEqual([]);
+    });
+
+    it.each(WHOLE_ROW)('$id: a real click on a row’s data — a data cell, the name, the description, the chevron — leads to its garden’s planner and opens no dialog', ({ viewId, caseId }) => {
+      const { rest, clicks } = rowsOf(viewId, caseId);
+      const opened = { dialog: null, route: rest.rows[UNLOCATED_ROW]!.href };
+      expect(opened.route).toMatch(/^\/gardens\/[^/]+\/planner$/);
+      expect({ zone: clicks.zone, name: clicks.name, chevron: clicks.chevron, description: clicks.description }).toEqual({
+        zone: opened,
+        name: opened,
+        chevron: opened,
+        description: { dialog: null, route: rest.rows[DESCRIBED_ROW]!.href },
+      });
+    });
+
+    it.each(WHOLE_ROW)('$id: a real click on the pencil opens the rename dialog, on the bin the deletion, on a MÉTÉO button the location of that garden — and the route does not move', ({ viewId, caseId }) => {
+      const { rest, clicks } = rowsOf(viewId, caseId);
+      const unlocated = namesOf(gardenOf(rest.rows[UNLOCATED_ROW]!.name));
+      const described = namesOf(gardenOf(rest.rows[DESCRIBED_ROW]!.name));
+      expect({ pencil: clicks.pencil, bin: clicks.bin, add: clicks.add, located: clicks.located }).toEqual({
+        pencil: { dialog: fr.gardens.editDialogTitle, route: DASHBOARD_ROUTE },
+        bin: { dialog: fr.gardens.deleteDialog.title, route: DASHBOARD_ROUTE },
+        add: { dialog: unlocated.location, route: DASHBOARD_ROUTE },
+        located: { dialog: described.location, route: DASHBOARD_ROUTE },
+      });
+    });
+
+    it.each(WHOLE_ROW)('$id: the description keeps its tooltip — under the real pointer, and under the keyboard’s focus', ({ viewId, caseId }) => {
+      const { rest, tooltip } = rowsOf(viewId, caseId);
+      const garden = gardenOf(rest.rows[DESCRIBED_ROW]!.name);
+      const description = edgesSceneData('full').data.gardens.find((candidate) => candidate.name === garden)?.description;
+      expect(description).toBeTruthy();
+      expect(tooltip).toEqual({ pointer: description, keyboard: description });
+    });
+
+    it.each(WHOLE_ROW)('$id: a MÉTÉO button scrolled under the frozen actions column is covered by it — the column takes the pointer there; on a phone the Large’s table brings every row’s button under it', ({ viewId, caseId }) => {
+      const { rest, underFrozen } = rowsOf(viewId, caseId);
+      if (rest.form !== 'table') {
+        expect(underFrozen).toEqual([]);
+        return;
+      }
+      expect(underFrozen).toHaveLength(rest.rows.length);
+      // `none`: the table does not scroll far enough to bring the button there.
+      expect(underFrozen.filter((found) => found !== 'frozen' && found !== 'none')).toEqual([]);
+      // Never a guard that guards nothing: in a phone's 328 px card it does.
+      if (viewOfRows(viewId).width < 600) expect(underFrozen).toEqual(rest.rows.map(() => 'frozen'));
+    });
+
+    it.each(FOUR_SIZES)('%s: the Medium is as it was — the pointer on a row lights that row’s link at the token, and no other; on the chevron, the pencil or the bin, none; the keyboard’s focus, none; no transition; two links a row; a click on the row or on the chevron opens the garden, on the pencil and the bin their dialogs', (viewId) => {
+      const { rest, hits, parts, pointer, keyboard, clicks } = rowsOf(viewId, 'medium');
+      const token = tokenOf(viewId);
+      const unlocated = namesOf(gardenOf(rest.rows[UNLOCATED_ROW]!.name));
+      const first = namesOf(gardenOf(rest.rows[DESCRIBED_ROW]!.name));
+      const opened = { dialog: null, route: rest.rows[UNLOCATED_ROW]!.href };
+      expect(rest.rows.map((row) => row.links)).toEqual(
+        rest.rows.map((row) => [
+          { href: row.href, hidden: false, tabIndex: 0, chevron: false },
+          { href: row.href, hidden: true, tabIndex: -1, chevron: true },
+        ])
+      );
+      expect(hits.flat().filter((hit) => (hit.zone >= 0 ? hit.kind !== 'opens' : hit.kind === 'opens' && hit.what !== 'chevron'))).toEqual([]);
+      expect(parts).toEqual({
+        pencil: { onControl: true, kind: 'control', what: unlocated.pencil },
+        bin: { onControl: true, kind: 'control', what: unlocated.bin },
+        chevron: { onControl: false, kind: 'opens', what: 'chevron' },
+      });
+      expect(rest.rows.flatMap((row) => row.grounds).filter((ground) => ground.color === token || ground.transition !== '0s')).toEqual([]);
+      expect(litFaults(pointer.zone, rest, UNLOCATED_ROW, token), 'the pointer on the row').toEqual([]);
+      for (const part of ['chevron', 'pencil', 'bin']) expect(litFaults(pointer[part], rest, null, token), `the pointer on the ${part}`).toEqual([]);
+      expect(keyboard.stops.map((stop) => `${stop.row}: ${stop.on}`)).toEqual([`${DESCRIBED_ROW}: ${first.pencil}`, `${DESCRIBED_ROW}: ${first.bin}`, `${UNLOCATED_ROW}: name`]);
+      expect(litFaults(keyboard.link, rest, null, token), 'the focus on the row’s link').toEqual([]);
+      expect(clicks).toEqual({
+        zone: opened,
+        chevron: opened,
+        pencil: { dialog: fr.gardens.editDialogTitle, route: DASHBOARD_ROUTE },
+        bin: { dialog: fr.gardens.deleteDialog.title, route: DASHBOARD_ROUTE },
+      });
+    });
+
+    it.each(FOUR_SIZES)('%s: the Small lights nothing — the pointer on its link, then on its card, puts the token on no element of it', (viewId) => {
+      const { rest, pointer } = rowsOf(viewId, 'small');
+      const token = tokenOf(viewId);
+      for (const part of ['link', 'card']) {
+        expect(pointer[part]?.painted[token] ?? 0, `the pointer on the ${part}`).toBe(rest.painted[token] ?? 0);
+      }
+      expect(Object.keys(rest.painted).length).toBeGreaterThan(0);
     });
   });
 });

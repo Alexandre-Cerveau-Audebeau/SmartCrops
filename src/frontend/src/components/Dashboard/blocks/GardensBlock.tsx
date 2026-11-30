@@ -224,6 +224,63 @@ const stickyActionsSx = (rule: string, paper: string) => ({
 });
 
 /**
+ * SMA-432 — A GARDEN'S WHOLE ROW OPENS IT AND LIGHTS UP, in the Large and in
+ * the Full width (contract v3, A-35). Alexandre, 16/09: « pouvoir cliquer
+ * partout dans la ligne […] SAUF si le curseur est au-dessus du bouton de
+ * modification ou de suppression. Il ne faut pas que 2 actions se lancent en
+ * même temps […] pas d'effet hover de la ligne quand le user est au-dessus des
+ * boutons, juste des effets sur les boutons » — and 02/10: « que pour les deux
+ * tailles Grande et Large […] pour la taille moyenne ça fonctionne déjà ».
+ *
+ * A DATA ZONE of a row — a cell of its table, the row itself on a phone — is
+ * where a pointer opens the garden. It carries {@link RowCover}, a REAL link
+ * laid over it, so Ctrl+click and the middle button do what they do on the
+ * garden's name; never a click handler on the row, and nothing to stop on the
+ * buttons, which are in no link. The zone is the link's containing block — a
+ * CELL, never the `tr`: a positioned table row is not a containing block to
+ * rely on in WebKit (its bugs 240961 and 291407) — and a stacking context of
+ * its own: what is raised inside it ({@link ROW_CONTROL_SX}) stays inside it,
+ * under the frozen actions column the cells scroll under.
+ */
+const ROW_ZONE_SX = { position: 'relative', zIndex: 0 } as const;
+
+/**
+ * A control that keeps ITS action inside a data zone — the MÉTÉO cell's
+ * button, « Ajouter » — and the description's line, whose tooltip listens on
+ * the line itself: drawn above the zone's {@link RowCover}, so the pointer
+ * reaches them and not the link.
+ */
+const ROW_CONTROL_SX = { position: 'relative', zIndex: 1 } as const;
+
+/**
+ * The row LIT: a pointer on anything that opens the garden — every link of a
+ * row does: its name, its covers, its chevron — or the keyboard's focus on
+ * its name gives EVERY cell the theme's `surfaceSubtle`, the frozen actions
+ * cell with the others, and the fade before that cell ends on it too: no band
+ * of the card's colour across a lit row. On the pencil, the bin or a MÉTÉO
+ * button the pointer is on no link, and the row stays at rest. No transition,
+ * as the Medium row has none.
+ *
+ * `:has()` carries the condition from the link up to the row; an engine
+ * without it draws no highlight and still opens the garden — the links do not
+ * depend on it. The token is resolved by the caller, as the frozen cell's
+ * colours are: the gradient is a string.
+ */
+const tableRowLitSx = (subtle: string) => ({
+  '&:has(a:hover) > th, &:has(a:hover) > td, &:has(a:focus-visible) > th, &:has(a:focus-visible) > td': {
+    backgroundColor: subtle,
+  },
+  '&:has(a:hover) > td:last-child::before, &:has(a:focus-visible) > td:last-child::before': {
+    background: `linear-gradient(to right, transparent, ${subtle})`,
+  },
+});
+
+/** The same for a row of the Full width on a phone, which has no cells: the row itself takes the token. */
+const phoneRowLitSx = (subtle: string) => ({
+  '&:has(a:hover), &:has(a:focus-visible)': { backgroundColor: subtle },
+});
+
+/**
  * SMA-448, lot F5-b — the FULL WIDTH of the widget (V3-03 § 1, V3-04 § 4;
  * contract v3 § 4.7 a; pre-flight F5 § C.4, retained by Alexandre on 28/09):
  * the identity column of its seven-column table is drawn at 290 px on the
@@ -254,8 +311,13 @@ const WIDE_SEARCH_PX = 230;
  * `min-height` on a table cell undefined and browsers ignore it, so the 44 px
  * were declared and never enforced. On a table cell `height` IS the minimum —
  * a taller content still grows the row.
+ *
+ * Every cell is a DATA ZONE of its row (SMA-432, {@link ROW_ZONE_SX}); the
+ * actions cell alone is not — `stickyActionsSx`, spread after this, puts its
+ * own position and rank in place of the zone's.
  */
 const TABLE_CELL_SX = {
+  ...ROW_ZONE_SX,
   height: 44,
   py: '6px',
   pr: '8px',
@@ -417,6 +479,8 @@ export default function GardensBlock({
   const palette = theme.palette;
   const ruleColor = palette.borderSubtle;
   const paperColor = palette.background.paper;
+  // What a lit row takes (SMA-432): the token, read in the theme.
+  const subtleColor = palette.surfaceSubtle;
   /**
    * The Medium row's PHONE form (SMA-336 mobile lot, step 6 — pre-flight D5,
    * arbitrage 5), under the one `sm` breakpoint `DashboardGrid` folds at.
@@ -1185,6 +1249,8 @@ export default function GardensBlock({
             onClick={() => onLocate(garden.id)}
             aria-label={t('dashboard.blocks.weather.cellAddNamed', { name: garden.name })}
             sx={{
+              // Above the link that covers its cell (SMA-432): « Ajouter » locates the garden, it does not open it.
+              ...ROW_CONTROL_SX,
               p: 0,
               minWidth: 0,
               fontSize: DASHBOARD_TYPE.link,
@@ -1218,6 +1284,8 @@ export default function GardensBlock({
           aria-label={t('dashboard.blocks.weather.cellEditNamed', { name: garden.name })}
           sx={{
             ...columnSx,
+            // Above the link that covers its cell (SMA-432): the button keeps its one action.
+            ...ROW_CONTROL_SX,
             background: 'none',
             border: 0,
             p: 0,
@@ -1436,6 +1504,8 @@ export default function GardensBlock({
     // its nested `&::before` — on every render, per garden, on a table with
     // no row cap. The header cell and every row share this one object.
     const stickyActions = stickyActionsSx(ruleColor, paperColor);
+    // The same for what lights a row (SMA-432): one object, every row.
+    const rowLit = tableRowLitSx(subtleColor);
     const headers = [
       t('dashboard.blocks.gardens.columns.garden'),
       t('dashboard.blocks.gardens.columns.plants'),
@@ -1507,6 +1577,7 @@ export default function GardensBlock({
                 rowRef={expanded && !searching && cap !== null && index === cap ? firstRevealedRef : undefined}
                 beyond={beyondOf(garden)}
                 stickyActions={stickyActions}
+                lit={rowLit}
                 chipBorder={tk.chipBorder}
                 key={garden.id}
                 garden={garden}
@@ -1578,6 +1649,7 @@ export default function GardensBlock({
 
   const wideTable = () => {
     const stickyActions = stickyActionsSx(ruleColor, paperColor);
+    const rowLit = tableRowLitSx(subtleColor);
     const headers = [
       t('dashboard.blocks.gardens.columns.garden'),
       t('dashboard.blocks.gardens.columns.type'),
@@ -1633,6 +1705,7 @@ export default function GardensBlock({
                 actions={rowTrailing(garden)}
                 plannerPath={plannerPath(garden)}
                 stickyActions={stickyActions}
+                lit={rowLit}
                 nameSx={wideNameSx}
                 beyond={beyondOf(garden)}
                 occupancy={occupancyText}
@@ -1673,6 +1746,10 @@ export default function GardensBlock({
             key={garden.id}
             data-garden-row
             sx={{
+              // A phone's row has no cells: it is its own data zone, and
+              // takes the token itself when lit (SMA-432).
+              ...ROW_ZONE_SX,
+              ...phoneRowLitSx(subtleColor),
               display: 'flex',
               alignItems: 'flex-start',
               gap: '12px',
@@ -1730,14 +1807,21 @@ export default function GardensBlock({
                 <MaybeTooltip description={garden.description}>
                   <Typography
                     data-garden-description
-                    sx={{ ...TABLE_SUB_SX, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', cursor: 'help' }}
+                    sx={{ ...TABLE_SUB_SX, ...ROW_CONTROL_SX, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}
                     tabIndex={0}
                   >
                     {garden.description}
+                    <RowCover to={plannerPath(garden)} />
                   </Typography>
                 </MaybeTooltip>
               )}
             </Box>
+            {/* The whole row but its actions opens the garden (SMA-432). The
+                link stops where the table's frozen column would start —
+                `ACTIONS_COL_PX`: the 52 px zone, the 24 px chevron and their
+                two 2 px —, so the pencil, the bin and the chevron stay clear
+                of it. After the texts: the first link of a row is its name. */}
+            <RowCover to={plannerPath(garden)} right={ACTIONS_COL_PX} />
             {rowTrailing(garden)}
           </Box>
         );
@@ -1863,6 +1947,36 @@ function MaybeTooltip({
   );
 }
 
+/**
+ * SMA-432 — the door a data zone of a row is: a REAL link to the garden, laid
+ * over the whole of its positioned parent ({@link ROW_ZONE_SX}) and LAST in
+ * it — the zone's content keeps its place and its order —, or `right` px short
+ * of that parent's right edge.
+ *
+ * `aria-hidden` and out of the tab order, the chevron's own precedent: the row
+ * already exposes ONE focusable link named « Open <garden> », and a second
+ * door to the same place per cell would be noise for a keyboard and for a
+ * screen reader. What it adds is the pointer's reach.
+ *
+ * The description's line carries one of its own: its tooltip listens on the
+ * line, and a link laid over the line from outside it would keep the pointer
+ * away from it. Inside the line, the link hands the pointer on to the line —
+ * the tooltip opens — and a click on it opens the garden like the rest of the
+ * row.
+ */
+function RowCover({ to, right = 0 }: { to: string; right?: number }) {
+  return (
+    <Box
+      component={RouterLink}
+      to={to}
+      aria-hidden="true"
+      tabIndex={-1}
+      data-row-cover
+      sx={{ position: 'absolute', top: 0, right, bottom: 0, left: 0 }}
+    />
+  );
+}
+
 interface RowProps {
   garden: DashboardGardenData;
   /** Derived once for the whole page — see `useGardenViews`. */
@@ -1882,6 +1996,8 @@ interface RowProps {
   plannerPath: string;
   /** Resolved once by the table (round 7, S07) — see `stickyActionsSx`. */
   stickyActions: ReturnType<typeof stickyActionsSx>;
+  /** What lights the row, resolved once by the table (SMA-432) — see `tableRowLitSx`. */
+  lit: ReturnType<typeof tableRowLitSx>;
   /** The outlined-chip border token, read once by the table. */
   chipBorder: string;
   /** The row's node, for the first garden an unfolding reveals (SMA-448, lot F5-a). */
@@ -1902,6 +2018,7 @@ function GardenRow({
   actions,
   plannerPath,
   stickyActions,
+  lit,
   chipBorder,
   rowRef,
   beyond = null,
@@ -1933,7 +2050,9 @@ function GardenRow({
     : t('dashboard.blocks.gardens.noPlan');
 
   return (
-    <Box component="tr" ref={rowRef}>
+    // The whole row opens its garden and lights up (SMA-432): each data cell
+    // ends on its `RowCover`; the actions cell has none.
+    <Box component="tr" ref={rowRef} sx={lit}>
       {/* THREE children, FOUR when the garden has a description (round 5, V18).
 
           `Main.dc.html` puts three in a `.td`:
@@ -2018,16 +2137,20 @@ function GardenRow({
                 data-garden-description
                 sx={{
                   ...subSx,
+                  // The tooltip is the way to the rest, and it needs a
+                  // focusable, hoverable target of its own: the line stands
+                  // above the cell's link and carries its own (SMA-432, see
+                  // `RowCover`) — hovered, it says the rest; clicked, it
+                  // opens the garden like the row around it.
+                  ...ROW_CONTROL_SX,
                   maxWidth: DESCRIPTION_MAX_PX,
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
-                  // The tooltip is the way to the rest, and it needs a
-                  // focusable, hoverable target of its own.
-                  cursor: 'help',
                 }}
                 tabIndex={0}
               >
                 {garden.description}
+                <RowCover to={plannerPath} />
               </Typography>
             </MaybeTooltip>
           )}
@@ -2083,6 +2206,7 @@ function GardenRow({
             {ornamental}
           </Box>
         </Box>
+        <RowCover to={plannerPath} />
       </Box>
 
       <Box component="td" sx={cellSx}>
@@ -2094,6 +2218,7 @@ function GardenRow({
             count: garden.varietyCount,
           })}
         </Typography>
+        <RowCover to={plannerPath} />
       </Box>
 
       <Box component="td" sx={cellSx}>
@@ -2109,6 +2234,7 @@ function GardenRow({
         ) : (
           <MissingDataMark label={t('dashboard.blocks.gardens.noPlanShort')} />
         )}
+        <RowCover to={plannerPath} />
       </Box>
 
       <Box component="td" sx={cellSx}>
@@ -2122,14 +2248,17 @@ function GardenRow({
         ) : (
           <MissingDataMark label={t('dashboard.blocks.gardens.noPlanShort')} />
         )}
+        <RowCover to={plannerPath} />
       </Box>
 
       {showWeatherColumn && (
         <Box component="td" data-weather-column sx={cellSx}>
           {/* Resolved by the block — see `weatherCell`: the temperature pill
               over the place, the « Ajouter » of an unlocated garden, or the
-              marker while the aggregate is not there (PR 3b/5, A6 lifted). */}
+              marker while the aggregate is not there (PR 3b/5, A6 lifted).
+              Its buttons stand above the cell's link (`ROW_CONTROL_SX`). */}
           {weather}
+          <RowCover to={plannerPath} />
         </Box>
       )}
 
@@ -2140,6 +2269,7 @@ function GardenRow({
         ) : (
           <MissingDataMark label={t('dashboard.blocks.gardens.noDate')} />
         )}
+        <RowCover to={plannerPath} />
       </Box>
 
       {/* 2 px in, nothing out: the column ends at the card's own padding, and
@@ -2181,6 +2311,8 @@ interface WideRowProps {
   plannerPath: string;
   /** Resolved once by the table — see `stickyActionsSx`. */
   stickyActions: ReturnType<typeof stickyActionsSx>;
+  /** What lights the row, resolved once by the table (SMA-432) — see `tableRowLitSx`. */
+  lit: ReturnType<typeof tableRowLitSx>;
   /** The name's style: it wraps rather than ellipsizes (V5). */
   nameSx: Record<string, unknown>;
   /** « hors des 8 affichés »: a garden a search found beyond the cut (V3-04), or null. */
@@ -2209,13 +2341,17 @@ function WideRow({
   actions,
   plannerPath,
   stickyActions,
+  lit,
   nameSx,
   beyond = null,
 }: WideRowProps) {
   const { t } = useTranslation();
 
   return (
-    <Box component="tr">
+    // The whole row opens its garden and lights up, as the Large's does
+    // (SMA-432): each data cell ends on its `RowCover`; the actions cell has
+    // none.
+    <Box component="tr" sx={lit}>
       <Box
         component="th"
         scope="row"
@@ -2248,14 +2384,16 @@ function WideRow({
                 data-garden-description
                 sx={{
                   ...TABLE_SUB_SX,
+                  // Above the cell's link, with a link of its own (SMA-432, see `RowCover`).
+                  ...ROW_CONTROL_SX,
                   maxWidth: WIDE_DESCRIPTION_MAX_PX,
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
-                  cursor: 'help',
                 }}
                 tabIndex={0}
               >
                 {garden.description}
+                <RowCover to={plannerPath} />
               </Typography>
             </MaybeTooltip>
           )}
@@ -2264,10 +2402,12 @@ function WideRow({
             {ornamental}
           </Box>
         </Box>
+        <RowCover to={plannerPath} />
       </Box>
 
       <Box component="td" sx={TABLE_CELL_SX}>
         {type}
+        <RowCover to={plannerPath} />
       </Box>
 
       <Box component="td" sx={TABLE_CELL_SX}>
@@ -2277,6 +2417,7 @@ function WideRow({
           {plants}
           <Typography sx={TABLE_SUB_SX}>{varieties}</Typography>
         </Box>
+        <RowCover to={plannerPath} />
       </Box>
 
       <Box component="td" sx={{ ...TABLE_CELL_SX, minWidth: WIDE_OCCUPANCY_MIN_PX }}>
@@ -2292,6 +2433,7 @@ function WideRow({
         ) : (
           <MissingDataMark label={t('dashboard.blocks.gardens.noPlanShort')} />
         )}
+        <RowCover to={plannerPath} />
       </Box>
 
       <Box component="td" sx={TABLE_CELL_SX}>
@@ -2305,11 +2447,13 @@ function WideRow({
         ) : (
           <MissingDataMark label={t('dashboard.blocks.gardens.noPlanShort')} />
         )}
+        <RowCover to={plannerPath} />
       </Box>
 
       {showWeatherColumn && (
         <Box component="td" data-weather-column sx={TABLE_CELL_SX}>
           {weather}
+          <RowCover to={plannerPath} />
         </Box>
       )}
 
