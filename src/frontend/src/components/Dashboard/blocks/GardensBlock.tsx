@@ -175,6 +175,13 @@ const ACTIONS_FADE_PX = 28;
 const ACTIONS_COL_PX = 80;
 
 /**
+ * The trailing group ALONE — the 52 px zone, 2 px, the chevron's 24 —, without
+ * the 2 px of left inset a table cell gives it: where the actions start on a
+ * row that has no cell, the Full width's on a phone (SMA-432).
+ */
+const ACTIONS_GROUP_PX = ACTIONS_COL_PX - 2;
+
+/**
  * The frozen actions column (round 2, V8) — the header cell and every body cell
  * carry it, so the column stays put while the rest of the table scrolls.
  *
@@ -245,12 +252,26 @@ const stickyActionsSx = (rule: string, paper: string) => ({
 const ROW_ZONE_SX = { position: 'relative', zIndex: 0 } as const;
 
 /**
- * A control that keeps ITS action inside a data zone — the MÉTÉO cell's
- * button, « Ajouter » — and the description's line, whose tooltip listens on
- * the line itself: drawn above the zone's {@link RowCover}, so the pointer
- * reaches them and not the link.
+ * What stands ABOVE the {@link RowCover} of its zone, so the pointer reaches
+ * it and not the link: a control that keeps ITS action — the MÉTÉO cell's
+ * button, « Ajouter » —, the description's line, whose tooltip listens on the
+ * line itself, and the garden's NAME — the one link of the row a keyboard and
+ * a screen reader are told of stays the one a pointer presses on it, with its
+ * name, and takes the focus a press gives.
  */
 const ROW_CONTROL_SX = { position: 'relative', zIndex: 1 } as const;
+
+/**
+ * SMA-432 — a link hidden from assistive technology must never HOLD the
+ * focus: `tabIndex={-1}` keeps it out of the Tab key's way, and a pointer's
+ * press would still give it the focus — an element a screen reader is not
+ * told of, left focused when the page stays (Ctrl+click, the middle button).
+ * Refusing the press's default leaves the focus where it was and nothing
+ * else: the click that follows is untouched, so the link is followed, and
+ * Ctrl+click and the middle button are still the browser's. On every hidden
+ * door of a row: its covers and its chevron.
+ */
+const keepFocusOff = (event: React.MouseEvent) => event.preventDefault();
 
 /**
  * The row LIT: a pointer on anything that opens the garden — every link of a
@@ -258,26 +279,38 @@ const ROW_CONTROL_SX = { position: 'relative', zIndex: 1 } as const;
  * its name gives EVERY cell the theme's `surfaceSubtle`, the frozen actions
  * cell with the others, and the fade before that cell ends on it too: no band
  * of the card's colour across a lit row. On the pencil, the bin or a MÉTÉO
- * button the pointer is on no link, and the row stays at rest. No transition,
- * as the Medium row has none.
+ * button the pointer is on no link, and the row stays at rest — ALWAYS: the
+ * keyboard's highlight yields too while the pointer is on a button of the
+ * row ({@link ROW_FOCUSED}), the name keeping its own focus ring. No
+ * transition, as the Medium row has none.
  *
  * `:has()` carries the condition from the link up to the row; an engine
  * without it draws no highlight and still opens the garden — the links do not
  * depend on it. The token is resolved by the caller, as the frozen cell's
  * colours are: the gradient is a string.
  */
+/** The row with the pointer on one of its links. */
+const ROW_POINTED = '&:has(a:hover)';
+/**
+ * The row with the keyboard's focus on its name — unless the pointer is on one
+ * of its buttons: Alexandre's rule, « pas d'effet hover de la ligne quand le
+ * user est au-dessus des boutons, juste des effets sur les boutons », holds
+ * whatever lit the row.
+ */
+const ROW_FOCUSED = '&:has(a:focus-visible):not(:has(button:hover))';
+
 const tableRowLitSx = (subtle: string) => ({
-  '&:has(a:hover) > th, &:has(a:hover) > td, &:has(a:focus-visible) > th, &:has(a:focus-visible) > td': {
+  [`${ROW_POINTED} > th, ${ROW_POINTED} > td, ${ROW_FOCUSED} > th, ${ROW_FOCUSED} > td`]: {
     backgroundColor: subtle,
   },
-  '&:has(a:hover) > td:last-child::before, &:has(a:focus-visible) > td:last-child::before': {
+  [`${ROW_POINTED} > td:last-child::before, ${ROW_FOCUSED} > td:last-child::before`]: {
     background: `linear-gradient(to right, transparent, ${subtle})`,
   },
 });
 
 /** The same for a row of the Full width on a phone, which has no cells: the row itself takes the token. */
 const phoneRowLitSx = (subtle: string) => ({
-  '&:has(a:hover), &:has(a:focus-visible)': { backgroundColor: subtle },
+  [`${ROW_POINTED}, ${ROW_FOCUSED}`]: { backgroundColor: subtle },
 });
 
 /**
@@ -881,6 +914,8 @@ export default function GardensBlock({
         to={plannerPath(garden)}
         aria-hidden="true"
         tabIndex={-1}
+        // Never the focus of a press: see `keepFocusOff` (SMA-432).
+        onMouseDown={keepFocusOff}
         data-row-chevron
         sx={{
           display: 'flex',
@@ -1636,8 +1671,12 @@ export default function GardensBlock({
       {t('dashboard.blocks.gardens.foot.cut', { count: cap ?? 0 })}
     </Box>
   );
-  /** The identity link of the Full width: the name WRAPS (V5 — no ellipsis a source allows here; the card grows, A-N10). */
+  /**
+   * The identity link of the Full width: the name WRAPS (V5 — no ellipsis a source allows here; the card grows, A-N10).
+   * Above the link that covers its zone (SMA-432, `ROW_CONTROL_SX`): pressed, the name is itself.
+   */
   const wideNameSx = {
+    ...ROW_CONTROL_SX,
     display: 'block',
     fontSize: DASHBOARD_TYPE.gardenName,
     fontWeight: 700,
@@ -1817,11 +1856,12 @@ export default function GardensBlock({
               )}
             </Box>
             {/* The whole row but its actions opens the garden (SMA-432). The
-                link stops where the table's frozen column would start —
-                `ACTIONS_COL_PX`: the 52 px zone, the 24 px chevron and their
-                two 2 px —, so the pencil, the bin and the chevron stay clear
-                of it. After the texts: the first link of a row is its name. */}
-            <RowCover to={plannerPath(garden)} right={ACTIONS_COL_PX} />
+                link ends where the trailing group starts — `ACTIONS_GROUP_PX`
+                from the row's right edge, the group being flush with it —:
+                nothing before the pencil is left dead, and the pencil, the
+                bin and the chevron stay clear of the link. After the texts:
+                the first link of a row is its name. */}
+            <RowCover to={plannerPath(garden)} right={ACTIONS_GROUP_PX} />
             {rowTrailing(garden)}
           </Box>
         );
@@ -1956,7 +1996,9 @@ function MaybeTooltip({
  * `aria-hidden` and out of the tab order, the chevron's own precedent: the row
  * already exposes ONE focusable link named « Open <garden> », and a second
  * door to the same place per cell would be noise for a keyboard and for a
- * screen reader. What it adds is the pointer's reach.
+ * screen reader. What it adds is the pointer's reach — and it never takes the
+ * focus of a press ({@link keepFocusOff}). The garden's name stands ABOVE the
+ * cover of its zone (`ROW_CONTROL_SX`): pressed, the name is the named link.
  *
  * The description's line carries one of its own: its tooltip listens on the
  * line, and a link laid over the line from outside it would keep the pointer
@@ -1971,6 +2013,7 @@ function RowCover({ to, right = 0 }: { to: string; right?: number }) {
       to={to}
       aria-hidden="true"
       tabIndex={-1}
+      onMouseDown={keepFocusOff}
       data-row-cover
       sx={{ position: 'absolute', top: 0, right, bottom: 0, left: 0 }}
     />
@@ -2087,6 +2130,9 @@ function GardenRow({
               name: garden.name,
             })}
             sx={{
+              // Above the link that covers its cell (SMA-432): pressed, the
+              // name is itself — the row's one exposed link.
+              ...ROW_CONTROL_SX,
               display: 'block',
               fontSize: DASHBOARD_TYPE.gardenName,
               fontWeight: 700,

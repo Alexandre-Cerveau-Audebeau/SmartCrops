@@ -283,6 +283,44 @@ describe('a garden’s whole row opens it — the links, in the Large and in the
     }
   });
 
+  it.each(FORMS)('$form: the garden’s name stands above the link laid over its zone — a pointer on the name presses the row’s one exposed link, not a hidden one', async (form) => {
+    serve(form);
+    await renderPage();
+
+    for (const garden of GARDENS) {
+      const name = within(rowOf(garden.name)).getByRole('link', { name: `Open ${garden.name}` });
+      // The cover of the zone is positioned, and comes after the name: a name
+      // left in the flow would be drawn under it. Whether it IS above is a
+      // layout engine's to say (`pageLayout.test.tsx`); the declaration is here.
+      const declared = emittedRules(name).map((text) => text.replace(/\s+/g, ''));
+      expect(declared.some((text) => text.includes('position:relative')), `${garden.name}: the name is not positioned`).toBe(true);
+      expect(declared.some((text) => text.includes('z-index:1')), `${garden.name}: the name has no rank above its zone’s link`).toBe(true);
+    }
+  });
+
+  it.each(FORMS)('$form: a press on a hidden link — a cover, the chevron — never takes the focus, which stays where it was; a press on the name gives it to the name', async (form) => {
+    serve(form);
+    await renderPage();
+    const user = userEvent.setup();
+    const row = rowOf('Balcon sud');
+    const pencil = within(row).getByRole('button', { name: 'Edit Balcon sud' });
+    const hidden = [coversIn(dataZonesOf(row).at(-1)!)[0]!, row.querySelector('a[data-row-chevron]') as HTMLElement];
+
+    for (const door of hidden) {
+      pencil.focus();
+      // The press alone, held: a link hidden from assistive technology that
+      // took the focus would leave a screen reader on an element it is not
+      // told of — when the page stays, under Ctrl+click or the middle button.
+      await user.pointer({ keys: '[MouseLeft>]', target: door });
+      expect(document.activeElement, door.hasAttribute('data-row-chevron') ? 'the chevron' : 'a cover').toBe(pencil);
+      await user.pointer({ keys: '[/MouseLeft]', target: document.body });
+    }
+
+    const name = within(row).getByRole('link', { name: 'Open Balcon sud' });
+    await user.pointer({ keys: '[MouseLeft>]', target: name });
+    expect(document.activeElement).toBe(name);
+  });
+
   it.each(FORMS)('$form: the keyboard goes through a row as before — its name, its description, its MÉTÉO button, its pencil, its bin — and through no other link', async (form) => {
     serve(form);
     await renderPage();
@@ -452,6 +490,22 @@ describe('the row lights up — the rules it emits, by day and by night (SMA-432
           expect(groundsOf(row).filter((ground) => reaches(fade, state, ground))).toEqual([actionsOf(row)]);
         }
       }
+    }
+  });
+
+  it.each(CASES)('$form, $mode: the keyboard’s highlight yields to a pointer on a button of the row — every selector under the focus is closed by « no button of the row hovered », the cells’ and the fade’s alike', async ({ mode, ...form }) => {
+    serve(form);
+    await renderPage(mode);
+
+    for (const garden of GARDENS) {
+      const focused = rulesWith(rowOf(garden.name), ':has(a:focus-visible)').flatMap((rule) =>
+        rule.selectors.filter((selector) => selector.includes(':has(a:focus-visible)'))
+      );
+      expect(focused.length, garden.name).toBeGreaterThanOrEqual(1);
+      // Alexandre's rule — on a button, the button's effects alone — whatever
+      // lit the row: the name focused at the keyboard, then the pointer
+      // brought onto the pencil, leaves the row at rest.
+      expect(focused.filter((selector) => !selector.includes(':has(a:focus-visible):not(:has(button:hover))')), garden.name).toEqual([]);
     }
   });
 

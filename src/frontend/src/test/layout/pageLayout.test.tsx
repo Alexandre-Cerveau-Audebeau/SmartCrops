@@ -2625,7 +2625,7 @@ interface RowsRun {
   rest: GardenRowsMeasure;
   /** What the engine finds across the data zones of every row. */
   hits: GardenRowHit[][];
-  /** What it finds at the middle of a control, and of the chevron. */
+  /** What it finds at the middle of a control, of the chevron — and of the garden's name, where the row has cells or is a phone's. */
   parts: Record<string, Pick<GardenRowHit, 'kind' | 'what'>>;
   /** Each row's MÉTÉO button once its table has scrolled it under the frozen column. */
   underFrozen: string[];
@@ -2633,10 +2633,23 @@ interface RowsRun {
   pointer: Record<string, GardenRowsMeasure>;
   /** The description's tooltip, under the pointer and under the keyboard's focus. */
   tooltip: { pointer: string | null; keyboard: string | null };
-  /** The real Tab key from the first row's link to the second's: where the focus stood after each press; the rows with it on the first row's pencil, then on the second row's link. */
-  keyboard: { stops: Array<GardenRowsMeasure['focus']>; pencil: GardenRowsMeasure | null; link: GardenRowsMeasure | null };
+  /**
+   * The real Tab key from the first row's link to the second's: where the
+   * focus stood after each press; the rows with it on the first row's pencil,
+   * then on the second row's link — and, the focus still there, with the real
+   * pointer brought onto that row's pencil (`yielded`), then taken away (`back`).
+   */
+  keyboard: {
+    stops: Array<GardenRowsMeasure['focus']>;
+    pencil: GardenRowsMeasure | null;
+    link: GardenRowsMeasure | null;
+    yielded: GardenRowsMeasure | null;
+    back: GardenRowsMeasure | null;
+  };
   /** A real click on each part. */
   clicks: Record<string, RowGesture>;
+  /** Where the focus stood once each real click was done. */
+  pressed: Record<string, GardenRowsMeasure['focus']>;
 }
 
 /** The rows, by window then by case: a size, or a size in Edit mode (`large/edit`). */
@@ -2646,10 +2659,19 @@ const rowsFailures = new Map<string, unknown>();
 /** The garden a row's exposed link names: « Ouvrir Terrasse » → « Terrasse ». */
 const gardenOf = (label: string) => label.slice(fr.dashboard.blocks.gardens.open.replace('{{name}}', '').length);
 
-/** The real pointer at a point of the window: the engine has it there, and the Gardens widget is at rest again — a button's hover fade is over. */
-async function pointerTo(session: PageSession, point: { x: number; y: number }, what: string) {
+/**
+ * The real pointer at a point of the window: the engine has it there, and the
+ * Gardens widget is at rest again — a button's hover fade is over. Sent to a
+ * part of a row (`on`), it must have arrived ON that part: a tooltip still
+ * closing over it would take the pointer, be hovered in its place, and the
+ * row would be read with the pointer elsewhere.
+ */
+async function pointerTo(session: PageSession, point: { x: number; y: number }, what: string, on?: { row: number; part: string }) {
   await session.pointer(point.x, point.y);
-  await session.waitFor(`window.__page.pointerOn(${point.x}, ${point.y}) && window.__page.gardensAtRest()`, `the pointer on ${what}, the widget at rest`);
+  const arrived = on
+    ? `window.__page.pointerOnRowPart(${on.row}, ${JSON.stringify(on.part)}, ${point.x}, ${point.y})`
+    : `window.__page.pointerOn(${point.x}, ${point.y})`;
+  await session.waitFor(`${arrived} && window.__page.gardensAtRest()`, `the pointer on ${what}, the widget at rest`);
 }
 
 /**
@@ -2711,8 +2733,9 @@ async function runRows(session: PageSession, query: string, editing: boolean): P
     underFrozen: [],
     pointer: {},
     tooltip: { pointer: null, keyboard: null },
-    keyboard: { stops: [], pencil: null, link: null },
+    keyboard: { stops: [], pencil: null, link: null, yielded: null, back: null },
     clicks: {},
+    pressed: {},
   };
   const { form } = run.rest;
 
@@ -2741,6 +2764,8 @@ async function runRows(session: PageSession, query: string, editing: boolean): P
   for (const [key, row, part] of [...controls, ['chevron', UNLOCATED_ROW, 'chevron'] as [string, number, string]]) {
     run.parts[key] = await session.evaluate<Pick<GardenRowHit, 'kind' | 'what'>>(`window.__page.gardenRowHit(${row}, ${JSON.stringify(part)})`);
   }
+  // The name is its own target where a link is laid over its zone; a Medium row's zone IS its name.
+  if (!list) run.parts.name = await session.evaluate<Pick<GardenRowHit, 'kind' | 'what'>>(`window.__page.gardenRowHit(${UNLOCATED_ROW}, "name")`);
   if (form === 'table') {
     for (let row = 0; row < run.rest.rows.length; row += 1) {
       run.underFrozen.push(await session.evaluate<string>(`window.__page.gardenRowUnderFrozen(${row})`));
@@ -2754,11 +2779,11 @@ async function runRows(session: PageSession, query: string, editing: boolean): P
     ['chevron', UNLOCATED_ROW, 'chevron'],
   ];
   for (const [key, row, part] of [...opening, ...controls]) {
-    await pointerTo(session, await pointOf(row, part), `the ${part} of the row ${row}`);
+    await pointerTo(session, await pointOf(row, part), `the ${part} of the row ${row}`, { row, part });
     run.pointer[key] = await rowsNow();
   }
   if (!list) {
-    await pointerTo(session, await pointOf(DESCRIBED_ROW, 'description'), 'the description');
+    await pointerTo(session, await pointOf(DESCRIBED_ROW, 'description'), 'the description', { row: DESCRIBED_ROW, part: 'description' });
     await session.waitFor(`${TOOLTIP_TEXT} !== null`, 'the description’s tooltip, the pointer on it');
     run.tooltip.pointer = await session.evaluate<string | null>(TOOLTIP_TEXT);
     run.pointer.description = await rowsNow();
@@ -2783,12 +2808,23 @@ async function runRows(session: PageSession, query: string, editing: boolean): P
       break;
     }
   }
+  if (!list && run.keyboard.link) {
+    // The focus still on the second row's link: the real pointer onto that
+    // row's pencil, then away — once the tooltip the keyboard opened on the
+    // first row's description has gone: on a phone it closes over this pencil.
+    await session.waitFor(TOOLTIP_GONE, 'no tooltip left, the focus gone from the description');
+    await pointerTo(session, await pointOf(UNLOCATED_ROW, 'pencil'), 'the pencil of the row the keyboard lit', { row: UNLOCATED_ROW, part: 'pencil' });
+    run.keyboard.yielded = await rowsNow();
+    await pointerTo(session, { x: 1, y: 1 }, 'the corner of the window');
+    run.keyboard.back = await rowsNow();
+  }
   await session.evaluate('(document.activeElement instanceof HTMLElement && document.activeElement.blur(), true)');
   await session.waitFor(TOOLTIP_GONE, 'no tooltip left, the focus let go');
 
   // Real clicks — the description last, for its tooltip.
   const click = async (key: string, row: number, part: string) => {
     run.clicks[key] = await rowGesture(session, await pointOf(row, part));
+    run.pressed[key] = (await rowsNow()).focus;
   };
   await click('zone', UNLOCATED_ROW, list ? 'zone:0' : `blank:${zone}`);
   if (!list) await click('name', UNLOCATED_ROW, 'name');
@@ -2882,9 +2918,15 @@ describe.skipIf(!CHROME)('the Weather widget by formula, as the app mounts it (S
       // edges' have closed — no bound of its own.
       const rowsSettled = await Promise.allSettled(ROWS_SESSIONS.map((rows) => runRowsSession(rows)));
       rowsSettled.forEach((outcome, index) => {
-        const { view, label } = ROWS_SESSIONS[index]!;
+        const { view, cases } = ROWS_SESSIONS[index]!;
         if (outcome.status === 'rejected') {
-          rowsFailures.set(`rows-${view.id}-${label}`, outcome.reason);
+          // A Chrome that did not open, or did not close: the reason under
+          // each case it kept from being read — the key `rowsOf` looks under
+          // —, never over the reason a case recorded for itself.
+          for (const { id } of cases) {
+            const key = `rows-${view.id} ${id}`;
+            if (!rowsFailures.has(key)) rowsFailures.set(key, outcome.reason);
+          }
           return;
         }
         const byCase = rowsCases.get(view.id) ?? new Map<string, RowsRun>();
@@ -3642,6 +3684,12 @@ describe.skipIf(!CHROME)('the Weather widget by formula, as the app mounts it (S
      */
     function litFaults(now: GardenRowsMeasure | null | undefined, rest: GardenRowsMeasure, lit: number | null, token: string): string[] {
       if (!now) return ['not measured'];
+      // The same rows, each with as many grounds as at rest, BEFORE any colour:
+      // a measure that lost the lit row would otherwise have nothing to fault.
+      const shape = (measure: GardenRowsMeasure) => measure.rows.map((row) => `${row.name} (${row.grounds.length})`);
+      if (shape(now).join(' | ') !== shape(rest).join(' | ')) {
+        return [`measured [${shape(now).join(' | ')}], where the rest had [${shape(rest).join(' | ')}]`];
+      }
       const faults: string[] = [];
       now.rows.forEach((row, index) => {
         row.grounds.forEach((ground, rank) => {
@@ -3676,13 +3724,13 @@ describe.skipIf(!CHROME)('the Weather widget by formula, as the app mounts it (S
       for (const size of ['large', 'wide']) expect(rowsOf(ROWS_EDIT_VIEW, `${size}/edit`).rest.form, `${size}, in Edit mode`).toBe('table');
     });
 
-    it.each(WHOLE_ROW)('$id: every point of a row’s data zone opens that row’s garden — the middle and the four corners of each zone, in every row —, and a point that lies on a control is the control’s', ({ viewId, caseId }) => {
+    it.each(WHOLE_ROW)('$id: every point of a row’s data zone opens that row’s garden — the middle, the four corners and the very edge of each zone, in every row: no strip is dead before the actions —, and a point that lies on a control is the control’s', ({ viewId, caseId }) => {
       const { rest, hits } = rowsOf(viewId, caseId);
       expect(hits).toHaveLength(rest.rows.length);
       hits.forEach((row, index) => {
         const { name } = rest.rows[index]!;
         const data = row.filter((hit) => hit.zone >= 0);
-        expect(data, name).toHaveLength(zonesOf(rest, index) * 5);
+        expect(data, name).toHaveLength(zonesOf(rest, index) * 6);
         expect(
           data.filter((hit) => hit.kind !== (hit.onControl ? 'control' : 'opens')).map((hit) => `zone ${hit.zone}, ${hit.at}: ${hit.kind} (${hit.what})`),
           name
@@ -3690,7 +3738,7 @@ describe.skipIf(!CHROME)('the Weather widget by formula, as the app mounts it (S
       });
     });
 
-    it.each(WHOLE_ROW)('$id: the pencil, the bin, « Ajouter » and the MÉTÉO button of a located garden each take the pointer at their middle — and the chevron opens the garden', ({ viewId, caseId }) => {
+    it.each(WHOLE_ROW)('$id: the pencil, the bin, « Ajouter » and the MÉTÉO button of a located garden each take the pointer at their middle; the chevron opens the garden; and the garden’s name is ITSELF under the pointer — the row’s one exposed link, not a hidden one laid over it', ({ viewId, caseId }) => {
       const { rest, parts } = rowsOf(viewId, caseId);
       const unlocated = namesOf(gardenOf(rest.rows[UNLOCATED_ROW]!.name));
       const described = namesOf(gardenOf(rest.rows[DESCRIBED_ROW]!.name));
@@ -3700,6 +3748,7 @@ describe.skipIf(!CHROME)('the Weather widget by formula, as the app mounts it (S
         add: { onControl: true, kind: 'control', what: unlocated.add },
         located: { onControl: true, kind: 'control', what: described.located },
         chevron: { onControl: false, kind: 'opens', what: 'chevron' },
+        name: { onControl: false, kind: 'opens', what: 'name' },
       });
     });
 
@@ -3758,6 +3807,16 @@ describe.skipIf(!CHROME)('the Weather widget by formula, as the app mounts it (S
       expect(litFaults(keyboard.pencil, rest, null, token), 'the focus on a pencil').toEqual([]);
     });
 
+    it.each(WHOLE_ROW)('$id: the row the keyboard lit is at rest while the real pointer is on its pencil — the button’s own effects alone, the name keeping its focus ring — and lit again once the pointer has left', ({ viewId, caseId }) => {
+      const { rest, keyboard } = rowsOf(viewId, caseId);
+      const token = tokenOf(viewId);
+      const onName = { row: UNLOCATED_ROW, on: 'name', visible: true, outline: 'auto' };
+      expect(keyboard.yielded?.focus, 'the pointer on the pencil').toEqual(onName);
+      expect(litFaults(keyboard.yielded, rest, null, token), 'the pointer on the pencil').toEqual([]);
+      expect(keyboard.back?.focus, 'the pointer away').toEqual(onName);
+      expect(litFaults(keyboard.back, rest, UNLOCATED_ROW, token), 'the pointer away').toEqual([]);
+    });
+
     it.each(WHOLE_ROW)('$id: a real click on a row’s data — a data cell, the name, the description, the chevron — leads to its garden’s planner and opens no dialog', ({ viewId, caseId }) => {
       const { rest, clicks } = rowsOf(viewId, caseId);
       const opened = { dialog: null, route: rest.rows[UNLOCATED_ROW]!.href };
@@ -3768,6 +3827,19 @@ describe.skipIf(!CHROME)('the Weather widget by formula, as the app mounts it (S
         chevron: opened,
         description: { dialog: null, route: rest.rows[DESCRIBED_ROW]!.href },
       });
+    });
+
+    it.each(WHOLE_ROW)('$id: no link hidden from assistive technology holds the focus after a real click — on a data cell, the chevron or the description it stays where it was; on the name it goes to the name', ({ viewId, caseId }) => {
+      const { pressed } = rowsOf(viewId, caseId);
+      // `cover` and `chevron` are the row's hidden links: an element a screen
+      // reader is not told of must never be where the focus stands.
+      for (const part of ['zone', 'chevron', 'description']) {
+        expect(['cover', 'chevron'], `a click on the ${part}`).not.toContain(pressed[part]?.on);
+        expect(pressed[part], `a click on the ${part}`).toBeDefined();
+      }
+      // The first click finds the focus on nothing, and leaves it there.
+      expect(pressed.zone).toMatchObject({ row: -1, on: 'nothing' });
+      expect(pressed.name).toMatchObject({ row: UNLOCATED_ROW, on: 'name' });
     });
 
     it.each(WHOLE_ROW)('$id: a real click on the pencil opens the rename dialog, on the bin the deletion, on a MÉTÉO button the location of that garden — and the route does not move', ({ viewId, caseId }) => {
@@ -3832,6 +3904,12 @@ describe.skipIf(!CHROME)('the Weather widget by formula, as the app mounts it (S
         pencil: { dialog: fr.gardens.editDialogTitle, route: DASHBOARD_ROUTE },
         bin: { dialog: fr.gardens.deleteDialog.title, route: DASHBOARD_ROUTE },
       });
+    });
+
+    it.each(FOUR_SIZES)('%s: the Medium’s chevron, hidden from assistive technology there too, does not hold the focus after a real click — it stays on the row’s link, clicked before it', (viewId) => {
+      const { pressed } = rowsOf(viewId, 'medium');
+      expect(pressed.zone).toMatchObject({ row: UNLOCATED_ROW, on: 'name' });
+      expect(pressed.chevron).toMatchObject({ row: UNLOCATED_ROW, on: 'name' });
     });
 
     it.each(FOUR_SIZES)('%s: the Small lights nothing — the pointer on its link, then on its card, puts the token on no element of it', (viewId) => {
