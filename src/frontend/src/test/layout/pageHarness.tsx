@@ -39,6 +39,7 @@ import {
   type WeatherCityScene,
 } from './scenes';
 import { drawnOf, gridCellsOf, measureCard, ownText, visible, wrappedTexts, type CardMeasure, type DrawnMeasure, type GridCellsMeasure } from './measure';
+import RouteProbe from './RouteProbe';
 
 /**
  * SMA-437, lot V39, PR B, step B9 — the BROWSER side of the page launcher
@@ -94,6 +95,14 @@ import { drawnOf, gridCellsOf, measureCard, ownText, visible, wrappedTexts, type
  * invitation; `scrollZoneToEnd(key)` scrolls the zone to its end;
  * `focusUnderFoot(key)` focuses the zone's controls in turn and names the
  * ones the foot still hides (WCAG 2.4.11).
+ *
+ * SMA-432: THE ROWS OF THE GARDENS WIDGET under a real pointer and a real
+ * keyboard — `gardenRowPoint(n, part)` brings a part of a row into view and
+ * says where the launcher's pointer must go; `gardenRowHits(n)` says what the
+ * engine finds across the row's data zone; `pointerOnRowPart(n, part, x, y)`
+ * says whether the pointer has arrived on the part; `measureGardenRows()` reads what
+ * paints each row's ground, its links and where the focus stands; `route()`
+ * says where the page's router stands, and `routeTo(path)` brings it back.
  */
 
 const params = new URLSearchParams(location.search);
@@ -690,6 +699,54 @@ export interface EdgeCardMeasure extends CardMeasure {
   middle: { left: number; right: number; top: number; bottom: number } | null;
 }
 
+/**
+ * SMA-432 — one garden's row of the Gardens widget, as the engine draws it
+ * NOW: its one exposed link, every link it holds, and what paints its ground
+ * — the cells of a table row (the Large, the Full width), the row itself on a
+ * phone's Full width, the row's link on a Medium card. Whether that is « at
+ * rest » or « lit » is the suite's to say: this reads.
+ */
+export interface GardenRowMeasure {
+  /** The accessible name of the row's exposed link: « Ouvrir Terrasse ». */
+  name: string;
+  /** Where that link leads. */
+  href: string;
+  /** Every link of the row, in the document's order: where it leads, whether it is hidden from assistive technology, its place in the tab order, and whether it is the chevron. */
+  links: Array<{ href: string | null; hidden: boolean; tabIndex: number; chevron: boolean }>;
+  /** What paints the row's ground, each with its computed colour, how long a change of it takes and — the frozen actions cell — the image of the fade before it. */
+  grounds: Array<{ tag: string; actions: boolean; color: string; transition: string; fade: string | null }>;
+}
+
+/** SMA-432 — the Gardens widget's rows, whatever form it took, and where the focus stands among them. */
+export interface GardenRowsMeasure {
+  viewport: number;
+  /** `table` (the Large, the Full width), `rows` (the Full width on a phone), `list` (a Medium card) or `none` (a Small one). */
+  form: 'table' | 'rows' | 'list' | 'none';
+  rows: GardenRowMeasure[];
+  /** Every background colour computed in the card, the card's own included, with how many of its elements carry it. */
+  painted: Record<string, number>;
+  /** The focus: the row it is in (-1: none), what it is on, whether the engine draws it as a keyboard's (`:focus-visible`), and its computed outline. */
+  focus: { row: number; on: string; visible: boolean; outline: string };
+}
+
+/**
+ * SMA-432 — what the engine finds at one point of a row's data zone: a link
+ * of this row to its garden (`opens`), a button of this row (`control`), or
+ * anything else (`other`). `onControl` is geometry alone — the point lies on
+ * one of the row's buttons —, so the suite can hold each point to what it
+ * owes: the control on a control, the garden everywhere else.
+ */
+export interface GardenRowHit {
+  /** The zone probed: a data zone by its rank in the row — a table's cell; the one zone of a phone's row or of a Medium one is 0 —, or the row's ACTIONS zone, -1. */
+  zone: number;
+  /** `centre`, a corner 3 px in — `tl`, `tr`, `bl`, `br` —, or, for a data zone, `edge`: its last pixel at mid-height, where what follows it begins. */
+  at: string;
+  onControl: boolean;
+  kind: 'opens' | 'control' | 'other';
+  /** The element found: the link's part, the button's name, or its tag. */
+  what: string;
+}
+
 declare global {
   interface Window {
     __page?: typeof page;
@@ -1032,6 +1089,188 @@ interface SimulatedTimer {
 
 /** The simulated clock once `fakeTimers()` has installed it: its instant, and the timers it holds, by id. */
 let simulated: { now: number; order: number; nextId: number; timers: Map<number, SimulatedTimer> } | null = null;
+
+// ── The rows of the Gardens widget (SMA-432) ────────────────────────────────
+
+/**
+ * The route the page stands at, as its own router says it: a link followed
+ * moves it, a button pressed does not. The dashboard is mounted whatever the
+ * route — the harness mounts nothing else beside it —, so a garden opened
+ * leaves the page drawn, and `routeTo` brings the router back for the next
+ * gesture.
+ */
+let route = '';
+let goTo: ((to: string | number) => void) | null = null;
+
+/** What `RouteProbe`, mounted under the page's router, is handed: it keeps `route` and `goTo` at what the router says. */
+const keepRoute = (pathname: string, go: (to: string | number) => void) => {
+  route = pathname;
+  goTo = go;
+};
+
+/** A box in the window. */
+interface Seen {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** The Gardens widget's rows, whatever form it took: a table's, the Full width's on a phone, a Medium card's — none on a Small one. */
+function gardenRowsOf(): { card: HTMLElement; form: GardenRowsMeasure['form']; rows: HTMLElement[] } {
+  const card = document.querySelector<HTMLElement>('[data-widget="gardens"]');
+  if (!card) throw new Error('The page drew no Gardens widget.');
+  const table = [...card.querySelectorAll<HTMLElement>('tbody tr:not([data-gardens-cut])')];
+  if (table.length > 0) return { card, form: 'table', rows: table };
+  const phone = [...card.querySelectorAll<HTMLElement>('[data-garden-row]')];
+  if (phone.length > 0) return { card, form: 'rows', rows: phone };
+  const list = [...card.querySelectorAll<HTMLElement>('[data-row-actions]')].map((actions) => actions.parentElement!);
+  return { card, form: list.length > 0 ? 'list' : 'none', rows: list };
+}
+
+/** The row's links assistive technology is told of: one, its name. */
+const exposedLinksOf = (row: Element) => [...row.querySelectorAll<HTMLAnchorElement>('a:not([aria-hidden="true"])')];
+
+/** The row's actions zone: the last cell of a table row, the trailing group of the other forms. */
+const rowActionsOf = (row: HTMLElement) =>
+  row.matches('tr') ? (row.lastElementChild as HTMLElement | null) : row.querySelector<HTMLElement>('[data-row-actions]');
+
+/** The frozen actions cell of a table row — what scrolls under it is not seen —, or null. */
+function frozenOf(row: HTMLElement): HTMLElement | null {
+  const last = row.matches('tr') ? (row.lastElementChild as HTMLElement | null) : null;
+  return last && getComputedStyle(last).position === 'sticky' ? last : null;
+}
+
+/** The row's buttons: the pencil and the bin of its actions zone, and whatever its data zone holds (the MÉTÉO cell's). */
+const rowButtonsOf = (row: Element) => [...row.querySelectorAll<HTMLElement>('button')];
+
+/**
+ * The data zones of a row — where a pointer opens the garden —, each with
+ * the element that owns it and its box in the window, read when asked: a
+ * table row's cells but the last; a phone's row from its left edge to where
+ * its ACTIONS start, over its whole height — the gap between its texts and
+ * its actions is part of it: a tap there opens the garden too —; a Medium
+ * row's link.
+ */
+function rowZonesOf(row: HTMLElement, form: GardenRowsMeasure['form']): Array<{ owner: HTMLElement; box: () => Seen }> {
+  if (form === 'table') {
+    return ([...row.children] as HTMLElement[]).slice(0, -1).map((cell) => ({ owner: cell, box: () => cell.getBoundingClientRect() }));
+  }
+  if (form === 'rows') {
+    const actions = rowActionsOf(row);
+    if (!actions) throw new Error('A phone’s row has no actions zone.');
+    return [
+      {
+        owner: row,
+        box: () => {
+          const box = row.getBoundingClientRect();
+          const rule = parseFloat(getComputedStyle(row).borderBottomWidth) || 0;
+          return { left: box.left, top: box.top, right: actions.getBoundingClientRect().left, bottom: box.bottom - rule };
+        },
+      },
+    ];
+  }
+  const link = exposedLinksOf(row)[0];
+  if (!link) throw new Error('A row has no exposed link.');
+  return [{ owner: link, box: () => link.getBoundingClientRect() }];
+}
+
+/** What scrolls `el` sideways inside its card — the nearest ancestor that scrolls on that axis and has something to scroll —, or null. */
+function scrollerAcrossOf(el: Element): HTMLElement | null {
+  for (let node = el.parentElement; node && !node.hasAttribute('data-widget'); node = node.parentElement) {
+    if (/auto|scroll/.test(getComputedStyle(node).overflowX) && node.scrollWidth > node.clientWidth + 1) return node;
+  }
+  return null;
+}
+
+/** Brings a row to the middle of the window, and of the zone that scrolls it, at once. */
+const revealRow = (row: HTMLElement) => row.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+
+/**
+ * Scrolls sideways whatever scrolls `el` so that it stands left of the row's
+ * frozen column — its right edge at the column's, its left edge never lost
+ * for it: a cell wider than the room keeps its beginning.
+ */
+function revealAcross(el: Element, row: HTMLElement) {
+  // What the frozen column holds is in view wherever the table stands.
+  if (frozenOf(row)?.contains(el)) return;
+  const scroller = scrollerAcrossOf(el);
+  if (!scroller) return;
+  const start = scroller.getBoundingClientRect().left + scroller.clientLeft;
+  const limit = frozenOf(row)?.getBoundingClientRect().left ?? start + scroller.clientWidth;
+  const box = el.getBoundingClientRect();
+  if (box.right > limit) scroller.scrollLeft += box.right - limit;
+  const moved = el.getBoundingClientRect();
+  if (moved.left < start) scroller.scrollLeft -= start - moved.left;
+}
+
+/** What is SEEN of a box owned by `owner`: cut by every ancestor that clips, up to the card, and by the row's frozen column unless it holds the owner. */
+function seenOf(box: Seen, owner: Element, row: HTMLElement): Seen {
+  const seen = { left: box.left, top: box.top, right: box.right, bottom: box.bottom };
+  for (let node = owner.parentElement; node && !node.hasAttribute('data-widget'); node = node.parentElement) {
+    const style = getComputedStyle(node);
+    if (style.overflowX === 'visible' && style.overflowY === 'visible') continue;
+    const frame = node.getBoundingClientRect();
+    seen.left = Math.max(seen.left, frame.left + node.clientLeft);
+    seen.top = Math.max(seen.top, frame.top + node.clientTop);
+    seen.right = Math.min(seen.right, frame.left + node.clientLeft + node.clientWidth);
+    seen.bottom = Math.min(seen.bottom, frame.top + node.clientTop + node.clientHeight);
+  }
+  const frozen = frozenOf(row);
+  if (frozen && !frozen.contains(owner)) seen.right = Math.min(seen.right, frozen.getBoundingClientRect().left);
+  return seen;
+}
+
+/** A part of a row a pointer can be put on: the element that owns it. Parts: `name`, `description`, `weather`, `pencil`, `bin`, `chevron`. */
+function rowPartOf(row: HTMLElement, part: string): HTMLElement {
+  const actions = rowActionsOf(row);
+  const found =
+    part === 'name'
+      ? exposedLinksOf(row)[0]
+      : part === 'description'
+        ? row.querySelector<HTMLElement>('[data-garden-description]')
+        : part === 'weather'
+          ? rowButtonsOf(row).find((button) => !actions?.contains(button))
+          : part === 'pencil' || part === 'bin'
+            ? rowButtonsOf(row).filter((button) => actions?.contains(button))[part === 'pencil' ? 0 : 1]
+            : part === 'chevron'
+              ? row.querySelector<HTMLElement>('[data-row-chevron]')
+              : null;
+  if (!found) throw new Error(`The row has no ${part}.`);
+  return found;
+}
+
+/** What a link of a row is: its `name`, its `chevron`, or a `cover` laid over a zone. */
+const linkPartOf = (link: Element) =>
+  link.hasAttribute('data-row-chevron') ? 'chevron' : link.getAttribute('aria-hidden') === 'true' ? 'cover' : 'name';
+
+/**
+ * What the engine finds at a point of the window, held against `row`: one of
+ * the row's buttons (`control`), one of its links to its own garden
+ * (`opens`), or anything else — and whether the point lies on one of the
+ * row's buttons, by their boxes alone.
+ */
+function foundAt(row: HTMLElement, x: number, y: number): Pick<GardenRowHit, 'onControl' | 'kind' | 'what'> {
+  const href = exposedLinksOf(row)[0]?.getAttribute('href') ?? null;
+  const found = document.elementFromPoint(x, y);
+  const inRow = found !== null && row.contains(found);
+  const button = inRow ? found.closest('button') : null;
+  const link = inRow && !button ? found.closest('a') : null;
+  return {
+    onControl: rowButtonsOf(row).some((control) => {
+      const box = control.getBoundingClientRect();
+      return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+    }),
+    kind: button ? 'control' : link && href !== null && link.getAttribute('href') === href ? 'opens' : 'other',
+    what: button
+      ? (button.getAttribute('aria-label') ?? button.textContent ?? '')
+      : link
+        ? linkPartOf(link)
+        : found
+          ? `${found.tagName.toLowerCase()}${inRow ? '' : ', outside the row'}`
+          : 'nothing',
+  };
+}
 
 const page = {
   /**
@@ -1746,6 +1985,232 @@ const page = {
     return waiting.length;
   },
 
+  /** SMA-432 — where the page's router stands. */
+  route(): string {
+    return route;
+  },
+
+  /** Brings the page's router to `path`: back to the dashboard's own, after a garden was opened. The suite waits on `route()`. */
+  routeTo(path: string): true {
+    if (!goTo) throw new Error('The page mounted no router probe.');
+    goTo(path);
+    return true;
+  },
+
+  /**
+   * One entry back in the router's history. A route pushed as a MARK after a
+   * gesture, then left this way, lands on whatever the gesture left under it:
+   * the garden it opened, or the dashboard when it opened none — read from
+   * the history itself, not from how long a navigation takes to be drawn.
+   */
+  routeBack(): true {
+    if (!goTo) throw new Error('The page mounted no router probe.');
+    goTo(-1);
+    return true;
+  },
+
+  /** Whether the engine has the pointer over what it draws at this point of the window: a real pointer moved there has arrived. */
+  pointerOn(x: number, y: number): boolean {
+    return document.elementFromPoint(x, y)?.matches(':hover') ?? false;
+  },
+
+  /**
+   * SMA-432 — whether the real pointer, sent to a part of the `n`-th garden
+   * row, has ARRIVED on it: the engine has the pointer over what it draws at
+   * this point (`pointerOn`), AND that is what was asked for — the control
+   * itself for the `pencil`, the `bin` and the `weather` button; a link of the
+   * row to its garden for a part that opens it. Anything drawn OVER the part —
+   * a tooltip still closing over the row below its own — takes the pointer,
+   * is hovered itself, and answers false here: a row is never read with the
+   * pointer on something else than the part named.
+   */
+  pointerOnRowPart(n: number, part: string, x: number, y: number): boolean {
+    const row = gardenRowsOf().rows[n];
+    if (!row) throw new Error(`No garden row #${n}.`);
+    const found = document.elementFromPoint(x, y);
+    if (!found?.matches(':hover')) return false;
+    return part === 'pencil' || part === 'bin' || part === 'weather' ? rowPartOf(row, part).contains(found) : foundAt(row, x, y).kind === 'opens';
+  },
+
+  /** The Gardens widget at rest: nothing in it is animated — a button's own hover fade is over —, so what is read next is no transition's. */
+  gardensAtRest(): boolean {
+    return gardenRowsOf().card.getAnimations({ subtree: true }).length === 0;
+  },
+
+  /** Brings the `n`-th element `selector` finds to the middle of the window and answers the middle of its box — for a pointer. */
+  pointAt(selector: string, n = 0): { x: number; y: number } {
+    const element = nth<HTMLElement>(selector, n);
+    element.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+    const box = element.getBoundingClientRect();
+    return { x: round(box.left + box.width / 2), y: round(box.top + box.height / 2) };
+  },
+
+  /**
+   * SMA-432 — brings a part of the `n`-th garden row into view and answers
+   * the point of the window a pointer must be put at: the middle of what is
+   * seen of it. Parts: `zone:<rank>` — a data zone —, `blank:<rank>` — its
+   * top-left corner, 3 px in, where no control stands —, `name`,
+   * `description`, `weather`, `pencil`, `bin`, `chevron`.
+   */
+  gardenRowPoint(n: number, part: string): { x: number; y: number } {
+    const { rows, form } = gardenRowsOf();
+    const row = rows[n];
+    if (!row) throw new Error(`No garden row #${n}.`);
+    revealRow(row);
+    const [kind, rank] = part.split(':');
+    const zone = kind === 'zone' || kind === 'blank' ? rowZonesOf(row, form)[Number(rank)] : null;
+    if ((kind === 'zone' || kind === 'blank') && !zone) throw new Error(`The garden row #${n} has no zone ${rank}.`);
+    const owner = zone ? zone.owner : rowPartOf(row, part);
+    revealAcross(owner, row);
+    const seen = seenOf(zone ? zone.box() : owner.getBoundingClientRect(), owner, row);
+    if (seen.right - seen.left < 8 || seen.bottom - seen.top < 8) throw new Error(`Nothing is seen of ${part} in the garden row #${n}.`);
+    return kind === 'blank'
+      ? { x: round(seen.left + 3), y: round(seen.top + 3) }
+      : { x: round((seen.left + seen.right) / 2), y: round((seen.top + seen.bottom) / 2) };
+  },
+
+  /**
+   * SMA-432 — what the engine finds across the `n`-th garden row: each data
+   * zone brought into view, then its centre, its four corners, 3 px in, and
+   * its `edge` — its last pixel at mid-height: no strip is left dead before
+   * what follows it —, each read with `elementFromPoint` — what a pointer
+   * there would press —; then the centre and the four corners of the row's
+   * actions zone. Read, not compared
+   * box to box: a cell that has scrolled under the frozen column shares its
+   * place and takes nothing from it.
+   */
+  gardenRowHits(n: number): GardenRowHit[] {
+    const { rows, form } = gardenRowsOf();
+    const row = rows[n];
+    if (!row) throw new Error(`No garden row #${n}.`);
+    revealRow(row);
+    const hits: GardenRowHit[] = [];
+    /** The middle and the four corners of what is seen of a zone, each read where it stands. */
+    const probe = (rank: number, owner: HTMLElement, box: Seen) => {
+      const seen = seenOf(box, owner, row);
+      if (seen.right - seen.left < 8 || seen.bottom - seen.top < 8) throw new Error(`Nothing is seen of the zone ${rank} of the garden row #${n}.`);
+      const points: Array<[string, number, number]> = [
+        ['centre', (seen.left + seen.right) / 2, (seen.top + seen.bottom) / 2],
+        ['tl', seen.left + 3, seen.top + 3],
+        ['tr', seen.right - 3, seen.top + 3],
+        ['bl', seen.left + 3, seen.bottom - 3],
+        ['br', seen.right - 3, seen.bottom - 3],
+      ];
+      // A data zone is held to its very edge; the actions zone has none to hold.
+      if (rank >= 0) points.push(['edge', seen.right - 1, (seen.top + seen.bottom) / 2]);
+      for (const [at, x, y] of points) hits.push({ zone: rank, at, ...foundAt(row, x, y) });
+    };
+    rowZonesOf(row, form).forEach((zone, rank) => {
+      revealAcross(zone.owner, row);
+      probe(rank, zone.owner, zone.box());
+    });
+    // The actions zone last, as the zone -1: what a pointer finds around the pencil and the bin.
+    const actions = rowActionsOf(row);
+    if (!actions) throw new Error(`The garden row #${n} has no actions zone.`);
+    probe(-1, actions, actions.getBoundingClientRect());
+    return hits;
+  },
+
+  /** SMA-432 — what the engine finds at the middle of a part of the `n`-th garden row, once brought into view (`gardenRowPoint`). */
+  gardenRowHit(n: number, part: string): Pick<GardenRowHit, 'onControl' | 'kind' | 'what'> {
+    const point = page.gardenRowPoint(n, part);
+    return foundAt(gardenRowsOf().rows[n]!, point.x, point.y);
+  },
+
+  /**
+   * SMA-432 — the frozen actions column against a control that scrolls under
+   * it: the table of the `n`-th garden row scrolled until the middle of the
+   * row's MÉTÉO button stands under the column, then what the engine finds
+   * there — `frozen`, the column or what it holds; `control`, the button,
+   * come through the column; `other`. `none` when the row has no frozen
+   * column, or its table cannot bring the button under it.
+   */
+  gardenRowUnderFrozen(n: number): 'frozen' | 'control' | 'other' | 'none' {
+    const row = gardenRowsOf().rows[n];
+    if (!row) throw new Error(`No garden row #${n}.`);
+    const frozen = frozenOf(row);
+    if (!frozen) return 'none';
+    revealRow(row);
+    const button = rowPartOf(row, 'weather');
+    const scroller = scrollerAcrossOf(button);
+    if (!scroller) return 'none';
+    const column = frozen.getBoundingClientRect();
+    const before = button.getBoundingClientRect();
+    scroller.scrollLeft += before.left + before.width / 2 - (column.left + column.width / 2);
+    const box = button.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    if (x < column.left || x > column.right) return 'none';
+    const found = document.elementFromPoint(x, box.top + box.height / 2);
+    return found !== null && frozen.contains(found) ? 'frozen' : found !== null && button.contains(found) ? 'control' : 'other';
+  },
+
+  /** SMA-432 — the Gardens widget's rows as the engine draws them now, and where the focus stands among them. */
+  measureGardenRows(): GardenRowsMeasure {
+    const { card, form, rows } = gardenRowsOf();
+    const grounds = (row: HTMLElement): HTMLElement[] =>
+      form === 'table' ? ([...row.children] as HTMLElement[]) : form === 'rows' ? [row] : exposedLinksOf(row).slice(0, 1);
+    const measured = rows.map((row): GardenRowMeasure => {
+      const exposed = exposedLinksOf(row);
+      const actions = rowActionsOf(row);
+      return {
+        name: exposed.map((link) => link.getAttribute('aria-label') ?? link.textContent ?? '').join(' | '),
+        href: exposed[0]?.getAttribute('href') ?? '',
+        links: [...row.querySelectorAll('a')].map((link) => ({
+          href: link.getAttribute('href'),
+          hidden: link.getAttribute('aria-hidden') === 'true',
+          tabIndex: link.tabIndex,
+          chevron: link.hasAttribute('data-row-chevron'),
+        })),
+        grounds: grounds(row).map((ground) => {
+          const style = getComputedStyle(ground);
+          const frozen = ground === frozenOf(row);
+          return {
+            tag: ground.tagName.toLowerCase(),
+            actions: ground === actions,
+            color: style.backgroundColor,
+            transition: style.transitionDuration,
+            fade: frozen ? getComputedStyle(ground, '::before').backgroundImage : null,
+          };
+        }),
+      };
+    });
+    const active = document.activeElement as HTMLElement | null;
+    const at = active ? rows.findIndex((row) => row.contains(active)) : -1;
+    const on = !active || active === document.body
+      ? 'nothing'
+      : active.matches('a')
+        ? linkPartOf(active)
+        : active.matches('[data-garden-description]')
+          ? 'description'
+          : active.matches('button')
+            ? (active.getAttribute('aria-label') ?? active.textContent ?? 'button')
+            : active.tagName.toLowerCase();
+    return {
+      viewport: innerWidth,
+      form,
+      rows: measured,
+      painted: [card, ...card.querySelectorAll('*')].reduce<Record<string, number>>((counts, node) => {
+        const color = getComputedStyle(node).backgroundColor;
+        counts[color] = (counts[color] ?? 0) + 1;
+        return counts;
+      }, {}),
+      focus: {
+        row: at,
+        on,
+        visible: active?.matches(':focus-visible') ?? false,
+        outline: active ? getComputedStyle(active).outlineStyle : 'none',
+      },
+    };
+  },
+
+  /** Gives the focus to the exposed link of the `n`-th garden row, as a script does — the keyboard goes on from there. True when it holds it. */
+  focusGardenRow(n: number): boolean {
+    const link = exposedLinksOf(gardenRowsOf().rows[n] ?? document.createElement('div'))[0];
+    if (!link) return false;
+    link.focus();
+    return document.activeElement === link;
+  },
+
   /**
    * The PROBES — the page broken on purpose, each in the one way a check of
    * the suite exists to see (the rule of SMA-446: an instrument that is never
@@ -1825,6 +2290,7 @@ createRoot(document.getElementById('root')!).render(
       <AuthProvider>
         <UnitSystemProvider>
           <MemoryRouter initialEntries={[plannerPage ? '/gardens/g1/planner' : '/gardens']}>
+            <RouteProbe onRoute={keepRoute} />
             <Layout>
               {plannerPage ? (
                 <Routes>

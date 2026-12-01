@@ -299,8 +299,10 @@ describe('the custom order (A-N5) — the Expert alone', () => {
       expect.stringContaining('Potager du fond'),
       expect.stringContaining('Terrasse'),
     ]);
-    // The widget behind follows at once.
-    const names = [...widget().querySelectorAll('tbody tr th a')].map((a) => a.textContent);
+    // The widget behind follows at once. Each row is read by its NAME — the
+    // one link of its identity cell told to assistive technology: since
+    // SMA-432 the cell also holds a hidden link, laid over it for the pointer.
+    const names = [...widget().querySelectorAll('tbody tr th a:not([aria-hidden])')].map((a) => a.textContent);
     expect(names).toEqual(['Serre nord', 'Carré aromatique', 'Balcon sud', 'Potager du fond', 'Terrasse']);
     expect(saveGardenOrder).not.toHaveBeenCalled();
 
