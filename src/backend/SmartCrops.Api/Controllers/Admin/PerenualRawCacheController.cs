@@ -32,9 +32,13 @@ public class PerenualRawCacheController : ControllerBase
     private const string DetailsEndpoint = "species-details";
     private const string CareGuideEndpoint = "care-guide";
 
-    // Sentinel HttpStatus for "fetch returned no usable body" (deleted id ≥8574
-    // serving HTML, or a transport failure) — recorded so the resource is not
-    // re-fetched on the next pass.
+    // Sentinel HttpStatus for a terminal fetch that carries no HTTP status of its
+    // own: a 2xx with a non-JSON body (the 200 + HTML placeholder a deleted id
+    // ≥8574 serves). A 404/410 gap records its real status instead, and a
+    // transient failure (transport, timeout, any other status) writes no cache
+    // row at all. A details or care-guide row recorded this way is skipped on
+    // later passes unless force is set; a list page recorded without a body is
+    // requested again (its skip needs a body).
     private const int NoBodyStatus = 0;
 
     // SMA-103: per-id pacing floor for the revisit drain. These are the ids that
@@ -65,10 +69,14 @@ public class PerenualRawCacheController : ControllerBase
     ///   <item><c>phase=details</c> — fetch <c>/species/details/{id}</c> for the real
     ///   ids enumerated from the cached list pages (cache key = id).</item>
     ///   <item><c>phase=careguide</c> — fetch the care guide for the same ids.</item>
+    ///   <item><c>phase=revisit-details</c> / <c>phase=revisit-careguide</c> — drain
+    ///   the revisit queue of one endpoint (SMA-103); <c>afterId</c> and
+    ///   <c>force</c> are not used, and <c>delayMs</c> has a floor.</item>
     /// </list>
     /// Counts-only response; the cached bodies are internal/audit and never returned.
     /// </summary>
-    /// <param name="phase">"list", "details", or "careguide".</param>
+    /// <param name="phase">"list", "details", "careguide", "revisit-details", or
+    /// "revisit-careguide".</param>
     /// <param name="limit">Max resources to process this chunk (default 200).</param>
     /// <param name="afterId">Keyset cursor: process pages/ids strictly greater than this.</param>
     /// <param name="delayMs">Polite pacing between API calls (default 700ms).</param>
@@ -288,10 +296,12 @@ public class PerenualRawCacheController : ControllerBase
     /// re-fetch each still-pending id (<c>ResolvedAt IS NULL</c>) ONE AT A TIME with a
     /// per-id pacing floor well above the forward sweep's (these are the
     /// throttle-sensitive ids). A success writes the cache row AND marks the queue row
-    /// resolved; a real 404/410 records a terminal cache row AND resolves; a transient
-    /// failure just bumps the attempt and leaves the row pending for a later pass (the
-    /// driver spaces K passes with 30s/2m/10m backoff). Counts-only response; the ids
-    /// still pending after this chunk are surfaced in <c>FailedIds</c>.
+    /// resolved; a terminal miss (a real 404/410, or the 200 + HTML placeholder)
+    /// records a terminal cache row AND resolves; a transient failure or an
+    /// unexpected throw just bumps the attempt and leaves the row pending for a later
+    /// pass (the driver spaces K passes with 30s/2m/10m backoff). Counts-only
+    /// response, plus the ids that failed again in this chunk, in <c>FailedIds</c>;
+    /// <c>StillPending</c> counts every row of the endpoint still unresolved after it.
     /// </summary>
     private async Task<RevisitDrainResponse> DrainRevisitAsync(string endpoint, int limit, int delayMs, CancellationToken ct)
     {
@@ -586,8 +596,10 @@ public class PerenualRawCacheController : ControllerBase
     /// SMA-93 raw-cache chunk summary. Counts only (plus the transient id list) —
     /// never the cached bodies.
     /// <c>Processed</c> = freshly fetched + stored; <c>Cached</c> = skipped because
-    /// already cached (idempotent); <c>HtmlSkipped</c> = fetches with no usable body
-    /// (deleted-id HTML / 404 gap), recorded so they aren't retried;
+    /// already cached (idempotent); <c>HtmlSkipped</c> = fetches proven to have no
+    /// body (deleted-id HTML / 404-410 gap), recorded with a null body: a details or
+    /// care-guide id recorded this way is not requested again unless force is set,
+    /// a list page is (its skip needs a body);
     /// <c>Failures</c> = transient failures (no row written, id stays re-fetchable);
     /// <c>NextCursor</c> = last page/id processed (null when the phase is exhausted);
     /// <c>FailedIds</c> = SMA-100: the transient ids this chunk (ids only, never
@@ -604,7 +616,7 @@ public class PerenualRawCacheController : ControllerBase
         IReadOnlyList<int>? FailedIds = null);
 
     /// <summary>
-    /// SMA-103 revisit-drain chunk summary. Counts only (plus the still-pending id list).
+    /// SMA-103 revisit-drain chunk summary. Counts only (plus the ids that failed again).
     /// <c>Drained</c> = queue rows attempted this chunk; <c>Resolved</c> = captured or
     /// proven-gone this chunk (ResolvedAt set); <c>StillPending</c> = queue rows for this
     /// endpoint still unresolved AFTER the chunk; <c>FailedIds</c> = the ids that failed

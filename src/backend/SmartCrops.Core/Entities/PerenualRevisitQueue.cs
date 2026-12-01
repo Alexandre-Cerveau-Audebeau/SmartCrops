@@ -14,8 +14,9 @@ namespace SmartCrops.Core.Entities;
 /// <b>no</b> foreign key to <see cref="PerenualRawCache"/>: by construction a
 /// transient failure writes NO cache row, so a FK would have nothing to point at and
 /// would break the enqueue. A non-null <see cref="ResolvedAt"/> means the resource
-/// was later captured (success) or proven gone (404/410); a null one means it is
-/// still pending and will be retried — for free — on a future forward sweep.</para>
+/// was later captured (success) or proven gone (404/410, or the 200 + HTML
+/// placeholder); a null one means it is still pending and will be retried — for
+/// free — on a future forward sweep.</para>
 /// </summary>
 public class PerenualRevisitQueue
 {
@@ -56,7 +57,7 @@ public class PerenualRevisitQueue
     /// <summary>
     /// UTC timestamp the resource was resolved (captured or proven gone) during a
     /// revisit pass. <c>null</c> while still failing/pending — the drain query and
-    /// the FailedIds report both filter on <c>ResolvedAt IS NULL</c>.
+    /// the StillPending count both filter on <c>ResolvedAt IS NULL</c>.
     /// </summary>
     public DateTime? ResolvedAt { get; set; }
 }

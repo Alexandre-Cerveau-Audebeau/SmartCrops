@@ -9,8 +9,11 @@ using SmartCrops.Core.Models;
 namespace SmartCrops.Infrastructure.ExternalApis.Perenual;
 
 /// <summary>
-/// Typed <see cref="HttpClient"/> wrapper around Perenual's two consumed
-/// endpoints (<c>/species-list?q={name}</c> and <c>/species/details/{id}</c>).
+/// Typed <see cref="HttpClient"/> wrapper around the Perenual endpoints we
+/// consume: <c>/species-list</c> (by name with <c>q=</c>, by page with
+/// <c>page=</c>) and <c>/species/details/{id}</c> under the <c>/api/v2/</c>
+/// base, plus <c>/species-care-guide-list</c> and <c>/pest-disease-list</c>
+/// one level above it, at <c>/api/</c>.
 /// Resilience (retries / circuit breaker / per-request timeout) is attached
 /// at registration via <c>AddStandardResilienceHandler()</c>; this class
 /// focuses on URL composition + JSON deserialisation.
@@ -91,7 +94,8 @@ public class PerenualClient
         }
         catch (TimeoutRejectedException ex)
         {
-            // The standard resilience handler's TotalRequestTimeout (default 30s)
+            // The standard resilience handler's TotalRequestTimeout (raised above
+            // its 30s default where this client is registered, in Program.cs)
             // throws this when retries can't complete within the global budget.
             // Treat as transport failure per the documented null-on-failure contract.
             _logger.LogWarning(ex, "Perenual search hit resilience-handler timeout for {Name}", scientificName);
@@ -115,8 +119,10 @@ public class PerenualClient
     /// API key redacted (<see cref="PerenualSpeciesFetch.LiteralJson"/>) — the
     /// SMA-71 loss-proof capture. The body is read as a string FIRST and the DTO
     /// is deserialised from it, so fields we do not bind survive in the literal.
-    /// Returns the <c>default</c> <c>(null, null)</c> tuple on transport failure,
-    /// timeout, malformed JSON, non-success status, or a non-JSON Content-Type.
+    /// On a 2xx non-JSON Content-Type or a 404/410, both are <c>null</c> and the
+    /// outcome is <see cref="PerenualFetchOutcome.TerminalNoBody"/>; on transport
+    /// failure, timeout, malformed JSON or any other non-success status, both are
+    /// <c>null</c> and the outcome is <see cref="PerenualFetchOutcome.TransientFailure"/>.
     /// </summary>
     public async Task<PerenualSpeciesFetch> GetSpeciesDetailsWithLiteralAsync(int perenualId, CancellationToken ct)
     {
@@ -194,9 +200,9 @@ public class PerenualClient
     /// which the rest of the ETL never consumes. Additive and NON-FATAL: the
     /// returned <see cref="PerenualCareGuideFetch.LiteralJson"/> is <c>null</c> on
     /// any miss, so a care-guide miss never blocks the primary enrichment write.
-    /// The <see cref="PerenualCareGuideFetch.Outcome"/> distinguishes a 2xx-non-JSON
-    /// terminal miss from a transient one (SMA-94) so the raw-cache aspiration can
-    /// retry the latter.
+    /// The <see cref="PerenualCareGuideFetch.Outcome"/> distinguishes a terminal
+    /// miss (a 2xx non-JSON body, SMA-94; a 404/410, SMA-100) from a transient one
+    /// so the raw-cache aspiration can retry the latter.
     /// </summary>
     public async Task<PerenualCareGuideFetch> GetCareGuideLiteralAsync(int speciesId, CancellationToken ct)
     {
@@ -274,9 +280,12 @@ public class PerenualClient
     /// <see cref="PerenualSpeciesListResponse"/> and the verbatim HTTP body with the
     /// API key redacted (<see cref="PerenualSpeciesListFetch.LiteralJson"/>) — the
     /// SMA-93 raw-cache capture. The body is read as a string FIRST and deserialised
-    /// from it, so the page is preserved byte-for-byte. Returns the <c>default</c>
-    /// <c>(null, null)</c> tuple on transport failure, timeout, malformed JSON,
-    /// non-success status, or a non-JSON Content-Type.
+    /// from it, so the page is preserved byte-for-byte. On a 2xx non-JSON
+    /// Content-Type, both are <c>null</c> and the outcome is
+    /// <see cref="PerenualFetchOutcome.TerminalNoBody"/>; on transport failure,
+    /// timeout, malformed JSON or any non-success status (404/410 included: this
+    /// endpoint does not classify them), both are <c>null</c> and the outcome is
+    /// <see cref="PerenualFetchOutcome.TransientFailure"/>.
     /// </summary>
     public async Task<PerenualSpeciesListFetch> GetSpeciesListWithLiteralAsync(int page, CancellationToken ct)
     {
@@ -463,14 +472,17 @@ public enum PerenualFetchOutcome
     Success,
 
     /// <summary>
-    /// 2xx with a non-JSON (HTML) body — the resource is genuinely gone (the
-    /// deleted-id ≥8574 placeholder). Safe to record as a permanent skip.
+    /// The resource is genuinely gone: a 2xx with a non-JSON (HTML) body (the
+    /// deleted-id ≥8574 placeholder) or, for species details and care guides, a
+    /// 404/410 (SMA-100). Safe to record as a permanent skip.
     /// </summary>
     TerminalNoBody,
 
     /// <summary>
-    /// Transport failure / 5xx / timeout / malformed body — NOT proven gone.
-    /// Callers must retry rather than write a skip row.
+    /// Transport failure / timeout / malformed body / any non-success status
+    /// that is not a terminal 404/410 (e.g. 401, 403, 408, 429, 5xx; for
+    /// species-list, every non-success status) — NOT proven gone. Callers must
+    /// retry rather than write a skip row.
     /// </summary>
     TransientFailure,
 }
