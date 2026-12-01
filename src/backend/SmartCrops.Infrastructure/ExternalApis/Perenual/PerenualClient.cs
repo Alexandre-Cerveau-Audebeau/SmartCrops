@@ -487,8 +487,10 @@ public enum PerenualFetchOutcome
 /// <param name="LiteralJson">Verbatim response body, API key redacted, or <c>null</c>.</param>
 /// <param name="Outcome">Terminal disposition (SMA-94).</param>
 /// <param name="HttpStatus">SMA-100: the real HTTP status for an auditable cache row
-/// — 200 on success, 404/410 on a terminal gap; <c>null</c> for the 200+HTML
-/// placeholder (recorded as the sentinel 0) and transient faults.</param>
+/// — 200 on success, 404/410 on a terminal gap, and the error status itself on
+/// any other HTTP error (transient, e.g. 401, 403, 429, 5xx); <c>null</c> for the
+/// 200+HTML placeholder (recorded as the sentinel 0) and for the transient faults
+/// that carry no status (transport, timeout, malformed or unsupported body).</param>
 public readonly record struct PerenualSpeciesFetch(
     PerenualSpeciesResponse? Species, string? LiteralJson, PerenualFetchOutcome Outcome, int? HttpStatus = null);
 
@@ -514,5 +516,9 @@ public readonly record struct PerenualSpeciesListFetch(
 /// <param name="LiteralJson">Verbatim care-guide body, API key redacted, or <c>null</c>.</param>
 /// <param name="Outcome">Terminal disposition (SMA-94).</param>
 /// <param name="HttpStatus">SMA-100: the real HTTP status for an auditable cache row
-/// — 404/410 on a terminal gap; <c>null</c> otherwise (recorded as the sentinel 0).</param>
+/// — 404/410 on a terminal gap, and the error status itself on any other HTTP
+/// error (transient, e.g. 401, 403, 429, 5xx); <c>null</c> on success (the cache
+/// row records 200), for the 200+HTML placeholder (recorded as the sentinel 0),
+/// and for the transient faults that carry no status (transport, timeout,
+/// malformed body).</param>
 public readonly record struct PerenualCareGuideFetch(string? LiteralJson, PerenualFetchOutcome Outcome, int? HttpStatus = null);

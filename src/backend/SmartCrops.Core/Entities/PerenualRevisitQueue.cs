@@ -35,9 +35,12 @@ public class PerenualRevisitQueue
     public int Attempts { get; set; }
 
     /// <summary>
-    /// HTTP status of the last attempt: 200 for a truncated/malformed JSON body,
-    /// 429/5xx for an upstream fault; <c>null</c> for a transport failure or timeout
-    /// (no status reached).
+    /// HTTP status of the last attempt. While the row is pending: the error status
+    /// of an upstream fault (any status but 404/410, e.g. 401, 403, 429, 5xx), or
+    /// <c>null</c> when the attempt kept no status: a transport failure, a timeout,
+    /// a 200 whose JSON body is truncated or malformed, or an unexpected throw.
+    /// Once resolved: 200 for a capture, 404/410 for a proven gap, or the sentinel
+    /// 0 for the 200+HTML deleted-id placeholder.
     /// </summary>
     public int? LastHttpStatus { get; set; }
 
