@@ -429,6 +429,22 @@ public class PerenualClientTests
         Assert.Null(fetch.LiteralJson);
     }
 
+    [Fact]
+    public async Task GetCareGuideLiteralAsync_PropagatesCallerCancellation()
+    {
+        // Parity with the four sibling methods: the caller's own cancellation is
+        // not a timeout. It leaves as OperationCanceledException, never as a
+        // TRANSIENT miss: the caller asked to stop, the upstream did not fail.
+        var handler = new RecordingHandler(HttpStatusCode.OK, "{\"data\":[]}");
+        var client = NewClient(handler);
+
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => client.GetCareGuideLiteralAsync(728, cts.Token));
+    }
+
     [Theory]
     [InlineData(HttpStatusCode.NotFound)]
     [InlineData(HttpStatusCode.Gone)]
