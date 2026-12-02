@@ -16,10 +16,14 @@ namespace SmartCrops.Api.Controllers.Admin;
 /// touches neither GBIF nor Trefle. The pest catalogue is already fully captured
 /// in <c>PerenualPestCatalog</c>, so it is out of scope here.
 ///
-/// <para>The capture is chunked and resumable: a single POST processes up to
-/// <c>limit</c> resources past <c>afterId</c>, paces requests under the Perenual
-/// quota, and returns a <c>nextCursor</c> the driver advances. Idempotent — an
-/// already-cached resource is skipped unless <c>force=true</c>. Every captured
+/// <para>The capture is chunked and resumable. In the three capture phases (list,
+/// details, careguide) a single POST processes up to <c>limit</c> resources past
+/// <c>afterId</c>, paces requests under the Perenual quota, and returns a
+/// <c>nextCursor</c> the driver advances. Unless <c>force=true</c>, a list page
+/// already cached with a body is skipped, and so is a details or care-guide id
+/// that has a cache row, with or without a body; a list page recorded without a
+/// body is requested again. The two revisit phases take no cursor: each POST
+/// re-fetches up to <c>limit</c> pending rows of the revisit queue. Every captured
 /// body passes <see cref="PerenualKeyRedactor.AssertRedacted"/> before it is
 /// stored, so a redaction regression can never make a key durable.</para>
 /// </summary>
@@ -247,8 +251,9 @@ public class PerenualRawCacheController : ControllerBase
                         // for a spaced revisit pass, and let the cursor ADVANCE past it
                         // (maxId = id below). This stops the forward sweep from re-hammering
                         // a throttled cluster (the #111 cursor pin) so the phase completes;
-                        // the id is drained later, or re-fetched for free on a future forward
-                        // sweep (no cache row ⇒ re-included).
+                        // the id is drained later. A future forward sweep re-fetches it too,
+                        // unless it skips an existing cache row (a forced re-fetch that fails
+                        // keeps the row it had), and never resolves the queue row.
                         failures++;
                         failedIds.Add(id);
                         maxId = id;
@@ -264,8 +269,8 @@ public class PerenualRawCacheController : ControllerBase
             }
             catch (Exception ex)
             {
-                // Defensive: an unexpected throw is transient — count it, keep the id
-                // re-fetchable (no skip row), advance past it, and queue it for a revisit.
+                // Defensive: an unexpected throw is transient — count it, write no skip
+                // row, advance past it, and queue it for a revisit.
                 // Clear the tracker FIRST so the failed unit of work is discarded, then
                 // enqueue as its own clean unit of work.
                 failures++;
@@ -357,7 +362,8 @@ public class PerenualRawCacheController : ControllerBase
 
                     case PerenualFetchOutcome.TransientFailure:
                         // Still failing — bump the attempt, leave ResolvedAt null so a
-                        // later pass (or a future forward sweep) retries it. No-loss.
+                        // later pass retries it (a future forward sweep does too, unless
+                        // it skips an existing cache row). No-loss.
                         await BumpRevisitAttemptAsync(endpoint, entry.ResourceId, httpStatus, ct);
                         stillFailing.Add(id);
                         break;
@@ -514,12 +520,15 @@ public class PerenualRawCacheController : ControllerBase
     }
 
     /// <summary>Bump a queue row's attempt counter/diagnostics (re-query by key so it is
-    /// robust to a cleared change-tracker). Leaves <c>ResolvedAt</c> null — still pending.</summary>
+    /// robust to a cleared change-tracker). Does not touch <c>ResolvedAt</c>: a pending
+    /// row stays pending.</summary>
     private async Task BumpRevisitAttemptAsync(string endpoint, string resourceId, int? httpStatus, CancellationToken ct)
     {
         var row = await _db.PerenualRevisitQueue.FirstOrDefaultAsync(
             q => q.Endpoint == endpoint && q.ResourceId == resourceId, ct);
-        if (row is null) { return; } // resolved/removed concurrently — nothing to bump
+        // A row missing here was removed since the caller loaded it — nothing to bump.
+        // A row resolved since is still found (no ResolvedAt filter above) and bumped.
+        if (row is null) { return; }
         row.Attempts += 1;
         row.LastAttemptAt = DateTime.UtcNow;
         row.LastHttpStatus = httpStatus;
@@ -600,7 +609,8 @@ public class PerenualRawCacheController : ControllerBase
     /// body (deleted-id HTML / 404-410 gap), recorded with a null body: a details or
     /// care-guide id recorded this way is not requested again unless force is set,
     /// a list page is (its skip needs a body);
-    /// <c>Failures</c> = transient failures (no row written, id stays re-fetchable);
+    /// <c>Failures</c> = transient failures (no row written; a details or care-guide
+    /// id is queued for the revisit drain, a list page is retried by the next chunk);
     /// <c>NextCursor</c> = last page/id processed (null when the phase is exhausted);
     /// <c>FailedIds</c> = SMA-100: the transient ids this chunk (ids only, never
     /// bodies/keys) so the driver can name the blockers when its stall guard trips.
@@ -620,7 +630,8 @@ public class PerenualRawCacheController : ControllerBase
     /// <c>Drained</c> = queue rows attempted this chunk; <c>Resolved</c> = captured or
     /// proven-gone this chunk (ResolvedAt set); <c>StillPending</c> = queue rows for this
     /// endpoint still unresolved AFTER the chunk; <c>FailedIds</c> = the ids that failed
-    /// again this chunk (still pending — retried on a later pass / future forward sweep).
+    /// again this chunk (still pending — retried on a later pass; a forward sweep
+    /// retries one only when it does not skip an existing cache row).
     /// </summary>
     public record RevisitDrainResponse(
         string Phase,
