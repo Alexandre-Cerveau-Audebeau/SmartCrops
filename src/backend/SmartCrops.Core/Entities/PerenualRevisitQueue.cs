@@ -34,26 +34,30 @@ public class PerenualRevisitQueue
     /// <summary>The Perenual species id (string-typed, mirroring the raw cache key).</summary>
     public required string ResourceId { get; set; }
 
-    /// <summary>How many times this resource has been (re-)attempted. Never negative.</summary>
+    /// <summary>Starts at 1 on the first enqueue; incremented by each later enqueue, each
+    /// bump and each resolution of the row. Never negative.</summary>
     public int Attempts { get; set; }
 
     /// <summary>
-    /// HTTP status of the last attempt. While the row is pending: the error status
-    /// of an upstream fault (any status but 404/410, e.g. 401, 403, 429, 5xx), or
-    /// <c>null</c> when the attempt kept no status: a transport failure, a timeout,
-    /// a 200 whose JSON body is truncated or malformed, or an unexpected throw.
-    /// Once resolved: 200 for a capture, 404/410 for a proven gap, or the sentinel
-    /// 0 for the 200+HTML deleted-id placeholder.
+    /// HTTP status written by the last enqueue, bump or resolution of the row. An
+    /// enqueue or a bump writes the error status of an upstream fault (any status
+    /// but 404/410, e.g. 401, 403, 429, 5xx), or <c>null</c> when the attempt kept
+    /// no status: a transport failure, a timeout, a 200 whose JSON body is truncated
+    /// or malformed, or an unexpected throw. A resolution writes 200 for a capture,
+    /// 404/410 for a proven gap, or the sentinel 0 for the 200+HTML deleted-id
+    /// placeholder.
     /// </summary>
     public int? LastHttpStatus { get; set; }
 
-    /// <summary>Short diagnostic for the last attempt (e.g. the failure category) — never a body or key.</summary>
+    /// <summary>Short diagnostic written with <see cref="LastHttpStatus"/>: the failure
+    /// category on an enqueue or a bump, <c>null</c> on a resolution — never a body
+    /// or key.</summary>
     public string? LastError { get; set; }
 
     /// <summary>UTC timestamp the resource was first enqueued.</summary>
     public DateTime FirstSeenAt { get; set; }
 
-    /// <summary>UTC timestamp of the most recent attempt.</summary>
+    /// <summary>UTC timestamp of the last enqueue, bump or resolution of the row.</summary>
     public DateTime LastAttemptAt { get; set; }
 
     /// <summary>

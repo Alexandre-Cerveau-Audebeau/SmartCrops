@@ -40,9 +40,11 @@ public class PerenualRawCacheController : ControllerBase
     // own: a 2xx with a non-JSON body (the 200 + HTML placeholder a deleted id
     // ≥8574 serves). A 404/410 gap records its real status instead, and a
     // transient failure (transport, timeout, any other status) writes no cache
-    // row at all. A details or care-guide row recorded this way is skipped on
-    // later passes unless force is set; a list page recorded without a body is
-    // requested again (its skip needs a body).
+    // row at all. A forward sweep skips a details or care-guide id that has
+    // such a row unless force is set; the revisit drain does not look the id up
+    // in the cache before it fetches: it re-fetches the pending queue rows it
+    // loads. A list page recorded without a body is requested again (its skip
+    // needs a body).
     private const int NoBodyStatus = 0;
 
     // SMA-103: per-id pacing floor for the revisit drain. These are the ids that
@@ -303,10 +305,11 @@ public class PerenualRawCacheController : ControllerBase
     /// throttle-sensitive ids). A success writes the cache row AND marks the queue row
     /// resolved; a terminal miss (a real 404/410, or the 200 + HTML placeholder)
     /// records a terminal cache row AND resolves; a transient failure or an
-    /// unexpected throw just bumps the attempt and leaves the row pending for a later
-    /// pass (the driver spaces K passes with 30s/2m/10m backoff). Counts-only
-    /// response, plus the ids that failed again in this chunk, in <c>FailedIds</c>;
-    /// <c>StillPending</c> counts every row of the endpoint still unresolved after it.
+    /// unexpected throw just bumps the attempt and does not touch <c>ResolvedAt</c>,
+    /// so a row still pending stays so for a later pass (the driver spaces K passes
+    /// with 30s/2m/10m backoff). Counts-only response, plus the ids that failed
+    /// again in this chunk, in <c>FailedIds</c>; <c>StillPending</c> counts every
+    /// row of the endpoint still unresolved after it.
     /// </summary>
     private async Task<RevisitDrainResponse> DrainRevisitAsync(string endpoint, int limit, int delayMs, CancellationToken ct)
     {
@@ -361,9 +364,10 @@ public class PerenualRawCacheController : ControllerBase
                         break;
 
                     case PerenualFetchOutcome.TransientFailure:
-                        // Still failing — bump the attempt, leave ResolvedAt null so a
-                        // later pass retries it (a future forward sweep does too, unless
-                        // it skips an existing cache row). No-loss.
+                        // Still failing — bump the attempt and do not touch ResolvedAt: a
+                        // row still pending stays so, and a later pass retries it (a future
+                        // forward sweep does too, unless it skips an existing cache row).
+                        // No-loss.
                         await BumpRevisitAttemptAsync(endpoint, entry.ResourceId, httpStatus, ct);
                         stillFailing.Add(id);
                         break;
@@ -375,7 +379,7 @@ public class PerenualRawCacheController : ControllerBase
             }
             catch (Exception ex)
             {
-                // Defensive: an unexpected throw is transient — bump and leave pending.
+                // Defensive: an unexpected throw is transient — bump, do not touch ResolvedAt.
                 // Clear the failed unit of work first, then bump as its own clean one.
                 _logger.LogError(ex, "Perenual revisit ({Endpoint}) failed for id {Id}", endpoint, id);
                 _db.ChangeTracker.Clear();
@@ -606,11 +610,12 @@ public class PerenualRawCacheController : ControllerBase
     /// never the cached bodies.
     /// <c>Processed</c> = freshly fetched + stored; <c>Cached</c> = skipped because
     /// already cached (idempotent); <c>HtmlSkipped</c> = fetches proven to have no
-    /// body (deleted-id HTML / 404-410 gap), recorded with a null body: a details or
-    /// care-guide id recorded this way is not requested again unless force is set,
-    /// a list page is (its skip needs a body);
-    /// <c>Failures</c> = transient failures (no row written; a details or care-guide
-    /// id is queued for the revisit drain, a list page is retried by the next chunk);
+    /// body (deleted-id HTML / 404-410 gap), recorded with a null body: a forward
+    /// sweep then skips a details or care-guide id recorded this way unless force is
+    /// set, and requests a list page again (its skip needs a body);
+    /// <c>Failures</c> = transient failures (no cache row written; a details or
+    /// care-guide id is queued for the revisit drain, a list page is retried by the
+    /// next chunk);
     /// <c>NextCursor</c> = last page/id processed (null when the phase is exhausted);
     /// <c>FailedIds</c> = SMA-100: the transient ids this chunk (ids only, never
     /// bodies/keys) so the driver can name the blockers when its stall guard trips.
@@ -627,11 +632,14 @@ public class PerenualRawCacheController : ControllerBase
 
     /// <summary>
     /// SMA-103 revisit-drain chunk summary. Counts only (plus the ids that failed again).
-    /// <c>Drained</c> = queue rows attempted this chunk; <c>Resolved</c> = captured or
-    /// proven-gone this chunk (ResolvedAt set); <c>StillPending</c> = queue rows for this
-    /// endpoint still unresolved AFTER the chunk; <c>FailedIds</c> = the ids that failed
-    /// again this chunk (still pending — retried on a later pass; a forward sweep
-    /// retries one only when it does not skip an existing cache row).
+    /// <c>Drained</c> = queue rows attempted this chunk; <c>Resolved</c> = ids for which
+    /// this chunk completed both steps: the cache row of a capture or of a proven gap,
+    /// then the resolution, which sets ResolvedAt on the queue row if it still exists;
+    /// <c>StillPending</c> = queue rows for this endpoint still unresolved AFTER the
+    /// chunk; <c>FailedIds</c> = the ids that failed again this chunk (a transient
+    /// failure or an unexpected throw): the queue row of each, if it still exists,
+    /// has its attempt bumped and its ResolvedAt left as it was. StillPending, not
+    /// this list, counts the rows that still wait for a revisit pass.
     /// </summary>
     public record RevisitDrainResponse(
         string Phase,
