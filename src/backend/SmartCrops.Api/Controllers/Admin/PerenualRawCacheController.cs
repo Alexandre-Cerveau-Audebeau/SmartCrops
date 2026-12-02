@@ -86,7 +86,9 @@ public class PerenualRawCacheController : ControllerBase
     /// <param name="limit">Max resources to process this chunk (default 200).</param>
     /// <param name="afterId">Keyset cursor: process pages/ids strictly greater than this.</param>
     /// <param name="delayMs">Polite pacing between API calls (default 700ms).</param>
-    /// <param name="force">Re-fetch and overwrite already-cached resources.</param>
+    /// <param name="force">Re-fetch already-cached resources too. A fetch that succeeds
+    /// or proves the resource gone overwrites the cache row; a transient failure or an
+    /// unexpected throw leaves it as it was.</param>
     [HttpPost("cache-catalog")]
     public async Task<IActionResult> CacheCatalog(
         [FromQuery] string phase,
@@ -302,14 +304,15 @@ public class PerenualRawCacheController : ControllerBase
     /// Drain the persisted <see cref="PerenualRevisitQueue"/> for one endpoint:
     /// re-fetch each still-pending id (<c>ResolvedAt IS NULL</c>) ONE AT A TIME with a
     /// per-id pacing floor well above the forward sweep's (these are the
-    /// throttle-sensitive ids). A success writes the cache row AND marks the queue row
-    /// resolved; a terminal miss (a real 404/410, or the 200 + HTML placeholder)
-    /// records a terminal cache row AND resolves; a transient failure or an
-    /// unexpected throw just bumps the attempt and does not touch <c>ResolvedAt</c>,
-    /// so a row still pending stays so for a later pass (the driver spaces K passes
-    /// with 30s/2m/10m backoff). Counts-only response, plus the ids that failed
-    /// again in this chunk, in <c>FailedIds</c>; <c>StillPending</c> counts every
-    /// row of the endpoint still unresolved after it.
+    /// throttle-sensitive ids). A success saves the cache row, then resolves the queue
+    /// row; a terminal miss (a real 404/410, or the 200 + HTML placeholder) saves a
+    /// terminal cache row, then resolves. These are two separate saves. A transient
+    /// failure or an unexpected throw bumps the attempt and does not touch
+    /// <c>ResolvedAt</c>, so a row still pending stays so for a later pass (the driver
+    /// spaces K passes with 30s/2m/10m backoff). When the throw comes from the
+    /// resolution, the cache row saved just before it stays. Counts-only response,
+    /// plus the ids that failed again in this chunk, in <c>FailedIds</c>;
+    /// <c>StillPending</c> counts every row of the endpoint still unresolved after it.
     /// </summary>
     private async Task<RevisitDrainResponse> DrainRevisitAsync(string endpoint, int limit, int delayMs, CancellationToken ct)
     {
@@ -367,7 +370,8 @@ public class PerenualRawCacheController : ControllerBase
                         // Still failing — bump the attempt and do not touch ResolvedAt: a
                         // row still pending stays so, and a later pass retries it (a future
                         // forward sweep does too, unless it skips an existing cache row).
-                        // No-loss.
+                        // This branch writes nothing to the cache: the id is not recorded
+                        // as absent.
                         await BumpRevisitAttemptAsync(endpoint, entry.ResourceId, httpStatus, ct);
                         stillFailing.Add(id);
                         break;
@@ -380,7 +384,9 @@ public class PerenualRawCacheController : ControllerBase
             catch (Exception ex)
             {
                 // Defensive: an unexpected throw is transient — bump, do not touch ResolvedAt.
-                // Clear the failed unit of work first, then bump as its own clean one.
+                // When the resolution is what threw, the cache row saved just before it
+                // stays. Clear drops only the changes not yet saved, then the bump is
+                // saved as its own unit of work.
                 _logger.LogError(ex, "Perenual revisit ({Endpoint}) failed for id {Id}", endpoint, id);
                 _db.ChangeTracker.Clear();
                 await BumpRevisitAttemptAsync(endpoint, entry.ResourceId, null, ct);
@@ -638,8 +644,9 @@ public class PerenualRawCacheController : ControllerBase
     /// <c>StillPending</c> = queue rows for this endpoint still unresolved AFTER the
     /// chunk; <c>FailedIds</c> = the ids that failed again this chunk (a transient
     /// failure or an unexpected throw): the queue row of each, if it still exists,
-    /// has its attempt bumped and its ResolvedAt left as it was. StillPending, not
-    /// this list, counts the rows that still wait for a revisit pass.
+    /// has its attempt bumped and its ResolvedAt left as it was. An id whose
+    /// resolution threw is listed too, and the cache row saved before it stays.
+    /// StillPending, not this list, counts the rows that still wait for a revisit pass.
     /// </summary>
     public record RevisitDrainResponse(
         string Phase,
