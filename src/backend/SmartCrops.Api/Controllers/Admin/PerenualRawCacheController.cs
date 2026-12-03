@@ -86,9 +86,7 @@ public class PerenualRawCacheController : ControllerBase
     /// <param name="limit">Max resources to process this chunk (default 200).</param>
     /// <param name="afterId">Keyset cursor: process pages/ids strictly greater than this.</param>
     /// <param name="delayMs">Polite pacing between API calls (default 700ms).</param>
-    /// <param name="force">Re-fetch already-cached resources too. A fetch that succeeds
-    /// or proves the resource gone overwrites the cache row; a transient failure or an
-    /// unexpected throw leaves it as it was.</param>
+    /// <param name="force">Do not skip a resource because it already has a cache row.</param>
     [HttpPost("cache-catalog")]
     public async Task<IActionResult> CacheCatalog(
         [FromQuery] string phase,
@@ -302,8 +300,8 @@ public class PerenualRawCacheController : ControllerBase
 
     /// <summary>
     /// Drain the persisted <see cref="PerenualRevisitQueue"/> for one endpoint:
-    /// re-fetch each still-pending id (<c>ResolvedAt IS NULL</c>) ONE AT A TIME with a
-    /// per-id pacing floor well above the forward sweep's (these are the
+    /// re-fetch up to <c>limit</c> still-pending ids (<c>ResolvedAt IS NULL</c>), oldest
+    /// first, ONE AT A TIME, with a per-id pacing floor well above the forward sweep's (the
     /// throttle-sensitive ids). A success saves the cache row, then resolves the queue
     /// row; a terminal miss (a real 404/410, or the 200 + HTML placeholder) saves a
     /// terminal cache row, then resolves. These are two separate saves. A transient
