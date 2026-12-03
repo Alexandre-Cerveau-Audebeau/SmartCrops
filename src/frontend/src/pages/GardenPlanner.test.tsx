@@ -2688,6 +2688,50 @@ describe('SMA-18 mobile touch (lot 2)', () => {
     );
   });
 
+  // The other half of the reason-differentiated close (SMA-347): Escape alone
+  // carries the whole gesture. A tap on the scrim and the title row's X clear
+  // the selection and leave the mode as it is.
+  it.each([
+    [
+      'a tap on the scrim',
+      (sheet: HTMLElement) =>
+        fireEvent.click(
+          sheet
+            .closest('.MuiDrawer-root')!
+            .querySelector('.MuiBackdrop-root')!
+        ),
+    ],
+    [
+      "the title row's X",
+      (sheet: HTMLElement) =>
+        fireEvent.click(
+          within(sheet).getByRole('button', {
+            name: 'Close the placement panel',
+          })
+        ),
+    ],
+  ])('in Place mode, %s closes the panel sheet and stays in Place mode (SMA-347)', async (_, dismiss) => {
+    mockMatchMedia(PHONE);
+    const placedCell = await renderWithPlacement();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Place' }));
+    fireEvent.click(placedCell);
+    const panelSheet = await screen.findByRole('dialog', {
+      name: 'Selected placement',
+    });
+
+    dismiss(panelSheet);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(screen.getByRole('button', { name: 'Place' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    expect(screen.getByRole('button', { name: 'Selection' })).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    );
+  });
+
   // FIX C at the tablet step. Only there do the lane and the panel's sheet,
   // both keyed on lg, part from what is keyed on sm: on a phone and on a
   // desktop the two splits go together, and a swap of one for the other
