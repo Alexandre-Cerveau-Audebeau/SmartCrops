@@ -2203,6 +2203,14 @@ describe('SMA-18 mobile layout — bottom sheet, trigger, toolbar names', () => 
       .getAllByRole('button', { name })
       .find((button) => button.hasAttribute('aria-pressed'))!;
 
+  /** The same row, waited for (SMA-489). */
+  const listedSheetRow = (dialog: HTMLElement, name: RegExp) =>
+    waitFor(() => {
+      const row = sheetRow(dialog, name);
+      expect(row).toBeDefined();
+      return row;
+    });
+
   it('below lg the rail is gone; the trigger opens a labelled dialog sheet and close closes it', async () => {
     mockMatchMedia(PHONE);
     await renderLoadedPlanner();
@@ -2234,6 +2242,41 @@ describe('SMA-18 mobile layout — bottom sheet, trigger, toolbar names', () => 
     ).toBeInTheDocument();
   });
 
+  it('the catalogue sheet opens before its plant rows: the loading sentence first, the rows after (SMA-489)', async () => {
+    mockMatchMedia(PHONE);
+    await renderLoadedPlanner();
+
+    // fireEvent, not userEvent: nothing may wait between the click and the
+    // first read, or the frame that requests the rows could pass.
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Plants & infrastructure' })
+    );
+    const dialog = screen.getByRole('dialog', {
+      name: 'Plants & infrastructure',
+    });
+
+    // The sheet is there with its search field, and no plant row yet.
+    expect(
+      within(dialog).getByRole('textbox', { name: 'Search plants...' })
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByText('Loading plants…', { ignore: '[role="status"]' })
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).queryByRole('button', { name: /Basilicum fixture/ })
+    ).toBeNull();
+
+    // The rows follow, and the sentence goes.
+    expect(
+      await within(dialog).findByRole('button', { name: /Basilicum fixture/ })
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).queryByText('Loading plants…', {
+        ignore: '[role="status"]',
+      })
+    ).toBeNull();
+  });
+
   it('arming a plant from inside the sheet closes it and arms it', async () => {
     mockMatchMedia(PHONE);
     await renderLoadedPlanner();
@@ -2246,8 +2289,9 @@ describe('SMA-18 mobile layout — bottom sheet, trigger, toolbar names', () => 
       name: 'Plants & infrastructure',
     });
 
+    // SMA-489: the plant row is waited for.
     await user.click(
-      within(dialog).getByRole('button', { name: /Basilicum fixture/ })
+      await within(dialog).findByRole('button', { name: /Basilicum fixture/ })
     );
     // Arming closes the sheet (the next gesture is on the grid)…
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
@@ -2304,12 +2348,15 @@ describe('SMA-18 mobile layout — bottom sheet, trigger, toolbar names', () => 
     const user = userEvent.setup();
     const first = await openCatalogueSheet(user);
     await user.click(within(first).getByRole('tab', { name: tab }));
-    await user.click(sheetRow(first, row));
+    await user.click(await listedSheetRow(first, row));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
     // Arming closed it: disarming takes reopening, on the tab left open.
     const dialog = await openCatalogueSheet(user);
-    expect(sheetRow(dialog, row)).toHaveAttribute('aria-pressed', 'true');
+    expect(await listedSheetRow(dialog, row)).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
     await user.click(sheetRow(dialog, row));
 
     expect(sheetRow(dialog, row)).toHaveAttribute('aria-pressed', 'false');
