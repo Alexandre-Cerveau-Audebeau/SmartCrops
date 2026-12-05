@@ -1,7 +1,8 @@
-import { memo, useEffect, useMemo, useRef } from 'react';
+import { memo, startTransition, useEffect, useMemo, useRef, useState } from 'react';
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import CircularProgress from '@mui/material/CircularProgress';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import IconButton from '@mui/material/IconButton';
 import List from '@mui/material/List';
@@ -326,6 +327,19 @@ function PlantSidebar({ plants, searchQuery, onSearchChange, selectedPlantId, on
     });
   }, [plants, searchQuery, language]);
 
+  // SMA-489: `rowsRequested` starts false in the sheet and true in the rail.
+  // While it is false, no plant row is rendered: the sheet's first commit
+  // carries none. One animation frame after the mount, a transition sets it.
+  const [rowsRequested, setRowsRequested] = useState(variant !== 'sheet');
+  useEffect(() => {
+    if (rowsRequested) return;
+    const frame = requestAnimationFrame(() => {
+      startTransition(() => setRowsRequested(true));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [rowsRequested]);
+  const listLoading = !catalogReady || !rowsRequested;
+
   // SMA-294: the results' three states reach a screen reader through ONE
   // region beside the list. Around the list it would read ~536 rows out; on
   // the message it would be inserted already filled, which is read unreliably
@@ -334,7 +348,7 @@ function PlantSidebar({ plants, searchQuery, onSearchChange, selectedPlantId, on
   const resultsSentence =
     activeTab !== 'plants' || catalogFailed
       ? ''
-      : !catalogReady
+      : listLoading
         ? t('planner.catalogLoading')
         : filtered.length === 0
           ? t('planner.sidebar.noResults')
@@ -725,10 +739,21 @@ function PlantSidebar({ plants, searchQuery, onSearchChange, selectedPlantId, on
             )}
           </Box>
           <Box sx={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>
-            {!catalogReady ? (
-              <Typography sx={{ p: 2, textAlign: 'center', fontSize: 12, color: tk.tMeta }}>
-                {t('planner.catalogLoading')}
-              </Typography>
+            {listLoading ? (
+              <Box sx={{ p: 2, textAlign: 'center' }}>
+                {/* SMA-489: a spinner above the sentence, in the sheet only.
+                    aria-hidden: the sentence below says the same. */}
+                {variant === 'sheet' && (
+                  <CircularProgress
+                    aria-hidden
+                    size={22}
+                    sx={{ display: 'block', mx: 'auto', mb: 1, color: tk.prim }}
+                  />
+                )}
+                <Typography sx={{ fontSize: 12, color: tk.tMeta }}>
+                  {t('planner.catalogLoading')}
+                </Typography>
+              </Box>
             ) : filtered.length === 0 ? (
               <Typography sx={{ p: 2, textAlign: 'center', fontSize: 12, color: tk.tMeta }}>
                 {t('planner.sidebar.noResults')}

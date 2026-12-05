@@ -13,7 +13,6 @@ import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
-import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
 import Snackbar, { type SnackbarCloseReason } from '@mui/material/Snackbar';
 import Typography from '@mui/material/Typography';
@@ -98,6 +97,7 @@ import { ExposureOverridePopover } from './gardenPlanner/ExposureOverridePopover
 import { computeExposureView } from './gardenPlanner/exposureView';
 import { GridControls, UndoZoomCluster } from './gardenPlanner/GridControls';
 import { PlacementDetailPanel } from './gardenPlanner/PlacementDetailPanel';
+import { PlannerBottomSheet } from './gardenPlanner/PlannerBottomSheet';
 import { PlantsInGardenSection } from './gardenPlanner/PlantsInGardenSection';
 import {
   cellSizeToMeters,
@@ -185,36 +185,6 @@ const headerBtnSx = {
   px: { xs: '13px', sm: '17px' },
   borderRadius: '8px',
   fontSize: { xs: 13, sm: 14.5 },
-} as const;
-
-// SMA-18 lot 2: ONE definition of the bottom-sheet family chrome — the
-// catalogue sheet (lot 1) and the placement-panel sheet (lot 2) must read as
-// one family, so the États numbers (560 capped 85dvh, top radius 18, scrim,
-// 42×5 handle, title row metrics) live once. Mode-dependent colours (tk.card,
-// tk.track) stay at the call sites — tokens come from a hook.
-const sheetBackdropSx = { bgcolor: 'rgba(9,22,16,0.45)' } as const;
-const sheetPaperSx = {
-  height: 560,
-  maxHeight: '85dvh',
-  borderTopLeftRadius: '18px',
-  borderTopRightRadius: '18px',
-  display: 'flex',
-  flexDirection: 'column',
-} as const;
-const sheetHandleSx = {
-  width: 42,
-  height: 5,
-  borderRadius: '999px',
-  alignSelf: 'center',
-  mt: '10px',
-  flexShrink: 0,
-} as const;
-const sheetTitleRowSx = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 1,
-  p: '10px 16px 8px',
-  flexShrink: 0,
 } as const;
 
 /**
@@ -3422,58 +3392,23 @@ export default function GardenPlanner() {
         </Box>
       )}
 
-      {/* SMA-18: the bottom SHEET — the sidebar's below-lg home. FilterPanel
-          precedent throughout: disableScrollLock (the project's stable-gutter
-          overlay rule) and the dialog identity on the PAPER (MUI's Modal root
-          is role="presentation"), named by the title via aria-labelledby.
-          États chrome: anchor bottom, top radius 18, height 560 CAPPED at
-          85dvh — the cap bites below ~660px of viewport (landscape phones,
-          short androids), where a fixed 560 would leave almost nothing of
-          the page visible; dvh so the cap tracks the real visible height
-          under mobile browser bars. Scrim rgba(9,22,16,0.45), 42×5 grab
-          handle in the track colour. */}
+      {/* SMA-18: the bottom SHEET — the sidebar's below-lg home, in the
+          shared shell (PlannerBottomSheet, SMA-347). titleExtra is the count
+          chip (the page's metaChipSx). onClose ignores the reason: the X,
+          Escape and a tap on the scrim all set sheetOpen to false. */}
       {isNarrow && (
-        <Drawer
-          anchor="bottom"
+        <PlannerBottomSheet
+          id="planner-sheet"
           open={sheetOpen}
-          onClose={() => setSheetOpen(false)}
-          ModalProps={{ disableScrollLock: true }}
-          slotProps={{
-            backdrop: { sx: sheetBackdropSx },
-            paper: {
-              id: 'planner-sheet',
-              role: 'dialog',
-              'aria-modal': true,
-              'aria-labelledby': 'planner-sheet-title',
-              sx: { ...sheetPaperSx, bgcolor: tk.card },
-            },
-          }}
-        >
-          <Box aria-hidden sx={{ ...sheetHandleSx, bgcolor: tk.track }} />
-          {/* Title row (États): 16/800 title + count chip (the page's
-              existing cntChip pair via metaChipSx) + 21px muted close. The
-              sidebar's own shape-edit switch row now sits BELOW this title —
-              the sheet header is Drawer chrome, not sidebar content. */}
-          <Box sx={sheetTitleRowSx}>
-            <Typography
-              id="planner-sheet-title"
-              component="h2"
-              sx={{ fontSize: 16, fontWeight: 800, color: tk.tTitle }}
-            >
-              {t('planner.sheet.trigger')}
-            </Typography>
+          title={t('planner.sheet.trigger')}
+          titleExtra={
             <Box component="span" sx={metaChipSx}>
               {allPlants.length}
             </Box>
-            <IconButton
-              size="small"
-              onClick={() => setSheetOpen(false)}
-              aria-label={t('planner.config.close')}
-              sx={{ ml: 'auto', p: '2px', color: tk.muted }}
-            >
-              <CloseIcon sx={{ fontSize: 21 }} />
-            </IconButton>
-          </Box>
+          }
+          closeLabel={t('planner.config.close')}
+          onClose={() => setSheetOpen(false)}
+        >
           {/* The sidebar mounts AS-IS (pre-flight): the sheet variant only
               strips the card chrome and fills the Paper — the bounded height
               activates the existing fixed-chrome/scrollable-list splits. NO
@@ -3487,15 +3422,16 @@ export default function GardenPlanner() {
             onInfraSelect={handleInfraSelectSheet}
             onSoilSelect={handleSoilSelectSheet}
           />
-        </Drawer>
+        </PlannerBottomSheet>
       )}
 
       {/* SMA-18 lot 2 (FIX C): the placement panel's below-lg home — a
-          SECOND bottom sheet in the exact lot-1 chrome (shared constants
-          above), replacing the stacked lane a phone user could not reach.
+          SECOND bottom sheet in the same shell as the catalogue sheet
+          (PlannerBottomSheet), replacing the stacked lane a phone user could
+          not reach.
           Its open state IS the selection: selecting a placement opens it,
           clearing the selection closes it — so every existing exit
-          (removal, Cancel, the panel's own X) closes the sheet for free.
+          (removal, Cancel) closes the sheet for free.
           Escape (corrected lot 2 R3, Extension fa53c9b5): MUI's Modal
           consumes the press (stopPropagation) BEFORE the planner's window
           keydown handler, so this onClose must carry the FULL Escape
@@ -3505,53 +3441,24 @@ export default function GardenPlanner() {
           not. Reason-differentiated on purpose: escapeKeyDown runs the
           shared escapeSelectionExit (the whole gesture); a backdrop tap
           stays a plain dismissal (clearSelection), like clicking elsewhere
-          on desktop, which never exits the mode. During the exit slide the
+          on desktop, which never exits the mode, and the title row's X
+          ('closeButton') runs clearSelection too. During the exit slide the
           Paper empties (the selection is already gone) — accepted, the
           scrim is mid-fade and the catalogue sheet arms the same way. */}
       {isNarrow && (
-        <Drawer
-          anchor="bottom"
+        <PlannerBottomSheet
+          id="planner-placement-sheet"
           open={selectedPlacement !== null}
-          onClose={(_, reason) =>
+          title={t('planner.placement.title')}
+          closeLabel={t('planner.placement.close')}
+          onClose={(reason) =>
             reason === 'escapeKeyDown' ? escapeSelectionExit() : clearSelection()
           }
-          ModalProps={{ disableScrollLock: true }}
-          slotProps={{
-            backdrop: { sx: sheetBackdropSx },
-            paper: {
-              id: 'planner-placement-sheet',
-              role: 'dialog',
-              'aria-modal': true,
-              'aria-labelledby': 'planner-placement-sheet-title',
-              sx: { ...sheetPaperSx, bgcolor: tk.card },
-            },
-          }}
         >
-          <Box aria-hidden sx={{ ...sheetHandleSx, bgcolor: tk.track }} />
-          {/* Title row = Drawer chrome (the catalogue-sheet convention): the
-              panel's own header is variant-stripped, this row owns the name
-              and the way out. */}
-          <Box sx={sheetTitleRowSx}>
-            <Typography
-              id="planner-placement-sheet-title"
-              component="h2"
-              sx={{ fontSize: 16, fontWeight: 800, color: tk.tTitle }}
-            >
-              {t('planner.placement.title')}
-            </Typography>
-            <IconButton
-              size="small"
-              onClick={clearSelection}
-              aria-label={t('planner.placement.close')}
-              sx={{ ml: 'auto', p: '2px', color: tk.muted }}
-            >
-              <CloseIcon sx={{ fontSize: 21 }} />
-            </IconButton>
-          </Box>
           {placementPanelProps && (
             <PlacementDetailPanel {...placementPanelProps} variant="sheet" />
           )}
-        </Drawer>
+        </PlannerBottomSheet>
       )}
 
       {/* Per-cell exposure override picker (5.3-D) */}

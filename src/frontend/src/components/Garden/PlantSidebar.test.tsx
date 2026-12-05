@@ -36,6 +36,7 @@ type SidebarOverrides = {
   // Must mirror the prop's FULL union: a narrower parameter type is not
   // assignable (contravariance) and only tsc catches it — vitest strips types.
   onInfraSelect?: (type: InfrastructureType | null) => void;
+  variant?: 'rail' | 'sheet';
 };
 
 // SMA-18 lot 2: the tab is a controlled prop now (lifted to the page so it
@@ -61,6 +62,7 @@ function StatefulSidebar(overrides: SidebarOverrides) {
       catalogFailed={overrides.catalogFailed ?? false}
       onCatalogRetry={overrides.onCatalogRetry ?? vi.fn()}
       catalogReady={overrides.catalogReady ?? true}
+      variant={overrides.variant}
       activeTab={tab}
       onActiveTabChange={setTab}
     />
@@ -387,5 +389,68 @@ describe('PlantSidebar results announcement (SMA-294 item 2)', () => {
 
     rerender(sidebar({ searchQuery: 'lierre' }));
     expect(node.textContent).toBe('1 plant');
+  });
+});
+
+// SMA-489: in the sheet the first render carries no plant row; they are
+// requested one animation frame after the mount, in a transition. In the rail
+// they are requested from the first render.
+describe('PlantSidebar plant rows in the sheet (SMA-489)', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('en');
+  });
+  afterEach(cleanup);
+
+  const spinner = () => document.querySelector('.MuiCircularProgress-root');
+  const loadingSentence = () =>
+    screen.queryByText('Loading plants…', { ignore: '[role="status"]' });
+
+  it('in the sheet: no plant row at first, a spinner over the loading sentence, then the rows', async () => {
+    render(sidebar({ variant: 'sheet' }));
+
+    expect(screen.queryByText('Lierre')).toBeNull();
+    expect(spinner()).not.toBeNull();
+    expect(loadingSentence()).not.toBeNull();
+    // The search field does not wait for the rows.
+    expect(
+      screen.getByRole('textbox', { name: 'Search plants...' })
+    ).toBeInTheDocument();
+
+    expect(await screen.findByText('Lierre')).toBeInTheDocument();
+    expect(spinner()).toBeNull();
+    expect(loadingSentence()).toBeNull();
+  });
+
+  it('in the sheet: a catalogue still pending shows the same spinner and sentence', () => {
+    render(sidebar({ variant: 'sheet', plants: [], catalogReady: false }));
+
+    expect(spinner()).not.toBeNull();
+    expect(loadingSentence()).not.toBeNull();
+  });
+
+  it('in the sheet: the one status region says the load, then the count', async () => {
+    render(sidebar({ variant: 'sheet' }));
+
+    // One region still: the spinner is not a second one (SMA-294).
+    const regions = document.querySelectorAll('[aria-live], [role="status"]');
+    expect(regions).toHaveLength(1);
+    expect(regions[0].textContent).toBe('Loading plants…');
+
+    await screen.findByText('Lierre');
+    expect(regions[0].textContent).toBe('2 plants');
+  });
+
+  it('in the rail: a ready catalogue lists its rows at the first render; no spinner, ready or pending', () => {
+    const { unmount } = render(sidebar());
+
+    expect(screen.getByText('Lierre')).toBeInTheDocument();
+    expect(spinner()).toBeNull();
+    expect(loadingSentence()).toBeNull();
+    unmount();
+
+    // A pending catalogue keeps the rail's sentence alone.
+    render(sidebar({ plants: [], catalogReady: false }));
+    expect(loadingSentence()).not.toBeNull();
+    expect(spinner()).toBeNull();
   });
 });
