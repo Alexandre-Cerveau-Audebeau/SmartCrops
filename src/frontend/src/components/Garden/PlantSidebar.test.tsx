@@ -627,16 +627,22 @@ describe('PlantSidebar plant rows in slices (SMA-489)', () => {
     expect(listed()).toEqual(range(0, 80));
   });
 
-  it('a search typed at the first slice: a report then adds a slice of the new list', () => {
+  it('a search that changes the list at the first slice: a report from the observer of before adds nothing, one from the new observer adds a slice of the new list', () => {
     const plants = many(200);
     const { rerender } = render(sidebar({ plants }));
     expect(listed()).toEqual(range(0, 40));
+    const before = watching()[0];
 
     // « fixture 1 » matches 1, 10 to 19 and 100 to 199.
     const matching = range(0, 200).filter((index) =>
       String(index).startsWith('1')
     );
     rerender(sidebar({ plants, searchQuery: 'fixture 1' }));
+    expect(listed()).toEqual(matching.slice(0, 40));
+    expect(watching()).toHaveLength(1);
+    expect(watching()[0]).not.toBe(before);
+
+    before.report(true);
     expect(listed()).toEqual(matching.slice(0, 40));
 
     watching()[0].report(true);

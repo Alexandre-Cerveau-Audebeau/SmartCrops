@@ -2322,8 +2322,12 @@ describe('SMA-18 mobile layout — bottom sheet, trigger, toolbar names', () => 
       )
     );
 
-    // The catalogue's answer, flushed inside act.
-    await act(async () => {});
+    // The catalogue is in once the plan's one placement, whose plant this
+    // catalogue lacks, shows the unknown plant's « U ».
+    const grid = screen.getByRole('grid');
+    await waitFor(() =>
+      expect(plantArea(grid).getByText('U')).toBeInTheDocument()
+    );
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Plants & infrastructure' })

@@ -364,8 +364,8 @@ function PlantRows({
     <>
       <List dense disablePadding>
         {(more ? plants.slice(0, rendered) : plants).map((plant) => (
-          // SMA-423: one memoized row per plant (PlantRow above) —
-          // only the rows whose `selected` flips re-render on arming.
+          // SMA-423: each row is a memoized PlantRow (above) — only the
+          // rows whose `selected` flips re-render on arming.
           <PlantRow
             key={plant.id}
             plant={plant}
@@ -421,8 +421,8 @@ function PlantSidebar({ plants, searchQuery, onSearchChange, selectedPlantId, on
     return () => cancelAnimationFrame(frame);
   }, [rowsRequested]);
   const listLoading = !catalogReady || !rowsRequested;
-  // SMA-489: the Plants tab's `overflowY: 'auto'` box. PlantRows observes
-  // its sentinel against it.
+  // SMA-489: a ref on the Plants tab's `overflowY: 'auto'` box; PlantRows
+  // takes it as `scrollBoxRef`.
   const plantsScrollBoxRef = useRef<HTMLDivElement>(null);
 
   // SMA-294: the results' three states reach a screen reader through ONE
