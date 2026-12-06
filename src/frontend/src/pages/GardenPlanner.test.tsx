@@ -2277,6 +2277,90 @@ describe('SMA-18 mobile layout — bottom sheet, trigger, toolbar names', () => 
     ).toBeNull();
   });
 
+  // SMA-489: jsdom ships no IntersectionObserver, and without one the sidebar
+  // lists every row. This one records what it observes and calls its callback
+  // when the test tells it to.
+  class ManualIntersectionObserver {
+    static instances: ManualIntersectionObserver[] = [];
+    readonly targets = new Set<Element>();
+    private readonly callback: IntersectionObserverCallback;
+    constructor(callback: IntersectionObserverCallback) {
+      this.callback = callback;
+      ManualIntersectionObserver.instances.push(this);
+    }
+    observe(target: Element) {
+      this.targets.add(target);
+    }
+    unobserve(target: Element) {
+      this.targets.delete(target);
+    }
+    disconnect() {
+      this.targets.clear();
+    }
+    takeRecords(): IntersectionObserverEntry[] {
+      return [];
+    }
+    report(isIntersecting: boolean) {
+      const entry = { isIntersecting } as unknown as IntersectionObserverEntry;
+      act(() => this.callback([entry], this as unknown as IntersectionObserver));
+    }
+  }
+
+  it('the catalogue sheet on a 100-plant catalogue lists a slice of 40 rows, then 40 more once its sentinel is reported intersecting; its chip and its region say 100 (SMA-489)', async () => {
+    ManualIntersectionObserver.instances = [];
+    vi.stubGlobal('IntersectionObserver', ManualIntersectionObserver);
+    mockMatchMedia(PHONE);
+    await renderLoadedPlanner(
+      Array.from(
+        { length: 100 },
+        (_, index) =>
+          ({
+            id: `m${index}`,
+            scientificName: `Plantus fixture ${index}`,
+            commonName: `plante ${index}`,
+          }) as Plant
+      )
+    );
+
+    // The catalogue is in once the plan's one placement, whose plant this
+    // catalogue lacks, shows the unknown plant's « U ».
+    const grid = screen.getByRole('grid');
+    await waitFor(() =>
+      expect(plantArea(grid).getByText('U')).toBeInTheDocument()
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Plants & infrastructure' })
+    );
+    const dialog = screen.getByRole('dialog', {
+      name: 'Plants & infrastructure',
+    });
+    // One animation frame, awaited inside act: the sheet asks for its rows
+    // in that frame's callback.
+    await act(async () => {
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve());
+      });
+    });
+
+    const rows = () => dialog.querySelectorAll('ul > [aria-pressed]');
+    expect(rows()).toHaveLength(40);
+    expect(rows()[39].textContent).toMatch(/Plantus fixture 39$/);
+    // The title row's count chip and the status region: the whole catalogue.
+    expect(within(dialog).getByText('100')).toBeInTheDocument();
+    expect(dialog.querySelector('[role="status"]')?.textContent).toBe(
+      '100 plants'
+    );
+
+    const sentinel = dialog.querySelector('[data-plant-rows-sentinel]')!;
+    expect(sentinel).not.toBeNull();
+    ManualIntersectionObserver.instances
+      .find((observer) => observer.targets.has(sentinel))!
+      .report(true);
+    expect(rows()).toHaveLength(80);
+    expect(rows()[79].textContent).toMatch(/Plantus fixture 79$/);
+  });
+
   it('arming a plant from inside the sheet closes it and arms it', async () => {
     mockMatchMedia(PHONE);
     await renderLoadedPlanner();
