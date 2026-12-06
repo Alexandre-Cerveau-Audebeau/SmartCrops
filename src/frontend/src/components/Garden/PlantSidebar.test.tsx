@@ -482,10 +482,12 @@ class ManualIntersectionObserver {
   takeRecords(): IntersectionObserverEntry[] {
     return [];
   }
-  /** Calls the callback with one entry, intersecting or not. */
-  report(isIntersecting: boolean) {
-    const entry = { isIntersecting } as unknown as IntersectionObserverEntry;
-    act(() => this.callback([entry], this as unknown as IntersectionObserver));
+  /** Calls the callback with one entry per argument, in order, each intersecting or not. */
+  report(...intersecting: boolean[]) {
+    const entries = intersecting.map(
+      (isIntersecting) => ({ isIntersecting }) as unknown as IntersectionObserverEntry
+    );
+    act(() => this.callback(entries, this as unknown as IntersectionObserver));
   }
 }
 
@@ -611,6 +613,34 @@ describe('PlantSidebar plant rows in slices (SMA-489)', () => {
     expect(first.targets.size).toBe(0);
     first.report(true);
     expect(listed()).toEqual(range(0, 80));
+  });
+
+  it('several entries in one report: the latest decides', () => {
+    render(sidebar({ plants: many(100) }));
+
+    // Intersecting, then not: nothing more.
+    watching()[0].report(true, false);
+    expect(listed()).toEqual(range(0, 40));
+
+    // Not intersecting, then intersecting: a slice.
+    watching()[0].report(false, true);
+    expect(listed()).toEqual(range(0, 80));
+  });
+
+  it('a search typed at the first slice: a report then adds a slice of the new list', () => {
+    const plants = many(200);
+    const { rerender } = render(sidebar({ plants }));
+    expect(listed()).toEqual(range(0, 40));
+
+    // « fixture 1 » matches 1, 10 to 19 and 100 to 199.
+    const matching = range(0, 200).filter((index) =>
+      String(index).startsWith('1')
+    );
+    rerender(sidebar({ plants, searchQuery: 'fixture 1' }));
+    expect(listed()).toEqual(matching.slice(0, 40));
+
+    watching()[0].report(true);
+    expect(listed()).toEqual(matching.slice(0, 80));
   });
 
   it('a search that changes the list starts again from the first slice of the new list, and so does clearing it', () => {
