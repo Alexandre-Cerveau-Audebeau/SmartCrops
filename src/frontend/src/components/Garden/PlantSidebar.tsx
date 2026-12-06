@@ -1,4 +1,4 @@
-import { memo, startTransition, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, startTransition, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -301,6 +301,88 @@ const PlantRow = memo(function PlantRow({
   );
 });
 
+/** SMA-489: how many plant rows one slice of the catalogue adds. */
+const PLANT_ROWS_SLICE = 40;
+/** SMA-489: the bottom margin, in px, of the observer on the rows' sentinel. */
+const PLANT_ROWS_PRELOAD_PX = 1000;
+
+/**
+ * SMA-489: the catalogue's rows, in slices where `IntersectionObserver` is
+ * defined. `progress` counts the slices asked for, for one `plants` array:
+ * another array counts as one slice again. Rendered then: the first
+ * `slices * PLANT_ROWS_SLICE` entries and, while entries are left out, an
+ * empty sentinel after the list. An effect observes that sentinel against
+ * `scrollBoxRef`'s element, with `PLANT_ROWS_PRELOAD_PX` of bottom margin,
+ * and asks for one slice more when the observer's latest entry says it
+ * intersects. Where `IntersectionObserver` is undefined, every entry is
+ * rendered and nothing is observed.
+ */
+function PlantRows({
+  plants,
+  scrollBoxRef,
+  selectedPlantId,
+  cellSize,
+  language,
+  tk,
+  onPlantSelect,
+  onPlantPointerDown,
+}: {
+  plants: Plant[];
+  scrollBoxRef: RefObject<HTMLDivElement | null>;
+  selectedPlantId: string | null;
+  cellSize: string;
+  language: string;
+  tk: PlannerTokens;
+  onPlantSelect: (plantId: string | null) => void;
+  onPlantPointerDown?: (plantId: string, e: React.PointerEvent) => void;
+}) {
+  const sliced = typeof IntersectionObserver !== 'undefined';
+  const [progress, setProgress] = useState({ plants, slices: 1 });
+  const slices = progress.plants === plants ? progress.slices : 1;
+  const rendered = sliced ? Math.min(plants.length, slices * PLANT_ROWS_SLICE) : plants.length;
+  const more = rendered < plants.length;
+
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!more || !sentinel) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[entries.length - 1]?.isIntersecting) {
+          // This render's count plus one: a second report from the same
+          // observer asks for the same slice.
+          setProgress({ plants, slices: slices + 1 });
+        }
+      },
+      { root: scrollBoxRef.current, rootMargin: `0px 0px ${PLANT_ROWS_PRELOAD_PX}px 0px` }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [more, plants, slices, scrollBoxRef]);
+
+  return (
+    <>
+      <List dense disablePadding>
+        {(more ? plants.slice(0, rendered) : plants).map((plant) => (
+          // SMA-423: one memoized row per plant (PlantRow above) —
+          // only the rows whose `selected` flips re-render on arming.
+          <PlantRow
+            key={plant.id}
+            plant={plant}
+            selected={plant.id === selectedPlantId}
+            cellSize={cellSize}
+            language={language}
+            tk={tk}
+            onPlantSelect={onPlantSelect}
+            onPlantPointerDown={onPlantPointerDown}
+          />
+        ))}
+      </List>
+      {more && <Box ref={sentinelRef} aria-hidden data-plant-rows-sentinel sx={{ height: '1px' }} />}
+    </>
+  );
+}
+
 /**
  * The planner's catalogue sidebar: the shape-edit switch, then three tabs,
  * Plants (the search and the rows), Soils and Infrastructure. One component,
@@ -339,6 +421,9 @@ function PlantSidebar({ plants, searchQuery, onSearchChange, selectedPlantId, on
     return () => cancelAnimationFrame(frame);
   }, [rowsRequested]);
   const listLoading = !catalogReady || !rowsRequested;
+  // SMA-489: the Plants tab's `overflowY: 'auto'` box. PlantRows observes
+  // its sentinel against it.
+  const plantsScrollBoxRef = useRef<HTMLDivElement>(null);
 
   // SMA-294: the results' three states reach a screen reader through ONE
   // region beside the list. Around the list it would read ~536 rows out; on
@@ -738,7 +823,7 @@ function PlantSidebar({ plants, searchQuery, onSearchChange, selectedPlantId, on
               />
             )}
           </Box>
-          <Box sx={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>
+          <Box ref={plantsScrollBoxRef} sx={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>
             {listLoading ? (
               <Box sx={{ p: 2, textAlign: 'center' }}>
                 {/* SMA-489: a spinner above the sentence, in the sheet only.
@@ -759,22 +844,16 @@ function PlantSidebar({ plants, searchQuery, onSearchChange, selectedPlantId, on
                 {t('planner.sidebar.noResults')}
               </Typography>
             ) : (
-              <List dense disablePadding>
-                {filtered.map((plant) => (
-                  // SMA-423: one memoized row per plant (PlantRow above) —
-                  // only the rows whose `selected` flips re-render on arming.
-                  <PlantRow
-                    key={plant.id}
-                    plant={plant}
-                    selected={plant.id === selectedPlantId}
-                    cellSize={cellSize}
-                    language={language}
-                    tk={tk}
-                    onPlantSelect={onPlantSelect}
-                    onPlantPointerDown={onPlantPointerDown}
-                  />
-                ))}
-              </List>
+              <PlantRows
+                plants={filtered}
+                scrollBoxRef={plantsScrollBoxRef}
+                selectedPlantId={selectedPlantId}
+                cellSize={cellSize}
+                language={language}
+                tk={tk}
+                onPlantSelect={onPlantSelect}
+                onPlantPointerDown={onPlantPointerDown}
+              />
             )}
           </Box>
           {/* SMA-18: the États foot CTA — the tap-to-place hint, SHEET only
