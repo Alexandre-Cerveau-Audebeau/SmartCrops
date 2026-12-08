@@ -313,9 +313,9 @@ const PLANT_ROWS_PRELOAD_PX = 1000;
  * `slices * PLANT_ROWS_SLICE` entries and, while entries are left out, an
  * empty sentinel after the list. An effect observes that sentinel against
  * `scrollBoxRef`'s element, with `PLANT_ROWS_PRELOAD_PX` of bottom margin,
- * and asks for one slice more when the observer's latest entry says it
- * intersects. Where `IntersectionObserver` is undefined, every entry is
- * rendered and nothing is observed.
+ * and, until its cleanup, asks for one slice more when the observer's latest
+ * entry says it intersects. Where `IntersectionObserver` is undefined, every
+ * entry is rendered and nothing is observed.
  */
 function PlantRows({
   plants,
@@ -346,18 +346,23 @@ function PlantRows({
   useEffect(() => {
     const sentinel = sentinelRef.current;
     if (!more || !sentinel) return;
+    // False from this effect's cleanup on: the callback then sets nothing.
+    let live = true;
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[entries.length - 1]?.isIntersecting) {
-          // This render's count plus one: a second report from the same
-          // observer asks for the same slice.
+        if (live && entries[entries.length - 1]?.isIntersecting) {
+          // This render's count plus one: two calls before this effect's
+          // cleanup set the same value.
           setProgress({ plants, slices: slices + 1 });
         }
       },
       { root: scrollBoxRef.current, rootMargin: `0px 0px ${PLANT_ROWS_PRELOAD_PX}px 0px` }
     );
     observer.observe(sentinel);
-    return () => observer.disconnect();
+    return () => {
+      live = false;
+      observer.disconnect();
+    };
   }, [more, plants, slices, scrollBoxRef]);
 
   return (

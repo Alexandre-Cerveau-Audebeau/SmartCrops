@@ -615,6 +615,30 @@ describe('PlantSidebar plant rows in slices (SMA-489)', () => {
     expect(listed()).toEqual(range(0, 80));
   });
 
+  it('two reports from one observer inside one act add one slice', () => {
+    render(sidebar({ plants: many(200) }));
+
+    const observer = watching()[0];
+    act(() => {
+      observer.report(true);
+      observer.report(true);
+    });
+    expect(listed()).toEqual(range(0, 80));
+  });
+
+  it('a report from the observer of an earlier slice, once the list has a slice more, changes nothing', () => {
+    render(sidebar({ plants: many(200) }));
+
+    const first = watching()[0];
+    first.report(true);
+    expect(listed()).toEqual(range(0, 80));
+    watching()[0].report(true);
+    expect(listed()).toEqual(range(0, 120));
+
+    first.report(true);
+    expect(listed()).toEqual(range(0, 120));
+  });
+
   it('several entries in one report: the latest decides', () => {
     render(sidebar({ plants: many(100) }));
 
@@ -646,6 +670,23 @@ describe('PlantSidebar plant rows in slices (SMA-489)', () => {
     expect(listed()).toEqual(matching.slice(0, 40));
 
     watching()[0].report(true);
+    expect(listed()).toEqual(matching.slice(0, 80));
+  });
+
+  it('a report from the observer of the list before, once the new list has its second slice, changes nothing', () => {
+    const plants = many(200);
+    const { rerender } = render(sidebar({ plants }));
+    const before = watching()[0];
+
+    // « fixture 1 » matches 1, 10 to 19 and 100 to 199.
+    const matching = range(0, 200).filter((index) =>
+      String(index).startsWith('1')
+    );
+    rerender(sidebar({ plants, searchQuery: 'fixture 1' }));
+    watching()[0].report(true);
+    expect(listed()).toEqual(matching.slice(0, 80));
+
+    before.report(true);
     expect(listed()).toEqual(matching.slice(0, 80));
   });
 
