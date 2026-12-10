@@ -454,3 +454,350 @@ describe('PlantSidebar plant rows in the sheet (SMA-489)', () => {
     expect(spinner()).toBeNull();
   });
 });
+
+// SMA-489: jsdom ships no IntersectionObserver. This one records its options,
+// what it observes now and what it was ever given, and calls its callback
+// when a test tells it to.
+class ManualIntersectionObserver {
+  static instances: ManualIntersectionObserver[] = [];
+  readonly targets = new Set<Element>();
+  readonly observed: Element[] = [];
+  readonly options: IntersectionObserverInit | undefined;
+  private readonly callback: IntersectionObserverCallback;
+  constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+    this.callback = callback;
+    this.options = options;
+    ManualIntersectionObserver.instances.push(this);
+  }
+  observe(target: Element) {
+    this.targets.add(target);
+    this.observed.push(target);
+  }
+  unobserve(target: Element) {
+    this.targets.delete(target);
+  }
+  disconnect() {
+    this.targets.clear();
+  }
+  takeRecords(): IntersectionObserverEntry[] {
+    return [];
+  }
+  /** Calls the callback with one entry per argument, in order, each intersecting or not. */
+  report(...intersecting: boolean[]) {
+    const entries = intersecting.map(
+      (isIntersecting) => ({ isIntersecting }) as unknown as IntersectionObserverEntry
+    );
+    act(() => this.callback(entries, this as unknown as IntersectionObserver));
+  }
+}
+
+describe('PlantSidebar plant rows in slices (SMA-489)', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('en');
+    ManualIntersectionObserver.instances = [];
+    vi.stubGlobal('IntersectionObserver', ManualIntersectionObserver);
+  });
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  /** `count` plants: « Plante 0 » / « Plantus fixture 0 », and so on. */
+  const many = (count: number) =>
+    Array.from(
+      { length: count },
+      (_, index) =>
+        ({
+          id: `m${index}`,
+          scientificName: `Plantus fixture ${index}`,
+          commonName: `plante ${index}`,
+        }) as Plant
+    );
+  const range = (from: number, to: number) =>
+    Array.from({ length: to - from }, (_, index) => from + index);
+
+  const rows = () =>
+    Array.from(document.querySelectorAll<HTMLElement>('ul > [aria-pressed]'));
+  /** The fixture numbers of the rows listed, in order: a row's text ends with its scientific name. */
+  const listed = () =>
+    rows().map((row) =>
+      Number(/Plantus fixture (\d+)$/.exec(row.textContent ?? '')?.[1])
+    );
+  const sentinel = () =>
+    document.querySelector<HTMLElement>('[data-plant-rows-sentinel]');
+  const isSentinel = (target: Element) =>
+    target.hasAttribute('data-plant-rows-sentinel');
+  /** The observers observing a sentinel now: the stub is global, others may use it. */
+  const watching = () =>
+    ManualIntersectionObserver.instances.filter((observer) =>
+      Array.from(observer.targets).some(isSentinel)
+    );
+  /** Every observer that was ever given a sentinel. */
+  const everWatched = () =>
+    ManualIntersectionObserver.instances.filter((observer) =>
+      observer.observed.some(isSentinel)
+    );
+  const region = () => document.querySelector('[role="status"]')!;
+  /**
+   * One animation frame, awaited inside act. The sheet asks for its rows in
+   * that frame's callback.
+   */
+  const frame = () =>
+    act(async () => {
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve());
+      });
+    });
+
+  it('in the rail: the first slice alone, 40 rows of 100, an empty sentinel after the list, the region saying the total', () => {
+    render(sidebar({ plants: many(100) }));
+
+    expect(listed()).toEqual(range(0, 40));
+    expect(region().textContent).toBe('100 plants');
+    const mark = sentinel()!;
+    expect(mark).not.toBeNull();
+    expect(mark.childNodes).toHaveLength(0);
+    expect(mark).toHaveAttribute('aria-hidden', 'true');
+    // After the list, not in it.
+    expect(mark.previousElementSibling).toBe(rows()[0].parentElement);
+    expect(mark.previousElementSibling?.tagName).toBe('UL');
+  });
+
+  it('observes the sentinel against the scrolling box that holds the list, with a bottom margin; unmounted, it observes nothing', () => {
+    const { unmount } = render(sidebar({ plants: many(100) }));
+
+    expect(watching()).toHaveLength(1);
+    const { root, rootMargin } = watching()[0].options!;
+    expect(root).toBe(sentinel()!.parentElement);
+    expect(root).toContainElement(rows()[0]);
+    expect(root).toHaveStyle({ overflowY: 'auto' });
+    expect(rootMargin).toBe('0px 0px 1000px 0px');
+
+    unmount();
+    expect(everWatched()).toHaveLength(1);
+    expect(everWatched()[0].targets.size).toBe(0);
+  });
+
+  it('adds a slice each time the sentinel is reported intersecting; at the end every row, no sentinel, no observer left on one', () => {
+    render(sidebar({ plants: many(100) }));
+
+    // Reported not intersecting: nothing more.
+    watching()[0].report(false);
+    expect(listed()).toEqual(range(0, 40));
+
+    watching()[0].report(true);
+    expect(listed()).toEqual(range(0, 80));
+    expect(region().textContent).toBe('100 plants');
+    expect(sentinel()).not.toBeNull();
+    // One observer on the sentinel, of the two it has had.
+    expect(watching()).toHaveLength(1);
+    expect(everWatched()).toHaveLength(2);
+
+    watching()[0].report(true);
+    expect(listed()).toEqual(range(0, 100));
+    expect(region().textContent).toBe('100 plants');
+    expect(sentinel()).toBeNull();
+    expect(everWatched()).toHaveLength(2);
+    for (const observer of everWatched()) {
+      expect(observer.targets.size).toBe(0);
+    }
+  });
+
+  it('a second report from the same observer, once its slice is in, adds no other', () => {
+    render(sidebar({ plants: many(200) }));
+
+    const first = watching()[0];
+    first.report(true);
+    expect(listed()).toEqual(range(0, 80));
+    // The first observer observes nothing by now; its callback is called again.
+    expect(first.targets.size).toBe(0);
+    first.report(true);
+    expect(listed()).toEqual(range(0, 80));
+  });
+
+  it('two reports from one observer inside one act add one slice', () => {
+    render(sidebar({ plants: many(200) }));
+
+    const observer = watching()[0];
+    act(() => {
+      observer.report(true);
+      observer.report(true);
+    });
+    expect(listed()).toEqual(range(0, 80));
+  });
+
+  it('a report from the observer of an earlier slice, once the list has a slice more, changes nothing', () => {
+    render(sidebar({ plants: many(200) }));
+
+    const first = watching()[0];
+    first.report(true);
+    expect(listed()).toEqual(range(0, 80));
+    watching()[0].report(true);
+    expect(listed()).toEqual(range(0, 120));
+
+    first.report(true);
+    expect(listed()).toEqual(range(0, 120));
+  });
+
+  it('several entries in one report: the latest decides', () => {
+    render(sidebar({ plants: many(100) }));
+
+    // Intersecting, then not: nothing more.
+    watching()[0].report(true, false);
+    expect(listed()).toEqual(range(0, 40));
+
+    // Not intersecting, then intersecting: a slice.
+    watching()[0].report(false, true);
+    expect(listed()).toEqual(range(0, 80));
+  });
+
+  it('a search that changes the list at the first slice: a report from the observer of before adds nothing, one from the new observer adds a slice of the new list', () => {
+    const plants = many(200);
+    const { rerender } = render(sidebar({ plants }));
+    expect(listed()).toEqual(range(0, 40));
+    const before = watching()[0];
+
+    // « fixture 1 » matches 1, 10 to 19 and 100 to 199.
+    const matching = range(0, 200).filter((index) =>
+      String(index).startsWith('1')
+    );
+    rerender(sidebar({ plants, searchQuery: 'fixture 1' }));
+    expect(listed()).toEqual(matching.slice(0, 40));
+    expect(watching()).toHaveLength(1);
+    expect(watching()[0]).not.toBe(before);
+
+    before.report(true);
+    expect(listed()).toEqual(matching.slice(0, 40));
+
+    watching()[0].report(true);
+    expect(listed()).toEqual(matching.slice(0, 80));
+  });
+
+  it('a report from the observer of the list before, once the new list has its second slice, changes nothing', () => {
+    const plants = many(200);
+    const { rerender } = render(sidebar({ plants }));
+    const before = watching()[0];
+
+    // « fixture 1 » matches 1, 10 to 19 and 100 to 199.
+    const matching = range(0, 200).filter((index) =>
+      String(index).startsWith('1')
+    );
+    rerender(sidebar({ plants, searchQuery: 'fixture 1' }));
+    watching()[0].report(true);
+    expect(listed()).toEqual(matching.slice(0, 80));
+
+    before.report(true);
+    expect(listed()).toEqual(matching.slice(0, 80));
+  });
+
+  it('a search that changes the list starts again from the first slice of the new list, and so does clearing it', () => {
+    const plants = many(200);
+    const { rerender } = render(sidebar({ plants }));
+    watching()[0].report(true);
+    expect(listed()).toEqual(range(0, 80));
+
+    // « fixture 1 » matches 1, 10 to 19 and 100 to 199.
+    const matching = range(0, 200).filter((index) =>
+      String(index).startsWith('1')
+    );
+    expect(matching).toHaveLength(111);
+    rerender(sidebar({ plants, searchQuery: 'fixture 1' }));
+    expect(listed()).toEqual(matching.slice(0, 40));
+    expect(region().textContent).toBe('111 plants');
+    expect(sentinel()).not.toBeNull();
+    expect(watching()).toHaveLength(1);
+
+    rerender(sidebar({ plants }));
+    expect(listed()).toEqual(range(0, 40));
+    expect(region().textContent).toBe('200 plants');
+  });
+
+  it('a result shorter than a slice lists all its rows, with no sentinel and no observer left on one', () => {
+    const plants = many(200);
+    const { rerender } = render(sidebar({ plants }));
+    expect(watching()).toHaveLength(1);
+
+    // « fixture 19 » matches 19 and 190 to 199.
+    rerender(sidebar({ plants, searchQuery: 'fixture 19' }));
+    expect(listed()).toEqual([19, ...range(190, 200)]);
+    expect(region().textContent).toBe('11 plants');
+    expect(sentinel()).toBeNull();
+    for (const observer of everWatched()) {
+      expect(observer.targets.size).toBe(0);
+    }
+  });
+
+  it('coming back from another tab lists the first slice, not the rows added before', () => {
+    render(sidebar({ plants: many(100) }));
+    watching()[0].report(true);
+    expect(listed()).toEqual(range(0, 80));
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Soils' }));
+    expect(sentinel()).toBeNull();
+    for (const observer of everWatched()) {
+      expect(observer.targets.size).toBe(0);
+    }
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Plants' }));
+    expect(listed()).toEqual(range(0, 40));
+    expect(sentinel()).not.toBeNull();
+    expect(watching()).toHaveLength(1);
+  });
+
+  it('a catalogue that arrives after the mount lists its first slice', () => {
+    const { rerender } = render(sidebar({ plants: [], catalogReady: false }));
+    expect(listed()).toEqual([]);
+    expect(everWatched()).toEqual([]);
+
+    rerender(sidebar({ plants: many(100) }));
+    expect(listed()).toEqual(range(0, 40));
+    expect(watching()).toHaveLength(1);
+  });
+
+  it('in the sheet: no row at first, then the first slice, then one more once the sentinel is reported intersecting', async () => {
+    render(sidebar({ variant: 'sheet', plants: many(100) }));
+    expect(listed()).toEqual([]);
+    expect(sentinel()).toBeNull();
+
+    await frame();
+    expect(listed()).toEqual(range(0, 40));
+    expect(region().textContent).toBe('100 plants');
+    expect(watching()).toHaveLength(1);
+
+    watching()[0].report(true);
+    expect(listed()).toEqual(range(0, 80));
+  });
+
+  it.each(['rail', 'sheet'] as const)('without IntersectionObserver, in the %s: every row, no sentinel', async (variant) => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    render(sidebar({ variant, plants: many(100) }));
+
+    await frame();
+    expect(listed()).toEqual(range(0, 100));
+    expect(sentinel()).toBeNull();
+    expect(region().textContent).toBe('100 plants');
+  });
+
+  it('a plant armed beyond the first slice: no row is pressed, the chip names it and disarms it, its row comes pressed with its slice', () => {
+    const onPlantSelect = vi.fn();
+    render(
+      sidebar({ plants: many(100), selectedPlantId: 'm60', onPlantSelect })
+    );
+    const pressed = () =>
+      Array.from(document.querySelectorAll('ul > [aria-pressed="true"]'));
+
+    expect(listed()).toEqual(range(0, 40));
+    expect(pressed()).toEqual([]);
+    const chip = screen.getByTestId('armed-plant-chip');
+    expect(within(chip).getByText('Plante 60')).toBeInTheDocument();
+    fireEvent.click(
+      within(chip).getByRole('button', { name: 'Disarm Plante 60' })
+    );
+    expect(onPlantSelect).toHaveBeenCalledTimes(1);
+    expect(onPlantSelect).toHaveBeenCalledWith(null);
+
+    watching()[0].report(true);
+    expect(pressed()).toHaveLength(1);
+    expect(pressed()[0].textContent).toMatch(/Plantus fixture 60$/);
+  });
+});
