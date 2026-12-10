@@ -21,9 +21,8 @@ updates:
     open-pull-requests-limit: 5
     # Non-security majors are excluded from automatic version-update PRs (every
     # entry below carries the same rule) and arrive through dedicated tickets
-    # and PRs; github-actions majors (checkout v7, setup-node v7, setup-dotnet
-    # v6, ...) are deliberately in that freeze. Security updates remain
-    # automatic, including when they require a major.
+    # and PRs; github-actions majors are deliberately in that freeze. Security
+    # updates remain automatic, including when they require a major.
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
