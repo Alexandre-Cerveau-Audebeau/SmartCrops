@@ -72,9 +72,11 @@ runs:
         chmod 700 ~/.ssh
         printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
         chmod 600 ~/.ssh/deploy_key
-        # The >> appends assume an EPHEMERAL runner (always true on
-        # ubuntu-latest, where these files start absent); a self-hosted
-        # reuse would want idempotence here instead (R2 honesty note).
+        # The two >> below append: a runner that kept ~/.ssh from an earlier
+        # job would get the pinned key and the Host block a second time.
+        # GitHub-hosted runners start every job on a new machine; a
+        # self-hosted reuse would want idempotence here instead (R2 honesty
+        # note).
         printf '%s\n' "$HOST_KEY" >> ~/.ssh/known_hosts
         {
           echo "Host vps"

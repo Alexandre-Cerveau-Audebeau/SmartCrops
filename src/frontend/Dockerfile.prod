@@ -1,3 +1,12 @@
+# check=skip=SecretsUsedInArgOrEnv
+# ^ A parser directive: it must stay the first line of this file - BuildKit
+# reads directives only before the first comment, empty line or
+# instruction. It skips one build check for the whole file; a check has no
+# per-line form. That check reports VITE_AUTH_API_URL below for the word
+# AUTH in its name, and the value is a public URL compiled into the bundle
+# every visitor downloads. Side effect: a real secret added to this file as
+# ARG or ENV is no longer reported either.
+#
 # Production image: build the static bundle, serve it with nginx.
 # The dev Dockerfile (Vite dev server) is untouched — this file is the
 # deployment artifact only, built in CI and pulled from GHCR by tag.
