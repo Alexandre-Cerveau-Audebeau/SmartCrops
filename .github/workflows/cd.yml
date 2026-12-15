@@ -149,19 +149,19 @@ jobs:
 
       - name: Checkout the CI-validated commit
         if: steps.stale.outputs.is_latest == 'true'
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Pinned to the commit CI actually validated — checking out the
           # branch here would let a LATER push smuggle unvalidated code into
           # this deploy.
           ref: ${{ github.event.workflow_run.head_sha }}
           # Nothing in this job pushes commits: do not leave the scoped
-          # token sitting in .git/config for later steps to read.
+          # token in git's configuration for later steps to read.
           persist-credentials: false
 
       - name: Log in to GHCR
         if: steps.stale.outputs.is_latest == 'true'
-        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -169,7 +169,7 @@ jobs:
 
       - name: Build and push the api image
         if: steps.stale.outputs.is_latest == 'true'
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: src/backend
           file: src/backend/SmartCrops.Api/Dockerfile
@@ -178,7 +178,7 @@ jobs:
 
       - name: Build and push the web image
         if: steps.stale.outputs.is_latest == 'true'
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: src/frontend
           file: src/frontend/Dockerfile.prod
@@ -215,7 +215,7 @@ jobs:
       production: ${{ steps.compare.outputs.production }}
     steps:
       - name: Checkout the CI-validated commit
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Only to load the shared SSH action — the same pin as deploy, so
           # both jobs run the action of the commit being deployed.
@@ -339,7 +339,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout the CI-validated commit
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Same pin as build-and-push: the compose and routing files shipped
           # below come from the exact commit whose images were just built.
