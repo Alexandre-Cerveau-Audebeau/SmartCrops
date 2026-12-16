@@ -25,6 +25,10 @@
 #     (/opt/smartcrops with docker-compose.yml, traefik/dynamic.yml and
 #     .env), then its first containers — by hand or through rollback.yml,
 #     which ships no file — before CD deploys there.
+#   - Lot 4 runbook (SMA-447): the smoke test that ends the deploy job
+#     calls the public origin from outside. Until the DNS record points at
+#     the VPS and the certificate is issued, a deploy that changed
+#     everything ends red at that step.
 name: CD
 
 # Branch model (SMA-410): main is what production runs; develop
@@ -584,3 +588,66 @@ jobs:
           # of its config hash (v2.29.3+), so the --no-deps call above cannot
           # make this one recreate them.
           ssh vps "cd /opt/smartcrops && IMAGE_TAG=sha-$HEAD_SHA docker compose up -d --remove-orphans"
+
+      - name: Smoke test from outside (public origin, read-only)
+        run: |
+          # The last step (SMA-447): every container is at this commit when
+          # it starts. Two GETs leave this runner for the public origin - the
+          # home page, and a public api route whose answer is read from the
+          # database - through DNS, the edge and its certificate, which the
+          # health gate above leaves out on purpose. A red here changes
+          # nothing on the VPS: rolling back stays a HUMAN decision
+          # (rollback.yml).
+          # The origin is the Frontend__BaseUrl value of the compose file this
+          # job shipped: one line holding one https origin, or the step fails.
+          base=$(sed -n 's/^ *Frontend__BaseUrl: *//p' docker-compose.prod.yml)
+          origin_re='^https://[a-z0-9.-]+$'
+          if [[ ! "$base" =~ $origin_re ]]; then
+            echo "could not read one https origin from Frontend__BaseUrl in docker-compose.prod.yml - failing loudly rather than guessing"
+            exit 1
+          fi
+          # One log line per part of an answer: CR and LF become spaces and
+          # every "##[" gets a space inside it. The runner reads a workflow
+          # command at the start of a log line, and its older ##[command]
+          # form anywhere in one.
+          flat() { tr '\r\n' '  ' | sed 's/##\[/## [/g'; }
+          check() {
+            # $1 label, $2 url, $3 extended regular expression searched in the
+            # body. Up to 6 attempts, 5 s apart, 10 s each. curl verifies the
+            # certificate chain and the host name (no --insecure), follows no
+            # redirect and speaks https only. The three files are emptied
+            # before each attempt, so the evidence below is the last attempt's.
+            local label=$1 url=$2 want=$3 attempt code rc
+            for attempt in 1 2 3 4 5 6; do
+              : > "$RUNNER_TEMP/smoke.body"
+              : > "$RUNNER_TEMP/smoke.headers"
+              : > "$RUNNER_TEMP/smoke.err"
+              rc=0
+              code=$(curl --silent --show-error --proto '=https' --max-time 10 \
+                --output "$RUNNER_TEMP/smoke.body" \
+                --dump-header "$RUNNER_TEMP/smoke.headers" \
+                --write-out '%{http_code}' "$url" 2> "$RUNNER_TEMP/smoke.err") || rc=$?
+              if [ "$rc" -eq 0 ] && [ "$code" = "200" ] && grep -q -E -- "$want" "$RUNNER_TEMP/smoke.body"; then
+                echo "$label: 200 and the expected body, attempt $attempt"
+                return 0
+              fi
+              echo "$label: attempt $attempt/6 - curl exit $rc, status ${code:-none}"
+              if [ "$attempt" -lt 6 ]; then
+                sleep 5
+              fi
+            done
+            echo "$label: FAILED - $url"
+            echo "  curl exit $rc, status ${code:-none}"
+            echo "  curl said: $(flat < "$RUNNER_TEMP/smoke.err")"
+            echo "  headers: $(flat < "$RUNNER_TEMP/smoke.headers")"
+            echo "  body, first 2000 bytes: $(head -c 2000 "$RUNNER_TEMP/smoke.body" | flat)"
+            return 1
+          }
+          failed=0
+          check "home page" "$base/" 'id="root"' || failed=1
+          check "public api route" "$base/api/planttypes" '^\[\{' || failed=1
+          if [ "$failed" -ne 0 ]; then
+            echo "SMOKE TEST FAILED - the deploy itself completed: production runs this commit, and nothing is rolled back"
+            exit 1
+          fi
+          echo "smoke test passed: the home page and the public api route answered 200 over a verified certificate"
