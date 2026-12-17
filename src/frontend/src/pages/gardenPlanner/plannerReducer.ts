@@ -1,5 +1,5 @@
 import type { CellData } from '../../types/GardenLayout';
-import { parseCellsJson } from '../../types/GardenLayout';
+import { parseCellsJson, serializeCellsJson } from '../../types/GardenLayout';
 import type { ExposureCategory, Moment, Season } from '../../utils/exposure';
 import type { InfrastructureType } from '../../utils/infrastructure';
 import type { ArmedSoil, SoilType } from '../../utils/soil';
@@ -35,20 +35,12 @@ export interface LayoutSnapshot {
 }
 
 /**
- * One undo step (SMA-17 5.3-D R2, save-state added in R6): the draft content
- * (cells + placements) PLUS the save context at capture time — the saved
- * revision reference and the dirty flag. UNDO restores all four, so undoing
- * can neither fabricate dirtiness (undoing the only post-save edit is clean)
- * nor strand a saved garden (lastSaved survives an undone SETUP_CONFIRMED).
- * The captured isDirty IS the existing dirty-tracking's value for that state
- * — no new content-equality comparison is invented (the only equality in
- * this reducer, MARK_SAVED's referential revision check, cannot compare
- * across deep copies). Dimensions are derived from the restored grid at pop
- * time. cellSize joined the snapshot with SMA-18 lot 2: it used to be left
- * out (a documented limitation — undoing a RESIZED restored the cells but
- * kept the new cellSize), which APPLY_TEMPLATE would have turned into a bug:
- * a template carries its own cellSize, and "undo the template" must give the
- * previous one back with the previous cells.
+ * One history entry, of `past` or of `future`: a draft (cells, placements,
+ * cell size) and its save context — the saved plan Cancel restores and the
+ * dirty flag. snapshotOf records the five fields as the state holds them;
+ * MARK_SAVED then rewrites the save context of every entry (realignedOn).
+ * UNDO and REDO write the five back and read the two dimensions from the
+ * grid (restoredFrom).
  */
 interface DraftSnapshot {
   grid: CellData[][] | null;
@@ -142,12 +134,19 @@ export interface PlannerState {
   exposureMoment: Moment;
   exposureSeason: Season;
   /**
-   * Undo history (SMA-17 5.3-D R2): past DRAFT snapshots, pushed by every
-   * content-mutating action (paint/shape edits, placements, override,
-   * RESIZED, SETUP_CONFIRMED), capped at UNDO_CAP. View/save/lifecycle
-   * actions never push; HYDRATE (new garden context) clears.
+   * Undo history: the drafts UNDO goes back to, the oldest first. A case
+   * that spreads pushHistory appends the draft it replaces; REDO appends the
+   * draft it leaves; UNDO takes the newest off. HYDRATE_FROM_LAYOUT,
+   * RESTORE_LAST_SAVED and DISCARD_DRAFT empty it (noHistory).
    */
   past: DraftSnapshot[];
+  /**
+   * Redo history: the drafts REDO goes forward to, the next one last. UNDO
+   * appends the draft it leaves; REDO takes the last one off. afterEdit
+   * empties it — in every case that spreads pushHistory and in the first
+   * SETUP_CONFIRMED — and so does noHistory.
+   */
+  future: DraftSnapshot[];
 }
 
 /** Zoom clamp bounds — single source of truth, shared with the toolbar's
@@ -160,7 +159,11 @@ export const ZOOM_MAX = 2;
  * input maxLength reads THIS constant so the two can never drift. */
 export const NOTES_MAX_LENGTH = 500;
 
-/** Undo history cap — the oldest snapshot falls off beyond this. */
+/**
+ * The one history cap: afterEdit keeps this many entries of `past`, the
+ * newest, and empties `future`. UNDO and REDO each take one entry off a
+ * stack and append one to the other.
+ */
 export const UNDO_CAP = 50;
 
 export const initialPlannerState: PlannerState = {
@@ -190,6 +193,7 @@ export const initialPlannerState: PlannerState = {
   exposureMoment: 'noon',
   exposureSeason: 'summer',
   past: [],
+  future: [],
 };
 
 export type PlannerAction =
@@ -286,7 +290,8 @@ export type PlannerAction =
       col: number;
       value: ExposureCategory | null;
     }
-  | { type: 'UNDO' };
+  | { type: 'UNDO' }
+  | { type: 'REDO' };
 
 const copyGrid = (grid: CellData[][] | null): CellData[][] | null =>
   grid ? grid.map((row) => row.map((cell) => ({ ...cell }))) : null;
@@ -344,26 +349,105 @@ const enterSelectionMode = {
   soilMode: false,
 } as const;
 
+/** The two history stacks, always written together. */
+type HistoryStacks = Pick<PlannerState, 'past' | 'future'>;
+
+/** The current draft as a history entry: grid and placements deep-copied. */
+const snapshotOf = (state: PlannerState): DraftSnapshot => ({
+  grid: copyGrid(state.grid),
+  placements: copyPlacements(state.placements),
+  cellSize: state.cellSize,
+  // Save context (R6): lastSaved is immutable once created (MARK_SAVED /
+  // HYDRATE build fresh objects), so the reference is safe to share.
+  lastSaved: state.lastSaved,
+  isDirty: state.isDirty,
+});
+
 /**
- * Push the CURRENT draft content onto the undo stack (deep-copied — the live
- * grid/placements keep mutating immutably after this), dropping the oldest
- * snapshot beyond UNDO_CAP. Called by every content-mutating case AFTER its
- * guards, so a guarded no-op never pushes.
+ * The two stacks after an edit, given the `past` the edit leaves: `past` cut
+ * down to its UNDO_CAP newest entries, `future` emptied.
  */
-const pushHistory = (state: PlannerState): DraftSnapshot[] => {
-  const past = [
-    ...state.past,
-    {
-      grid: copyGrid(state.grid),
-      placements: copyPlacements(state.placements),
-      cellSize: state.cellSize,
-      // Save context (R6): lastSaved is immutable once created (MARK_SAVED /
-      // HYDRATE build fresh objects), so the reference is safe to share.
-      lastSaved: state.lastSaved,
-      isDirty: state.isDirty,
-    },
-  ];
-  return past.length > UNDO_CAP ? past.slice(past.length - UNDO_CAP) : past;
+const afterEdit = (past: DraftSnapshot[]): HistoryStacks => ({
+  past: past.length > UNDO_CAP ? past.slice(past.length - UNDO_CAP) : past,
+  future: [],
+});
+
+/**
+ * The two stacks after an edit of the CURRENT draft: its snapshot is appended
+ * to `past`, then afterEdit. A case spreads it AFTER its guards: one that
+ * returns the state before the spread touches neither stack.
+ */
+const pushHistory = (state: PlannerState): HistoryStacks =>
+  afterEdit([...state.past, snapshotOf(state)]);
+
+/** Both stacks empty: a hydration, a restore and a discard spread this. */
+const noHistory = (): HistoryStacks => ({ past: [], future: [] });
+
+/**
+ * What UNDO and REDO write from the entry they take off a stack: the draft
+ * (grid and placements copied again, the two dimensions read from the grid,
+ * the cell size) and the save context recorded with it.
+ */
+const restoredFrom = (
+  entry: DraftSnapshot
+): Pick<
+  PlannerState,
+  | 'grid'
+  | 'placements'
+  | 'layoutWidth'
+  | 'layoutHeight'
+  | 'cellSize'
+  | 'lastSaved'
+  | 'isDirty'
+> => ({
+  grid: copyGrid(entry.grid),
+  placements: copyPlacements(entry.placements),
+  // Dimensions FOLLOW the restored cells (undoing RESIZED/add-row must
+  // restore them); a null grid means back to the pre-setup draft.
+  layoutWidth: entry.grid?.[0]?.length ?? 0,
+  layoutHeight: entry.grid?.length ?? 0,
+  // cellSize restored WITH the cells (SMA-18 lot 2): undoing a RESIZED or
+  // an APPLY_TEMPLATE gives the previous cell size back.
+  cellSize: entry.cellSize,
+  // Save-state restored WITH the content (R6, CR accept): undoing the only
+  // post-save edit lands clean, and a lastSaved cleared later
+  // (SETUP_CONFIRMED) comes back so Cancel can still reach the saved garden.
+  lastSaved: entry.lastSaved,
+  isDirty: entry.isDirty,
+});
+
+/**
+ * Builds the function MARK_SAVED maps over both stacks. It gives an entry
+ * `saved` as its lastSaved, and as its isDirty whether the entry differs from
+ * `saved` in what a save sends: the cell size, the grid's two dimensions, the
+ * cells as serializeCellsJson writes them, the number of placements, or one
+ * placement's plant, anchor, spans or notes, taken in order. A placement's
+ * client id is not sent and is not compared.
+ */
+const realignedOn = (
+  saved: LayoutSnapshot
+): ((entry: DraftSnapshot) => DraftSnapshot) => {
+  const savedCells = saved.grid ? serializeCellsJson(saved.grid) : null;
+  return (entry) => {
+    const samePlan =
+      entry.cellSize === saved.cellSize &&
+      (entry.grid?.[0]?.length ?? 0) === saved.layoutWidth &&
+      (entry.grid?.length ?? 0) === saved.layoutHeight &&
+      (entry.grid ? serializeCellsJson(entry.grid) : null) === savedCells &&
+      entry.placements.length === saved.placements.length &&
+      entry.placements.every((p, index) => {
+        const q = saved.placements[index];
+        return (
+          p.plantId === q.plantId &&
+          p.startRow === q.startRow &&
+          p.startCol === q.startCol &&
+          p.spanRows === q.spanRows &&
+          p.spanCols === q.spanCols &&
+          p.notes === q.notes
+        );
+      });
+    return { ...entry, lastSaved: saved, isDirty: !samePlan };
+  };
 };
 
 
@@ -393,7 +477,7 @@ export function plannerReducer(
       return {
         ...state,
         ...enterSelectionMode,
-        past: [], // new garden context — history cleared (5.3-D R2)
+        ...noHistory(), // new garden context — both stacks emptied
         grid,
         layoutWidth: action.width,
         layoutHeight: action.height,
@@ -424,8 +508,9 @@ export function plannerReducer(
         // Undoable content change (5.3-D R2) — but NEVER push the pre-setup
         // null-grid snapshot (R3, CR accept): undoing the very FIRST setup
         // would restore grid:null with lastSaved:null and strand the user on
-        // a blank planner (the whole layout is gated on `grid &&`).
-        past: state.grid ? pushHistory(state) : state.past,
+        // a blank planner (the whole layout is gated on `grid &&`). Without
+        // a grid, `past` is handed to afterEdit as it is.
+        ...(state.grid ? pushHistory(state) : afterEdit(state.past)),
         grid: parseCellsJson(null, action.cols, action.rows),
         layoutWidth: action.cols,
         layoutHeight: action.rows,
@@ -452,9 +537,19 @@ export function plannerReducer(
           p.startRow + p.spanRows <= action.height &&
           p.startCol + p.spanCols <= action.width
       );
+      // The same state object comes back when the state already has the asked
+      // width, height and cell size and the filter above kept every placement.
+      if (
+        action.width === state.layoutWidth &&
+        action.height === state.layoutHeight &&
+        action.cellSize === state.cellSize &&
+        filtered.length === state.placements.length
+      ) {
+        return state;
+      }
       return {
         ...state,
-        past: pushHistory(state),
+        ...pushHistory(state),
         grid: newGrid,
         layoutWidth: action.width,
         layoutHeight: action.height,
@@ -491,7 +586,7 @@ export function plannerReducer(
         // ONE history entry for the whole application (the SET_ALL_SOIL
         // precedent): a single undo brings back cells, placements,
         // dimensions AND cellSize (snapshot extended for this action).
-        past: pushHistory(state),
+        ...pushHistory(state),
         grid: copyGrid(action.grid)!,
         layoutWidth: action.width,
         layoutHeight: action.height,
@@ -525,7 +620,7 @@ export function plannerReducer(
           : state.placements;
         return {
           ...state,
-          past: pushHistory(state),
+          ...pushHistory(state),
           grid: copy,
           placements: filtered,
           isPainting: true,
@@ -555,7 +650,7 @@ export function plannerReducer(
         }
         return {
           ...state,
-          past: pushHistory(state),
+          ...pushHistory(state),
           grid: copy,
           isPainting: true,
           infraPaintValue: apply,
@@ -592,7 +687,7 @@ export function plannerReducer(
         }
         return {
           ...state,
-          past: pushHistory(state),
+          ...pushHistory(state),
           grid: copy,
           isPainting: true,
           soilPaintValue: apply,
@@ -630,7 +725,7 @@ export function plannerReducer(
             : state.placements;
         return {
           ...state,
-          past: pushHistory(state),
+          ...pushHistory(state),
           grid: copy,
           placements: filtered,
           isDirty: true,
@@ -655,7 +750,7 @@ export function plannerReducer(
         }
         return {
           ...state,
-          past: pushHistory(state),
+          ...pushHistory(state),
           grid: copy,
           isDirty: true,
         };
@@ -678,7 +773,7 @@ export function plannerReducer(
         }
         return {
           ...state,
-          past: pushHistory(state),
+          ...pushHistory(state),
           grid: copy,
           isDirty: true,
         };
@@ -694,9 +789,19 @@ export function plannerReducer(
       // Deactivating EVERY cell leaves no garden space — placements cannot
       // survive it (F7); activating all never drops anything.
       const filtered = action.active ? state.placements : [];
+      // The same state object comes back when every cell already has the
+      // asked flag and no placement is dropped.
+      if (
+        filtered.length === state.placements.length &&
+        state.grid.every((row) =>
+          row.every((cell) => cell.active === action.active)
+        )
+      ) {
+        return state;
+      }
       return {
         ...state,
-        past: pushHistory(state),
+        ...pushHistory(state),
         grid: state.grid.map((row) =>
           row.map((cell) => ({ ...cell, active: action.active }))
         ),
@@ -714,7 +819,7 @@ export function plannerReducer(
       );
       return {
         ...state,
-        past: pushHistory(state),
+        ...pushHistory(state),
         grid: [newRow, ...state.grid],
         layoutHeight: state.layoutHeight + 1,
         placements: state.placements.map((p) => ({
@@ -733,7 +838,7 @@ export function plannerReducer(
       );
       return {
         ...state,
-        past: pushHistory(state),
+        ...pushHistory(state),
         grid: [...state.grid, newRow],
         layoutHeight: state.layoutHeight + 1,
         isDirty: true,
@@ -744,7 +849,7 @@ export function plannerReducer(
       if (!state.grid) return state;
       return {
         ...state,
-        past: pushHistory(state),
+        ...pushHistory(state),
         grid: state.grid.map((row) => [{ active: true }, ...row]),
         layoutWidth: state.layoutWidth + 1,
         placements: state.placements.map((p) => ({
@@ -759,7 +864,7 @@ export function plannerReducer(
       if (!state.grid) return state;
       return {
         ...state,
-        past: pushHistory(state),
+        ...pushHistory(state),
         grid: state.grid.map((row) => [...row, { active: true }]),
         layoutWidth: state.layoutWidth + 1,
         isDirty: true,
@@ -773,7 +878,7 @@ export function plannerReducer(
         .map((p) => ({ ...p, startRow: p.startRow - 1 }));
       return {
         ...state,
-        past: pushHistory(state),
+        ...pushHistory(state),
         grid: state.grid.slice(1),
         layoutHeight: state.layoutHeight - 1,
         placements: filtered,
@@ -790,7 +895,7 @@ export function plannerReducer(
       );
       return {
         ...state,
-        past: pushHistory(state),
+        ...pushHistory(state),
         grid: state.grid.slice(0, -1),
         layoutHeight: state.layoutHeight - 1,
         placements: filtered,
@@ -808,7 +913,7 @@ export function plannerReducer(
         .map((p) => ({ ...p, startCol: p.startCol - 1 }));
       return {
         ...state,
-        past: pushHistory(state),
+        ...pushHistory(state),
         grid: state.grid.map((row) => row.slice(1)),
         layoutWidth: state.layoutWidth - 1,
         placements: filtered,
@@ -827,7 +932,7 @@ export function plannerReducer(
       );
       return {
         ...state,
-        past: pushHistory(state),
+        ...pushHistory(state),
         grid: state.grid.map((row) => row.slice(0, -1)),
         layoutWidth: state.layoutWidth - 1,
         placements: filtered,
@@ -853,7 +958,7 @@ export function plannerReducer(
       }
       return {
         ...state,
-        past: pushHistory(state),
+        ...pushHistory(state),
         placements: [
           ...state.placements,
           {
@@ -889,7 +994,7 @@ export function plannerReducer(
       }
       return {
         ...state,
-        past: pushHistory(state),
+        ...pushHistory(state),
         placements: state.placements.map((p) =>
           p.id === action.placementId
             ? { ...p, plantId: action.plantId, ...candidate }
@@ -928,7 +1033,7 @@ export function plannerReducer(
       }
       return {
         ...state,
-        past: pushHistory(state),
+        ...pushHistory(state),
         placements: state.placements.map((p) =>
           p.id === action.placementId ? { ...p, ...candidate } : p
         ),
@@ -978,7 +1083,7 @@ export function plannerReducer(
       }
       return {
         ...state,
-        past: pushHistory(state),
+        ...pushHistory(state),
         placements: state.placements.map((p) =>
           p.id === action.placementId ? { ...p, ...candidate } : p
         ),
@@ -1010,7 +1115,7 @@ export function plannerReducer(
       if ((target.notes ?? null) === next) return state;
       return {
         ...state,
-        past: pushHistory(state),
+        ...pushHistory(state),
         placements: state.placements.map((p) =>
           p.id === action.placementId ? { ...p, notes: next } : p
         ),
@@ -1019,9 +1124,13 @@ export function plannerReducer(
     }
 
     case 'REMOVE_PLACEMENT':
+      // The same state object comes back when no placement has the id.
+      if (!state.placements.some((p) => p.id === action.placementId)) {
+        return state;
+      }
       return {
         ...state,
-        past: pushHistory(state),
+        ...pushHistory(state),
         placements: state.placements.filter((p) => p.id !== action.placementId),
         isDirty: true,
       };
@@ -1114,7 +1223,7 @@ export function plannerReducer(
         ...state,
         // ONE history entry for the whole fill — a single undo restores
         // every cell, unlike a per-cell paint drag.
-        past: pushHistory(state),
+        ...pushHistory(state),
         grid: state.grid.map((row) =>
           row.map((cell) => {
             if (!cell.active || (cell.soil ?? null) === value) {
@@ -1184,16 +1293,22 @@ export function plannerReducer(
       const isCurrentRevision =
         state.grid === submitted.grid &&
         state.placements === submitted.placements;
+      const lastSaved: LayoutSnapshot = {
+        grid: copyGrid(submitted.grid),
+        layoutWidth: submitted.layoutWidth,
+        layoutHeight: submitted.layoutHeight,
+        cellSize: submitted.cellSize,
+        placements: copyPlacements(submitted.placements),
+      };
+      // Both stacks keep their entries. Each entry gets this saved plan as
+      // its lastSaved, and its isDirty says whether it differs from it.
+      const realigned = realignedOn(lastSaved);
       return {
         ...state,
         isDirty: !isCurrentRevision,
-        lastSaved: {
-          grid: copyGrid(submitted.grid),
-          layoutWidth: submitted.layoutWidth,
-          layoutHeight: submitted.layoutHeight,
-          cellSize: submitted.cellSize,
-          placements: copyPlacements(submitted.placements),
-        },
+        lastSaved,
+        past: state.past.map(realigned),
+        future: state.future.map(realigned),
       };
     }
 
@@ -1212,8 +1327,8 @@ export function plannerReducer(
         // every mode exit.
         ...enterSelectionMode,
         // Draft-lifecycle reset (like HYDRATE): the abandoned draft's history
-        // must not resurface through UNDO after a wholesale restore.
-        past: [],
+        // must not resurface through UNDO or REDO after a wholesale restore.
+        ...noHistory(),
         grid: copyGrid(snap.grid),
         layoutWidth: snap.layoutWidth,
         layoutHeight: snap.layoutHeight,
@@ -1227,7 +1342,7 @@ export function plannerReducer(
       return {
         ...state,
         ...enterSelectionMode, // same SMA-303 adoption as RESTORE_LAST_SAVED
-        past: [], // draft-lifecycle reset, same rationale as RESTORE_LAST_SAVED
+        ...noHistory(), // draft-lifecycle reset, same rationale as RESTORE_LAST_SAVED
         grid: null,
         placements: [],
         layoutWidth: 0,
@@ -1277,31 +1392,32 @@ export function plannerReducer(
       }
       // Same dirty mechanics as painting: a fresh grid reference, so
       // MARK_SAVED's referential revision check keeps working unchanged.
-      return { ...state, past: pushHistory(state), grid: copy, isDirty: true };
+      return { ...state, ...pushHistory(state), grid: copy, isDirty: true };
     }
 
     case 'UNDO': {
       if (state.past.length === 0) return state;
-      const previous = state.past[state.past.length - 1];
       return {
         ...state,
         ...disarmedPainting,
+        // The newest entry of `past` is written back; the draft it replaces
+        // becomes the last entry of `future`.
         past: state.past.slice(0, -1),
-        grid: copyGrid(previous.grid),
-        placements: copyPlacements(previous.placements),
-        // Dimensions FOLLOW the restored cells (undoing RESIZED/add-row must
-        // restore them); a null grid means back to the pre-setup draft.
-        layoutWidth: previous.grid?.[0]?.length ?? 0,
-        layoutHeight: previous.grid?.length ?? 0,
-        // cellSize restored WITH the cells (SMA-18 lot 2): undoing a
-        // RESIZED or an APPLY_TEMPLATE gives the previous cell size back.
-        cellSize: previous.cellSize,
-        // Save-state restored WITH the content (R6, CR accept): the snapshot
-        // knows whether that state was saved — undoing the only post-save
-        // edit lands clean, and a lastSaved cleared later (SETUP_CONFIRMED)
-        // comes back so Cancel can still reach the saved garden.
-        lastSaved: previous.lastSaved,
-        isDirty: previous.isDirty,
+        future: [...state.future, snapshotOf(state)],
+        ...restoredFrom(state.past[state.past.length - 1]),
+      };
+    }
+
+    case 'REDO': {
+      if (state.future.length === 0) return state;
+      return {
+        ...state,
+        ...disarmedPainting,
+        // UNDO mirrored: the last entry of `future` is written back; the
+        // draft it replaces becomes the newest entry of `past`.
+        past: [...state.past, snapshotOf(state)],
+        future: state.future.slice(0, -1),
+        ...restoredFrom(state.future[state.future.length - 1]),
       };
     }
 

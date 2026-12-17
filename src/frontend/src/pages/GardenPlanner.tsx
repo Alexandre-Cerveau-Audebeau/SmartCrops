@@ -1668,8 +1668,8 @@ export default function GardenPlanner() {
   // the confirmation; the dispatch below is the pre-existing one, unchanged —
   // history (undo) and the absence of a toast are exactly what they were.
   // The confirm handler re-reads selectedPlacementId at confirm time (never
-  // an id captured at open): REMOVE_PLACEMENT is not idempotent, so a stale
-  // id would push a phantom undo entry and dirty the draft.
+  // an id captured at open) and dispatches only while a placement is
+  // selected.
   const handleRequestRemoveSelectedPlacement = useCallback(() => {
     if (!selectedPlacementId) return;
     setRemoveDialogOpen(true);

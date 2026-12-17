@@ -1928,6 +1928,38 @@ describe('GardenPlanner floating unsaved-changes bar + toasts (SMA-309 R2)', () 
     );
   });
 
+  it('Save, then Undo: the grid shows the plan before the edit, the bar is back, and its Cancel gives the saved plan back', async () => {
+    vi.mocked(saveLayout).mockResolvedValue(undefined);
+    const grid = await renderDirty();
+    const exposureOf = (index: number) =>
+      within(grid).getAllByRole('gridcell')[index]!.getAttribute('data-exposure');
+    // renderDirty's edit: the second cell overridden to Shade. The fourth
+    // cell is never edited and shows another category.
+    expect(exposureOf(1)).toBe('shade');
+    expect(exposureOf(3)).not.toBe('shade');
+    expect(exposureOf(3)).not.toBeNull();
+    fireEvent.click(
+      within(screen.getByTestId('dirty-bar')).getByRole('button', {
+        name: 'Save',
+      })
+    );
+    await waitFor(() => expect(saveLayout).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.queryByTestId('dirty-bar')).toBeNull());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo last action' }));
+
+    expect(exposureOf(1)).toBe(exposureOf(3));
+    const bar = screen.getByTestId('dirty-bar');
+    expect(within(bar).getByRole('alert')).toHaveTextContent(
+      'You have unsaved changes'
+    );
+    fireEvent.click(within(bar).getByRole('button', { name: 'Cancel' }));
+    expect(exposureOf(1)).toBe('shade');
+    expect(screen.queryByTestId('dirty-bar')).toBeNull();
+    // Nothing was sent again: the one save is still the only one.
+    expect(saveLayout).toHaveBeenCalledTimes(1);
+  });
+
   it('dismissing a toast keeps its content mounted through the exit (R3, Critical)', async () => {
     await renderDirty();
     fireEvent.click(
