@@ -1474,6 +1474,7 @@
       "zoomIn": "Zoomer",
       "zoomOut": "Dézoomer",
       "undo": "Annuler la dernière action",
+      "redo": "Rétablir la dernière action annulée",
       "scrollLeft": "Faire défiler la grille vers la gauche",
       "scrollRight": "Faire défiler la grille vers la droite",
       "saved": "Toutes les modifications sont enregistrées",

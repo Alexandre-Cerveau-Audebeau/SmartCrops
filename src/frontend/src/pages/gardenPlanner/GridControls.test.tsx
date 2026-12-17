@@ -17,11 +17,13 @@ function renderControls(
   overrides: {
     isMobile?: boolean;
     canUndo?: boolean;
+    canRedo?: boolean;
     exposureVisible?: boolean;
     exposureMoment?: Moment;
     exposureSeason?: Season;
     placeMode?: boolean;
     onUndo?: () => void;
+    onRedo?: () => void;
     onToggleExposure?: () => void;
     onSetExposureMoment?: (moment: Moment) => void;
     onSetExposureSeason?: (season: Season) => void;
@@ -44,12 +46,14 @@ function renderControls(
       onPlaceMode={overrides.onPlaceMode}
       zoom={1}
       canUndo={overrides.canUndo ?? false}
+      canRedo={overrides.canRedo ?? false}
       exposureVisible={overrides.exposureVisible ?? false}
       exposureMoment={overrides.exposureMoment ?? 'noon'}
       exposureSeason={overrides.exposureSeason ?? 'summer'}
       onSelectAll={vi.fn()}
       onDeselectAll={vi.fn()}
       onUndo={overrides.onUndo ?? vi.fn()}
+      onRedo={overrides.onRedo ?? vi.fn()}
       onZoomIn={vi.fn()}
       onZoomOut={vi.fn()}
       onToggleExposure={overrides.onToggleExposure ?? vi.fn()}
@@ -89,6 +93,9 @@ describe('GridControls undo (SMA-17 5.3-D R2)', () => {
     expect(
       screen.queryByRole('button', { name: 'Undo last action' })
     ).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Redo last undone action' })
+    ).toBeNull();
     expect(screen.queryByRole('button', { name: 'Zoom in' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Zoom out' })).toBeNull();
     expect(screen.queryByText('100%')).toBeNull();
@@ -101,9 +108,49 @@ describe('GridControls undo (SMA-17 5.3-D R2)', () => {
     expect(
       screen.getByRole('button', { name: 'Undo last action' })
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Redo last undone action' })
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Zoom in' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Zoom out' })).toBeInTheDocument();
     expect(screen.getByText('100%')).toBeInTheDocument();
+  });
+});
+
+// The redo arrow of the cluster: it follows Undo, and it is inert by
+// `aria-disabled` while there is nothing to redo.
+describe('GridControls redo', () => {
+  const REDO = 'Redo last undone action';
+
+  it('on desktop the cluster reads undo, redo, zoom out, percentage, zoom in', () => {
+    const { container } = renderControls({ isMobile: false });
+    const cluster = container.querySelector('[data-toolbar-cluster]')!;
+    expect(
+      Array.from(cluster.children).map(
+        (el) => el.getAttribute('aria-label') ?? el.textContent
+      )
+    ).toEqual(['Undo last action', REDO, 'Zoom out', '100%', 'Zoom in']);
+  });
+
+  it('without a future it is aria-disabled and not disabled: it takes the focus, and a click calls nothing', () => {
+    const onRedo = vi.fn();
+    renderControls({ canRedo: false, onRedo });
+    const redo = screen.getByRole('button', { name: REDO });
+    expect(redo).toHaveAttribute('aria-disabled', 'true');
+    expect(redo).not.toHaveAttribute('disabled');
+    redo.focus();
+    expect(redo).toHaveFocus();
+    fireEvent.click(redo);
+    expect(onRedo).not.toHaveBeenCalled();
+  });
+
+  it('with a future it carries no aria-disabled and a click calls onRedo once', () => {
+    const onRedo = vi.fn();
+    renderControls({ canRedo: true, onRedo });
+    const redo = screen.getByRole('button', { name: REDO });
+    expect(redo).not.toHaveAttribute('aria-disabled');
+    fireEvent.click(redo);
+    expect(onRedo).toHaveBeenCalledTimes(1);
   });
 });
 

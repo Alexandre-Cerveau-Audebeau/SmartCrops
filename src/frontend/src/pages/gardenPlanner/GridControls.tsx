@@ -7,6 +7,7 @@ import IconButton from '@mui/material/IconButton';
 import Switch from '@mui/material/Switch';
 import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
+import RedoIcon from '@mui/icons-material/Redo';
 import UndoIcon from '@mui/icons-material/Undo';
 import WbSunnyIcon from '@mui/icons-material/WbSunny';
 import ZoomInIcon from '@mui/icons-material/ZoomIn';
@@ -26,6 +27,13 @@ import { ZOOM_MAX, ZOOM_MIN } from './plannerReducer';
 
 const MOMENTS: Moment[] = ['morning', 'noon', 'evening'];
 const SEASONS: Season[] = ['summer', 'winter'];
+
+/**
+ * Provisional decision 4 (tight desktop widths), in one place. From this
+ * viewport width up, the toolbar's undo/redo/zoom cluster sets its five
+ * controls 2 px apart; under it, 4 px.
+ */
+export const ROOMY_DESKTOP_MIN_WIDTH = 1300;
 
 /**
  * Toolbar row-2 segmented control (tokens §10): `--seg-bg` container radius 9
@@ -293,10 +301,10 @@ function ArmedPlantIndicator({
 }
 
 /**
- * SMA-18 lot 2 R2 (Alexandre, phone pass): the undo/zoom cluster, ONE
- * definition for its two homes — the toolbar's right slot (≥sm, mockup R4
- * order: undo · − · % · +) and the in-grid anchored row (<sm, the dictated
- * order: undo · % · − · +, the percentage reading as a label for the
+ * SMA-18 lot 2 R2 (Alexandre, phone pass): the undo/redo/zoom cluster, ONE
+ * definition for its two homes — the toolbar's right slot (≥sm, order:
+ * undo · redo · − · % · +) and the in-grid anchored row (<sm, order:
+ * undo · redo · % · − · +, the percentage reading as a label for the
  * magnifiers that follow it). Same handlers, same ZOOM_MIN/ZOOM_MAX
  * disabled predicates, same accessible names — the two clusters can never
  * drift because there is only this one, and they are never MOUNTED at the
@@ -306,14 +314,18 @@ export function UndoZoomCluster({
   order,
   zoom,
   canUndo,
+  canRedo,
   onUndo,
+  onRedo,
   onZoomIn,
   onZoomOut,
 }: {
   order: 'toolbar' | 'grid';
   zoom: number;
   canUndo: boolean;
+  canRedo: boolean;
   onUndo: () => void;
+  onRedo: () => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
 }) {
@@ -326,6 +338,31 @@ export function UndoZoomCluster({
       aria-label={t('planner.toolbar.undo')}
     >
       <UndoIcon fontSize="small" />
+    </IconButton>
+  );
+  const redoBtn = (
+    // `aria-disabled` while canRedo is false, never `disabled`: the button
+    // keeps its place in the tab order. The click handler calls onRedo only
+    // when canRedo is true. While it is false the ripple is off, and the rule
+    // below gives the icon the theme's disabled colour, a default cursor and
+    // no hover background.
+    <IconButton
+      size="small"
+      onClick={() => {
+        if (canRedo) onRedo();
+      }}
+      aria-disabled={!canRedo || undefined}
+      disableRipple={!canRedo}
+      aria-label={t('planner.toolbar.redo')}
+      sx={{
+        '&[aria-disabled="true"]': {
+          color: 'action.disabled',
+          cursor: 'default',
+          '&:hover': { backgroundColor: 'transparent' },
+        },
+      }}
+    >
+      <RedoIcon fontSize="small" />
     </IconButton>
   );
   const readout = (
@@ -356,6 +393,7 @@ export function UndoZoomCluster({
   return order === 'toolbar' ? (
     <>
       {undoBtn}
+      {redoBtn}
       {zoomOutBtn}
       {readout}
       {zoomInBtn}
@@ -363,6 +401,7 @@ export function UndoZoomCluster({
   ) : (
     <>
       {undoBtn}
+      {redoBtn}
       {readout}
       {zoomOutBtn}
       {zoomInBtn}
@@ -411,12 +450,14 @@ interface GridControlsProps {
   isMobile: boolean;
   zoom: number;
   canUndo: boolean;
+  canRedo: boolean;
   exposureVisible: boolean;
   exposureMoment: Moment;
   exposureSeason: Season;
   onSelectAll: () => void;
   onDeselectAll: () => void;
   onUndo: () => void;
+  onRedo: () => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
   onToggleExposure: () => void;
@@ -448,12 +489,14 @@ export const GridControls = memo(function GridControls({
   isMobile,
   zoom,
   canUndo,
+  canRedo,
   exposureVisible,
   exposureMoment,
   exposureSeason,
   onSelectAll,
   onDeselectAll,
   onUndo,
+  onRedo,
   onZoomIn,
   onZoomOut,
   onToggleExposure,
@@ -481,6 +524,7 @@ export const GridControls = memo(function GridControls({
 
   return (
     <Box
+      data-planner-toolbar
       sx={{
         bgcolor: tk.card,
         border: `1px solid ${tk.cardBd}`,
@@ -500,6 +544,7 @@ export const GridControls = memo(function GridControls({
           with shape-edit (the sidebar toggle) — no button reads active
           while shape-edit is on. */}
       <Box
+        data-toolbar-row="actions"
         sx={{
           display: 'flex',
           flexWrap: 'wrap',
@@ -577,20 +622,30 @@ export const GridControls = memo(function GridControls({
           />
         )}
 
-        {/* R4 (mockup arrangement): undo sits INSIDE the right cluster,
-            immediately left of the zoom-out magnifier. SMA-18 lot 2 R2:
-            ≥sm ONLY — below sm the same cluster (shared component above)
+        {/* R4 (mockup arrangement): undo and redo sit INSIDE the right
+            cluster, left of the zoom-out magnifier. SMA-18 lot 2 R2: ≥sm
+            ONLY — below sm the same cluster (shared component above)
             mounts inside the grid card beside the compass instead, where
-            the user is actually looking. */}
+            the user is actually looking. The gap between its controls is
+            4 px, and 2 px from ROOMY_DESKTOP_MIN_WIDTH up. */}
         {!isMobile && (
           <Box
-            sx={{ display: 'flex', alignItems: 'center', gap: 0.5, ml: 'auto' }}
+            data-toolbar-cluster
+            sx={(theme) => ({
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              ml: 'auto',
+              [theme.breakpoints.up(ROOMY_DESKTOP_MIN_WIDTH)]: { gap: '2px' },
+            })}
           >
             <UndoZoomCluster
               order="toolbar"
               zoom={zoom}
               canUndo={canUndo}
+              canRedo={canRedo}
               onUndo={onUndo}
+              onRedo={onRedo}
               onZoomIn={onZoomIn}
               onZoomOut={onZoomOut}
             />
@@ -611,6 +666,7 @@ export const GridControls = memo(function GridControls({
       {/* Row 2 (tokens §10): Exposition toggle + moment/season presets. The
           presets only drive the legend title until 5.4 ships cast shadows. */}
       <Box
+        data-toolbar-row="exposure"
         sx={{
           display: 'flex',
           flexWrap: 'wrap',

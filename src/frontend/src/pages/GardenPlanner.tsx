@@ -1499,6 +1499,7 @@ export default function GardenPlanner() {
     []
   );
   const handleUndo = useCallback(() => dispatch({ type: 'UNDO' }), []);
+  const handleRedo = useCallback(() => dispatch({ type: 'REDO' }), []);
 
   const addRowTop = useCallback(() => dispatch({ type: 'ADD_ROW_TOP' }), []);
   const addRowBottom = useCallback(
@@ -2870,12 +2871,14 @@ export default function GardenPlanner() {
               onDisarm={handleDisarmPlant}
               zoom={zoom}
               canUndo={state.past.length > 0}
+              canRedo={state.future.length > 0}
               exposureVisible={exposureVisible}
               exposureMoment={exposureMoment}
               exposureSeason={exposureSeason}
               onSelectAll={handleSelectAll}
               onDeselectAll={handleDeselectAll}
               onUndo={handleUndo}
+              onRedo={handleRedo}
               onZoomIn={handleZoomIn}
               onZoomOut={handleZoomOut}
               onToggleExposure={handleToggleExposure}
@@ -2954,15 +2957,15 @@ export default function GardenPlanner() {
             </Box>
 
             {/* SMA-18 lot 2 R2 (Alexandre, phone pass over the LAN): below
-                sm, undo and zoom join the grid CARD — reaching them meant
-                scrolling up to a toolbar the user is no longer looking at.
-                The dictated order: undo · percentage · zoom out · zoom in ·
+                sm, undo, redo and zoom join the grid CARD — reaching them
+                meant scrolling up to a toolbar the user is no longer looking
+                at. The order: undo · redo · percentage · zoom out · zoom in ·
                 compass (the compass keeps its corner; this row sits to its
                 left). SAME anchoring mechanism as the compass — absolute
                 against the card (position:relative context), NOT the scroll
                 area — so the row stays put while the grid scrolls under it;
                 same top offset (-10) and 40px height as the compass disc so
-                the five read as ONE line. Chrome = the compass disc's own
+                the six read as ONE line. Chrome = the compass disc's own
                 (card/cardBd/shadow), pill-rounded like every chip. The
                 toolbar's cluster is UNMOUNTED below sm (GridControls), so
                 each accessible name exists exactly once per viewport. */}
@@ -2991,7 +2994,9 @@ export default function GardenPlanner() {
                   order="grid"
                   zoom={zoom}
                   canUndo={state.past.length > 0}
+                  canRedo={state.future.length > 0}
                   onUndo={handleUndo}
+                  onRedo={handleRedo}
                   onZoomIn={handleZoomIn}
                   onZoomOut={handleZoomOut}
                 />
