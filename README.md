@@ -164,7 +164,9 @@ Browser --HTTPS--> Traefik --> web   static React build served by nginx
   server pulls them and never builds. Before deploying, a guard reads the commit that
   production actually runs and lets the deployment through only if the candidate is that
   commit or descends from it. The deployment then takes a database dump, updates the API,
-  waits for its health check, and updates the web container last.
+  waits for its health check, updates the web container, and ends with a smoke test: the
+  runner requests the home page of the public site and one of its API routes, and the run
+  fails if either does not answer as expected.
 - **Rollback** is a manual workflow ([`rollback.yml`](.github/workflows/rollback.yml)): it
   redeploys a chosen image tag and can restore a dump first. A failed deployment never
   rolls back on its own.
