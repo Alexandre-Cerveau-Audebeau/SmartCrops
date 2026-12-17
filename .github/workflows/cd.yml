@@ -26,9 +26,9 @@
 #     .env), then its first containers — by hand or through rollback.yml,
 #     which ships no file — before CD deploys there.
 #   - Lot 4 runbook (SMA-447): the smoke test that ends the deploy job
-#     calls the public origin from outside. Until the DNS record points at
-#     the VPS and the certificate is issued, a deploy that changed
-#     everything ends red at that step.
+#     calls the public origin from outside. It reads the machine at the
+#     address DNS gives the runner for the origin's name at that moment,
+#     whichever machine that is: nothing in the step ties it to the VPS.
 name: CD
 
 # Branch model (SMA-410): main is what production runs; develop
@@ -422,7 +422,7 @@ jobs:
           if [ "$production" = "$RECORDED_PRODUCTION" ]; then
             echo "production unchanged since the comparison"
           elif [ "$production" = "$HEAD_SHA" ]; then
-            echo "production already runs this commit — a deploy stopped half-way"
+            echo "production already runs this commit — redeploying it"
           else
             echo "production moved since the comparison: it ran $RECORDED_PRODUCTION then, it runs $production now - failing loudly rather than deploying over it"
             echo 'use "Re-run all jobs", never this job alone: the run is judged again from the start, by the list gate and then against production'
@@ -591,13 +591,17 @@ jobs:
 
       - name: Smoke test from outside (public origin, read-only)
         run: |
-          # The last step (SMA-447): every container is at this commit when
-          # it starts. Two GETs leave this runner for the public origin - the
-          # home page, and a public api route whose answer is read from the
+          # The last step (SMA-447). It starts once the two deploy steps above
+          # have ended green: both ran `docker compose up -d` under this
+          # commit's image tag, the tag of the api and web images. From this
+          # runner, its two checks each request one URL of the public origin -
+          # the home page, and a public api route whose answer is read from the
           # database - through DNS, the edge and its certificate, which the
           # health gate above leaves out on purpose. A red here changes
           # nothing on the VPS: rolling back stays a HUMAN decision
-          # (rollback.yml).
+          # (rollback.yml). Re-running the job after a red here starts at its
+          # first step again: the pre-deploy dump step takes one more dump
+          # before this step runs, and keeps only the seven newest.
           # The origin is the Frontend__BaseUrl value of the compose file this
           # job shipped: one line holding one https origin, or the step fails.
           base=$(sed -n 's/^ *Frontend__BaseUrl: *//p' docker-compose.prod.yml)
