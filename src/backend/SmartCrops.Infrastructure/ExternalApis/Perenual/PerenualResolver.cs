@@ -436,7 +436,7 @@ public partial class PerenualResolver
     /// swap — we don't know the upstream semantics, so we refuse to impute a
     /// guess (same conservative philosophy as the hardiness sentinel and genus
     /// gate). Also prevents reversed-but-in-range pairs from violating the
-    /// PlantPerenualData min/max CHECK constraints on write. See CR PR #76 r1.
+    /// PlantPerenualData min/max CHECK constraints on write.
     /// </summary>
     private static (T? Min, T? Max) EnsureOrderedRange<T>(T? min, T? max)
         where T : struct, IComparable<T>

@@ -62,7 +62,7 @@ public class PerenualPestCatalogController : ControllerBase
         // One cumulative dict shared across ALL pages so a PerenualPestId that
         // recurs on multiple pages (pagination drift) resolves to the same tracked
         // instance rather than a second insert that would trip the unique index at
-        // SaveChanges. (CR PR #103 R2.)
+        // SaveChanges.
         var trackedById = new Dictionary<int, PerenualPestCatalog>();
 
         for (var page = 1; page <= first.LastPage; page++)
@@ -98,7 +98,7 @@ public class PerenualPestCatalogController : ControllerBase
         // this run, so the SHARED cumulative dict carries entities across pages.
         // A PerenualPestId recurring on a later page then resolves to the same
         // tracked instance (within-run + cross-page dedup) instead of a duplicate
-        // insert tripping the unique index at SaveChanges. (CR PR #103 R1+R2.)
+        // insert tripping the unique index at SaveChanges.
         var newIds = page.Items
             .Select(i => i.PerenualPestId)
             .Where(id => !trackedById.ContainsKey(id))

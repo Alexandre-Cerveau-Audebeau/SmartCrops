@@ -8,7 +8,7 @@ namespace SmartCrops.Infrastructure.ExternalApis.Perenual;
 /// <see cref="PerenualClient.GetSpeciesListAsync"/> and maps the
 /// Infrastructure-side binding to the Core <see cref="PerenualCatalogPage"/>
 /// DTO so the API layer depends only on Core. SMA-13 layer-c keeps controllers
-/// off Infrastructure concrete classes (PR #89 M1 precedent).
+/// off Infrastructure concrete classes.
 /// </summary>
 public class PerenualCatalogService : IPerenualCatalogService
 {
@@ -24,11 +24,10 @@ public class PerenualCatalogService : IPerenualCatalogService
         var response = await _client.GetSpeciesListAsync(page, ct);
         if (response is null) return null;
 
-        // Null-guard against upstream shipping a null entry inside Data — CR
-        // PR #92 R1 F1. The PerenualClient absorbs transport failures into a
-        // null response (handled above), but doesn't promise non-null items
-        // inside Data. Preserves graceful-failure posture instead of NRE-ing
-        // out of the dual-write.
+        // A null Data becomes an empty list, and a null entry inside Data is
+        // left out before the projection reads its fields. The PerenualClient
+        // absorbs transport failures into a null response (handled above), but
+        // doesn't promise non-null items inside Data.
         var data = (response.Data ?? new List<PerenualSpeciesListMatch>())
             .Where(m => m is not null)
             .Select(m => new PerenualCatalogPageEntry(
