@@ -137,7 +137,7 @@ public class PlantConfiguration : IEntityTypeConfiguration<Plant>
             .HasMaxLength(20)
             .HasDefaultValue(PlantTaxonRank.Species);
 
-        // ── Trefle structured + Perenual descriptive (added in PR #57) ──────────
+        // ── Trefle structured + Perenual descriptive ──────────
         // JSON-bearing strings are left unbounded text — the natural shape is small
         // (arrays of short labels / TDWG codes) but JSON metadata can grow.
         // SowingInstructions / PropagationInstructions are capped at 2000 to keep
