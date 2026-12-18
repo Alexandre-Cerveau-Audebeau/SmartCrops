@@ -29,8 +29,8 @@ public class PlantPerenualDataConfiguration : IEntityTypeConfiguration<PlantPere
         builder.Property(p => p.PropagationMethods).HasMaxLength(500);
         builder.Property(p => p.WateringBenchmark).HasMaxLength(50);
         builder.Property(p => p.WateringBenchmarkUnit).HasMaxLength(20);
-        // SunlightPreferences intentionally has no length cap (SMA-13 pre-flight,
-        // mirrors PR #87 for PruningMonths). Perenual ships sunlight as a
+        // SunlightPreferences intentionally has no length cap (SMA-13 pre-flight),
+        // like PruningMonths below. Perenual ships sunlight as a
         // comma-separated list of keys; multi-tolerance species (trees with
         // sun/part shade/dappled light/etc.) can exceed any reasonable varchar
         // bound at scale. Stored as text — overflow risk eliminated.
@@ -92,7 +92,7 @@ public class PlantPerenualDataConfiguration : IEntityTypeConfiguration<PlantPere
         builder.HasIndex(p => p.PlantId).IsUnique();
 
         // PerenualId is indexed for lookup but NOT unique: the Perenual upstream
-        // off-by-one bug (id >=8574, see PR #76 Findings.1) can make multiple
+        // off-by-one bug (id >=8574) can make multiple
         // plants legitimately canonicalize to the same wrong-species id. The
         // genus gate (issue #75) already prevents wrong-species DATA from being
         // written; the PlantPerenualData audit row should still be creatable for

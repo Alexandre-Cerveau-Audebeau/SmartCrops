@@ -75,7 +75,7 @@ public class BulkImportService : IBulkImportService
         // not the full Plants table. Bulk-import is the scaling engine for this
         // table (1000-3000 rows in the near term, more later), so preloading
         // every row to dedup a batch of N items wouldn't scale — query bounded
-        // by request size instead. CR PR #80 r1.
+        // by request size instead.
         var candidateNames = items
             .Select(i => i?.ScientificName?.Trim())
             .Where(n => !string.IsNullOrWhiteSpace(n))
@@ -111,7 +111,7 @@ public class BulkImportService : IBulkImportService
         // Per-staged-item record so a batch-flush failure can emit one
         // FailedReasons line per stagéd ScientificName (per the
         // BulkImportResult contract) instead of a single generic message —
-        // diagnostics must identify which names actually failed. CR PR #80 r1.
+        // diagnostics must identify which names actually failed.
         var stagedNames = new List<string>();
 
         foreach (var item in items)
@@ -177,7 +177,7 @@ public class BulkImportService : IBulkImportService
                 // Emit one FailedReasons line per staged ScientificName (not a
                 // single generic message) so the documented "one line per failed
                 // item" contract on BulkImportResult.FailedReasons holds for the
-                // flush-failure path too. CR PR #80 r1.
+                // flush-failure path too.
                 _logger.LogError(ex,
                     "Bulk-import flush failed; rolling staged inserts back into Failed bucket. Total staged: {Staged}",
                     stagedNames.Count);

@@ -5,8 +5,6 @@ namespace SmartCrops.Core.Entities;
 
 /// <summary>
 /// Plant disease, pest, or pathogen record sourced primarily from Perenual.
-/// Schema only in PR #57 — ETL ingestion lands in a later session and will follow
-/// the dual-write rule established by ADR-0003.
 /// </summary>
 public class PlantPest : IHasUpdatedAt
 {
