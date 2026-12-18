@@ -15,8 +15,8 @@ namespace SmartCrops.Api.Controllers;
 /// <c>formula.tooSmall</c> (<see cref="FormulasController"/>): there the
 /// STATE blocks, not the right — and so does the layout write of a stale tab,
 /// <see cref="Stale"/> (SMA-437, review of the v3, M11): a <b>409</b> too
-/// since SMA-457, PR #319, fix round 1 ([P11]) — it answered 400 until then
-/// —, the message it always had, in the form of the others.
+/// (SMA-457), its title the sentence that names the level and the
+/// formula, in the form of the others.
 /// </summary>
 public static class FormulaRefusals
 {
@@ -41,8 +41,7 @@ public static class FormulaRefusals
     /// not 400: the request is valid, and the account's STATE blocks it — its
     /// level is a formula the account no longer has (R8), the formula having
     /// moved under the tab — the conflict the switch's
-    /// <c>formula.tooSmall</c> answers with too (SMA-457, PR #319, fix round
-    /// 1, [P11]; the 400 of before until then, its message unchanged). As a
+    /// <c>formula.tooSmall</c> answers with too (SMA-457). As a
     /// problem a client reads: the layout it holds visited the formula it
     /// left, and re-reading the formula and its layout is the cure, never a
     /// retry.
