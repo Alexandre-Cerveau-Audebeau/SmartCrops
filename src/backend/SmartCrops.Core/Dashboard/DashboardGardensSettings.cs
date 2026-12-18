@@ -17,7 +17,7 @@ namespace SmartCrops.Core.Dashboard;
 /// default — the key dropped, never an error. The twin of the client's
 /// <c>gardensOptions.ts</c>, pinned literally on both sides and compared to
 /// <c>src/frontend/src/constants/dashboardLayout.reference.json</c> by both
-/// suites (the S2 rule of PR #287).</para>
+/// suites.</para>
 /// </summary>
 public static class DashboardGardensSettings
 {

@@ -28,8 +28,8 @@ namespace SmartCrops.Core.Dashboard;
 /// size is looked up.</para>
 ///
 /// <para>Checked against ONE file,
-/// <c>src/frontend/src/constants/dashboardLayout.reference.json</c> (PR #287,
-/// fix round 1, S2), the contract of the served catalogue: a row changed here
+/// <c>src/frontend/src/constants/dashboardLayout.reference.json</c>,
+/// the contract of the served catalogue: a row changed here
 /// and not in the file fails a suite. Adding <c>wide</c> to a row is a change
 /// in two places — here and in the file.</para>
 /// </summary>

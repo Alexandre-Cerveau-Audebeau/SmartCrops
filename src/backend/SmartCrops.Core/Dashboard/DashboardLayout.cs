@@ -5,8 +5,8 @@ namespace SmartCrops.Core.Dashboard;
 /// controller, its validation and the presets. Centralised so the whitelist the
 /// API validates against and the presets it falls back to can never drift apart.
 /// The client's twin (<c>types/Dashboard.ts</c>) and this class are both
-/// checked against <c>src/frontend/src/constants/dashboardLayout.reference.json</c>
-/// (PR #287, fix round 1, S2), so they cannot drift apart either.
+/// checked against <c>src/frontend/src/constants/dashboardLayout.reference.json</c>,
+/// so they cannot drift apart either.
 /// </summary>
 public static class DashboardLayout
 {

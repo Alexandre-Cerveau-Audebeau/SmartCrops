@@ -596,8 +596,8 @@ public class DashboardController(
         var userId = GetCurrentUserId();
         if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
-        // The formula and the layout in ONE statement (SMA-448, PR #293, fix
-        // round 1, S4): the account left-joined to its row. Under READ
+        // The formula and the layout in ONE statement (SMA-448): the account
+        // left-joined to its row. Under READ
         // COMMITTED each statement sees the database as of its own start, so
         // two reads could straddle a formula switch and pair the formula of
         // before it with the layout it put in the row; one statement answers
@@ -657,12 +657,11 @@ public class DashboardController(
         // account's formula names a STALE tab: its formula changed in another
         // tab or device since it read its layout (only PUT /api/formulas/current
         // changes it, R8), and the layout it sends visited the formula it
-        // left. Refused with the same message as before, as a problem the
-        // client reads — a code to branch on and the account's formula, so the
-        // tab re-reads instead of retrying — and at 409 since SMA-457 (PR #319,
-        // fix round 1, [P11]): a valid request the account's STATE blocks, as
-        // the switch's formula.tooSmall is. Before `Validate`, whose other
-        // refusals stay the plain 400 they were.
+        // left. Refused as a problem the client reads — a code to branch on
+        // and the account's formula, so the tab re-reads instead of retrying —
+        // and at 409 (SMA-457): a valid request the account's STATE blocks, as
+        // the switch's formula.tooSmall is. Before `Validate`, whose refusals
+        // are plain 400s.
         if (DashboardPresets.IsKnownLevel(request.Level) && request.Level != formula)
         {
             return FormulaRefusals.Stale(request.Level, formula);
@@ -866,7 +865,7 @@ public class DashboardController(
     /// account's: a known level that is not it is refused (R8), so the checks
     /// below read the request's level only once it IS the formula.</para>
     ///
-    /// <para>SMA-448, lot F2 (PR #296, fix round 1) — a formula WITHOUT a
+    /// <para>SMA-448, lot F2 — a formula WITHOUT a
     /// widget stores no layout at all: the Novice's page is one card per
     /// garden, and the client writes nothing for it. Refused before the
     /// blocks are read, because a document of hidden blocks the formula lacks
