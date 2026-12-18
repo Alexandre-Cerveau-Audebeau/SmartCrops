@@ -7,6 +7,7 @@ import IconButton from '@mui/material/IconButton';
 import Switch from '@mui/material/Switch';
 import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
+import EditIcon from '@mui/icons-material/Edit';
 import RedoIcon from '@mui/icons-material/Redo';
 import UndoIcon from '@mui/icons-material/Undo';
 import WbSunnyIcon from '@mui/icons-material/WbSunny';
@@ -31,7 +32,9 @@ const SEASONS: Season[] = ['summer', 'winter'];
 /**
  * Provisional decision 4 (tight desktop widths), in one place. From this
  * viewport width up, the toolbar's undo/redo/zoom cluster sets its five
- * controls 2 px apart; under it, 4 px.
+ * controls 2 px apart; under it, 4 px. Between the `lg` breakpoint and this
+ * width, the exposure row sets its groups 8 px apart; at every other width,
+ * 16 px.
  */
 export const ROOMY_DESKTOP_MIN_WIDTH = 1300;
 
@@ -409,9 +412,51 @@ export function UndoZoomCluster({
   );
 }
 
+/**
+ * The shape pencil: a toggle button named by `planner.shapeEditMode`; its
+ * `aria-pressed` says whether the mode is on. A click calls onToggle with
+ * the mode it asks for: on when it is off, off when it is on. Provisional
+ * decision 2 lives here: the active face is the pencil filled with `--prim`,
+ * its icon white. Provisional decision 1 is where GridControls mounts it:
+ * last in the exposure row, at every width; `ml: auto` pushes it to the
+ * right end of its line.
+ */
+export function ShapePencil({
+  active,
+  onToggle,
+  tk,
+}: {
+  active: boolean;
+  onToggle: (enabled: boolean) => void;
+  tk: PlannerTokens;
+}) {
+  const { t } = useTranslation();
+  return (
+    <IconButton
+      size="small"
+      data-shape-pencil
+      aria-label={t('planner.shapeEditMode')}
+      aria-pressed={active}
+      onClick={() => onToggle(!active)}
+      sx={{
+        ml: 'auto',
+        ...(active && {
+          bgcolor: tk.prim,
+          color: '#fff',
+          '&:hover': { bgcolor: tk.prim },
+        }),
+      }}
+    >
+      <EditIcon fontSize="small" />
+    </IconButton>
+  );
+}
+
 interface GridControlsProps {
   hasGrid: boolean;
   shapeEditMode: boolean;
+  /** The pencil of the exposure row: called with the mode it asks for. */
+  onShapeEditToggle: (enabled: boolean) => void;
   /** Infrastructure paint mode + whether a type is armed (SMA-15 5.4). */
   infraMode?: boolean;
   infraArmed?: boolean;
@@ -479,6 +524,7 @@ interface GridControlsProps {
 export const GridControls = memo(function GridControls({
   hasGrid,
   shapeEditMode,
+  onShapeEditToggle,
   infraMode = false,
   infraArmed = false,
   placeMode = false,
@@ -541,8 +587,8 @@ export const GridControls = memo(function GridControls({
           Placer with 5.5 (SMA-193) — mockup order Sélection/Placer/Infras —
           and Sols appended with SMA-14 (the mockup stopped at three only
           because soils were never designed). Modes are mutually exclusive
-          with shape-edit (the sidebar toggle) — no button reads active
-          while shape-edit is on. */}
+          with shape-edit (the pencil of the second row) — no button reads
+          active while shape-edit is on. */}
       <Box
         data-toolbar-row="actions"
         sx={{
@@ -663,16 +709,19 @@ export const GridControls = memo(function GridControls({
         }}
       />
 
-      {/* Row 2 (tokens §10): Exposition toggle + moment/season presets. The
-          presets only drive the legend title until 5.4 ships cast shadows. */}
+      {/* Row 2 (tokens §10): Exposition toggle + moment/season presets, then
+          the shape pencil. The presets only drive the legend title until 5.4
+          ships cast shadows. The gap between the row's groups is 16 px, and
+          8 px between the `lg` breakpoint and ROOMY_DESKTOP_MIN_WIDTH. */}
       <Box
         data-toolbar-row="exposure"
-        sx={{
+        sx={(theme) => ({
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
           gap: 2,
-        }}
+          [theme.breakpoints.between('lg', ROOMY_DESKTOP_MIN_WIDTH)]: { gap: 1 },
+        })}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <WbSunnyIcon sx={{ color: tk.expoIcc, fontSize: 20 }} />
@@ -717,6 +766,11 @@ export const GridControls = memo(function GridControls({
           value={exposureSeason}
           disabled={!exposureVisible}
           onChange={onSetExposureSeason}
+          tk={tk}
+        />
+        <ShapePencil
+          active={shapeEditMode}
+          onToggle={onShapeEditToggle}
           tk={tk}
         />
       </Box>

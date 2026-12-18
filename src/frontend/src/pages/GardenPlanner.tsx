@@ -2313,10 +2313,9 @@ export default function GardenPlanner() {
   }
 
   // SMA-18 R3 (CR 07a87095): the rail and sheet mounts of PlantSidebar
-  // shared SIXTEEN byte-identical props (fourteen at R3; lot 2 added the
-  // lifted tab pair) — one object, spread at both call sites, so a future
-  // prop addition cannot silently land in only one of the two mounts (it
-  // would land in the one tested least). The props that legitimately
+  // share FOURTEEN byte-identical props — one object, spread at both call
+  // sites, so a future prop addition cannot silently land in only one of
+  // the two mounts (it would land in the one tested least). The props that legitimately
   // DIFFER — variant, the drag source, the three sheet-flavored arming
   // handlers — stay explicit at each site so the divergence remains
   // visible.
@@ -2330,8 +2329,6 @@ export default function GardenPlanner() {
     selectedSoilType: soilType,
     onSoilFillAll: handleSoilFillAll,
     language,
-    shapeEditMode,
-    onShapeEditToggle: handleShapeEditToggle,
     catalogReady,
     catalogFailed,
     onCatalogRetry: handleCatalogRetry,
@@ -2862,6 +2859,7 @@ export default function GardenPlanner() {
               // once, threaded down; GridControls no longer re-derives it.
               isMobile={isMobile}
               shapeEditMode={shapeEditMode}
+              onShapeEditToggle={handleShapeEditToggle}
               infraMode={infraMode}
               infraArmed={infraType !== null}
               placeMode={placeMode}

@@ -18,12 +18,14 @@ function renderControls(
     isMobile?: boolean;
     canUndo?: boolean;
     canRedo?: boolean;
+    shapeEditMode?: boolean;
     exposureVisible?: boolean;
     exposureMoment?: Moment;
     exposureSeason?: Season;
     placeMode?: boolean;
     onUndo?: () => void;
     onRedo?: () => void;
+    onShapeEditToggle?: (enabled: boolean) => void;
     onToggleExposure?: () => void;
     onSetExposureMoment?: (moment: Moment) => void;
     onSetExposureSeason?: (season: Season) => void;
@@ -39,7 +41,8 @@ function renderControls(
       // default exercises the desktop toolbar, where the undo/zoom cluster
       // mounts here rather than in the grid card; R4 adds the mobile case.
       isMobile={overrides.isMobile ?? false}
-      shapeEditMode={false}
+      shapeEditMode={overrides.shapeEditMode ?? false}
+      onShapeEditToggle={overrides.onShapeEditToggle ?? vi.fn()}
       placeMode={overrides.placeMode}
       onSelectionMode={overrides.onSelectionMode}
       onInfraMode={overrides.onInfraMode}
@@ -151,6 +154,34 @@ describe('GridControls redo', () => {
     expect(redo).not.toHaveAttribute('aria-disabled');
     fireEvent.click(redo);
     expect(onRedo).toHaveBeenCalledTimes(1);
+  });
+});
+
+// The shape pencil: the toggle button that ends the exposure row.
+describe('GridControls shape pencil', () => {
+  it('is a button named « Edit shape », the last child of the exposure row, not pressed while the mode is off; a click asks for the mode on', () => {
+    const onShapeEditToggle = vi.fn();
+    const { container } = renderControls({ shapeEditMode: false, onShapeEditToggle });
+    const pencil = screen.getByRole('button', { name: 'Edit shape' });
+    expect(pencil).toHaveAttribute('aria-pressed', 'false');
+    expect(container.querySelector('[data-toolbar-row="exposure"]')!.lastElementChild).toBe(pencil);
+    fireEvent.click(pencil);
+    expect(onShapeEditToggle.mock.calls).toEqual([[true]]);
+  });
+
+  it('is pressed while the mode is on, and a click asks for the mode off', () => {
+    const onShapeEditToggle = vi.fn();
+    renderControls({ shapeEditMode: true, onShapeEditToggle });
+    const pencil = screen.getByRole('button', { name: 'Edit shape' });
+    expect(pencil).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(pencil);
+    expect(onShapeEditToggle.mock.calls).toEqual([[false]]);
+  });
+
+  it('is mounted on mobile, where the toolbar holds no undo/zoom cluster', () => {
+    renderControls({ isMobile: true });
+    expect(screen.getByRole('button', { name: 'Edit shape' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Zoom in' })).toBeNull();
   });
 });
 

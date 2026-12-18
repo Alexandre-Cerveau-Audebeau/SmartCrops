@@ -57,8 +57,6 @@ function StatefulSidebar(overrides: SidebarOverrides) {
       selectedInfraType={overrides.selectedInfraType ?? null}
       onInfraSelect={overrides.onInfraSelect ?? vi.fn()}
       language="fr"
-      shapeEditMode={false}
-      onShapeEditToggle={vi.fn()}
       catalogFailed={overrides.catalogFailed ?? false}
       onCatalogRetry={overrides.onCatalogRetry ?? vi.fn()}
       catalogReady={overrides.catalogReady ?? true}
@@ -96,6 +94,13 @@ describe('PlantSidebar (SMA-194)', () => {
     expect(within(ivyItem!).getByText('Hedera helix')).toBeInTheDocument();
     // Avatar initial derives from the DISPLAYED name, not the scientific one.
     expect(within(ivyItem!).getByText('L')).toBeInTheDocument();
+  });
+
+  it('holds three tabs and no shape switch: no checkbox, no « Edit shape » label', () => {
+    renderSidebar();
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(screen.queryByText('Edit shape')).toBeNull();
   });
 
   it('falls back to the scientific name when no common name is available', () => {

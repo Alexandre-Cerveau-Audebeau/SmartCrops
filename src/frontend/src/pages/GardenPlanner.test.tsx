@@ -950,9 +950,7 @@ describe('GardenPlanner Place mode + spacing footprints (SMA-193 5.5)', () => {
 
     // Shape-edit ON, then Escape: the mode must SURVIVE (pre-5.5 behavior —
     // the review's Escape/Cancel equivalence regression).
-    // The FormControlLabel wraps the switch — clicking the label text flips
-    // it (the input carries no accessible name of its own).
-    fireEvent.click(screen.getByText('Edit shape'));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit shape' }));
     expect(
       screen.getByRole('button', { name: 'Select all' })
     ).toBeInTheDocument();
@@ -1849,6 +1847,79 @@ describe('GardenPlanner placement panel (SMA-309)', () => {
   });
 });
 
+// The shape pencil on the page: the one way into shape mode, in the toolbar
+// at every width — the catalogue, rail or sheet, holds no switch.
+describe('GardenPlanner shape pencil', () => {
+  afterEach(() => {
+    // Unmount FIRST: the planner reads the stubbed `matchMedia` until it is
+    // gone — only then is the stub dropped.
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  async function renderPlan() {
+    vi.mocked(fetchGarden).mockResolvedValue(garden);
+    vi.mocked(fetchLayout).mockResolvedValue(layout);
+    vi.mocked(fetchPlants).mockResolvedValue([basil]);
+    renderPlanner();
+    return await screen.findByRole('grid');
+  }
+  const pencil = () => screen.getByRole('button', { name: 'Edit shape' });
+
+  it('enters shape mode and says pressed; a second click leaves it', async () => {
+    await renderPlan();
+    expect(pencil()).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByRole('button', { name: 'Select all' })).toBeNull();
+
+    fireEvent.click(pencil());
+    expect(pencil()).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Select all' })).toBeInTheDocument();
+
+    fireEvent.click(pencil());
+    expect(pencil()).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByRole('button', { name: 'Select all' })).toBeNull();
+  });
+
+  it('the Selection button leaves shape mode: the pencil is no longer pressed', async () => {
+    await renderPlan();
+    fireEvent.click(pencil());
+    expect(pencil()).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Selection' }));
+    expect(pencil()).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByRole('button', { name: 'Select all' })).toBeNull();
+  });
+
+  it('on a phone the pencil enters shape mode with no sheet opened', async () => {
+    mockMatchMedia(PHONE);
+    await renderPlan();
+    fireEvent.click(pencil());
+    expect(pencil()).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Select all' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('on a phone the catalogue sheet holds no shape switch: no checkbox, no « Edit shape » in it', async () => {
+    mockMatchMedia(PHONE);
+    await renderPlan();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Plants & infrastructure' })
+    );
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Plants & infrastructure',
+    });
+    expect(within(dialog).getAllByRole('tab')).toHaveLength(3);
+    expect(within(dialog).queryByRole('checkbox')).toBeNull();
+    expect(within(dialog).queryByText('Edit shape')).toBeNull();
+  });
+
+  it('on desktop the catalogue rail holds no shape switch: one « Edit shape » on the page, the pencil', async () => {
+    await renderPlan();
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+    expect(screen.queryByText('Edit shape')).toBeNull();
+    expect(screen.getAllByLabelText('Edit shape')).toEqual([pencil()]);
+  });
+});
+
 // The redo arrow on the page, from the toolbar's cluster (desktop).
 describe('GardenPlanner redo', () => {
   const REDO = 'Redo last undone action';
@@ -2695,22 +2766,13 @@ describe('SMA-18 mobile touch (lot 2)', () => {
     return await screen.findByRole('grid');
   }
 
-  // The touch-paint harness: MOBILE breakpoint, shape edit entered through
-  // the SHEET — the only below-lg home of the switch, i.e. the real mobile
-  // flow (open, toggle, close). Cells must be (re)queried by the caller
-  // AFTER this returns: entering a paint mode swaps the cell elements.
+  // The touch-paint harness: MOBILE breakpoint, shape edit entered by the
+  // toolbar's pencil, with no sheet opened. Cells must be (re)queried by the
+  // caller AFTER this returns: entering a paint mode swaps the cell elements.
   async function renderPaintableMobile() {
     mockMatchMedia(PHONE);
     const grid = await renderPaintable();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Plants & infrastructure' })
-    );
-    const dialog = await screen.findByRole('dialog', {
-      name: 'Plants & infrastructure',
-    });
-    fireEvent.click(within(dialog).getByText('Edit shape'));
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: 'Edit shape' }));
     return grid;
   }
 
@@ -2752,6 +2814,8 @@ describe('SMA-18 mobile touch (lot 2)', () => {
     const grid = await renderPaintableMobile();
     const cells = within(grid).getAllByRole('gridcell');
     fireEvent.pointerDown(cells[0]!, { ...at(0, 0), pointerId: 1, isPrimary: true, pointerType: 'touch' });
+    // The stroke did start: its first cell is painted inactive.
+    expect(cells[0]).toHaveStyle({ backgroundColor: '#ECEEEA' });
     fireEvent.pointerUp(document, { ...at(0, 0), pointerId: 1, isPrimary: true, pointerType: 'touch' });
     // The finger lifts, then the user pans elsewhere — nothing paints.
     fireEvent.pointerMove(document, { ...at(0, 1), pointerId: 1, isPrimary: true, pointerType: 'touch' });
@@ -2809,14 +2873,13 @@ describe('SMA-18 mobile touch (lot 2)', () => {
   it('the grid root clamps touch-action in a paint mode and not in Selection (FIX B)', async () => {
     // Deliberately the ONE desktop-breakpoint render left here (R4): this
     // pins the touch-action CSS contract on the grid root, which does not
-    // vary with the breakpoint — no coordinates involved — and the rail
-    // keeps the shape-edit switch directly reachable. Desktop COORDINATE
+    // vary with the breakpoint — no coordinates involved. Desktop COORDINATE
     // coverage lives in the SMA-193 DnD suite (61px track throughout).
     const grid = await renderPaintable();
     // Selection mode: no clamp — a finger scrolls the grid.
     expect(grid).not.toHaveStyle({ touchAction: 'none' });
     // A paint mode: the clamp is on — the finger paints instead.
-    fireEvent.click(screen.getByText('Edit shape'));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit shape' }));
     expect(grid).toHaveStyle({ touchAction: 'none' });
   });
 
@@ -3290,7 +3353,7 @@ describe('GardenPlanner removal toast (SMA-421 S7)', () => {
     // Select the placement, then enter shape edit (which keeps the selection).
     fireEvent.click(within(grid).getAllByRole('gridcell')[0]!);
     expect(await screen.findByText('Selected placement')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('Edit shape'));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit shape' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove top row' }));
 
     expect(
