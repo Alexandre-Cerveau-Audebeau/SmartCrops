@@ -3,13 +3,11 @@ import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
-import FormControlLabel from '@mui/material/FormControlLabel';
 import IconButton from '@mui/material/IconButton';
 import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemAvatar from '@mui/material/ListItemAvatar';
 import ListItemText from '@mui/material/ListItemText';
-import Switch from '@mui/material/Switch';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import TextField from '@mui/material/TextField';
@@ -20,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { STICKY_OFFSET } from '../../constants/layout';
 import { useLiveRegion } from '../../hooks/useLiveRegion';
 import { spacingToFootprintCells } from '../../pages/gardenPlanner/placementGeometry';
-import { iosSwitchSx, type PlannerTokens } from '../../theme/plannerTokens';
+import type { PlannerTokens } from '../../theme/plannerTokens';
 import { FootprintBadge } from './FootprintBadge';
 import { usePlannerTokens } from '../../theme/usePlannerTokens';
 import type { Plant } from '../../types/Plant';
@@ -58,8 +56,6 @@ interface Props {
   /** R3: fill every active cell with the armed soil (eraser = clear all). */
   onSoilFillAll?: () => void;
   language: string;
-  shapeEditMode: boolean;
-  onShapeEditToggle: (value: boolean) => void;
   // SMA-288: active-language catalog failure — the plants area swaps to a
   // compact error + Retry instead of an empty (pending-looking) list.
   catalogFailed: boolean;
@@ -389,10 +385,10 @@ function PlantRows({
 }
 
 /**
- * The planner's catalogue sidebar: the shape-edit switch, then three tabs,
- * Plants (the search and the rows), Soils and Infrastructure. One component,
- * two mounts, never both at once: the sticky rail from lg up and, below lg,
- * the bottom sheet (`variant="sheet"`). Fully controlled: the page owns the
+ * The planner's catalogue sidebar: three tabs, Plants (the search and the
+ * rows), Soils and Infrastructure. One component, two mounts, never both at
+ * once: the sticky rail from lg up and, below lg, the bottom sheet
+ * (`variant="sheet"`). Fully controlled: the page owns the
  * search, what is armed, the active tab and the catalogue's state
  * (`catalogReady`, `catalogFailed`). On the Plants tab a failed catalogue
  * replaces the search and the rows with the alert and its Retry; otherwise
@@ -400,7 +396,7 @@ function PlantRows({
  * through one live region (`useLiveRegion`), silent on the other tabs and on
  * a failure.
  */
-function PlantSidebar({ plants, searchQuery, onSearchChange, selectedPlantId, onPlantSelect, cellSize = '50cm', onPlantPointerDown, selectedInfraType = null, onInfraSelect, selectedSoilType = null, onSoilSelect, onSoilFillAll, language, shapeEditMode, onShapeEditToggle, catalogFailed, onCatalogRetry, catalogReady, variant = 'rail', activeTab, onActiveTabChange }: Props) {
+function PlantSidebar({ plants, searchQuery, onSearchChange, selectedPlantId, onPlantSelect, cellSize = '50cm', onPlantPointerDown, selectedInfraType = null, onInfraSelect, selectedSoilType = null, onSoilSelect, onSoilFillAll, language, catalogFailed, onCatalogRetry, catalogReady, variant = 'rail', activeTab, onActiveTabChange }: Props) {
   const { t } = useTranslation();
   const tk = usePlannerTokens();
 
@@ -485,27 +481,6 @@ function PlantSidebar({ plants, searchQuery, onSearchChange, selectedPlantId, on
       {/* Out of the flow (`position: absolute`), and at the root: a branch would
           unmount it with the failure. No child: its text is `announce`'s, above. */}
       <Typography {...regionProps} sx={visuallyHidden} />
-      {/* R5 (owner item): the shape-edit toggle adopts the SHARED iPhone-style
-          switch (identical to Exposition); mockup row padding 13×16 aligns the
-          control with the sidebar content, label 14.5/600 tTitle. */}
-      <Box sx={{ p: '13px 16px', borderBottom: '1px solid', borderColor: 'divider' }}>
-        <FormControlLabel
-          control={
-            <Switch
-              data-shape-toggle
-              checked={shapeEditMode}
-              onChange={(e) => onShapeEditToggle(e.target.checked)}
-              sx={iosSwitchSx(tk)}
-            />
-          }
-          label={
-            <Typography sx={{ fontSize: 14.5, fontWeight: 600, color: tk.tTitle }}>
-              {t('planner.shapeEditMode')}
-            </Typography>
-          }
-          sx={{ m: 0, gap: 1 }}
-        />
-      </Box>
       <Tabs
         value={activeTab}
         onChange={(_, v: PlantSidebarTab) => onActiveTabChange(v)}

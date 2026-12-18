@@ -12,6 +12,8 @@ import type { DashboardLevel, DashboardSize } from '../../types/Dashboard';
 import { contrast, hex, resolveColor } from '../contrast';
 import { createAppTheme } from '../../theme';
 import fr from '../../i18n/fr.json';
+import { ROOMY_DESKTOP_MIN_WIDTH } from '../../pages/gardenPlanner/GridControls';
+import { getPlannerTokens } from '../../theme/plannerTokens';
 
 /**
  * SMA-437, lot V39, PR B, step B9 — the compact action bar ON THE WHOLE PAGE,
@@ -61,6 +63,14 @@ import fr from '../../i18n/fr.json';
  * the `bottom` the page asks for, at 1 024 and 1 280 px; above it at a
  * phone's 360 px. What MUI's own `@media (min-width:600px)` rule undid from
  * 600 px up, and jsdom — which applies no such rule — could not see.
+ *
+ * THE PLANNER'S TOOLBAR — its undo/redo/zoom cluster, in the toolbar from
+ * 600 px and in the grid card's pill under it, and its shape pencil, the last
+ * control of the exposure row: the order, the lines, the gaps, the pencil's
+ * two faces, what overlaps or leaves its card, by day and by night, at rest
+ * and in shape mode, at the pre-flight's five widths and on the two sides of
+ * ROOMY_DESKTOP_MIN_WIDTH; and what holds the focus once a redo has emptied
+ * the future.
  *
  * SMA-432: A GARDEN'S WHOLE ROW OPENS IT AND LIGHTS UP in the Large and in the
  * Full width of the Gardens widget — under a REAL pointer and a REAL keyboard
@@ -319,7 +329,7 @@ const choiceCases = new Map<string, Map<string, ChoiceMeasure>>();
 /** The creation's refusals at the five widths. */
 const REFUSAL_VIEWS: PageView[] = CHOICE_VIEWS.map(({ id, width, height, mobile }) => ({ id, width, height, mobile }));
 const refusalCases = new Map<string, { limit: DialogMeasure; unauthorized: DialogMeasure }>();
-/** The planner's, at the desktop widths: its sidebar — where the shape mode is switched — beside the grid. */
+/** The planner's views: 1 024 px, the catalogue in its sheet, and 1 280 px, the catalogue beside the grid. */
 const PLANNER_VIEWS: PageView[] = [
   { id: '1024x768', width: 1024, height: 768, mobile: true },
   { id: '1280x800', width: 1280, height: 800, mobile: false },
@@ -497,14 +507,10 @@ async function runRefusalView(view: PageView): Promise<{ limit: DialogMeasure; u
 
 const ADD_ROW_TOP = "button[aria-label='Ajouter une ligne en haut']";
 
-/**
- * Under 1 200 px the sidebar — where the shape mode is switched — is a
- * bottom sheet behind its trigger: opened first, when there is one.
- */
+/** The shape mode, entered by the toolbar's pencil — in the toolbar at every width. */
 async function shapeMode(session: PageSession) {
-  await session.evaluate(`(() => { const trigger = document.querySelector("button[aria-controls='planner-sheet']"); if (trigger) trigger.click(); return true; })()`);
-  await session.waitFor('document.querySelector("[data-shape-toggle] input")', 'the shape toggle');
-  await session.evaluate('window.__page.click("[data-shape-toggle] input")');
+  await session.waitFor('document.querySelector("[data-shape-pencil]")', 'the shape pencil');
+  await session.evaluate('window.__page.click("[data-shape-pencil]")');
 }
 
 /** A plan modified — a row added at the top — then saved, the save refused for the plan's size or by a session that expired: the toast, awaited. */
@@ -593,6 +599,200 @@ async function runPlannerView(view: PageView): Promise<{ limit: PlannerLimitMeas
     // SMA-477 — the refused save has left the plan modified: the bar is up, the toast open over it.
     await readToastOverBar(session, view.id);
     return { limit, refused, unauthorized: await save('unauthorized') };
+  } finally {
+    await session.close();
+  }
+}
+
+// ── The planner's toolbar: the undo/redo/zoom cluster and the shape pencil ──
+
+/** A control of the toolbar: its accessible name — its text when it has none — and its box. */
+interface ToolbarControl extends LocationBox {
+  name: string;
+  pressed?: string;
+  ariaDisabled?: string;
+}
+/** A row of controls, in the order of the document. */
+type ToolbarGroup = LocationBox & { controls: ToolbarControl[] };
+/** The toolbar card as the engine draws it, and the undo/redo/zoom cluster where it is mounted: in the card from 600 px, in the grid card's pill under it. */
+interface ToolbarMeasure {
+  viewport: number;
+  pageWidth: number;
+  fontLoaded: boolean;
+  card: LocationBox;
+  actions: ToolbarGroup;
+  exposure: ToolbarGroup;
+  /** The gap the engine computed between the groups of the exposure row. */
+  exposureGap: string;
+  cluster: ToolbarGroup | null;
+  pill: ToolbarGroup | null;
+  gridCard: LocationBox;
+  compass: LocationBox;
+  /** The shape pencil, with the fill and the colour the engine computed. */
+  pencil: ToolbarControl & { background: string; color: string };
+  /** The shape mode is on: the button that adds a row at the top is drawn. */
+  shapeMode: boolean;
+}
+
+/**
+ * The pre-flight's five widths — 390, 768, 1 024, 1 280, 1 440 — and the two
+ * sides of ROOMY_DESKTOP_MIN_WIDTH, where the gaps of the cluster change.
+ */
+const TOOLBAR_VIEWS: PageView[] = [
+  { id: '390x844', width: 390, height: 844, mobile: true },
+  { id: '768x1024', width: 768, height: 1024, mobile: true },
+  { id: '1024x768', width: 1024, height: 768, mobile: true },
+  { id: '1280x800', width: 1280, height: 800, mobile: false },
+  { id: `${ROOMY_DESKTOP_MIN_WIDTH - 1}x800`, width: ROOMY_DESKTOP_MIN_WIDTH - 1, height: 800, mobile: false },
+  { id: `${ROOMY_DESKTOP_MIN_WIDTH}x800`, width: ROOMY_DESKTOP_MIN_WIDTH, height: 800, mobile: false },
+  { id: '1440x900', width: 1440, height: 900, mobile: false },
+];
+/** The view the redo's focus is played at. */
+const TOOLBAR_FOCUS_VIEW = '1440x900';
+const TOOLBAR_THEMES = ['light', 'dark'] as const;
+const TOOLBAR_MODES = ['rest', 'shape'] as const;
+type ToolbarMode = (typeof TOOLBAR_MODES)[number];
+/** The toolbar, by view then by reading: `light-rest`, `light-shape`, `dark-rest`, `dark-shape`. */
+const toolbarCases = new Map<string, Map<string, ToolbarMeasure>>();
+/** What holds the focus once a redo has emptied the future, and the arrow's `aria-disabled`. */
+let redoFocus: { active: string | null; ariaDisabled: string | null } | undefined;
+
+const UNDO = `button[aria-label='${fr.planner.toolbar.undo}']`;
+const REDO = `button[aria-label='${fr.planner.toolbar.redo}']`;
+const REMOVE_ROW_TOP = `button[aria-label='${fr.planner.shape.removeRowTop}']`;
+
+/**
+ * The page launcher loads Inter and no icon font: the one glyph the toolbar
+ * draws from Material Symbols — the Soils button's — shows as its ligature
+ * word, wider than the glyph. Its box is given the width a glyph has, 1em,
+ * before the toolbar is read.
+ */
+const CLAMP_GLYPHS = `(() => {
+  const style = document.createElement('style');
+  style.textContent = '.material-symbols-outlined{display:inline-block;width:1em;overflow:hidden;white-space:nowrap}';
+  document.head.appendChild(style);
+  return true;
+})()`;
+
+/** The toolbar card, its two rows and their controls, the cluster, the pill and the pencil, read in the engine. */
+const MEASURE_TOOLBAR = `(() => {
+  const tenth = (value) => Math.round(value * 10) / 10;
+  const box = (element) => {
+    const rect = element.getBoundingClientRect();
+    return { x: tenth(rect.left), y: tenth(rect.top), w: tenth(rect.width), h: tenth(rect.height) };
+  };
+  const named = (element) => ({
+    name: element.getAttribute('aria-label') || (element.textContent || '').replace(/\\s+/g, ' ').trim(),
+    ...box(element),
+    ...(element.getAttribute('aria-pressed') ? { pressed: element.getAttribute('aria-pressed') } : {}),
+    ...(element.getAttribute('aria-disabled') ? { ariaDisabled: element.getAttribute('aria-disabled') } : {}),
+  });
+  const card = document.querySelector('[data-planner-toolbar]');
+  const grid = document.querySelector('[role="grid"]');
+  const pencil = document.querySelector('[data-shape-pencil]');
+  if (!card || !grid || !pencil) throw new Error('No toolbar card, no grid or no pencil on the planner.');
+  const row = (name) => {
+    const element = card.querySelector('[data-toolbar-row="' + name + '"]');
+    const controls = [
+      ...element.querySelectorAll('button'),
+      ...element.querySelectorAll('.MuiSwitch-root'),
+      ...element.querySelectorAll('.MuiTypography-caption'),
+      ...element.querySelectorAll('label .MuiTypography-root'),
+    ];
+    return { ...box(element), controls: controls.map(named) };
+  };
+  const group = (element) => (element ? { ...box(element), controls: [...element.children].map(named) } : null);
+  const pill = document.querySelector('[data-testid="grid-zoom-row"]');
+  let gridCard = grid;
+  while (gridCard && getComputedStyle(gridCard).borderRadius !== '12px') gridCard = gridCard.parentElement;
+  const compass = [...gridCard.children].find((child) => getComputedStyle(child).position === 'absolute' && getComputedStyle(child).pointerEvents === 'none');
+  return {
+    viewport: innerWidth,
+    pageWidth: document.documentElement.scrollWidth,
+    fontLoaded: document.fonts.check('16px Inter'),
+    card: box(card),
+    actions: row('actions'),
+    exposure: row('exposure'),
+    exposureGap: getComputedStyle(card.querySelector('[data-toolbar-row="exposure"]')).columnGap,
+    cluster: group(card.querySelector('[data-toolbar-cluster]')),
+    pill: group(pill),
+    gridCard: box(gridCard),
+    compass: box(compass),
+    pencil: { ...named(pencil), background: getComputedStyle(pencil).backgroundColor, color: getComputedStyle(pencil).color },
+    shapeMode: !!document.querySelector("${ADD_ROW_TOP}"),
+  };
+})()`;
+
+/** Two boxes share a line when their vertical extents share more than half of the smaller height. */
+const onOneLine = (a: LocationBox, b: LocationBox) => Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > Math.min(a.h, b.h) / 2;
+/** The controls grouped by line, each line from left to right, the lines from top to bottom. */
+function toolbarLines(controls: ToolbarControl[]): ToolbarControl[][] {
+  const lines: ToolbarControl[][] = [];
+  for (const control of [...controls].sort((a, b) => a.y - b.y || a.x - b.x)) {
+    const line = lines.find((candidate) => onOneLine(candidate[0]!, control));
+    if (line) line.push(control);
+    else lines.push([control]);
+  }
+  return lines.map((line) => line.sort((a, b) => a.x - b.x));
+}
+/** The space between each control and the next, left to right. */
+const gapsBetween = (controls: ToolbarControl[]) => controls.slice(1).map((control, index) => Math.round((control.x - (controls[index]!.x + controls[index]!.w)) * 10) / 10);
+/** The pairs of controls whose boxes share more than half a pixel each way. */
+function toolbarOverlaps(controls: ToolbarControl[]): string[] {
+  const pairs: string[] = [];
+  controls.forEach((a, i) => {
+    for (const b of controls.slice(i + 1)) {
+      if (Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0.5 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0.5) pairs.push(`${a.name} / ${b.name}`);
+    }
+  });
+  return pairs;
+}
+/** The controls that reach more than half a pixel outside the box. */
+const outsideOf = (frame: LocationBox, controls: ToolbarControl[]) =>
+  controls.filter((c) => c.x < frame.x - 0.5 || c.y < frame.y - 0.5 || c.x + c.w > frame.x + frame.w + 0.5 || c.y + c.h > frame.y + frame.h + 0.5).map((c) => c.name);
+
+/**
+ * The toolbar of one viewport, in one Chrome: by day then by night, at rest
+ * then in shape mode — the pencil clicked, and read once no transition of
+ * its own is running. At TOOLBAR_FOCUS_VIEW, then, the focus of a redo: a row
+ * removed in shape mode, undone, and the redo clicked with the focus on it —
+ * the one entry of the future, so the arrow turns inert under the focus.
+ */
+async function runToolbarView(view: PageView): Promise<Map<string, ToolbarMeasure>> {
+  const session = await openPage(CHROME!, outDir, { label: `toolbar-${view.id}`, width: view.width, height: view.height, mobile: view.mobile });
+  try {
+    const byTheme = new Map<string, ToolbarMeasure>();
+    for (const theme of TOOLBAR_THEMES) {
+      await session.navigate(`page=planner&theme=${theme}&lang=fr`);
+      await session.evaluate(CLAMP_GLYPHS);
+      await settle(session);
+      byTheme.set(`${theme}-rest`, await session.evaluate<ToolbarMeasure>(MEASURE_TOOLBAR));
+      await shapeMode(session);
+      await session.waitFor(`document.querySelector("${ADD_ROW_TOP}")`, 'the shape mode');
+      await session.waitFor('document.querySelector("[data-shape-pencil]").getAnimations({ subtree: true }).length === 0', 'the pencil at rest');
+      await settle(session);
+      byTheme.set(`${theme}-shape`, await session.evaluate<ToolbarMeasure>(MEASURE_TOOLBAR));
+    }
+    if (view.id === TOOLBAR_FOCUS_VIEW) {
+      try {
+        await session.navigate('page=planner&theme=light&lang=fr');
+        await shapeMode(session);
+        await session.waitFor(`document.querySelector("${REMOVE_ROW_TOP}")`, 'the shape mode');
+        await session.evaluate(`window.__page.click("${REMOVE_ROW_TOP}")`);
+        await session.waitFor(`!document.querySelector("${UNDO}").disabled`, 'the undo arrow live');
+        await session.evaluate(`window.__page.click("${UNDO}")`);
+        await session.waitFor(`!document.querySelector("${REDO}").hasAttribute("aria-disabled")`, 'the redo arrow live');
+        await session.evaluate(`(() => { const redo = document.querySelector("${REDO}"); redo.focus(); redo.click(); return true; })()`);
+        await session.waitFor(`document.querySelector("${UNDO}") && !document.querySelector("${UNDO}").disabled`, 'the redo played');
+        await settle(session);
+        redoFocus = await session.evaluate<{ active: string | null; ariaDisabled: string | null }>(
+          `(() => ({ active: document.activeElement ? document.activeElement.getAttribute('aria-label') : null, ariaDisabled: document.querySelector("${REDO}").getAttribute('aria-disabled') }))()`
+        );
+      } catch (error) {
+        failures.set(`toolbar-focus-${view.id}`, error);
+      }
+    }
+    return byTheme;
   } finally {
     await session.close();
   }
@@ -1195,6 +1395,14 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
           plannerLocationCases.set(viewId, outcome.value.settings);
           plannerSetupCases.set(viewId, outcome.value.setup);
         } else failures.set(`planner-location-${viewId}`, outcome.reason);
+      });
+      // The planner's toolbar: one Chrome per width, seven at once, once the
+      // « Réglages » ones have closed — in this same hook, no bound of its own.
+      const toolbarSettled = await Promise.allSettled(TOOLBAR_VIEWS.map((view) => runToolbarView(view)));
+      toolbarSettled.forEach((outcome, index) => {
+        const viewId = TOOLBAR_VIEWS[index]!.id;
+        if (outcome.status === 'fulfilled') toolbarCases.set(viewId, outcome.value);
+        else failures.set(`toolbar-${viewId}`, outcome.reason);
       });
     } finally {
       await terminateChildren();
@@ -1953,6 +2161,140 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
     it.each(DESKTOP)('%s: the engine computes the lift the page asks for — the bar’s measured height + 32 px', (id) => {
       const measured = toastOf(id);
       expect(measured.bottom, said(id, measured)).toBe(`${measured.barOffsetHeight + 32}px`);
+    });
+  });
+
+  // THE PLANNER'S TOOLBAR, on the real page: the undo/redo/zoom cluster and
+  // the shape pencil, at the pre-flight's five widths and on the two sides of
+  // ROOMY_DESKTOP_MIN_WIDTH, by day and by night, at rest and in shape mode.
+  // jsdom lays nothing out: what shares a line, what overlaps and what the
+  // focus does when a control turns inert are read here, in the engine.
+  // Measured in this describe's hook, once the « Réglages » Chromes have
+  // closed — no bound of its own.
+  describe('the planner’s toolbar, on the real page: the undo/redo/zoom cluster and the shape pencil', () => {
+    const toolbarOf = (id: string, theme: string, mode: ToolbarMode = 'rest'): ToolbarMeasure => {
+      const measured = toolbarCases.get(id)?.get(`${theme}-${mode}`);
+      if (!measured) throw new Error(`No measurement of the toolbar at ${id} (${theme}, ${mode}): ${String(failures.get(`toolbar-${id}`) ?? 'not run')}`);
+      return measured;
+    };
+    const ALL = TOOLBAR_VIEWS.map((view) => view.id);
+    /** From 600 px the toolbar hosts the cluster; under it, the grid card's pill does. */
+    const IN_TOOLBAR = TOOLBAR_VIEWS.filter((view) => view.width >= 600);
+    /** The four readings of a view: by day and by night, at rest and in shape mode. */
+    const EVERY = TOOLBAR_THEMES.flatMap((theme) => TOOLBAR_MODES.map((mode) => ({ theme, mode })));
+    const names = (controls: ToolbarControl[]) => controls.map((control) => control.name);
+    const TOOLBAR_ORDER = [fr.planner.toolbar.undo, fr.planner.toolbar.redo, fr.planner.toolbar.zoomOut, '100%', fr.planner.toolbar.zoomIn];
+    const PILL_ORDER = [fr.planner.toolbar.undo, fr.planner.toolbar.redo, '100%', fr.planner.toolbar.zoomOut, fr.planner.toolbar.zoomIn];
+    /** The `lg` breakpoint: from it up, the catalogue and the detail lane sit beside the grid. */
+    const LG = createAppTheme('light').breakpoints.values.lg;
+
+    it('ran every width to its end, by day and by night, at rest and in shape mode, in Inter, at the viewport it claims', () => {
+      for (const view of TOOLBAR_VIEWS) {
+        for (const { theme, mode } of EVERY) {
+          const measured = toolbarOf(view.id, theme, mode);
+          expect(measured.viewport, `${view.id} ${theme} ${mode}`).toBe(view.width);
+          expect(measured.fontLoaded, `${view.id} ${theme} ${mode}`).toBe(true);
+          expect(measured.shapeMode, `${view.id} ${theme} ${mode}`).toBe(mode === 'shape');
+        }
+      }
+    });
+
+    it.each(IN_TOOLBAR.map((view) => view.id))('%s: the cluster reads undo, redo, zoom out, percentage, zoom in on one line, in the toolbar’s first row; the two arrows are 30 × 30', (id) => {
+      const { cluster, pill, actions } = toolbarOf(id, 'light');
+      expect(pill, id).toBeNull();
+      expect(cluster, id).not.toBeNull();
+      expect(names(cluster!.controls), id).toEqual(TOOLBAR_ORDER);
+      expect(toolbarLines(cluster!.controls), id).toHaveLength(1);
+      expect(outsideOf(actions, cluster!.controls), id).toEqual([]);
+      expect(cluster!.controls.slice(0, 2).map(({ w, h }) => ({ w, h })), id).toEqual([{ w: 30, h: 30 }, { w: 30, h: 30 }]);
+    });
+
+    it.each(IN_TOOLBAR.map((view) => [view.id, view.width >= ROOMY_DESKTOP_MIN_WIDTH ? 2 : 4] as const))('%s: the five controls of the cluster are %d px apart', (id, gap) => {
+      expect(gapsBetween(toolbarOf(id, 'light').cluster!.controls), id).toEqual([gap, gap, gap, gap]);
+    });
+
+    it('1440x900: the first row is one line — the cluster on the line of the four mode buttons', () => {
+      const { actions } = toolbarOf('1440x900', 'light');
+      const lines = toolbarLines(actions.controls);
+      expect(lines.map((line) => names(line)), JSON.stringify(actions)).toEqual([
+        [fr.planner.modes.selection, fr.planner.modes.place, fr.planner.modes.infrastructure, fr.planner.modes.soils, ...TOOLBAR_ORDER],
+      ]);
+    });
+
+    it('390x844: the pill reads undo, redo, percentage, zoom out, zoom in on one line, 4 px apart; it lies inside the grid card and ends 8 px left of the compass', () => {
+      const { cluster, pill, gridCard, compass } = toolbarOf('390x844', 'light');
+      expect(cluster).toBeNull();
+      expect(pill).not.toBeNull();
+      expect(names(pill!.controls)).toEqual(PILL_ORDER);
+      expect(toolbarLines(pill!.controls)).toHaveLength(1);
+      expect(gapsBetween(pill!.controls)).toEqual([4, 4, 4, 4]);
+      expect(outsideOf(pill!, pill!.controls)).toEqual([]);
+      expect(pill!.x, JSON.stringify({ pill, gridCard })).toBeGreaterThanOrEqual(gridCard.x);
+      expect(pill!.x + pill!.w, JSON.stringify({ pill, gridCard })).toBeLessThanOrEqual(gridCard.x + gridCard.w);
+      expect(Math.round((compass.x - (pill!.x + pill!.w)) * 10) / 10, JSON.stringify({ pill, compass })).toBe(8);
+    });
+
+    it.each(ALL)('%s: the pencil is 30 × 30 and ends the last line of the exposure row, its right edge on the row’s — at rest and in shape mode, by day and by night', (id) => {
+      for (const { theme, mode } of EVERY) {
+        const { exposure, pencil } = toolbarOf(id, theme, mode);
+        const said = `${id} ${theme} ${mode}: ${JSON.stringify({ exposure, pencil })}`;
+        expect(pencil.name, said).toBe(fr.planner.shapeEditMode);
+        expect({ w: pencil.w, h: pencil.h }, said).toEqual({ w: 30, h: 30 });
+        const lines = toolbarLines(exposure.controls);
+        const last = lines[lines.length - 1]!;
+        expect(last[last.length - 1]!.name, said).toBe(fr.planner.shapeEditMode);
+        expect(Math.abs(pencil.x + pencil.w - (exposure.x + exposure.w)), said).toBeLessThanOrEqual(0.5);
+      }
+    });
+
+    it.each(ALL.map((id) => [id, id === '390x844' ? 2 : 1] as const))('%s: the exposure row holds its seven controls and the pencil on %d line(s) — at rest and in shape mode, by day and by night', (id, count) => {
+      for (const { theme, mode } of EVERY) {
+        const { exposure } = toolbarOf(id, theme, mode);
+        expect(exposure.controls, `${id} ${theme} ${mode}`).toHaveLength(8);
+        expect(toolbarLines(exposure.controls).map((line) => names(line)), `${id} ${theme} ${mode}`).toHaveLength(count);
+      }
+    });
+
+    it.each(TOOLBAR_VIEWS.map((view) => [view.id, view.width >= LG && view.width < ROOMY_DESKTOP_MIN_WIDTH ? '8px' : '16px'] as const))('%s: the groups of the exposure row are %s apart', (id, gap) => {
+      for (const { theme, mode } of EVERY) expect(toolbarOf(id, theme, mode).exposureGap, `${id} ${theme} ${mode}`).toBe(gap);
+    });
+
+    it.each(ALL)('%s: at rest the pencil says not pressed and has no fill; in shape mode it says pressed, filled with the theme’s `--prim`, its icon white — by day and by night', (id) => {
+      for (const theme of TOOLBAR_THEMES) {
+        const rest = toolbarOf(id, theme, 'rest').pencil;
+        const shape = toolbarOf(id, theme, 'shape').pencil;
+        expect({ pressed: rest.pressed, background: rest.background }, `${id} ${theme}`).toEqual({ pressed: 'false', background: 'rgba(0, 0, 0, 0)' });
+        expect({ pressed: shape.pressed, background: shape.background, color: shape.color }, `${id} ${theme}`).toEqual({
+          pressed: 'true',
+          background: `rgb(${hex(getPlannerTokens(theme).prim).join(', ')})`,
+          color: 'rgb(255, 255, 255)',
+        });
+      }
+    });
+
+    it.each(ALL)('%s: no two controls of the toolbar overlap, none reaches outside the card, and the page is no wider than its viewport — at rest and in shape mode, by day and by night', (id) => {
+      for (const { theme, mode } of EVERY) {
+        const { actions, exposure, card, pageWidth, viewport } = toolbarOf(id, theme, mode);
+        const controls = [...actions.controls, ...exposure.controls];
+        const said = `${id} ${theme} ${mode}`;
+        // The rows hold what the comparisons below read: the four mode buttons — and, in shape mode, the two « select all » buttons — then the exposure row's eight controls.
+        expect(actions.controls.length, said).toBeGreaterThanOrEqual(mode === 'shape' ? 6 : 4);
+        expect(exposure.controls, said).toHaveLength(8);
+        expect(toolbarOverlaps(controls), said).toEqual([]);
+        expect(outsideOf(card, controls), said).toEqual([]);
+        expect(pageWidth, said).toBeLessThanOrEqual(viewport);
+      }
+    });
+
+    it.each(ALL)('%s: the night draws the boxes of the day, at rest and in shape mode', (id) => {
+      // The pencil's two colours follow the theme: read by the test above, left out here.
+      const boxes = (measured: ToolbarMeasure) => ({ ...measured, pencil: { ...measured.pencil, background: '', color: '' } });
+      for (const mode of TOOLBAR_MODES) expect(boxes(toolbarOf(id, 'dark', mode)), `${id} ${mode}`).toEqual(boxes(toolbarOf(id, 'light', mode)));
+    });
+
+    it(`${TOOLBAR_FOCUS_VIEW}: the redo that empties the future leaves the focus on the arrow, which says aria-disabled`, () => {
+      if (!redoFocus) throw new Error(`No reading of the redo's focus: ${String(failures.get(`toolbar-focus-${TOOLBAR_FOCUS_VIEW}`) ?? failures.get(`toolbar-${TOOLBAR_FOCUS_VIEW}`) ?? 'not run')}`);
+      expect(redoFocus).toEqual({ active: fr.planner.toolbar.redo, ariaDisabled: 'true' });
     });
   });
 
