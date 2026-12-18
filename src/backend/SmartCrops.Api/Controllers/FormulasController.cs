@@ -32,7 +32,7 @@ public class FormulasController(SmartCropsDbContext context) : ControllerBase
     /// measured, and which formula it may choose, with the reasons one is too
     /// small. 200 for any authenticated caller.
     ///
-    /// <para>SMA-448, lot F3, step L2 — E9 (PR #293, fix round 1): the account
+    /// <para>SMA-448, lot F3, step L2: the account
     /// and its gardens in ONE statement, the account left-joined to them. Under
     /// READ COMMITTED each statement sees the database as of its own start, so
     /// two reads could straddle a switch of formula and a creation, and pair

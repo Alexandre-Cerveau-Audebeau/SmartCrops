@@ -6,11 +6,10 @@ namespace SmartCrops.Core.Geo;
 /// (« low » / « mid » / « high »). Pure, so the rule is testable at its exact
 /// bounds and reusable by any writer of a location.
 ///
-/// <para>The city is authoritative (SMA-454, fix round 1 — Alexandre's
-/// decision of 01/10/2026): a garden's own city, set, ALWAYS writes both,
-/// over values set by hand; cleared, the account's city writes them when it
-/// has one. The stored contract does not change: the exposure engine reads
-/// the two columns as before.</para>
+/// <para>The city is authoritative (SMA-454): a garden's own city, set,
+/// ALWAYS writes both, over values set by hand; cleared, the account's
+/// city writes them when it has one. The exposure engine reads the two
+/// columns.</para>
 ///
 /// <para>The bounds are ARBITRARY and recorded as such: 23.5° is the
 /// tropics' edge, the natural end of « low » (the band's own label says
