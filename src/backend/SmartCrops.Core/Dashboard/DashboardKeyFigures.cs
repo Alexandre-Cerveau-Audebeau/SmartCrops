@@ -15,7 +15,7 @@ namespace SmartCrops.Core.Dashboard;
 /// <para>The twin of the client's <c>keyFiguresOptions.ts</c>, pinned literally
 /// on both sides and compared to
 /// <c>src/frontend/src/constants/dashboardLayout.reference.json</c> by both
-/// suites (the S2 rule of PR #287).</para>
+/// suites.</para>
 /// </summary>
 public static class DashboardKeyFigures
 {
