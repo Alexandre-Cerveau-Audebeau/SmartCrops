@@ -19,7 +19,7 @@ public interface IPerenualCatalogService
     /// <summary>
     /// Fetch one page of the catalog. Returns <c>null</c> on transport failure,
     /// timeout, malformed payload, or non-JSON Content-Type (off-by-one ≥8574
-    /// HTML responses, PR #76).
+    /// HTML responses).
     /// </summary>
     Task<PerenualCatalogPage?> GetPageAsync(int page, CancellationToken ct);
 }

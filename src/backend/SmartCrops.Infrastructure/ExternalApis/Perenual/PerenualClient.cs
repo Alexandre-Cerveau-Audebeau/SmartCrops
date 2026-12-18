@@ -266,7 +266,7 @@ public class PerenualClient
     /// Calls <c>/species-list?key=...&amp;page={page}</c> (catalog enumeration
     /// path, SMA-13 batch 2 scale-up) and returns only the parsed DTO — a thin
     /// wrapper over <see cref="GetSpeciesListWithLiteralAsync"/> so the request,
-    /// Content-Type guard (the off-by-one ≥8574 HTML responses, PR #76), and
+    /// Content-Type guard (the off-by-one ≥8574 HTML responses), and
     /// failure handling stay single-sourced (parallels how
     /// <see cref="GetSpeciesDetailsAsync"/> delegates). Returns <c>null</c> on
     /// transport failure, timeout, malformed JSON, non-success status, or a
