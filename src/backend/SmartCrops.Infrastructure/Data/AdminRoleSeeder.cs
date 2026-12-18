@@ -18,13 +18,12 @@ namespace SmartCrops.Infrastructure.Data;
 /// admin access; revocation stays an explicit operator action (a future SMA-34
 /// endpoint).</para>
 ///
-/// <para>Uniform ownership contract (SMA-390 R1, PR #206): the seeder GRANTS but
-/// never CONFIRMS — <c>EmailConfirmed</c> is left exactly as found. The previous
-/// SMA-80 auto-confirm was door (c) of the squatter family: an attacker who
-/// registered a listed address became confirmed AND admin on the next boot, with
-/// the SMA-320 R2 Google-merge neutralization bypassed. Now a squatter-created
-/// account stays unconfirmed — inert on both gates (the /login 403 and the
-/// OnTokenValidated lock) and still neutralizable by R2 — while the legitimate
+/// <para>Uniform ownership contract (SMA-390 R1): the seeder GRANTS but
+/// never CONFIRMS — <c>EmailConfirmed</c> is left exactly as found. An
+/// account registered on a listed address by someone who does not own the
+/// mailbox therefore stays unconfirmed — inert on both gates (the /login
+/// 403 and the OnTokenValidated lock) and still open to the SMA-320 R2
+/// Google-merge neutralization — while the legitimate
 /// owner activates the role through the mailed confirmation link, which they
 /// can, because they own the mailbox.</para>
 /// </summary>
