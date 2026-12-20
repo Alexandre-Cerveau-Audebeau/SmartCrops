@@ -185,6 +185,49 @@ describe('GridControls shape pencil', () => {
   });
 });
 
+// The shape row: in shape mode « Select all » and « Deselect all » form a row
+// of their own, the last of the toolbar card, so that entering the mode adds a
+// row under the pencil's instead of a line to the first row.
+describe('GridControls shape row', () => {
+  const rowsOf = (container: HTMLElement) => {
+    const card = container.querySelector('[data-planner-toolbar]')!;
+    return {
+      card,
+      actions: card.querySelector('[data-toolbar-row="actions"]')!,
+      exposure: card.querySelector('[data-toolbar-row="exposure"]')!,
+      shape: card.querySelector('[data-toolbar-row="shape"]'),
+    };
+  };
+
+  it('at rest the card holds no shape row, and neither « Select all » nor « Deselect all »', () => {
+    const { container } = renderControls({ shapeEditMode: false });
+    const { card, shape } = rowsOf(container);
+    expect(shape).toBeNull();
+    // The actions row, the divider, the exposure row.
+    expect(card.children).toHaveLength(3);
+    expect(screen.queryByRole('button', { name: 'Select all' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Deselect all' })).toBeNull();
+  });
+
+  it('in shape mode « Select all » then « Deselect all » form the shape row, the last child of the card, and are in neither the actions row nor the exposure row', () => {
+    const { container } = renderControls({ shapeEditMode: true });
+    const { card, actions, exposure, shape } = rowsOf(container);
+    expect(shape).not.toBeNull();
+    expect(card.lastElementChild).toBe(shape);
+    // One divider still: the shape row comes with none of its own.
+    expect(card.children).toHaveLength(4);
+    expect(
+      Array.from(shape!.querySelectorAll('button')).map((button) => button.textContent)
+    ).toEqual(['Select all', 'Deselect all']);
+    for (const name of ['Select all', 'Deselect all']) {
+      const button = screen.getByRole('button', { name });
+      expect(shape).toContainElement(button);
+      expect(actions).not.toContainElement(button);
+      expect(exposure).not.toContainElement(button);
+    }
+  });
+});
+
 // SMA-17 5.3-D — toolbar row 2: the Exposition toggle + the moment/season
 // presets (tokens §10). The presets are inert while the layer is hidden.
 describe('GridControls exposure row (SMA-17 5.3-D)', () => {

@@ -69,8 +69,10 @@ import { getPlannerTokens } from '../../theme/plannerTokens';
  * control of the exposure row: the order, the lines, the gaps, the pencil's
  * two faces, what overlaps or leaves its card, by day and by night, at rest
  * and in shape mode, at the pre-flight's five widths and on the two sides of
- * ROOMY_DESKTOP_MIN_WIDTH; and what holds the focus once a redo has emptied
- * the future.
+ * ROOMY_DESKTOP_MIN_WIDTH; the row that shape mode adds under the exposure
+ * row, the pencil's box and the two rows' compared at rest and in shape mode,
+ * two clicks of a real pointer at the pencil's centre; and what holds the
+ * focus once a redo has emptied the future.
  *
  * SMA-432: A GARDEN'S WHOLE ROW OPENS IT AND LIGHTS UP in the Large and in the
  * Full width of the Gardens widget — under a REAL pointer and a REAL keyboard
@@ -630,6 +632,8 @@ interface ToolbarMeasure {
   compass: LocationBox;
   /** The shape pencil, with the fill and the colour the engine computed. */
   pencil: ToolbarControl & { background: string; color: string };
+  /** The row of « Tout sélectionner » and « Tout désélectionner », and whether it is the card's last child: null when the card holds no such row. */
+  shape: (ToolbarGroup & { last: boolean }) | null;
   /** The shape mode is on: the button that adds a row at the top is drawn. */
   shapeMode: boolean;
 }
@@ -656,6 +660,19 @@ type ToolbarMode = (typeof TOOLBAR_MODES)[number];
 const toolbarCases = new Map<string, Map<string, ToolbarMeasure>>();
 /** What holds the focus once a redo has emptied the future, and the arrow's `aria-disabled`. */
 let redoFocus: { active: string | null; ariaDisabled: string | null } | undefined;
+/**
+ * Two clicks of a real pointer, both at the point where the pencil's centre
+ * was read before the first: the pencil's `aria-pressed` after each, and what
+ * the engine finds at that point between the two.
+ */
+interface PencilClicks {
+  point: { x: number; y: number };
+  first: string | null;
+  between: string;
+  second: string | null;
+}
+/** The two clicks, by view: played by day. */
+const pencilClicks = new Map<string, PencilClicks>();
 
 const UNDO = `button[aria-label='${fr.planner.toolbar.undo}']`;
 const REDO = `button[aria-label='${fr.planner.toolbar.redo}']`;
@@ -702,6 +719,7 @@ const MEASURE_TOOLBAR = `(() => {
     return { ...box(element), controls: controls.map(named) };
   };
   const group = (element) => (element ? { ...box(element), controls: [...element.children].map(named) } : null);
+  const shapeRow = card.querySelector('[data-toolbar-row="shape"]');
   const pill = document.querySelector('[data-testid="grid-zoom-row"]');
   let gridCard = grid;
   while (gridCard && getComputedStyle(gridCard).borderRadius !== '12px') gridCard = gridCard.parentElement;
@@ -719,8 +737,25 @@ const MEASURE_TOOLBAR = `(() => {
     gridCard: box(gridCard),
     compass: box(compass),
     pencil: { ...named(pencil), background: getComputedStyle(pencil).backgroundColor, color: getComputedStyle(pencil).color },
+    shape: shapeRow ? { ...row('shape'), last: card.lastElementChild === shapeRow } : null,
     shapeMode: !!document.querySelector("${ADD_ROW_TOP}"),
   };
+})()`;
+
+/** The centre of the pencil, in the window. */
+const PENCIL_CENTRE = `(() => {
+  const rect = document.querySelector('[data-shape-pencil]').getBoundingClientRect();
+  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+})()`;
+/** The pencil's `aria-pressed`. */
+const PENCIL_PRESSED = `document.querySelector('[data-shape-pencil]').getAttribute('aria-pressed')`;
+/** What the engine finds at a point of the window: the control it lies in, else the element itself — by its name, else its text — or « nothing ». */
+const controlAt = (point: { x: number; y: number }) => `(() => {
+  const element = document.elementFromPoint(${point.x}, ${point.y});
+  if (!element) return 'nothing';
+  const control = element.closest('button, [role="switch"], label') || element;
+  const name = control.getAttribute('aria-label') || (control.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 40);
+  return name + ' <' + control.tagName.toLowerCase() + (control.hasAttribute('data-shape-pencil') ? ' data-shape-pencil' : '') + '>';
 })()`;
 
 /** Two boxes share a line when their vertical extents share more than half of the smaller height. */
@@ -754,9 +789,11 @@ const outsideOf = (frame: LocationBox, controls: ToolbarControl[]) =>
 /**
  * The toolbar of one viewport, in one Chrome: by day then by night, at rest
  * then in shape mode — the pencil clicked, and read once no transition of
- * its own is running. At TOOLBAR_FOCUS_VIEW, then, the focus of a redo: a row
- * removed in shape mode, undone, and the redo clicked with the focus on it —
- * the one entry of the future, so the arrow turns inert under the focus.
+ * its own is running. Then, by day, two clicks of a real pointer at the
+ * pencil's centre, read once before the first. At TOOLBAR_FOCUS_VIEW, then,
+ * the focus of a redo: a row removed in shape mode, undone, and the redo
+ * clicked with the focus on it — the one entry of the future, so the arrow
+ * turns inert under the focus.
  */
 async function runToolbarView(view: PageView): Promise<Map<string, ToolbarMeasure>> {
   const session = await openPage(CHROME!, outDir, { label: `toolbar-${view.id}`, width: view.width, height: view.height, mobile: view.mobile });
@@ -772,6 +809,22 @@ async function runToolbarView(view: PageView): Promise<Map<string, ToolbarMeasur
       await session.waitFor('document.querySelector("[data-shape-pencil]").getAnimations({ subtree: true }).length === 0', 'the pencil at rest');
       await settle(session);
       byTheme.set(`${theme}-shape`, await session.evaluate<ToolbarMeasure>(MEASURE_TOOLBAR));
+    }
+    try {
+      await session.navigate('page=planner&theme=light&lang=fr');
+      await session.evaluate(CLAMP_GLYPHS);
+      await settle(session);
+      // Read once: both clicks go to this point.
+      const point = await session.evaluate<{ x: number; y: number }>(PENCIL_CENTRE);
+      await session.click(point.x, point.y);
+      await settle(session);
+      const first = await session.evaluate<string | null>(PENCIL_PRESSED);
+      const between = await session.evaluate<string>(controlAt(point));
+      await session.click(point.x, point.y);
+      await settle(session);
+      pencilClicks.set(view.id, { point, first, between, second: await session.evaluate<string | null>(PENCIL_PRESSED) });
+    } catch (error) {
+      failures.set(`toolbar-pointer-${view.id}`, error);
     }
     if (view.id === TOOLBAR_FOCUS_VIEW) {
       try {
@@ -2164,14 +2217,15 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
     });
   });
 
-  // THE PLANNER'S TOOLBAR, on the real page: the undo/redo/zoom cluster and
-  // the shape pencil, at the pre-flight's five widths and on the two sides of
-  // ROOMY_DESKTOP_MIN_WIDTH, by day and by night, at rest and in shape mode.
-  // jsdom lays nothing out: what shares a line, what overlaps and what the
+  // THE PLANNER'S TOOLBAR, on the real page: the undo/redo/zoom cluster, the
+  // shape pencil and the shape row, at the pre-flight's five widths and on the
+  // two sides of ROOMY_DESKTOP_MIN_WIDTH, by day and by night, at rest and in
+  // shape mode. jsdom lays nothing out: what shares a line, what overlaps,
+  // what moves when the mode changes, what a real pointer meets and what the
   // focus does when a control turns inert are read here, in the engine.
   // Measured in this describe's hook, once the « Réglages » Chromes have
   // closed — no bound of its own.
-  describe('the planner’s toolbar, on the real page: the undo/redo/zoom cluster and the shape pencil', () => {
+  describe('the planner’s toolbar, on the real page: the undo/redo/zoom cluster, the shape pencil and the shape row', () => {
     const toolbarOf = (id: string, theme: string, mode: ToolbarMode = 'rest'): ToolbarMeasure => {
       const measured = toolbarCases.get(id)?.get(`${theme}-${mode}`);
       if (!measured) throw new Error(`No measurement of the toolbar at ${id} (${theme}, ${mode}): ${String(failures.get(`toolbar-${id}`) ?? 'not run')}`);
@@ -2187,6 +2241,8 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
     const PILL_ORDER = [fr.planner.toolbar.undo, fr.planner.toolbar.redo, '100%', fr.planner.toolbar.zoomOut, fr.planner.toolbar.zoomIn];
     /** The `lg` breakpoint: from it up, the catalogue and the detail lane sit beside the grid. */
     const LG = createAppTheme('light').breakpoints.values.lg;
+    /** The `sm` breakpoint: under it, the card's vertical steps are 10 px instead of 12. */
+    const SM = createAppTheme('light').breakpoints.values.sm;
 
     it('ran every width to its end, by day and by night, at rest and in shape mode, in Inter, at the viewport it claims', () => {
       for (const view of TOOLBAR_VIEWS) {
@@ -2272,14 +2328,52 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
       }
     });
 
+    it.each(ALL)('%s: entering shape mode moves neither the pencil nor the two rows: the pencil’s box and the top and height of the rows « actions » and « exposure » are those of rest — by day and by night', (id) => {
+      const still = ({ pencil, actions, exposure }: ToolbarMeasure) => ({
+        pencil: { x: pencil.x, y: pencil.y, w: pencil.w, h: pencil.h },
+        actions: { y: actions.y, h: actions.h },
+        exposure: { y: exposure.y, h: exposure.h },
+      });
+      for (const theme of TOOLBAR_THEMES) {
+        const rest = still(toolbarOf(id, theme, 'rest'));
+        const shape = still(toolbarOf(id, theme, 'shape'));
+        expect(shape, `${id} ${theme}: at rest ${JSON.stringify(rest)} ; in shape mode ${JSON.stringify(shape)}`).toEqual(rest);
+      }
+    });
+
+    it.each(TOOLBAR_VIEWS.map((view) => [view.id, view.width < SM ? 10 : 12] as const))('%s: in shape mode the card’s last row holds « Tout sélectionner » then « Tout désélectionner » on one line, 8 px apart, %d px under the exposure row, its right edge on that row’s and the second button’s on the pencil’s; at rest the card holds no such row — by day and by night', (id, step) => {
+      for (const theme of TOOLBAR_THEMES) {
+        expect(toolbarOf(id, theme, 'rest').shape, `${id} ${theme} at rest`).toBeNull();
+        const { shape, exposure, pencil } = toolbarOf(id, theme, 'shape');
+        const said = `${id} ${theme}: ${JSON.stringify({ shape, exposure, pencil })}`;
+        expect(shape, said).not.toBeNull();
+        expect(shape!.last, said).toBe(true);
+        expect(names(shape!.controls), said).toEqual([fr.planner.shape.selectAll, fr.planner.shape.deselectAll]);
+        expect(toolbarLines(shape!.controls), said).toHaveLength(1);
+        // Boxes are read to a tenth of a pixel: a gap or a step computed from three such values is known to ±0.1 px.
+        expect(Math.abs(gapsBetween(shape!.controls)[0]! - 8), said).toBeLessThanOrEqual(0.1);
+        expect(Math.abs(shape!.y - (exposure.y + exposure.h) - step), said).toBeLessThanOrEqual(0.1);
+        expect(Math.abs(shape!.x + shape!.w - (exposure.x + exposure.w)), said).toBeLessThanOrEqual(0.5);
+        const second = shape!.controls[1]!;
+        expect(Math.abs(second.x + second.w - (pencil.x + pencil.w)), said).toBeLessThanOrEqual(0.5);
+      }
+    });
+
+    it.each(ALL)('%s: under a real pointer, a click at the pencil’s centre enters shape mode, and a second click at the same point, not read again, leaves it — by day', (id) => {
+      const clicks = pencilClicks.get(id);
+      if (!clicks) throw new Error(`No reading of the two clicks at ${id}: ${String(failures.get(`toolbar-pointer-${id}`) ?? failures.get(`toolbar-${id}`) ?? 'not run')}`);
+      expect({ first: clicks.first, second: clicks.second }, JSON.stringify(clicks)).toEqual({ first: 'true', second: 'false' });
+    });
+
     it.each(ALL)('%s: no two controls of the toolbar overlap, none reaches outside the card, and the page is no wider than its viewport — at rest and in shape mode, by day and by night', (id) => {
       for (const { theme, mode } of EVERY) {
-        const { actions, exposure, card, pageWidth, viewport } = toolbarOf(id, theme, mode);
-        const controls = [...actions.controls, ...exposure.controls];
+        const { actions, exposure, shape, card, pageWidth, viewport } = toolbarOf(id, theme, mode);
+        const controls = [...actions.controls, ...exposure.controls, ...(shape?.controls ?? [])];
         const said = `${id} ${theme} ${mode}`;
-        // The rows hold what the comparisons below read: the four mode buttons — and, in shape mode, the two « select all » buttons — then the exposure row's eight controls.
-        expect(actions.controls.length, said).toBeGreaterThanOrEqual(mode === 'shape' ? 6 : 4);
+        // The rows hold what the comparisons below read: the four mode buttons, the exposure row's eight controls — and, in shape mode, the shape row's two « select all » buttons.
+        expect(actions.controls.length, said).toBeGreaterThanOrEqual(4);
         expect(exposure.controls, said).toHaveLength(8);
+        expect(shape?.controls ?? [], said).toHaveLength(mode === 'shape' ? 2 : 0);
         expect(toolbarOverlaps(controls), said).toEqual([]);
         expect(outsideOf(card, controls), said).toEqual([]);
         expect(pageWidth, said).toBeLessThanOrEqual(viewport);

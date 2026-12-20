@@ -452,6 +452,46 @@ export function ShapePencil({
   );
 }
 
+/**
+ * The shape row: « Select all » then « Deselect all », 8 px apart, pushed to
+ * the right end of the row as the pencil is to the right end of the exposure
+ * row above it; the second button wraps to a line of its own when the row is
+ * too narrow for both. Provisional decision 6 lives here: in shape mode the
+ * two buttons form a row of their own, which GridControls mounts while the
+ * mode is on as the last child of the toolbar card, so the rows above it keep
+ * their place in the card. Its top margin is the vertical step of the card's
+ * divider: 12 px, 10 px under sm.
+ */
+function ShapeSelectionRow({
+  onSelectAll,
+  onDeselectAll,
+}: {
+  onSelectAll: () => void;
+  onDeselectAll: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Box
+      data-toolbar-row="shape"
+      sx={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        justifyContent: 'flex-end',
+        alignItems: 'center',
+        gap: 1,
+        mt: { xs: '10px', sm: '12px' },
+      }}
+    >
+      <Button variant="outlined" size="small" onClick={onSelectAll}>
+        {t('planner.shape.selectAll')}
+      </Button>
+      <Button variant="outlined" size="small" onClick={onDeselectAll}>
+        {t('planner.shape.deselectAll')}
+      </Button>
+    </Box>
+  );
+}
+
 interface GridControlsProps {
   hasGrid: boolean;
   shapeEditMode: boolean;
@@ -516,9 +556,11 @@ interface GridControlsProps {
 
 /**
  * The planner TOOLBAR CARD (SMA-17 5.3-D R2, mockup É1 / tokens §10): lives
- * in the grid column, above the grid card. Row 1 = editing actions (undo +
- * zoom; the mode buttons land here with their chantiers); row 2 = the
- * exposure layer controls. The page header owns the garden title and the
+ * in the grid column, above the grid card. Row 1 = editing actions: the mode
+ * buttons, the armed-plant indicator and, from sm, the undo/redo/zoom
+ * cluster; row 2 = the exposure layer controls, then the shape pencil; in
+ * shape mode a last row, ShapeSelectionRow, holds « Select all » and
+ * « Deselect all ». The page header owns the garden title and the
  * Réglages/Annuler/Enregistrer actions (relocated in R2).
  */
 export const GridControls = memo(function GridControls({
@@ -648,17 +690,6 @@ export const GridControls = memo(function GridControls({
             )}
           </Box>
         )}
-        {shapeEditMode && (
-          <>
-            <Button variant="outlined" size="small" onClick={onSelectAll}>
-              {t('planner.shape.selectAll')}
-            </Button>
-            <Button variant="outlined" size="small" onClick={onDeselectAll}>
-              {t('planner.shape.deselectAll')}
-            </Button>
-          </>
-        )}
-
         {armedPlant && (
           <ArmedPlantIndicator
             armedPlant={armedPlant}
@@ -774,6 +805,15 @@ export const GridControls = memo(function GridControls({
           tk={tk}
         />
       </Box>
+
+      {/* In shape mode, the shape row: the last child of the card, under the
+          exposure row (provisional decision 6, ShapeSelectionRow). */}
+      {shapeEditMode && (
+        <ShapeSelectionRow
+          onSelectAll={onSelectAll}
+          onDeselectAll={onDeselectAll}
+        />
+      )}
     </Box>
   );
 });
