@@ -417,37 +417,48 @@ const restoredFrom = (
 });
 
 /**
+ * Builds the one test of « the same plan »: MARK_SAVED applies it to a draft
+ * that is not the submitted revision, and realignedOn to every entry of both
+ * stacks. A draft holds `saved` when it does not differ from it in what a
+ * save sends: the cell size, the grid's two dimensions, the cells as
+ * serializeCellsJson writes them, the number of placements, and each
+ * placement's plant, anchor, spans and notes, taken in order. A placement's
+ * client id is not sent and is not compared. The saved cells are serialized
+ * once, when the test is built.
+ */
+const holdsPlanOf = (
+  saved: LayoutSnapshot
+): ((draft: Pick<DraftSnapshot, 'grid' | 'placements' | 'cellSize'>) => boolean) => {
+  const savedCells = saved.grid ? serializeCellsJson(saved.grid) : null;
+  return (draft) =>
+    draft.cellSize === saved.cellSize &&
+    (draft.grid?.[0]?.length ?? 0) === saved.layoutWidth &&
+    (draft.grid?.length ?? 0) === saved.layoutHeight &&
+    (draft.grid ? serializeCellsJson(draft.grid) : null) === savedCells &&
+    draft.placements.length === saved.placements.length &&
+    draft.placements.every((p, index) => {
+      const q = saved.placements[index];
+      return (
+        p.plantId === q.plantId &&
+        p.startRow === q.startRow &&
+        p.startCol === q.startCol &&
+        p.spanRows === q.spanRows &&
+        p.spanCols === q.spanCols &&
+        p.notes === q.notes
+      );
+    });
+};
+
+/**
  * Builds the function MARK_SAVED maps over both stacks. It gives an entry
- * `saved` as its lastSaved, and as its isDirty whether the entry differs from
- * `saved` in what a save sends: the cell size, the grid's two dimensions, the
- * cells as serializeCellsJson writes them, the number of placements, or one
- * placement's plant, anchor, spans or notes, taken in order. A placement's
- * client id is not sent and is not compared.
+ * `saved` as its lastSaved, and as its isDirty whether the entry does not
+ * hold `saved` (holdsPlanOf).
  */
 const realignedOn = (
   saved: LayoutSnapshot
 ): ((entry: DraftSnapshot) => DraftSnapshot) => {
-  const savedCells = saved.grid ? serializeCellsJson(saved.grid) : null;
-  return (entry) => {
-    const samePlan =
-      entry.cellSize === saved.cellSize &&
-      (entry.grid?.[0]?.length ?? 0) === saved.layoutWidth &&
-      (entry.grid?.length ?? 0) === saved.layoutHeight &&
-      (entry.grid ? serializeCellsJson(entry.grid) : null) === savedCells &&
-      entry.placements.length === saved.placements.length &&
-      entry.placements.every((p, index) => {
-        const q = saved.placements[index];
-        return (
-          p.plantId === q.plantId &&
-          p.startRow === q.startRow &&
-          p.startCol === q.startCol &&
-          p.spanRows === q.spanRows &&
-          p.spanCols === q.spanCols &&
-          p.notes === q.notes
-        );
-      });
-    return { ...entry, lastSaved: saved, isDirty: !samePlan };
-  };
+  const holdsSaved = holdsPlanOf(saved);
+  return (entry) => ({ ...entry, lastSaved: saved, isDirty: !holdsSaved(entry) });
 };
 
 
@@ -981,6 +992,15 @@ export function plannerReducer(
       // is a silent no-op, mirroring ADD_PLACEMENT (the toast is UI's job).
       const target = state.placements.find((p) => p.id === action.placementId);
       if (!target || !state.grid) return state;
+      // The same plant on the same spans changes nothing: the SAME state
+      // object comes back — no undo entry, the future kept, isDirty untouched.
+      if (
+        action.plantId === target.plantId &&
+        action.spanRows === target.spanRows &&
+        action.spanCols === target.spanCols
+      ) {
+        return state;
+      }
       const candidate = {
         startRow: target.startRow,
         startCol: target.startCol,
@@ -1287,8 +1307,8 @@ export function plannerReducer(
       // The snapshot is built from the SUBMITTED revision — what the server
       // actually received — never from post-request state. Edits made while
       // saveLayout was in flight produced fresh grid/placements references
-      // (immutable reducer), so a referential check tells the two apart:
-      // only a still-current revision clears the dirty flag.
+      // (immutable reducer): the referential check below is the fast path,
+      // the submitted revision still current is clean.
       const { submitted } = action;
       const isCurrentRevision =
         state.grid === submitted.grid &&
@@ -1305,7 +1325,10 @@ export function plannerReducer(
       const realigned = realignedOn(lastSaved);
       return {
         ...state,
-        isDirty: !isCurrentRevision,
+        // Otherwise the draft is clean when it holds the saved plan by the
+        // test the two stacks are judged by: UNDO and REDO write a plan back
+        // as copies, under new references.
+        isDirty: !(isCurrentRevision || holdsPlanOf(lastSaved)(state)),
         lastSaved,
         past: state.past.map(realigned),
         future: state.future.map(realigned),

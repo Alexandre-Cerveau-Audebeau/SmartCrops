@@ -1975,6 +1975,25 @@ describe('GardenPlanner redo', () => {
     expect([exposureOf(1), exposureOf(2)]).toEqual(['full', 'shade']);
   });
 
+  it('after an Undo, a click on a placement with its own plant armed leaves Redo live, and Redo puts the undone edit back', async () => {
+    const { grid, exposureOf } = await renderEdited();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo last action' }));
+    const redo = screen.getByRole('button', { name: REDO });
+    expect(redo).not.toHaveAttribute('aria-disabled');
+    expect(screen.queryByTestId('dirty-bar')).toBeNull();
+    // The basil is armed, then its own placement, on the first cell, clicked.
+    const basilRow = screen
+      .getAllByRole('button')
+      .find((el) => within(el).queryAllByText('Basilicum fixture').length > 0);
+    expect(basilRow).toBeTruthy();
+    fireEvent.click(basilRow!);
+    fireEvent.click(within(grid).getAllByRole('gridcell')[0]!);
+    expect(redo).not.toHaveAttribute('aria-disabled');
+    expect(screen.queryByTestId('dirty-bar')).toBeNull();
+    fireEvent.click(redo);
+    expect(exposureOf(1)).toBe('shade');
+  });
+
   it('Save, Undo, Redo: the saved plan is shown again and the bar is gone', async () => {
     vi.mocked(saveLayout).mockResolvedValue(undefined);
     const { exposureOf } = await renderEdited();

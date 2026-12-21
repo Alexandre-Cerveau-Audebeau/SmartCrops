@@ -2823,6 +2823,51 @@ describe('plannerReducer history across a save', () => {
     expect(back.placements.map((p) => p.id)).toEqual(['srv-1', 'x']);
     expect(back.isDirty).toBe(false);
   });
+
+  /**
+   * Plan B, one plant added to the hydrated plan, is submitted; the actions
+   * are played while the request is in flight, then MARK_SAVED arrives.
+   */
+  const savedInFlight = (...actions: PlannerAction[]) => {
+    const planB = play(hydrated(), addPlant('a', 0, 0));
+    const submitted = {
+      grid: planB.grid,
+      layoutWidth: planB.layoutWidth,
+      layoutHeight: planB.layoutHeight,
+      cellSize: planB.cellSize,
+      placements: planB.placements,
+    };
+    const marked = plannerReducer(play(planB, ...actions), { type: 'MARK_SAVED', submitted });
+    return { submitted, marked };
+  };
+
+  it('plan B submitted, UNDO then REDO while the save is in flight: the draft shows B through copies and is clean', () => {
+    const { submitted, marked } = savedInFlight({ type: 'UNDO' }, { type: 'REDO' });
+    expect(marked.placements.map((p) => p.id)).toEqual(['srv-1', 'a']);
+    // REDO wrote B back as copies: the draft is not the submitted revision.
+    expect(marked.grid).not.toBe(submitted.grid);
+    expect(marked.placements).not.toBe(submitted.placements);
+    expect(marked.isDirty).toBe(false);
+  });
+
+  it('plan B submitted, an edit then its UNDO while the save is in flight: the draft is clean', () => {
+    const { submitted, marked } = savedInFlight(addPlant('b', 0, 1), { type: 'UNDO' });
+    expect(marked.placements.map((p) => p.id)).toEqual(['srv-1', 'a']);
+    expect(marked.grid).not.toBe(submitted.grid);
+    expect(marked.isDirty).toBe(false);
+  });
+
+  it('plan B submitted, an edit to plan C while the save is in flight: the draft is dirty', () => {
+    const { marked } = savedInFlight(addPlant('b', 0, 1));
+    expect(marked.placements.map((p) => p.id)).toEqual(['srv-1', 'a', 'b']);
+    expect(marked.isDirty).toBe(true);
+  });
+
+  it('plan B submitted, UNDO alone while the save is in flight: the draft shows plan A and is dirty', () => {
+    const { marked } = savedInFlight({ type: 'UNDO' });
+    expect(marked.placements.map((p) => p.id)).toEqual(['srv-1']);
+    expect(marked.isDirty).toBe(true);
+  });
 });
 
 describe('plannerReducer actions that change nothing append no entry', () => {
@@ -2909,5 +2954,39 @@ describe('plannerReducer actions that change nothing append no entry', () => {
   it('REMOVE_PLACEMENT of an id that is not there returns the same state object', () => {
     const s = hydrated();
     expect(plannerReducer(s, { type: 'REMOVE_PLACEMENT', placementId: 'gone' })).toBe(s);
+  });
+
+  it('REPLACE_PLACEMENT with the plant and the spans the placement already has, after an edit and its UNDO, returns the same state object', () => {
+    // The UNDO leaves one entry in future: the replacement must keep it.
+    const undone = undo(flipOverride(hydrated()));
+    expect(undone.future).toHaveLength(1);
+    expect(
+      plannerReducer(undone, {
+        type: 'REPLACE_PLACEMENT',
+        placementId: 'srv-1',
+        plantId: 'plant-srv-1',
+        spanRows: 1,
+        spanCols: 1,
+      })
+    ).toBe(undone);
+  });
+
+  it.each<[string, string, number, number]>([
+    ['another plant', 'another-plant', 1, 1],
+    ['another number of rows', 'plant-srv-1', 2, 1],
+    ['another number of columns', 'plant-srv-1', 1, 2],
+  ])('REPLACE_PLACEMENT with %s is an edit: one entry appended, the future emptied, the draft dirty', (_name, plantId, spanRows, spanCols) => {
+    const undone = undo(flipOverride(hydrated()));
+    const s = plannerReducer(undone, {
+      type: 'REPLACE_PLACEMENT',
+      placementId: 'srv-1',
+      plantId,
+      spanRows,
+      spanCols,
+    });
+    expect(s.placements[0]).toMatchObject({ id: 'srv-1', plantId, spanRows, spanCols });
+    expect(s.past).toHaveLength(undone.past.length + 1);
+    expect(s.future).toEqual([]);
+    expect(s.isDirty).toBe(true);
   });
 });
