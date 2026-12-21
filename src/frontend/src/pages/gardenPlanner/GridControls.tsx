@@ -304,6 +304,47 @@ function ArmedPlantIndicator({
 }
 
 /**
+ * An arrow of the history, undo or redo: ONE definition for the two, in the
+ * toolbar's cluster as in the phone's pill. While `live` is false the arrow
+ * carries `aria-disabled`, never `disabled`: it keeps its place in the tab
+ * order. Its click calls onPress only while `live` is true. While it is
+ * false the ripple is off, and the rule below gives the icon the theme's
+ * disabled colour, a default cursor and no hover background.
+ */
+function HistoryArrow({
+  label,
+  live,
+  onPress,
+  children,
+}: {
+  label: string;
+  live: boolean;
+  onPress: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <IconButton
+      size="small"
+      onClick={() => {
+        if (live) onPress();
+      }}
+      aria-disabled={!live || undefined}
+      disableRipple={!live}
+      aria-label={label}
+      sx={{
+        '&[aria-disabled="true"]': {
+          color: 'action.disabled',
+          cursor: 'default',
+          '&:hover': { backgroundColor: 'transparent' },
+        },
+      }}
+    >
+      {children}
+    </IconButton>
+  );
+}
+
+/**
  * SMA-18 lot 2 R2 (Alexandre, phone pass): the undo/redo/zoom cluster, ONE
  * definition for its two homes — the toolbar's right slot (≥sm, order:
  * undo · redo · − · % · +) and the in-grid anchored row (<sm, order:
@@ -334,39 +375,22 @@ export function UndoZoomCluster({
 }) {
   const { t } = useTranslation();
   const undoBtn = (
-    <IconButton
-      size="small"
-      onClick={onUndo}
-      disabled={!canUndo}
-      aria-label={t('planner.toolbar.undo')}
+    <HistoryArrow
+      label={t('planner.toolbar.undo')}
+      live={canUndo}
+      onPress={onUndo}
     >
       <UndoIcon fontSize="small" />
-    </IconButton>
+    </HistoryArrow>
   );
   const redoBtn = (
-    // `aria-disabled` while canRedo is false, never `disabled`: the button
-    // keeps its place in the tab order. The click handler calls onRedo only
-    // when canRedo is true. While it is false the ripple is off, and the rule
-    // below gives the icon the theme's disabled colour, a default cursor and
-    // no hover background.
-    <IconButton
-      size="small"
-      onClick={() => {
-        if (canRedo) onRedo();
-      }}
-      aria-disabled={!canRedo || undefined}
-      disableRipple={!canRedo}
-      aria-label={t('planner.toolbar.redo')}
-      sx={{
-        '&[aria-disabled="true"]': {
-          color: 'action.disabled',
-          cursor: 'default',
-          '&:hover': { backgroundColor: 'transparent' },
-        },
-      }}
+    <HistoryArrow
+      label={t('planner.toolbar.redo')}
+      live={canRedo}
+      onPress={onRedo}
     >
       <RedoIcon fontSize="small" />
-    </IconButton>
+    </HistoryArrow>
   );
   const readout = (
     <Typography variant="caption" sx={{ minWidth: 40, textAlign: 'center' }}>

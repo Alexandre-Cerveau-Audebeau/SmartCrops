@@ -741,7 +741,7 @@ describe('GardenPlanner exposure layer (SMA-17 5.3-D)', () => {
     fireEvent.click(screen.getByRole('switch', { name: 'Exposure' }));
     const cells = within(grid).getAllByRole('gridcell');
     const undo = screen.getByRole('button', { name: 'Undo last action' });
-    expect(undo).toBeDisabled(); // no content edit yet
+    expect(undo).toHaveAttribute('aria-disabled', 'true'); // no content edit yet
 
     fireEvent.click(cells[1]!);
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Shade' }));
@@ -3229,12 +3229,12 @@ describe('SMA-18 lot 2 R2 — in-grid undo/zoom row (mobile)', () => {
     ).toBeInTheDocument();
   });
 
-  it('undo works from the in-grid row (override → undone, disabled state tracks history)', async () => {
+  it('undo works from the in-grid row (override → undone, its aria-disabled tracks the history)', async () => {
     mockMatchMedia(PHONE);
     const grid = await renderMobile();
     const row = screen.getByTestId('grid-zoom-row');
     const undo = within(row).getByRole('button', { name: 'Undo last action' });
-    expect(undo).toBeDisabled(); // no content edit yet
+    expect(undo).toHaveAttribute('aria-disabled', 'true'); // no content edit yet
 
     // Same content edit as the desktop undo test: a manual cell override.
     fireEvent.click(screen.getByRole('switch', { name: 'Exposure' }));
@@ -3242,11 +3242,11 @@ describe('SMA-18 lot 2 R2 — in-grid undo/zoom row (mobile)', () => {
     fireEvent.click(cells[1]!);
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Shade' }));
     expect(cells[1]).toHaveAttribute('data-exposure', 'shade');
-    expect(undo).toBeEnabled();
+    expect(undo).not.toHaveAttribute('aria-disabled');
 
     fireEvent.click(undo);
     expect(cells[1]).toHaveAttribute('data-exposure', 'full');
-    expect(undo).toBeDisabled(); // history empty again
+    expect(undo).toHaveAttribute('aria-disabled', 'true'); // history empty again
   });
 
   it('redo works from the in-grid row: the undone override is back, and the arrow is inert before and after', async () => {
@@ -3271,7 +3271,7 @@ describe('SMA-18 lot 2 R2 — in-grid undo/zoom row (mobile)', () => {
     fireEvent.click(redo);
     expect(cells[1]).toHaveAttribute('data-exposure', 'shade');
     expect(redo).toHaveAttribute('aria-disabled', 'true'); // the future is empty
-    expect(undo).toBeEnabled();
+    expect(undo).not.toHaveAttribute('aria-disabled');
   });
 
   it('above sm no in-grid row renders and the toolbar keeps its single cluster', async () => {
@@ -3420,7 +3420,7 @@ describe('GardenPlanner remove-placement confirmation (SMA-18 lot 1)', () => {
     expect(await screen.findByTestId('dirty-bar')).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Undo last action' })
-    ).toBeEnabled();
+    ).not.toHaveAttribute('aria-disabled');
   });
 
   it('Cancel keeps the placement and the selection', async () => {
@@ -3448,7 +3448,7 @@ describe('GardenPlanner remove-placement confirmation (SMA-18 lot 1)', () => {
     expect(screen.queryByTestId('dirty-bar')).toBeNull();
     expect(
       screen.getByRole('button', { name: 'Undo last action' })
-    ).toBeDisabled();
+    ).toHaveAttribute('aria-disabled', 'true');
     // And the dialog does not re-surface for the next selection.
     fireEvent.click(within(grid).getAllByRole('gridcell')[0]!);
     expect(await screen.findByText('Selected placement')).toBeInTheDocument();
@@ -3814,7 +3814,7 @@ describe('GardenPlanner garden templates (SMA-18 lot 2)', () => {
     expect(plantArea(grid).getByText('D')).toBeInTheDocument(); // Daucus
 
     // ONE undo step: a single Undo restores the 2×2 WITH its basil and a
-    // clean draft, then Undo is disabled (hydration had cleared the history).
+    // clean draft, then Undo is inert (hydration had cleared the history).
     fireEvent.click(screen.getByRole('button', { name: 'Undo last action' }));
     const restored = screen.getByRole('grid');
     expect(restored).toHaveAttribute('aria-colcount', '2');
@@ -3824,7 +3824,7 @@ describe('GardenPlanner garden templates (SMA-18 lot 2)', () => {
     );
     expect(
       screen.getByRole('button', { name: 'Undo last action' })
-    ).toBeDisabled();
+    ).toHaveAttribute('aria-disabled', 'true');
     expect(screen.queryByTestId('dirty-bar')).toBeNull();
   });
 

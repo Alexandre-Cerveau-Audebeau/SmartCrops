@@ -66,23 +66,35 @@ function renderControls(
   );
 }
 
-// SMA-17 5.3-D R2 — the undo button: disabled state comes from the history
-// stack (canUndo), the click dispatches UNDO.
+// SMA-17 5.3-D R2 — the undo arrow: its inert state comes from the history
+// stack (canUndo), and a click on the live arrow calls onUndo. Inert, it
+// carries `aria-disabled`, never `disabled`, as the redo arrow does: it stays
+// in the tab order.
 describe('GridControls undo (SMA-17 5.3-D R2)', () => {
-  it('is disabled while the history is empty', () => {
+  it('is aria-disabled, and not disabled, while the history is empty', () => {
     renderControls({ canUndo: false });
-    expect(
-      screen.getByRole('button', { name: 'Undo last action' })
-    ).toBeDisabled();
+    const undo = screen.getByRole('button', { name: 'Undo last action' });
+    expect(undo).toHaveAttribute('aria-disabled', 'true');
+    expect(undo).not.toHaveAttribute('disabled');
   });
 
-  it('is enabled with history and fires onUndo', () => {
+  it('with a history it carries no aria-disabled, and a click calls onUndo once', () => {
     const onUndo = vi.fn();
     renderControls({ canUndo: true, onUndo });
     const undo = screen.getByRole('button', { name: 'Undo last action' });
-    expect(undo).toBeEnabled();
+    expect(undo).not.toHaveAttribute('aria-disabled');
     fireEvent.click(undo);
     expect(onUndo).toHaveBeenCalledTimes(1);
+  });
+
+  it('inert, it takes the focus, and a click on it calls nothing', () => {
+    const onUndo = vi.fn();
+    renderControls({ canUndo: false, onUndo });
+    const undo = screen.getByRole('button', { name: 'Undo last action' });
+    undo.focus();
+    expect(undo).toHaveFocus();
+    fireEvent.click(undo);
+    expect(onUndo).not.toHaveBeenCalled();
   });
 
   // R4 (Extension 141b7798): the component-level leg of the invariant the

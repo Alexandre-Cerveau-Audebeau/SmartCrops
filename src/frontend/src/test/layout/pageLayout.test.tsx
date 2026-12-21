@@ -72,7 +72,8 @@ import { getPlannerTokens } from '../../theme/plannerTokens';
  * ROOMY_DESKTOP_MIN_WIDTH; the row that shape mode adds under the exposure
  * row, the pencil's box and the two rows' compared at rest and in shape mode,
  * two clicks of a real pointer at the pencil's centre; and what holds the
- * focus once a redo has emptied the future.
+ * focus once a redo has emptied the future, and once an undo has emptied the
+ * history, then after the real Tab key.
  *
  * SMA-432: A GARDEN'S WHOLE ROW OPENS IT AND LIGHTS UP in the Large and in the
  * Full width of the Gardens widget — under a REAL pointer and a REAL keyboard
@@ -660,6 +661,8 @@ type ToolbarMode = (typeof TOOLBAR_MODES)[number];
 const toolbarCases = new Map<string, Map<string, ToolbarMeasure>>();
 /** What holds the focus once a redo has emptied the future, and the arrow's `aria-disabled`. */
 let redoFocus: { active: string | null; ariaDisabled: string | null } | undefined;
+/** What holds the focus once an undo has emptied the history, the arrow's `aria-disabled`, and what holds it after the real Tab key. */
+let undoFocus: { active: string | null; ariaDisabled: string | null; afterTab: string | null } | undefined;
 /**
  * Two clicks of a real pointer, both at the point where the pencil's centre
  * was read before the first: the pencil's `aria-pressed` after each, and what
@@ -793,7 +796,9 @@ const outsideOf = (frame: LocationBox, controls: ToolbarControl[]) =>
  * pencil's centre, read once before the first. At TOOLBAR_FOCUS_VIEW, then,
  * the focus of a redo: a row removed in shape mode, undone, and the redo
  * clicked with the focus on it — the one entry of the future, so the arrow
- * turns inert under the focus.
+ * turns inert under the focus; and the focus of an undo: a row removed, and
+ * the undo clicked with the focus on it — the one entry of the history —,
+ * then the real Tab key.
  */
 async function runToolbarView(view: PageView): Promise<Map<string, ToolbarMeasure>> {
   const session = await openPage(CHROME!, outDir, { label: `toolbar-${view.id}`, width: view.width, height: view.height, mobile: view.mobile });
@@ -832,17 +837,35 @@ async function runToolbarView(view: PageView): Promise<Map<string, ToolbarMeasur
         await shapeMode(session);
         await session.waitFor(`document.querySelector("${REMOVE_ROW_TOP}")`, 'the shape mode');
         await session.evaluate(`window.__page.click("${REMOVE_ROW_TOP}")`);
-        await session.waitFor(`!document.querySelector("${UNDO}").disabled`, 'the undo arrow live');
+        await session.waitFor(`!document.querySelector("${UNDO}").hasAttribute("aria-disabled")`, 'the undo arrow live');
         await session.evaluate(`window.__page.click("${UNDO}")`);
         await session.waitFor(`!document.querySelector("${REDO}").hasAttribute("aria-disabled")`, 'the redo arrow live');
         await session.evaluate(`(() => { const redo = document.querySelector("${REDO}"); redo.focus(); redo.click(); return true; })()`);
-        await session.waitFor(`document.querySelector("${UNDO}") && !document.querySelector("${UNDO}").disabled`, 'the redo played');
+        await session.waitFor(`document.querySelector("${UNDO}") && !document.querySelector("${UNDO}").hasAttribute("aria-disabled")`, 'the redo played');
         await settle(session);
         redoFocus = await session.evaluate<{ active: string | null; ariaDisabled: string | null }>(
           `(() => ({ active: document.activeElement ? document.activeElement.getAttribute('aria-label') : null, ariaDisabled: document.querySelector("${REDO}").getAttribute('aria-disabled') }))()`
         );
       } catch (error) {
         failures.set(`toolbar-focus-${view.id}`, error);
+      }
+      try {
+        await session.navigate('page=planner&theme=light&lang=fr');
+        await shapeMode(session);
+        await session.waitFor(`document.querySelector("${REMOVE_ROW_TOP}")`, 'the shape mode');
+        await session.evaluate(`window.__page.click("${REMOVE_ROW_TOP}")`);
+        await session.waitFor(`!document.querySelector("${UNDO}").hasAttribute("aria-disabled")`, 'the undo arrow live');
+        await session.evaluate(`(() => { const undo = document.querySelector("${UNDO}"); undo.focus(); undo.click(); return true; })()`);
+        await session.waitFor(`!document.querySelector("${REDO}").hasAttribute("aria-disabled")`, 'the undo played');
+        await settle(session);
+        const afterUndo = await session.evaluate<{ active: string | null; ariaDisabled: string | null }>(
+          `(() => ({ active: document.activeElement ? document.activeElement.getAttribute('aria-label') : null, ariaDisabled: document.querySelector("${UNDO}").getAttribute('aria-disabled') }))()`
+        );
+        await session.press('Tab');
+        await settle(session);
+        undoFocus = { ...afterUndo, afterTab: await session.evaluate<string | null>(`document.activeElement ? document.activeElement.getAttribute('aria-label') : null`) };
+      } catch (error) {
+        failures.set(`toolbar-undo-focus-${view.id}`, error);
       }
     }
     return byTheme;
@@ -2389,6 +2412,11 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
     it(`${TOOLBAR_FOCUS_VIEW}: the redo that empties the future leaves the focus on the arrow, which says aria-disabled`, () => {
       if (!redoFocus) throw new Error(`No reading of the redo's focus: ${String(failures.get(`toolbar-focus-${TOOLBAR_FOCUS_VIEW}`) ?? failures.get(`toolbar-${TOOLBAR_FOCUS_VIEW}`) ?? 'not run')}`);
       expect(redoFocus).toEqual({ active: fr.planner.toolbar.redo, ariaDisabled: 'true' });
+    });
+
+    it(`${TOOLBAR_FOCUS_VIEW}: the undo that empties the history leaves the focus on the arrow, which says aria-disabled; the real Tab key then takes it to the redo arrow`, () => {
+      if (!undoFocus) throw new Error(`No reading of the undo's focus: ${String(failures.get(`toolbar-undo-focus-${TOOLBAR_FOCUS_VIEW}`) ?? failures.get(`toolbar-${TOOLBAR_FOCUS_VIEW}`) ?? 'not run')}`);
+      expect(undoFocus).toEqual({ active: fr.planner.toolbar.undo, ariaDisabled: 'true', afterTab: fr.planner.toolbar.redo });
     });
   });
 
