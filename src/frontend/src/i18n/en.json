@@ -1475,6 +1475,8 @@
       "zoomOut": "Zoom out",
       "undo": "Undo last action",
       "redo": "Redo last undone action",
+      "editShape": "Edit",
+      "editShapeTooltip": "Edit the garden's shape",
       "scrollLeft": "Scroll grid left",
       "scrollRight": "Scroll grid right",
       "saved": "All changes saved",

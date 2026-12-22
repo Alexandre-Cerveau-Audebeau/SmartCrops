@@ -5,6 +5,7 @@ import Button from '@mui/material/Button';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import IconButton from '@mui/material/IconButton';
 import Switch from '@mui/material/Switch';
+import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
 import EditIcon from '@mui/icons-material/Edit';
@@ -445,13 +446,31 @@ export function UndoZoomCluster({
 }
 
 /**
+ * The narrowest slot in which the pencil shows its text: wider than the
+ * pencil with its text, in French as in English. In a narrower slot the
+ * pencil shows its icon alone, 30 × 30.
+ */
+const PENCIL_TEXT_MIN_SLOT = 100;
+
+/**
  * The shape pencil: a toggle button named by `planner.shapeEditMode`; its
  * `aria-pressed` says whether the mode is on. A click calls onToggle with
- * the mode it asks for: on when it is off, off when it is on. Provisional
- * decision 2 lives here: the active face is the pencil filled with `--prim`,
- * its icon white. Provisional decision 1 is where GridControls mounts it:
- * last in the exposure row, at every width; `ml: auto` pushes it to the
- * right end of its line.
+ * the mode it asks for: on when it is off, off when it is on. Decision 2
+ * lives here: the active face is the pencil filled with `--prim`, its icon
+ * and its text white; at rest, no fill, the icon and the text in the
+ * colour of the toolbar's icons. Decision 1 is where GridControls mounts it:
+ * last in the exposure row, at every width.
+ *
+ * The pencil sits in a slot that takes the rest of its line. The slot's
+ * basis and minimum width are 30 px, so the row breaks its lines as around a
+ * 30 px pencil; the slot then grows into the room the line leaves, and
+ * pushes the pencil to its right end. The slot is an inline-size container:
+ * what it holds does not count towards its width, and the pencil shows its
+ * text, `planner.toolbar.editShape`, where the slot is at least
+ * PENCIL_TEXT_MIN_SLOT wide. The text never adds a line to the row. Its
+ * tooltip, `planner.toolbar.editShapeTooltip`, is its description under the
+ * pointer and under the keyboard's focus; its name, which holds the visible
+ * text, does not change.
  */
 export function ShapePencil({
   active,
@@ -463,24 +482,59 @@ export function ShapePencil({
   tk: PlannerTokens;
 }) {
   const { t } = useTranslation();
+  const roomForText = `@container (min-width: ${PENCIL_TEXT_MIN_SLOT}px)`;
   return (
-    <IconButton
-      size="small"
-      data-shape-pencil
-      aria-label={t('planner.shapeEditMode')}
-      aria-pressed={active}
-      onClick={() => onToggle(!active)}
+    <Box
+      data-shape-pencil-slot
       sx={{
-        ml: 'auto',
-        ...(active && {
-          bgcolor: tk.prim,
-          color: '#fff',
-          '&:hover': { bgcolor: tk.prim },
-        }),
+        display: 'flex',
+        justifyContent: 'flex-end',
+        flex: '1 0 30px',
+        minWidth: 30,
+        containerType: 'inline-size',
       }}
     >
-      <EditIcon fontSize="small" />
-    </IconButton>
+      <Tooltip
+        title={t('planner.toolbar.editShapeTooltip')}
+        describeChild
+        disableTouchListener
+      >
+        <IconButton
+          size="small"
+          data-shape-pencil
+          aria-label={t('planner.shapeEditMode')}
+          aria-pressed={active}
+          onClick={() => onToggle(!active)}
+          sx={{
+            gap: '6px',
+            // A circle around the icon alone, a pill around the icon and the text.
+            borderRadius: '15px',
+            [roomForText]: { pr: '12px' },
+            ...(active && {
+              bgcolor: tk.prim,
+              color: '#fff',
+              '&:hover': { bgcolor: tk.prim },
+            }),
+          }}
+        >
+          <EditIcon fontSize="small" />
+          <Box
+            component="span"
+            data-shape-pencil-text
+            sx={{
+              display: 'none',
+              fontSize: { xs: 12, sm: 13.5 },
+              fontWeight: 700,
+              lineHeight: 1.2,
+              whiteSpace: 'nowrap',
+              [roomForText]: { display: 'inline' },
+            }}
+          >
+            {t('planner.toolbar.editShape')}
+          </Box>
+        </IconButton>
+      </Tooltip>
+    </Box>
   );
 }
 
@@ -488,7 +542,7 @@ export function ShapePencil({
  * The shape row: « Select all » then « Deselect all », 8 px apart, pushed to
  * the right end of the row as the pencil is to the right end of the exposure
  * row above it; the second button wraps to a line of its own when the row is
- * too narrow for both. Provisional decision 6 lives here: in shape mode the
+ * too narrow for both. Decision 6 lives here: in shape mode the
  * two buttons form a row of their own, which GridControls mounts while the
  * mode is on as the last child of the toolbar card, so the rows above it keep
  * their place in the card. Its top margin is the vertical step of the card's
@@ -839,7 +893,7 @@ export const GridControls = memo(function GridControls({
       </Box>
 
       {/* In shape mode, the shape row: the last child of the card, under the
-          exposure row (provisional decision 6, ShapeSelectionRow). */}
+          exposure row (decision 6, ShapeSelectionRow). */}
       {shapeEditMode && (
         <ShapeSelectionRow
           onSelectAll={onSelectAll}

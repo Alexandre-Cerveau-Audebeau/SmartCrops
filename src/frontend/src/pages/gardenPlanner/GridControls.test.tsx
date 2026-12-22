@@ -175,14 +175,34 @@ describe('GridControls redo', () => {
 
 // The shape pencil: the toggle button that ends the exposure row.
 describe('GridControls shape pencil', () => {
-  it('is a button named « Edit shape », the last child of the exposure row, not pressed while the mode is off; a click asks for the mode on', () => {
+  it('is a button named « Edit shape », in the slot that ends the exposure row, not pressed while the mode is off; a click asks for the mode on', () => {
     const onShapeEditToggle = vi.fn();
     const { container } = renderControls({ shapeEditMode: false, onShapeEditToggle });
     const pencil = screen.getByRole('button', { name: 'Edit shape' });
     expect(pencil).toHaveAttribute('aria-pressed', 'false');
-    expect(container.querySelector('[data-toolbar-row="exposure"]')!.lastElementChild).toBe(pencil);
+    const slot = container.querySelector('[data-toolbar-row="exposure"]')!.lastElementChild;
+    expect(slot).toHaveAttribute('data-shape-pencil-slot');
+    expect(slot).toContainElement(pencil);
     fireEvent.click(pencil);
     expect(onShapeEditToggle.mock.calls).toEqual([[true]]);
+  });
+
+  // The visible text is part of the name, the tooltip is the description.
+  // jsdom applies no container query: where the text shows is read in Chrome.
+  it.each([
+    ['English', 'Edit shape', 'Edit', "Edit the garden's shape", 'en'],
+    ['French', 'Modifier la forme', 'Modifier', 'Modifier la forme du jardin', 'fr'],
+  ])('in %s: named « %s », it holds the text « %s » after its icon; under the pointer its tooltip « %s » is its description, and its name does not change', async (_language, name, text, tip, lang) => {
+    await i18n.changeLanguage(lang);
+    renderControls();
+    const pencil = screen.getByRole('button', { name });
+    const label = pencil.querySelector('[data-shape-pencil-text]');
+    expect(label?.textContent).toBe(text);
+    expect(pencil.querySelector('svg')?.nextElementSibling).toBe(label);
+    fireEvent.mouseOver(pencil);
+    expect((await screen.findByRole('tooltip')).textContent).toBe(tip);
+    expect(pencil).toHaveAccessibleName(name);
+    expect(pencil).toHaveAccessibleDescription(tip);
   });
 
   it('is pressed while the mode is on, and a click asks for the mode off', () => {

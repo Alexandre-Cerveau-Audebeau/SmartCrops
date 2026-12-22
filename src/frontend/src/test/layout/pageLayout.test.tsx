@@ -67,10 +67,13 @@ import { getPlannerTokens } from '../../theme/plannerTokens';
  * THE PLANNER'S TOOLBAR — its undo/redo/zoom cluster, in the toolbar from
  * 600 px and in the grid card's pill under it, and its shape pencil, the last
  * control of the exposure row: the order, the lines, the gaps, the pencil's
- * two faces, what overlaps or leaves its card, by day and by night, at rest
- * and in shape mode, at the pre-flight's five widths and on the two sides of
- * ROOMY_DESKTOP_MIN_WIDTH; the row that shape mode adds under the exposure
- * row, the pencil's box and the two rows' compared at rest and in shape mode,
+ * two faces, its text where its line leaves it room and the row's height,
+ * which the text never changes, its tooltip under the real pointer and under
+ * the keyboard's focus, what overlaps or leaves its card, by day and by
+ * night, at rest and in shape mode, at the pre-flight's five widths and on
+ * the two sides of ROOMY_DESKTOP_MIN_WIDTH; the row that shape mode adds
+ * under the exposure row, the pencil's box and the two rows' compared at rest
+ * and in shape mode,
  * two clicks of a real pointer at the pencil's centre; and what holds the
  * focus once a redo has emptied the future, and once an undo has emptied the
  * history, then after the real Tab key; and the outline the keyboard's focus
@@ -635,6 +638,12 @@ interface ToolbarMeasure {
   compass: LocationBox;
   /** The shape pencil, with the fill and the colour the engine computed. */
   pencil: ToolbarControl & { background: string; color: string };
+  /** The pencil's slot, the rest of the pencil's line: null when the pencil has none. */
+  pencilSlot: LocationBox | null;
+  /** The pencil's text, its `display` and its colour as the engine computed them: null when the pencil holds none. */
+  pencilText: (LocationBox & { text: string; display: string; color: string }) | null;
+  /** The colour of the toolbar's icons: the one the engine computed for « Zoomer », in the toolbar or in the pill. */
+  iconColour: string;
   /** The row of « Tout sélectionner » and « Tout désélectionner », and whether it is the card's last child: null when the card holds no such row. */
   shape: (ToolbarGroup & { last: boolean }) | null;
   /** The shape mode is on: the button that adds a row at the top is drawn. */
@@ -698,6 +707,31 @@ const REDO = `button[aria-label='${fr.planner.toolbar.redo}']`;
 const REMOVE_ROW_TOP = `button[aria-label='${fr.planner.shape.removeRowTop}']`;
 /** The mode button before the cluster in the tab order: « Infrastructures » and « Sols » are disabled while no type is armed. */
 const PLACE = `button[aria-label='${fr.planner.modes.place}']`;
+const ZOOM_IN = `button[aria-label='${fr.planner.toolbar.zoomIn}']`;
+/** The exposure switch, the control before the pencil in the tab order while the layer is hidden: the presets are disabled. */
+const EXPOSURE_SWITCH = `[role='switch'][aria-label='${fr.planner.exposure.toggle}']`;
+/** The pencil's tooltip: its text, whether the pencil names it as its description, the pencil's own name, and whether the pencil holds the focus. */
+interface PencilTooltip {
+  text: string | null;
+  describedBy: boolean;
+  name: string | null;
+  focused: boolean;
+}
+/** The pencil's tooltip, read in the engine. */
+const PENCIL_TOOLTIP = `(() => {
+  const pencil = document.querySelector('[data-shape-pencil]');
+  const tooltip = document.querySelector('[role="tooltip"]');
+  return {
+    text: tooltip ? tooltip.textContent : null,
+    describedBy: !!tooltip && !!tooltip.id && pencil.getAttribute('aria-describedby') === tooltip.id,
+    name: pencil.getAttribute('aria-label'),
+    focused: document.activeElement === pencil,
+  };
+})()`;
+/** The pencil's tooltip under the real pointer, by view then by theme: `390x844-light`. */
+const pencilTooltips = new Map<string, PencilTooltip>();
+/** The pencil's tooltip under the keyboard's focus, the real Tab key brought onto the pencil: at TOOLBAR_FOCUS_VIEW, by day. */
+let pencilFocusTooltip: PencilTooltip | undefined;
 /** The focused element, read in the engine. */
 const FOCUS_RING = `(() => {
   const element = document.activeElement;
@@ -740,6 +774,7 @@ const MEASURE_TOOLBAR = `(() => {
   const grid = document.querySelector('[role="grid"]');
   const pencil = document.querySelector('[data-shape-pencil]');
   if (!card || !grid || !pencil) throw new Error('No toolbar card, no grid or no pencil on the planner.');
+  const pencilText = pencil.querySelector('[data-shape-pencil-text]');
   const row = (name) => {
     const element = card.querySelector('[data-toolbar-row="' + name + '"]');
     const controls = [
@@ -769,6 +804,9 @@ const MEASURE_TOOLBAR = `(() => {
     gridCard: box(gridCard),
     compass: box(compass),
     pencil: { ...named(pencil), background: getComputedStyle(pencil).backgroundColor, color: getComputedStyle(pencil).color },
+    pencilSlot: pencil.closest('[data-shape-pencil-slot]') ? box(pencil.closest('[data-shape-pencil-slot]')) : null,
+    pencilText: pencilText ? { ...box(pencilText), text: pencilText.textContent, display: getComputedStyle(pencilText).display, color: getComputedStyle(pencilText).color } : null,
+    iconColour: getComputedStyle(document.querySelector("${ZOOM_IN}")).color,
     shape: shapeRow ? { ...row('shape'), last: card.lastElementChild === shapeRow } : null,
     shapeMode: !!document.querySelector("${ADD_ROW_TOP}"),
   };
@@ -821,8 +859,12 @@ const outsideOf = (frame: LocationBox, controls: ToolbarControl[]) =>
 /**
  * The toolbar of one viewport, in one Chrome: by day then by night, at rest
  * then in shape mode — the pencil clicked, and read once no transition of
- * its own is running. Then, by day, two clicks of a real pointer at the
+ * its own is running —, then the pencil's tooltip under the real pointer,
+ * moved to the pencil's centre, then onto the card's padding until the
+ * tooltip has gone. Then, by day, two clicks of a real pointer at the
  * pencil's centre, read once before the first. At TOOLBAR_FOCUS_VIEW, then,
+ * the pencil's tooltip under the keyboard's focus — the pointer on the
+ * card's padding, the real Tab key from the exposure switch —; then
  * the focus of a redo: a row removed in shape mode, undone, and the redo
  * clicked with the focus on it — the one entry of the future, so the arrow
  * turns inert under the focus; and the focus of an undo: a row removed, and
@@ -844,7 +886,18 @@ async function runToolbarView(view: PageView): Promise<Map<string, ToolbarMeasur
       await session.waitFor(`document.querySelector("${ADD_ROW_TOP}")`, 'the shape mode');
       await session.waitFor('document.querySelector("[data-shape-pencil]").getAnimations({ subtree: true }).length === 0', 'the pencil at rest');
       await settle(session);
-      byTheme.set(`${theme}-shape`, await session.evaluate<ToolbarMeasure>(MEASURE_TOOLBAR));
+      const shape = await session.evaluate<ToolbarMeasure>(MEASURE_TOOLBAR);
+      byTheme.set(`${theme}-shape`, shape);
+      try {
+        const centre = await session.evaluate<{ x: number; y: number }>(PENCIL_CENTRE);
+        await session.pointer(centre.x, centre.y);
+        await session.waitFor(`${TOOLTIP_TEXT} !== null`, 'the pencil’s tooltip under the pointer');
+        pencilTooltips.set(`${view.id}-${theme}`, await session.evaluate<PencilTooltip>(PENCIL_TOOLTIP));
+        await session.pointer(shape.card.x + 4, shape.card.y + 4);
+        await session.waitFor(TOOLTIP_GONE, 'the pencil’s tooltip gone, the pointer on the card’s padding');
+      } catch (error) {
+        failures.set(`toolbar-tooltip-${view.id}-${theme}`, error);
+      }
     }
     try {
       await session.navigate('page=planner&theme=light&lang=fr');
@@ -863,6 +916,19 @@ async function runToolbarView(view: PageView): Promise<Map<string, ToolbarMeasur
       failures.set(`toolbar-pointer-${view.id}`, error);
     }
     if (view.id === TOOLBAR_FOCUS_VIEW) {
+      try {
+        await session.navigate('page=planner&theme=light&lang=fr');
+        await settle(session);
+        const { card } = await session.evaluate<ToolbarMeasure>(MEASURE_TOOLBAR);
+        await session.pointer(card.x + 4, card.y + 4);
+        await session.evaluate(`document.querySelector("${EXPOSURE_SWITCH}").focus()`);
+        await session.waitFor(TOOLTIP_GONE, 'no tooltip, the pointer on the card’s padding');
+        await session.press('Tab');
+        await session.waitFor(`${TOOLTIP_TEXT} !== null`, 'the pencil’s tooltip under the keyboard’s focus');
+        pencilFocusTooltip = await session.evaluate<PencilTooltip>(PENCIL_TOOLTIP);
+      } catch (error) {
+        failures.set(`toolbar-pencil-focus-${view.id}`, error);
+      }
       try {
         await session.navigate('page=planner&theme=light&lang=fr');
         await shapeMode(session);
@@ -2320,6 +2386,14 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
     const LG = createAppTheme('light').breakpoints.values.lg;
     /** The `sm` breakpoint: under it, the card's vertical steps are 10 px instead of 12. */
     const SM = createAppTheme('light').breakpoints.values.sm;
+    /**
+     * The views where the pencil's line leaves it room for its text — read on
+     * the real page, at rest as in shape mode: at the three others the
+     * pencil's line leaves it less than the pencil with its text needs.
+     */
+    const TEXT_SHOWN = new Set(['390x844', '768x1024', '1024x768', '1440x900']);
+    /** The exposure row's height with the pencil 30 × 30 and no text: two lines on a phone, one at the six other widths. */
+    const exposureHeightOf = (id: string) => (id === '390x844' ? 79.6 : 37.6);
 
     it('ran every width to its end, by day and by night, at rest and in shape mode, in Inter, at the viewport it claims', () => {
       for (const view of TOOLBAR_VIEWS) {
@@ -2367,16 +2441,44 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
       expect(Math.round((compass.x - (pill!.x + pill!.w)) * 10) / 10, JSON.stringify({ pill, compass })).toBe(8);
     });
 
-    it.each(ALL)('%s: the pencil is 30 × 30 and ends the last line of the exposure row, its right edge on the row’s — at rest and in shape mode, by day and by night', (id) => {
+    it.each(ALL)('%s: the pencil is 30 px high and ends the last line of the exposure row, its right edge on the row’s — at rest and in shape mode, by day and by night', (id) => {
       for (const { theme, mode } of EVERY) {
         const { exposure, pencil } = toolbarOf(id, theme, mode);
         const said = `${id} ${theme} ${mode}: ${JSON.stringify({ exposure, pencil })}`;
         expect(pencil.name, said).toBe(fr.planner.shapeEditMode);
-        expect({ w: pencil.w, h: pencil.h }, said).toEqual({ w: 30, h: 30 });
+        expect(pencil.h, said).toBe(30);
         const lines = toolbarLines(exposure.controls);
         const last = lines[lines.length - 1]!;
         expect(last[last.length - 1]!.name, said).toBe(fr.planner.shapeEditMode);
         expect(Math.abs(pencil.x + pencil.w - (exposure.x + exposure.w)), said).toBeLessThanOrEqual(0.5);
+      }
+    });
+
+    it.each(ALL.map((id) => [id, TEXT_SHOWN.has(id) ? 'shows' : 'does not show'] as const))('%s: the pencil %s its text « Modifier » — where it does, after its icon, inside the pencil, the pencil inside its slot; where it does not, the pencil is 30 × 30 — at rest and in shape mode, by day and by night', (id, shows) => {
+      for (const { theme, mode } of EVERY) {
+        const { pencil, pencilSlot, pencilText } = toolbarOf(id, theme, mode);
+        const said = `${id} ${theme} ${mode}: ${JSON.stringify({ pencil, pencilSlot, pencilText })}`;
+        expect(pencilSlot, said).not.toBeNull();
+        expect(pencilText, said).not.toBeNull();
+        expect(pencilText!.text, said).toBe(fr.planner.toolbar.editShape);
+        if (shows === 'shows') {
+          expect(pencilText!.display, said).not.toBe('none');
+          // The icon is the pencil's first 25 px: its 5 px of padding, then 20.
+          expect(pencilText!.x, said).toBeGreaterThanOrEqual(pencil.x + 25);
+          expect(pencilText!.x + pencilText!.w, said).toBeLessThanOrEqual(pencil.x + pencil.w);
+          expect(pencil.x, said).toBeGreaterThanOrEqual(pencilSlot!.x - 0.5);
+        } else {
+          expect(pencilText!.display, said).toBe('none');
+          expect({ w: pencil.w, h: pencil.h }, said).toEqual({ w: 30, h: 30 });
+        }
+      }
+    });
+
+    it.each(ALL.map((id) => [id, exposureHeightOf(id)] as const))('%s: the exposure row is %s px high, as with the pencil alone, 30 × 30: the text adds no line — at rest and in shape mode, by day and by night', (id, height) => {
+      for (const { theme, mode } of EVERY) {
+        const { exposure } = toolbarOf(id, theme, mode);
+        // Boxes are read to a tenth of a pixel.
+        expect(Math.abs(exposure.h - height), `${id} ${theme} ${mode}: ${JSON.stringify(exposure)}`).toBeLessThanOrEqual(0.1);
       }
     });
 
@@ -2392,15 +2494,22 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
       for (const { theme, mode } of EVERY) expect(toolbarOf(id, theme, mode).exposureGap, `${id} ${theme} ${mode}`).toBe(gap);
     });
 
-    it.each(ALL)('%s: at rest the pencil says not pressed and has no fill; in shape mode it says pressed, filled with the theme’s `--prim`, its icon white — by day and by night', (id) => {
+    it.each(ALL)('%s: at rest the pencil says not pressed and has no fill, its icon and its text in the colour of the toolbar’s icons; in shape mode it says pressed, filled with the theme’s `--prim`, its icon and its text white — by day and by night', (id) => {
       for (const theme of TOOLBAR_THEMES) {
-        const rest = toolbarOf(id, theme, 'rest').pencil;
-        const shape = toolbarOf(id, theme, 'shape').pencil;
-        expect({ pressed: rest.pressed, background: rest.background }, `${id} ${theme}`).toEqual({ pressed: 'false', background: 'rgba(0, 0, 0, 0)' });
-        expect({ pressed: shape.pressed, background: shape.background, color: shape.color }, `${id} ${theme}`).toEqual({
+        const rest = toolbarOf(id, theme, 'rest');
+        const shape = toolbarOf(id, theme, 'shape');
+        // The icon is drawn in the pencil's colour (`currentColor`).
+        expect({ pressed: rest.pencil.pressed, background: rest.pencil.background, color: rest.pencil.color, text: rest.pencilText?.color }, `${id} ${theme}`).toEqual({
+          pressed: 'false',
+          background: 'rgba(0, 0, 0, 0)',
+          color: rest.iconColour,
+          text: rest.iconColour,
+        });
+        expect({ pressed: shape.pencil.pressed, background: shape.pencil.background, color: shape.pencil.color, text: shape.pencilText?.color }, `${id} ${theme}`).toEqual({
           pressed: 'true',
           background: `rgb(${hex(getPlannerTokens(theme).prim).join(', ')})`,
           color: 'rgb(255, 255, 255)',
+          text: 'rgb(255, 255, 255)',
         });
       }
     });
@@ -2458,9 +2567,31 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
     });
 
     it.each(ALL)('%s: the night draws the boxes of the day, at rest and in shape mode', (id) => {
-      // The pencil's two colours follow the theme: read by the test above, left out here.
-      const boxes = (measured: ToolbarMeasure) => ({ ...measured, pencil: { ...measured.pencil, background: '', color: '' } });
+      // The colours follow the theme — the pencil's two, its text's and the icons': read by the test above, left out here.
+      const boxes = (measured: ToolbarMeasure) => ({
+        ...measured,
+        pencil: { ...measured.pencil, background: '', color: '' },
+        pencilText: measured.pencilText && { ...measured.pencilText, color: '' },
+        iconColour: '',
+      });
       for (const mode of TOOLBAR_MODES) expect(boxes(toolbarOf(id, 'dark', mode)), `${id} ${mode}`).toEqual(boxes(toolbarOf(id, 'light', mode)));
+    });
+
+    it.each(ALL)('%s: under the real pointer the pencil’s tooltip shows « Modifier la forme du jardin », and the pencil takes it as its description, its name unchanged — by day and by night', (id) => {
+      for (const theme of TOOLBAR_THEMES) {
+        const tip = pencilTooltips.get(`${id}-${theme}`);
+        if (!tip) throw new Error(`No reading of the pencil's tooltip at ${id} (${theme}): ${String(failures.get(`toolbar-tooltip-${id}-${theme}`) ?? failures.get(`toolbar-${id}`) ?? 'not run')}`);
+        expect({ text: tip.text, describedBy: tip.describedBy, name: tip.name }, `${id} ${theme}`).toEqual({
+          text: fr.planner.toolbar.editShapeTooltip,
+          describedBy: true,
+          name: fr.planner.shapeEditMode,
+        });
+      }
+    });
+
+    it(`${TOOLBAR_FOCUS_VIEW}: the real Tab key brought onto the pencil shows its tooltip too, the pencil’s description, its name unchanged`, () => {
+      if (!pencilFocusTooltip) throw new Error(`No reading of the pencil's tooltip under the keyboard's focus: ${String(failures.get(`toolbar-pencil-focus-${TOOLBAR_FOCUS_VIEW}`) ?? failures.get(`toolbar-${TOOLBAR_FOCUS_VIEW}`) ?? 'not run')}`);
+      expect(pencilFocusTooltip).toEqual({ text: fr.planner.toolbar.editShapeTooltip, describedBy: true, name: fr.planner.shapeEditMode, focused: true });
     });
 
     it(`${TOOLBAR_FOCUS_VIEW}: the redo that empties the future leaves the focus on the arrow, which says aria-disabled`, () => {
