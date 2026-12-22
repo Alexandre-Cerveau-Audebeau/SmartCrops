@@ -309,7 +309,10 @@ function ArmedPlantIndicator({
  * carries `aria-disabled`, never `disabled`: it keeps its place in the tab
  * order. Its click calls onPress only while `live` is true. While it is
  * false the ripple is off, and the rule below gives the icon the theme's
- * disabled colour, a default cursor and no hover background.
+ * disabled colour, a default cursor and no hover background. Under the
+ * keyboard's focus, live or inert, the arrow draws the house's focus ring: a
+ * solid 2 px outline in the primary colour, 2 px off it. MUI's own focus
+ * style is the ripple, which is off while the arrow is inert.
  */
 function HistoryArrow({
   label,
@@ -336,6 +339,11 @@ function HistoryArrow({
           color: 'action.disabled',
           cursor: 'default',
           '&:hover': { backgroundColor: 'transparent' },
+        },
+        '&.Mui-focusVisible': {
+          outline: '2px solid',
+          outlineColor: 'primary.main',
+          outlineOffset: '2px',
         },
       }}
     >

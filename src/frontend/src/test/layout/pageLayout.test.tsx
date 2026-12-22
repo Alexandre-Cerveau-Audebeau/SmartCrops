@@ -73,7 +73,9 @@ import { getPlannerTokens } from '../../theme/plannerTokens';
  * row, the pencil's box and the two rows' compared at rest and in shape mode,
  * two clicks of a real pointer at the pencil's centre; and what holds the
  * focus once a redo has emptied the future, and once an undo has emptied the
- * history, then after the real Tab key.
+ * history, then after the real Tab key; and the outline the keyboard's focus
+ * draws on an inert arrow, reached by the real Tab key or left there by an
+ * undo made at the keyboard.
  *
  * SMA-432: A GARDEN'S WHOLE ROW OPENS IT AND LIGHTS UP in the Large and in the
  * Full width of the Gardens widget — under a REAL pointer and a REAL keyboard
@@ -663,6 +665,20 @@ const toolbarCases = new Map<string, Map<string, ToolbarMeasure>>();
 let redoFocus: { active: string | null; ariaDisabled: string | null } | undefined;
 /** What holds the focus once an undo has emptied the history, the arrow's `aria-disabled`, and what holds it after the real Tab key. */
 let undoFocus: { active: string | null; ariaDisabled: string | null; afterTab: string | null } | undefined;
+/** The focused element: its name, its `aria-disabled`, and the outline the engine computed for it. */
+interface FocusRing {
+  active: string | null;
+  ariaDisabled: string | null;
+  outline: { style: string; width: string; color: string; offset: string } | null;
+}
+/**
+ * The real Tab key from « Placer » onto the inert undo arrow, then onto the
+ * inert redo arrow, nothing edited yet; then, a row removed, the real Tab key
+ * onto the live undo arrow and the real Enter key, an undo that empties the
+ * history: the focused element after the first Tab, after the second, and
+ * after the Enter.
+ */
+let focusRings: { inertUndo: FocusRing; inertRedo: FocusRing; afterKeyboardUndo: FocusRing } | undefined;
 /**
  * Two clicks of a real pointer, both at the point where the pencil's centre
  * was read before the first: the pencil's `aria-pressed` after each, and what
@@ -680,6 +696,19 @@ const pencilClicks = new Map<string, PencilClicks>();
 const UNDO = `button[aria-label='${fr.planner.toolbar.undo}']`;
 const REDO = `button[aria-label='${fr.planner.toolbar.redo}']`;
 const REMOVE_ROW_TOP = `button[aria-label='${fr.planner.shape.removeRowTop}']`;
+/** The mode button before the cluster in the tab order: « Infrastructures » and « Sols » are disabled while no type is armed. */
+const PLACE = `button[aria-label='${fr.planner.modes.place}']`;
+/** The focused element, read in the engine. */
+const FOCUS_RING = `(() => {
+  const element = document.activeElement;
+  if (!element || element === document.body) return { active: null, ariaDisabled: null, outline: null };
+  const style = getComputedStyle(element);
+  return {
+    active: element.getAttribute('aria-label'),
+    ariaDisabled: element.getAttribute('aria-disabled'),
+    outline: { style: style.outlineStyle, width: style.outlineWidth, color: style.outlineColor, offset: style.outlineOffset },
+  };
+})()`;
 
 /**
  * The page launcher loads Inter and no icon font: the one glyph the toolbar
@@ -798,7 +827,9 @@ const outsideOf = (frame: LocationBox, controls: ToolbarControl[]) =>
  * clicked with the focus on it — the one entry of the future, so the arrow
  * turns inert under the focus; and the focus of an undo: a row removed, and
  * the undo clicked with the focus on it — the one entry of the history —,
- * then the real Tab key.
+ * then the real Tab key; and the focus ring: the real Tab key from « Placer »
+ * onto the two inert arrows, then a row removed and the undo made at the
+ * keyboard — the real Tab key onto the live arrow, the real Enter key.
  */
 async function runToolbarView(view: PageView): Promise<Map<string, ToolbarMeasure>> {
   const session = await openPage(CHROME!, outDir, { label: `toolbar-${view.id}`, width: view.width, height: view.height, mobile: view.mobile });
@@ -866,6 +897,29 @@ async function runToolbarView(view: PageView): Promise<Map<string, ToolbarMeasur
         undoFocus = { ...afterUndo, afterTab: await session.evaluate<string | null>(`document.activeElement ? document.activeElement.getAttribute('aria-label') : null`) };
       } catch (error) {
         failures.set(`toolbar-undo-focus-${view.id}`, error);
+      }
+      try {
+        await session.navigate('page=planner&theme=light&lang=fr');
+        await settle(session);
+        await session.evaluate(`document.querySelector("${PLACE}").focus()`);
+        await session.press('Tab');
+        await settle(session);
+        const inertUndo = await session.evaluate<FocusRing>(FOCUS_RING);
+        await session.press('Tab');
+        await settle(session);
+        const inertRedo = await session.evaluate<FocusRing>(FOCUS_RING);
+        await shapeMode(session);
+        await session.waitFor(`document.querySelector("${REMOVE_ROW_TOP}")`, 'the shape mode');
+        await session.evaluate(`window.__page.click("${REMOVE_ROW_TOP}")`);
+        await session.waitFor(`!document.querySelector("${UNDO}").hasAttribute("aria-disabled")`, 'the undo arrow live');
+        await session.evaluate(`document.querySelector("${PLACE}").focus()`);
+        await session.press('Tab');
+        await session.press('Enter');
+        await session.waitFor(`document.querySelector("${UNDO}").getAttribute("aria-disabled") === "true"`, 'the undo played at the keyboard');
+        await settle(session);
+        focusRings = { inertUndo, inertRedo, afterKeyboardUndo: await session.evaluate<FocusRing>(FOCUS_RING) };
+      } catch (error) {
+        failures.set(`toolbar-focus-ring-${view.id}`, error);
       }
     }
     return byTheme;
@@ -2417,6 +2471,23 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
     it(`${TOOLBAR_FOCUS_VIEW}: the undo that empties the history leaves the focus on the arrow, which says aria-disabled; the real Tab key then takes it to the redo arrow`, () => {
       if (!undoFocus) throw new Error(`No reading of the undo's focus: ${String(failures.get(`toolbar-undo-focus-${TOOLBAR_FOCUS_VIEW}`) ?? failures.get(`toolbar-${TOOLBAR_FOCUS_VIEW}`) ?? 'not run')}`);
       expect(undoFocus).toEqual({ active: fr.planner.toolbar.undo, ariaDisabled: 'true', afterTab: fr.planner.toolbar.redo });
+    });
+
+    /** The house's focus ring: a solid 2 px outline in the theme's primary colour, 2 px off the control. */
+    const RING = { style: 'solid', width: '2px', color: `rgb(${hex(createAppTheme('light').palette.primary.main).join(', ')})`, offset: '2px' };
+    const ringsOf = () => {
+      if (!focusRings) throw new Error(`No reading of the arrows' focus ring: ${String(failures.get(`toolbar-focus-ring-${TOOLBAR_FOCUS_VIEW}`) ?? failures.get(`toolbar-${TOOLBAR_FOCUS_VIEW}`) ?? 'not run')}`);
+      return focusRings;
+    };
+
+    it(`${TOOLBAR_FOCUS_VIEW}: the real Tab key brought onto an inert arrow draws a solid 2 px outline in the primary colour, 2 px off it — on the undo arrow, then on the redo arrow`, () => {
+      const { inertUndo, inertRedo } = ringsOf();
+      expect(inertUndo).toEqual({ active: fr.planner.toolbar.undo, ariaDisabled: 'true', outline: RING });
+      expect(inertRedo).toEqual({ active: fr.planner.toolbar.redo, ariaDisabled: 'true', outline: RING });
+    });
+
+    it(`${TOOLBAR_FOCUS_VIEW}: the undo made at the keyboard that empties the history leaves that outline on the undo arrow, which says aria-disabled`, () => {
+      expect(ringsOf().afterKeyboardUndo).toEqual({ active: fr.planner.toolbar.undo, ariaDisabled: 'true', outline: RING });
     });
   });
 

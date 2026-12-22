@@ -87,12 +87,16 @@ describe('GridControls undo (SMA-17 5.3-D R2)', () => {
     expect(onUndo).toHaveBeenCalledTimes(1);
   });
 
-  it('inert, it takes the focus, and a click on it calls nothing', () => {
+  // jsdom counts any element with a numeric tabindex as focusable, a disabled
+  // button that MUI gives tabindex -1 included: focus() proves nothing here.
+  // What jsdom can tell apart is read instead; the real focus, in Chrome.
+  it('inert, it has no disabled attribute and a tabindex of 0, so it stays in the tab order; it says aria-disabled, and a click on it calls nothing', () => {
     const onUndo = vi.fn();
     renderControls({ canUndo: false, onUndo });
     const undo = screen.getByRole('button', { name: 'Undo last action' });
-    undo.focus();
-    expect(undo).toHaveFocus();
+    expect(undo).not.toHaveAttribute('disabled');
+    expect(undo).toHaveAttribute('tabindex', '0');
+    expect(undo).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(undo);
     expect(onUndo).not.toHaveBeenCalled();
   });
@@ -147,14 +151,14 @@ describe('GridControls redo', () => {
     ).toEqual(['Undo last action', REDO, 'Zoom out', '100%', 'Zoom in']);
   });
 
-  it('without a future it is aria-disabled and not disabled: it takes the focus, and a click calls nothing', () => {
+  // As for the undo arrow: jsdom reads the attributes, Chrome the real focus.
+  it('without a future it says aria-disabled, has no disabled attribute and a tabindex of 0, so it stays in the tab order; a click calls nothing', () => {
     const onRedo = vi.fn();
     renderControls({ canRedo: false, onRedo });
     const redo = screen.getByRole('button', { name: REDO });
     expect(redo).toHaveAttribute('aria-disabled', 'true');
     expect(redo).not.toHaveAttribute('disabled');
-    redo.focus();
-    expect(redo).toHaveFocus();
+    expect(redo).toHaveAttribute('tabindex', '0');
     fireEvent.click(redo);
     expect(onRedo).not.toHaveBeenCalled();
   });
