@@ -103,10 +103,6 @@
       <!-- SIDEBAR PALETTE -->
       <sc-if value="{{ sideOn }}" hint-placeholder-val="{{ false }}">
         <aside style="width:288px;flex-shrink:0;background:{{ card }};border:1px solid {{ cardBd }};border-radius:12px;box-shadow:{{ shadow }};overflow:hidden">
-          <div style="display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid {{ divider }}">
-            <span style="width:34px;height:19px;border-radius:999px;background:{{ track }};position:relative;flex-shrink:0"><span style="position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,0.25)"></span></span>
-            <span style="font-size:14.5px;font-weight:600;color:{{ tTitle }}">{{ editShapeLab }}</span>
-          </div>
           <div style="display:flex;align-items:center;border-bottom:1px solid {{ divider }};padding:0 6px">
             <span class="ms" style="font-size:19px;color:{{ muted }};padding:0 4px">chevron_left</span>
             <span style="flex:1;text-align:center;padding:13px 0 11px;font-size:13.5px;font-weight:800;letter-spacing:0.04em;color:{{ tabPlantsTx }};border-bottom:2px solid {{ tabPlantsBd }}">{{ tabPlants }}</span>
@@ -189,6 +185,8 @@
                 <span style="padding:{{ segPy }}px {{ segPx }}px;border-radius:7px;font-size:{{ segFs }}px;font-weight:700;background:{{ b.bg }};color:{{ b.tx }};box-shadow:{{ b.sh }};white-space:nowrap">{{ b.lab }}</span>
               </sc-for>
             </span>
+            <span style="flex:1"></span>
+            <span title="{{ editShapeTip }}" style="display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 5px;border-radius:15px;color:{{ tMeta }};font-size:{{ tbFs }}px;font-weight:700;white-space:nowrap"><span class="ms" style="font-size:20px">edit</span>{{ editShapeLab }}</span>
           </div>
         </div>
 
@@ -713,7 +711,7 @@ class Component extends DCLogic {
       meta: '10 × 8 — 5.0m × 4.0m (50cm/cell) — 76/80 active cells (19.0 m²) · Terrace · Facing S',
       banner: "Click a plant in the sidebar, then click cells to place it. The Exposure layer shows per-cell sunlight — set the time and season in the toolbar.",
       exportLab: 'Export', settingsLab: 'Settings', saveLab: 'Save',
-      editShape: 'Edit shape', tabPlants: 'PLANTS', tabSoils: 'SOILS', tabInfra: 'INFRA.',
+      editShape: 'Edit', editShapeTooltip: "Edit the garden's shape", tabPlants: 'PLANTS', tabSoils: 'SOILS', tabInfra: 'INFRA.',
       searchPh: 'Search plants...',
       infraHint: 'Place infrastructure on the grid. Blocking elements cast shadows in the Exposure layer.',
       blocks: 'Blocks light', free: 'No shadow',
@@ -763,7 +761,7 @@ class Component extends DCLogic {
       meta: '10 × 8 — 5.0m × 4.0m (50cm/cellule) — 76/80 parcelles actives (19.0 m²) · Terrasse · Orienté S',
       banner: "Cliquez sur une plante dans le menu, puis sur les parcelles pour la placer. Le calque Exposition montre le soleil case par case — réglez le moment et la saison dans la barre d'outils.",
       exportLab: 'Exporter', settingsLab: 'Réglages', saveLab: 'Enregistrer',
-      editShape: 'Modifier la forme', tabPlants: 'PLANTES', tabSoils: 'SOLS', tabInfra: 'INFRAS.',
+      editShape: 'Modifier', editShapeTooltip: 'Modifier la forme du jardin', tabPlants: 'PLANTES', tabSoils: 'SOLS', tabInfra: 'INFRAS.',
       searchPh: 'Rechercher des plantes...',
       infraHint: "Posez des infrastructures sur la grille. Les éléments bloquants portent une ombre dans le calque Exposition.",
       blocks: 'Bloque la lumière', free: "Pas d'ombre",
@@ -1125,7 +1123,7 @@ class Component extends DCLogic {
 
       mainPadB: isMobile ? 76 : 30,
       sideOn: !isMobile, sidePlants, sideInfra,
-      editShapeLab: L.editShape, tabPlants: L.tabPlants, tabSoils: L.tabSoils, tabInfra: L.tabInfra,
+      editShapeLab: L.editShape, editShapeTip: L.editShapeTooltip, tabPlants: L.tabPlants, tabSoils: L.tabSoils, tabInfra: L.tabInfra,
       tabPlantsTx: sidePlants ? T.prim : T.muted, tabPlantsBd: sidePlants ? T.prim : 'transparent',
       tabInfraTx: sideInfra ? T.prim : T.muted, tabInfraBd: sideInfra ? T.prim : 'transparent',
       searchPh: L.searchPh, infraHint: L.infraHint,

@@ -17,11 +17,15 @@ function renderControls(
   overrides: {
     isMobile?: boolean;
     canUndo?: boolean;
+    canRedo?: boolean;
+    shapeEditMode?: boolean;
     exposureVisible?: boolean;
     exposureMoment?: Moment;
     exposureSeason?: Season;
     placeMode?: boolean;
     onUndo?: () => void;
+    onRedo?: () => void;
+    onShapeEditToggle?: (enabled: boolean) => void;
     onToggleExposure?: () => void;
     onSetExposureMoment?: (moment: Moment) => void;
     onSetExposureSeason?: (season: Season) => void;
@@ -37,19 +41,22 @@ function renderControls(
       // default exercises the desktop toolbar, where the undo/zoom cluster
       // mounts here rather than in the grid card; R4 adds the mobile case.
       isMobile={overrides.isMobile ?? false}
-      shapeEditMode={false}
+      shapeEditMode={overrides.shapeEditMode ?? false}
+      onShapeEditToggle={overrides.onShapeEditToggle ?? vi.fn()}
       placeMode={overrides.placeMode}
       onSelectionMode={overrides.onSelectionMode}
       onInfraMode={overrides.onInfraMode}
       onPlaceMode={overrides.onPlaceMode}
       zoom={1}
       canUndo={overrides.canUndo ?? false}
+      canRedo={overrides.canRedo ?? false}
       exposureVisible={overrides.exposureVisible ?? false}
       exposureMoment={overrides.exposureMoment ?? 'noon'}
       exposureSeason={overrides.exposureSeason ?? 'summer'}
       onSelectAll={vi.fn()}
       onDeselectAll={vi.fn()}
       onUndo={overrides.onUndo ?? vi.fn()}
+      onRedo={overrides.onRedo ?? vi.fn()}
       onZoomIn={vi.fn()}
       onZoomOut={vi.fn()}
       onToggleExposure={overrides.onToggleExposure ?? vi.fn()}
@@ -59,23 +66,39 @@ function renderControls(
   );
 }
 
-// SMA-17 5.3-D R2 — the undo button: disabled state comes from the history
-// stack (canUndo), the click dispatches UNDO.
+// SMA-17 5.3-D R2 — the undo arrow: its inert state comes from the history
+// stack (canUndo), and a click on the live arrow calls onUndo. Inert, it
+// carries `aria-disabled`, never `disabled`, as the redo arrow does: it stays
+// in the tab order.
 describe('GridControls undo (SMA-17 5.3-D R2)', () => {
-  it('is disabled while the history is empty', () => {
+  it('is aria-disabled, and not disabled, while the history is empty', () => {
     renderControls({ canUndo: false });
-    expect(
-      screen.getByRole('button', { name: 'Undo last action' })
-    ).toBeDisabled();
+    const undo = screen.getByRole('button', { name: 'Undo last action' });
+    expect(undo).toHaveAttribute('aria-disabled', 'true');
+    expect(undo).not.toHaveAttribute('disabled');
   });
 
-  it('is enabled with history and fires onUndo', () => {
+  it('with a history it carries no aria-disabled, and a click calls onUndo once', () => {
     const onUndo = vi.fn();
     renderControls({ canUndo: true, onUndo });
     const undo = screen.getByRole('button', { name: 'Undo last action' });
-    expect(undo).toBeEnabled();
+    expect(undo).not.toHaveAttribute('aria-disabled');
     fireEvent.click(undo);
     expect(onUndo).toHaveBeenCalledTimes(1);
+  });
+
+  // jsdom counts any element with a numeric tabindex as focusable, a disabled
+  // button that MUI gives tabindex -1 included: focus() proves nothing here.
+  // What jsdom can tell apart is read instead; the real focus, in Chrome.
+  it('inert, it has no disabled attribute and a tabindex of 0, so it stays in the tab order; it says aria-disabled, and a click on it calls nothing', () => {
+    const onUndo = vi.fn();
+    renderControls({ canUndo: false, onUndo });
+    const undo = screen.getByRole('button', { name: 'Undo last action' });
+    expect(undo).not.toHaveAttribute('disabled');
+    expect(undo).toHaveAttribute('tabindex', '0');
+    expect(undo).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(undo);
+    expect(onUndo).not.toHaveBeenCalled();
   });
 
   // R4 (Extension 141b7798): the component-level leg of the invariant the
@@ -89,6 +112,9 @@ describe('GridControls undo (SMA-17 5.3-D R2)', () => {
     expect(
       screen.queryByRole('button', { name: 'Undo last action' })
     ).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Redo last undone action' })
+    ).toBeNull();
     expect(screen.queryByRole('button', { name: 'Zoom in' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Zoom out' })).toBeNull();
     expect(screen.queryByText('100%')).toBeNull();
@@ -101,9 +127,140 @@ describe('GridControls undo (SMA-17 5.3-D R2)', () => {
     expect(
       screen.getByRole('button', { name: 'Undo last action' })
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Redo last undone action' })
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Zoom in' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Zoom out' })).toBeInTheDocument();
     expect(screen.getByText('100%')).toBeInTheDocument();
+  });
+});
+
+// The redo arrow of the cluster: it follows Undo, and it is inert by
+// `aria-disabled` while there is nothing to redo.
+describe('GridControls redo', () => {
+  const REDO = 'Redo last undone action';
+
+  it('on desktop the cluster reads undo, redo, zoom out, percentage, zoom in', () => {
+    const { container } = renderControls({ isMobile: false });
+    const cluster = container.querySelector('[data-toolbar-cluster]')!;
+    expect(
+      Array.from(cluster.children).map(
+        (el) => el.getAttribute('aria-label') ?? el.textContent
+      )
+    ).toEqual(['Undo last action', REDO, 'Zoom out', '100%', 'Zoom in']);
+  });
+
+  // As for the undo arrow: jsdom reads the attributes, Chrome the real focus.
+  it('without a future it says aria-disabled, has no disabled attribute and a tabindex of 0, so it stays in the tab order; a click calls nothing', () => {
+    const onRedo = vi.fn();
+    renderControls({ canRedo: false, onRedo });
+    const redo = screen.getByRole('button', { name: REDO });
+    expect(redo).toHaveAttribute('aria-disabled', 'true');
+    expect(redo).not.toHaveAttribute('disabled');
+    expect(redo).toHaveAttribute('tabindex', '0');
+    fireEvent.click(redo);
+    expect(onRedo).not.toHaveBeenCalled();
+  });
+
+  it('with a future it carries no aria-disabled and a click calls onRedo once', () => {
+    const onRedo = vi.fn();
+    renderControls({ canRedo: true, onRedo });
+    const redo = screen.getByRole('button', { name: REDO });
+    expect(redo).not.toHaveAttribute('aria-disabled');
+    fireEvent.click(redo);
+    expect(onRedo).toHaveBeenCalledTimes(1);
+  });
+});
+
+// The shape pencil: the toggle button that ends the exposure row.
+describe('GridControls shape pencil', () => {
+  it('is a button named « Edit shape », in the slot that ends the exposure row, not pressed while the mode is off; a click asks for the mode on', () => {
+    const onShapeEditToggle = vi.fn();
+    const { container } = renderControls({ shapeEditMode: false, onShapeEditToggle });
+    const pencil = screen.getByRole('button', { name: 'Edit shape' });
+    expect(pencil).toHaveAttribute('aria-pressed', 'false');
+    const slot = container.querySelector('[data-toolbar-row="exposure"]')!.lastElementChild;
+    expect(slot).toHaveAttribute('data-shape-pencil-slot');
+    expect(slot).toContainElement(pencil);
+    fireEvent.click(pencil);
+    expect(onShapeEditToggle.mock.calls).toEqual([[true]]);
+  });
+
+  // The visible text is part of the name, the tooltip is the description.
+  // jsdom applies no container query: where the text shows is read in Chrome.
+  it.each([
+    ['English', 'Edit shape', 'Edit', "Edit the garden's shape", 'en'],
+    ['French', 'Modifier la forme', 'Modifier', 'Modifier la forme du jardin', 'fr'],
+  ])('in %s: named « %s », it holds the text « %s » after its icon; under the pointer its tooltip « %s » is its description, and its name does not change', async (_language, name, text, tip, lang) => {
+    await i18n.changeLanguage(lang);
+    renderControls();
+    const pencil = screen.getByRole('button', { name });
+    const label = pencil.querySelector('[data-shape-pencil-text]');
+    expect(label?.textContent).toBe(text);
+    expect(pencil.querySelector('svg')?.nextElementSibling).toBe(label);
+    fireEvent.mouseOver(pencil);
+    expect((await screen.findByRole('tooltip')).textContent).toBe(tip);
+    expect(pencil).toHaveAccessibleName(name);
+    expect(pencil).toHaveAccessibleDescription(tip);
+  });
+
+  it('is pressed while the mode is on, and a click asks for the mode off', () => {
+    const onShapeEditToggle = vi.fn();
+    renderControls({ shapeEditMode: true, onShapeEditToggle });
+    const pencil = screen.getByRole('button', { name: 'Edit shape' });
+    expect(pencil).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(pencil);
+    expect(onShapeEditToggle.mock.calls).toEqual([[false]]);
+  });
+
+  it('is mounted on mobile, where the toolbar holds no undo/zoom cluster', () => {
+    renderControls({ isMobile: true });
+    expect(screen.getByRole('button', { name: 'Edit shape' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Zoom in' })).toBeNull();
+  });
+});
+
+// The shape row: in shape mode « Select all » and « Deselect all » form a row
+// of their own, the last of the toolbar card, so that entering the mode adds a
+// row under the pencil's instead of a line to the first row.
+describe('GridControls shape row', () => {
+  const rowsOf = (container: HTMLElement) => {
+    const card = container.querySelector('[data-planner-toolbar]')!;
+    return {
+      card,
+      actions: card.querySelector('[data-toolbar-row="actions"]')!,
+      exposure: card.querySelector('[data-toolbar-row="exposure"]')!,
+      shape: card.querySelector('[data-toolbar-row="shape"]'),
+    };
+  };
+
+  it('at rest the card holds no shape row, and neither « Select all » nor « Deselect all »', () => {
+    const { container } = renderControls({ shapeEditMode: false });
+    const { card, shape } = rowsOf(container);
+    expect(shape).toBeNull();
+    // The actions row, the divider, the exposure row.
+    expect(card.children).toHaveLength(3);
+    expect(screen.queryByRole('button', { name: 'Select all' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Deselect all' })).toBeNull();
+  });
+
+  it('in shape mode « Select all » then « Deselect all » form the shape row, the last child of the card, and are in neither the actions row nor the exposure row', () => {
+    const { container } = renderControls({ shapeEditMode: true });
+    const { card, actions, exposure, shape } = rowsOf(container);
+    expect(shape).not.toBeNull();
+    expect(card.lastElementChild).toBe(shape);
+    // One divider still: the shape row comes with none of its own.
+    expect(card.children).toHaveLength(4);
+    expect(
+      Array.from(shape!.querySelectorAll('button')).map((button) => button.textContent)
+    ).toEqual(['Select all', 'Deselect all']);
+    for (const name of ['Select all', 'Deselect all']) {
+      const button = screen.getByRole('button', { name });
+      expect(shape).toContainElement(button);
+      expect(actions).not.toContainElement(button);
+      expect(exposure).not.toContainElement(button);
+    }
   });
 });
 

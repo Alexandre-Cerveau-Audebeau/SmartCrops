@@ -8,6 +8,8 @@ import {
   initialPlannerState,
   NOTES_MAX_LENGTH,
   plannerReducer,
+  UNDO_CAP,
+  type PlannerAction,
   type PlannerPlacement,
   type PlannerState,
 } from './plannerReducer';
@@ -2325,5 +2327,666 @@ describe('plannerReducer APPLY_TEMPLATE (SMA-18 lot 2)', () => {
     const u = plannerReducer(s, { type: 'UNDO' });
     expect(u.cellSize).toBe('50cm');
     expect(u.layoutWidth).toBe(3);
+  });
+});
+
+// The redo stack, the save that keeps the history, and the three actions
+// that append no entry when they change nothing.
+
+/** The actions played one after the other on the state. */
+const play = (state: PlannerState, ...actions: PlannerAction[]): PlannerState =>
+  actions.reduce(plannerReducer, state);
+
+const undo = (state: PlannerState): PlannerState =>
+  plannerReducer(state, { type: 'UNDO' });
+
+const redo = (state: PlannerState): PlannerState =>
+  plannerReducer(state, { type: 'REDO' });
+
+/** MARK_SAVED on the state's own grid and placements. */
+const saveCurrent = (state: PlannerState): PlannerState =>
+  plannerReducer(state, {
+    type: 'MARK_SAVED',
+    submitted: {
+      grid: state.grid,
+      layoutWidth: state.layoutWidth,
+      layoutHeight: state.layoutHeight,
+      cellSize: state.cellSize,
+      placements: state.placements,
+    },
+  });
+
+/** What UNDO and REDO give back: the draft and its save context. */
+const documentOf = (state: PlannerState) => ({
+  grid: state.grid,
+  placements: state.placements,
+  layoutWidth: state.layoutWidth,
+  layoutHeight: state.layoutHeight,
+  cellSize: state.cellSize,
+  lastSaved: state.lastSaved,
+  isDirty: state.isDirty,
+});
+
+const addPlant = (id: string, row: number, col: number): PlannerAction => ({
+  type: 'ADD_PLACEMENT',
+  id,
+  plantId: `plant-${id}`,
+  row,
+  col,
+  spanRows: 1,
+  spanCols: 1,
+});
+
+/** Sets the override of (0,0) to the one of the two values it does not hold. */
+const flipOverride = (state: PlannerState): PlannerState =>
+  plannerReducer(state, {
+    type: 'SET_CELL_EXPOSURE_OVERRIDE',
+    row: 0,
+    col: 0,
+    value: state.grid![0][0].exposureOverride === 'shade' ? 'full' : 'shade',
+  });
+
+describe('plannerReducer redo history', () => {
+  it('starts with an empty future, and REDO then returns the same state object', () => {
+    expect(initialPlannerState.future).toEqual([]);
+    const s = flipOverride(hydrated());
+    expect(s.future).toEqual([]);
+    expect(redo(s)).toBe(s);
+  });
+
+  it('UNDO takes one entry off past and adds one to future; REDO does the reverse', () => {
+    const edited = play(hydrated(), addPlant('a', 0, 0), addPlant('b', 0, 1));
+    expect([edited.past.length, edited.future.length]).toEqual([2, 0]);
+    const undone = undo(edited);
+    expect([undone.past.length, undone.future.length]).toEqual([1, 1]);
+    const redone = redo(undone);
+    expect([redone.past.length, redone.future.length]).toEqual([2, 0]);
+  });
+
+  it('UNDO then REDO gives back cells, placements, dimensions, cell size and save context', () => {
+    // Five edits of five kinds; the document is recorded after each one.
+    const actions: PlannerAction[] = [
+      addPlant('a', 0, 0),
+      { type: 'SET_CELL_EXPOSURE_OVERRIDE', row: 0, col: 2, value: 'shade' },
+      { type: 'RESIZED', width: 5, height: 4, cellSize: '1m' },
+      { type: 'SET_PLACEMENT_NOTES', placementId: 'a', notes: 'by the gate' },
+      { type: 'REMOVE_ROW_TOP' },
+    ];
+    const states = [hydrated()];
+    for (const action of actions) {
+      states.push(plannerReducer(states[states.length - 1], action));
+    }
+    const documents = states.map(documentOf);
+
+    let s = states[states.length - 1];
+    for (let step = actions.length - 1; step >= 0; step--) {
+      s = undo(s);
+      expect(documentOf(s)).toEqual(documents[step]);
+    }
+    expect(s.past).toHaveLength(0);
+    for (let step = 1; step <= actions.length; step++) {
+      s = redo(s);
+      expect(documentOf(s)).toEqual(documents[step]);
+    }
+    expect(s.future).toHaveLength(0);
+    expect(s.past).toHaveLength(actions.length);
+  });
+
+  it('an edit made after an UNDO empties the future: REDO returns the same state object', () => {
+    const undone = undo(play(hydrated(), addPlant('a', 0, 0)));
+    expect(undone.future).toHaveLength(1);
+    const edited = plannerReducer(undone, addPlant('b', 2, 2));
+    expect(edited.future).toEqual([]);
+    expect(redo(edited)).toBe(edited);
+    expect(edited.placements.map((p) => p.id)).toEqual(['srv-1', 'b']);
+  });
+
+  // One row per call of pushHistory in the reducer: the state in which the
+  // action is an edit, then the action.
+  const shapeMode = (): PlannerState =>
+    play(hydrated(), { type: 'SET_SHAPE_EDIT_MODE', enabled: true });
+  const wallArmed = (): PlannerState =>
+    play(hydrated(), { type: 'SET_INFRA_TYPE', infraType: 'wall' });
+  const clayArmed = (): PlannerState =>
+    play(hydrated(), { type: 'SET_SOIL_TYPE', soilType: 'clay' });
+  const strokeFrom = (state: PlannerState): PlannerState =>
+    play(state, { type: 'PAINT_START', row: 0, col: 0 });
+  const sites: Array<[string, () => PlannerState, PlannerAction]> = [
+    [
+      'SETUP_CONFIRMED on a grid',
+      hydrated,
+      { type: 'SETUP_CONFIRMED', cols: 4, rows: 4, cellSize: '25cm' },
+    ],
+    ['RESIZED', hydrated, { type: 'RESIZED', width: 5, height: 4, cellSize: '50cm' }],
+    [
+      'APPLY_TEMPLATE',
+      hydrated,
+      {
+        type: 'APPLY_TEMPLATE',
+        grid: parseCellsJson(null, 4, 4),
+        width: 4,
+        height: 4,
+        cellSize: '25cm',
+        placements: [],
+      },
+    ],
+    ['PAINT_START in shape mode', shapeMode, { type: 'PAINT_START', row: 0, col: 0 }],
+    ['PAINT_START in infrastructure mode', wallArmed, { type: 'PAINT_START', row: 0, col: 0 }],
+    ['PAINT_START in soil mode', clayArmed, { type: 'PAINT_START', row: 0, col: 0 }],
+    [
+      'PAINT_ENTER in shape mode',
+      () => strokeFrom(shapeMode()),
+      { type: 'PAINT_ENTER', row: 0, col: 1 },
+    ],
+    [
+      'PAINT_ENTER in infrastructure mode',
+      () => strokeFrom(wallArmed()),
+      { type: 'PAINT_ENTER', row: 0, col: 1 },
+    ],
+    [
+      'PAINT_ENTER in soil mode',
+      () => strokeFrom(clayArmed()),
+      { type: 'PAINT_ENTER', row: 0, col: 1 },
+    ],
+    ['SET_ALL_CELLS', hydrated, { type: 'SET_ALL_CELLS', active: false }],
+    ['ADD_ROW_TOP', hydrated, { type: 'ADD_ROW_TOP' }],
+    ['ADD_ROW_BOTTOM', hydrated, { type: 'ADD_ROW_BOTTOM' }],
+    ['ADD_COL_LEFT', hydrated, { type: 'ADD_COL_LEFT' }],
+    ['ADD_COL_RIGHT', hydrated, { type: 'ADD_COL_RIGHT' }],
+    ['REMOVE_ROW_TOP', hydrated, { type: 'REMOVE_ROW_TOP' }],
+    ['REMOVE_ROW_BOTTOM', hydrated, { type: 'REMOVE_ROW_BOTTOM' }],
+    ['REMOVE_COL_LEFT', hydrated, { type: 'REMOVE_COL_LEFT' }],
+    ['REMOVE_COL_RIGHT', hydrated, { type: 'REMOVE_COL_RIGHT' }],
+    ['ADD_PLACEMENT', hydrated, addPlant('a', 0, 0)],
+    [
+      'REPLACE_PLACEMENT',
+      hydrated,
+      {
+        type: 'REPLACE_PLACEMENT',
+        placementId: 'srv-1',
+        plantId: 'another-plant',
+        spanRows: 1,
+        spanCols: 1,
+      },
+    ],
+    [
+      'MOVE_PLACEMENT',
+      hydrated,
+      { type: 'MOVE_PLACEMENT', placementId: 'srv-1', startRow: 0, startCol: 0 },
+    ],
+    [
+      'SET_PLACEMENT_FOOTPRINT',
+      hydrated,
+      {
+        type: 'SET_PLACEMENT_FOOTPRINT',
+        placementId: 'srv-1',
+        spanRows: 2,
+        spanCols: 2,
+      },
+    ],
+    [
+      'SET_PLACEMENT_NOTES',
+      hydrated,
+      { type: 'SET_PLACEMENT_NOTES', placementId: 'srv-1', notes: 'by the gate' },
+    ],
+    ['REMOVE_PLACEMENT', hydrated, { type: 'REMOVE_PLACEMENT', placementId: 'srv-1' }],
+    ['SET_ALL_SOIL', clayArmed, { type: 'SET_ALL_SOIL' }],
+    [
+      'SET_CELL_EXPOSURE_OVERRIDE',
+      hydrated,
+      { type: 'SET_CELL_EXPOSURE_OVERRIDE', row: 0, col: 0, value: 'shade' },
+    ],
+  ];
+
+  it('the table of sites holds 26 rows', () => {
+    expect(sites).toHaveLength(26);
+  });
+
+  it.each(sites)('%s empties the future and appends one entry to past', (_name, prepare, action) => {
+    // The future is an UNDO's own: one entry, taken from another draft.
+    const { future } = undo(flipOverride(hydrated()));
+    expect(future).toHaveLength(1);
+    const before = { ...prepare(), future };
+    const after = plannerReducer(before, action);
+    expect(after.future).toEqual([]);
+    expect(after.past).toHaveLength(before.past.length + 1);
+  });
+
+  it('the first setup, on a draft without a grid, empties the future and appends no entry', () => {
+    const { future } = undo(flipOverride(hydrated()));
+    const before = { ...initialPlannerState, future };
+    const after = plannerReducer(before, {
+      type: 'SETUP_CONFIRMED',
+      cols: 3,
+      rows: 3,
+      cellSize: '50cm',
+    });
+    expect(after.future).toEqual([]);
+    expect(after.past).toEqual([]);
+  });
+
+  it.each<[string, PlannerAction]>([
+    [
+      'HYDRATE_FROM_LAYOUT',
+      {
+        type: 'HYDRATE_FROM_LAYOUT',
+        width: 2,
+        height: 2,
+        cellSize: '50cm',
+        cellsJson: null,
+        placements: [],
+      },
+    ],
+    ['RESTORE_LAST_SAVED', { type: 'RESTORE_LAST_SAVED' }],
+    ['DISCARD_DRAFT', { type: 'DISCARD_DRAFT' }],
+  ])('%s empties both stacks', (_name, action) => {
+    const before = undo(play(hydrated(), addPlant('a', 0, 0), addPlant('b', 0, 1)));
+    expect([before.past.length, before.future.length]).toEqual([1, 1]);
+    const after = plannerReducer(before, action);
+    expect(after.past).toEqual([]);
+    expect(after.future).toEqual([]);
+  });
+
+  it.each<[string, PlannerAction]>([
+    ['SET_SHAPE_EDIT_MODE', { type: 'SET_SHAPE_EDIT_MODE', enabled: true }],
+    ['ENTER_SELECTION_MODE', { type: 'ENTER_SELECTION_MODE' }],
+    ['SET_INFRA_TYPE', { type: 'SET_INFRA_TYPE', infraType: 'wall' }],
+    ['SET_SOIL_TYPE', { type: 'SET_SOIL_TYPE', soilType: 'clay' }],
+    ['SET_PLACE_MODE', { type: 'SET_PLACE_MODE', enabled: true }],
+    ['PAINT_END', { type: 'PAINT_END' }],
+    ['ZOOM_IN', { type: 'ZOOM_IN' }],
+    ['TOGGLE_EXPOSURE', { type: 'TOGGLE_EXPOSURE' }],
+  ])('%s, which is no edit, leaves both stacks as they are', (_name, action) => {
+    const before = undo(play(hydrated(), addPlant('a', 0, 0), addPlant('b', 0, 1)));
+    const after = plannerReducer(before, action);
+    expect(after.past).toBe(before.past);
+    expect(after.future).toBe(before.future);
+  });
+
+  it('60 edits fill past to UNDO_CAP; through 50 undos then 50 redos the two stacks hold UNDO_CAP entries together', () => {
+    let s = hydrated();
+    for (let i = 0; i < UNDO_CAP + 10; i++) s = flipOverride(s);
+    expect([s.past.length, s.future.length]).toEqual([UNDO_CAP, 0]);
+    for (let i = 1; i <= UNDO_CAP; i++) {
+      s = undo(s);
+      expect([s.past.length, s.future.length]).toEqual([UNDO_CAP - i, i]);
+    }
+    // Nothing is left to undo: the 51st UNDO returns the same state object.
+    expect(undo(s)).toBe(s);
+    for (let i = 1; i <= UNDO_CAP; i++) {
+      s = redo(s);
+      expect([s.past.length, s.future.length]).toEqual([i, UNDO_CAP - i]);
+    }
+    expect(redo(s)).toBe(s);
+  });
+
+  it('5000 seeded steps of edits, undos and redos: the two stacks never hold more than UNDO_CAP entries together', () => {
+    // mulberry32: the same sequence of draws at every run.
+    let seed = 20261217;
+    const draw = (): number => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    let s = hydrated();
+    let most = 0;
+    let mostFuture = 0;
+    for (let step = 0; step < 5000; step++) {
+      const d = draw();
+      s = d < 0.5 ? flipOverride(s) : d < 0.85 ? undo(s) : redo(s);
+      const together = s.past.length + s.future.length;
+      expect(together).toBeLessThanOrEqual(UNDO_CAP);
+      most = Math.max(most, together);
+      mostFuture = Math.max(mostFuture, s.future.length);
+    }
+    // The walk reached the cap and filled the future: the bound above was tested.
+    expect(most).toBe(UNDO_CAP);
+    expect(mostFuture).toBeGreaterThan(5);
+  });
+
+  it('REDO stops a stroke in flight: the next PAINT_ENTER returns the same state object', () => {
+    // A soil is painted then undone; with the eraser armed, a stroke that
+    // starts on that cell has nothing to clear: it is in flight, and the
+    // future still holds the painted cell.
+    const undone = undo(strokeFrom(clayArmed()));
+    expect(undone.future).toHaveLength(1);
+    const erasing = play(
+      undone,
+      { type: 'SET_SOIL_TYPE', soilType: SOIL_ERASER },
+      { type: 'PAINT_START', row: 0, col: 0 }
+    );
+    expect(erasing.isPainting).toBe(true);
+    expect(erasing.future).toHaveLength(1);
+
+    const redone = redo(erasing);
+    expect(redone.grid![0][0].soil).toBe('clay');
+    expect(redone.isPainting).toBe(false);
+    // (0,0) carries a soil again: an eraser stroke still in flight would clear it.
+    expect(plannerReducer(redone, { type: 'PAINT_ENTER', row: 0, col: 0 })).toBe(redone);
+  });
+});
+
+describe('plannerReducer history across a save', () => {
+  it('edit, save, UNDO: the draft is dirty and Cancel gives the saved plan back', () => {
+    // hydrated(): one placement. Two more are added, then the three are saved.
+    const saved = saveCurrent(play(hydrated(), addPlant('a', 0, 0), addPlant('b', 0, 1)));
+    expect(saved.isDirty).toBe(false);
+    expect(saved.past).toHaveLength(2);
+
+    const undone = undo(saved);
+    expect(undone.placements.map((p) => p.id)).toEqual(['srv-1', 'a']);
+    expect(undone.isDirty).toBe(true);
+    expect(undone.lastSaved).toBe(saved.lastSaved);
+    expect(undone.lastSaved!.placements.map((p) => p.id)).toEqual(['srv-1', 'a', 'b']);
+
+    const cancelled = plannerReducer(undone, { type: 'RESTORE_LAST_SAVED' });
+    expect(cancelled.placements.map((p) => p.id)).toEqual(['srv-1', 'a', 'b']);
+    expect(cancelled.isDirty).toBe(false);
+  });
+
+  it('edit, save, UNDO, REDO: the saved plan is back and the draft is clean', () => {
+    const saved = saveCurrent(play(hydrated(), addPlant('a', 0, 0)));
+    const redone = redo(undo(saved));
+    expect(redone.placements.map((p) => p.id)).toEqual(['srv-1', 'a']);
+    expect(redone.isDirty).toBe(false);
+    expect(redone.lastSaved).toBe(saved.lastSaved);
+  });
+
+  it('a save gives its plan as lastSaved to every entry of both stacks, dirty where the entry holds another plan', () => {
+    // Three edits, one UNDO: two entries in past, one in future; the second
+    // edit's plan is the one saved.
+    const before = undo(
+      play(hydrated(), addPlant('a', 0, 0), addPlant('b', 0, 1), addPlant('c', 0, 2))
+    );
+    expect([before.past.length, before.future.length]).toEqual([2, 1]);
+    const saved = saveCurrent(before);
+    expect(saved.isDirty).toBe(false);
+    for (const entry of [...saved.past, ...saved.future]) {
+      expect(entry.lastSaved).toBe(saved.lastSaved);
+      expect(entry.isDirty).toBe(true);
+    }
+    // REDO shows the third plant on top of the saved plan: dirty.
+    const redone = redo(saved);
+    expect(redone.placements.map((p) => p.id)).toEqual(['srv-1', 'a', 'b', 'c']);
+    expect(redone.isDirty).toBe(true);
+    expect(redone.lastSaved).toBe(saved.lastSaved);
+  });
+
+  it('an edit lands while the save is in flight: UNDO returns to the plan the server received, clean', () => {
+    const submittedState = play(hydrated(), addPlant('a', 0, 0));
+    const submitted = {
+      grid: submittedState.grid,
+      layoutWidth: submittedState.layoutWidth,
+      layoutHeight: submittedState.layoutHeight,
+      cellSize: submittedState.cellSize,
+      placements: submittedState.placements,
+    };
+    const inFlight = plannerReducer(submittedState, addPlant('b', 0, 1));
+    const marked = plannerReducer(inFlight, { type: 'MARK_SAVED', submitted });
+    expect(marked.isDirty).toBe(true);
+    // The newest entry holds the submitted plan; the oldest holds one plant less.
+    expect(marked.past.map((entry) => entry.isDirty)).toEqual([true, false]);
+
+    const undone = undo(marked);
+    expect(undone.placements.map((p) => p.id)).toEqual(['srv-1', 'a']);
+    expect(undone.isDirty).toBe(false);
+    expect(undone.lastSaved).toBe(marked.lastSaved);
+  });
+
+  it('a first save on a new garden: after an UNDO, Cancel reaches the saved plan', () => {
+    // A new garden has no lastSaved until its first save.
+    const setUp = play(initialPlannerState, {
+      type: 'SETUP_CONFIRMED',
+      cols: 3,
+      rows: 3,
+      cellSize: '50cm',
+    });
+    expect(setUp.lastSaved).toBeNull();
+    const saved = saveCurrent(play(setUp, addPlant('a', 0, 0), addPlant('b', 0, 1)));
+    const undone = undo(saved);
+    expect(undone.placements.map((p) => p.id)).toEqual(['a']);
+    expect(undone.isDirty).toBe(true);
+    expect(undone.lastSaved).not.toBeNull();
+    const cancelled = plannerReducer(undone, { type: 'RESTORE_LAST_SAVED' });
+    expect(cancelled.placements.map((p) => p.id)).toEqual(['a', 'b']);
+  });
+
+  it.each<[string, PlannerAction]>([
+    // One row per thing a save sends: the entry differs from the saved plan
+    // by that thing alone.
+    ['the cell size', { type: 'RESIZED', width: 3, height: 3, cellSize: '1m' }],
+    ['its width', { type: 'ADD_COL_RIGHT' }],
+    ['its height', { type: 'ADD_ROW_BOTTOM' }],
+    ['a cell', { type: 'SET_CELL_EXPOSURE_OVERRIDE', row: 0, col: 0, value: 'shade' }],
+    ['the number of placements', addPlant('a', 0, 0)],
+    [
+      'the plant of a placement',
+      {
+        type: 'REPLACE_PLACEMENT',
+        placementId: 'srv-1',
+        plantId: 'another-plant',
+        spanRows: 1,
+        spanCols: 1,
+      },
+    ],
+    [
+      'the row of a placement',
+      { type: 'MOVE_PLACEMENT', placementId: 'srv-1', startRow: 0, startCol: 1 },
+    ],
+    [
+      'the column of a placement',
+      { type: 'MOVE_PLACEMENT', placementId: 'srv-1', startRow: 1, startCol: 0 },
+    ],
+    [
+      'the rows a placement spans',
+      { type: 'SET_PLACEMENT_FOOTPRINT', placementId: 'srv-1', spanRows: 2, spanCols: 1 },
+    ],
+    [
+      'the columns a placement spans',
+      { type: 'SET_PLACEMENT_FOOTPRINT', placementId: 'srv-1', spanRows: 1, spanCols: 2 },
+    ],
+    [
+      'the note of a placement',
+      { type: 'SET_PLACEMENT_NOTES', placementId: 'srv-1', notes: 'by the gate' },
+    ],
+  ])('an entry that differs from the saved plan by %s is dirty after the save', (_name, action) => {
+    // One edit, saved: the entry in past is the plan before that edit. It was
+    // recorded clean, on the hydrated plan.
+    const edited = plannerReducer(hydrated(), action);
+    expect(edited.past.map((entry) => entry.isDirty)).toEqual([false]);
+    const saved = saveCurrent(edited);
+    expect(saved.past.map((entry) => entry.isDirty)).toEqual([true]);
+  });
+
+  it('an entry whose placements differ from the saved ones by their client id alone is clean after the save', () => {
+    // A plant is added as « x », removed, then put back on the same cell as
+    // « y »: the second entry, recorded dirty, holds what the save then sends.
+    const again = play(
+      hydrated(),
+      addPlant('x', 0, 0),
+      { type: 'REMOVE_PLACEMENT', placementId: 'x' },
+      {
+        type: 'ADD_PLACEMENT',
+        id: 'y',
+        plantId: 'plant-x',
+        row: 0,
+        col: 0,
+        spanRows: 1,
+        spanCols: 1,
+      }
+    );
+    expect(again.past.map((entry) => entry.isDirty)).toEqual([false, true, true]);
+    const saved = saveCurrent(again);
+    expect(saved.past.map((entry) => entry.isDirty)).toEqual([true, false, true]);
+    const back = undo(undo(saved));
+    expect(back.placements.map((p) => p.id)).toEqual(['srv-1', 'x']);
+    expect(back.isDirty).toBe(false);
+  });
+
+  /**
+   * Plan B, one plant added to the hydrated plan, is submitted; the actions
+   * are played while the request is in flight, then MARK_SAVED arrives.
+   */
+  const savedInFlight = (...actions: PlannerAction[]) => {
+    const planB = play(hydrated(), addPlant('a', 0, 0));
+    const submitted = {
+      grid: planB.grid,
+      layoutWidth: planB.layoutWidth,
+      layoutHeight: planB.layoutHeight,
+      cellSize: planB.cellSize,
+      placements: planB.placements,
+    };
+    const marked = plannerReducer(play(planB, ...actions), { type: 'MARK_SAVED', submitted });
+    return { submitted, marked };
+  };
+
+  it('plan B submitted, UNDO then REDO while the save is in flight: the draft shows B through copies and is clean', () => {
+    const { submitted, marked } = savedInFlight({ type: 'UNDO' }, { type: 'REDO' });
+    expect(marked.placements.map((p) => p.id)).toEqual(['srv-1', 'a']);
+    // REDO wrote B back as copies: the draft is not the submitted revision.
+    expect(marked.grid).not.toBe(submitted.grid);
+    expect(marked.placements).not.toBe(submitted.placements);
+    expect(marked.isDirty).toBe(false);
+  });
+
+  it('plan B submitted, an edit then its UNDO while the save is in flight: the draft is clean', () => {
+    const { submitted, marked } = savedInFlight(addPlant('b', 0, 1), { type: 'UNDO' });
+    expect(marked.placements.map((p) => p.id)).toEqual(['srv-1', 'a']);
+    expect(marked.grid).not.toBe(submitted.grid);
+    expect(marked.isDirty).toBe(false);
+  });
+
+  it('plan B submitted, an edit to plan C while the save is in flight: the draft is dirty', () => {
+    const { marked } = savedInFlight(addPlant('b', 0, 1));
+    expect(marked.placements.map((p) => p.id)).toEqual(['srv-1', 'a', 'b']);
+    expect(marked.isDirty).toBe(true);
+  });
+
+  it('plan B submitted, UNDO alone while the save is in flight: the draft shows plan A and is dirty', () => {
+    const { marked } = savedInFlight({ type: 'UNDO' });
+    expect(marked.placements.map((p) => p.id)).toEqual(['srv-1']);
+    expect(marked.isDirty).toBe(true);
+  });
+});
+
+describe('plannerReducer actions that change nothing append no entry', () => {
+  it('RESIZED to the size and the cell size the draft already has returns the same state object', () => {
+    const s = hydrated();
+    expect(plannerReducer(s, { type: 'RESIZED', width: 3, height: 3, cellSize: '50cm' })).toBe(s);
+  });
+
+  it.each<[string, number, number, string]>([
+    ['width', 4, 3, '50cm'],
+    ['height', 3, 4, '50cm'],
+    ['cell size', 3, 3, '1m'],
+  ])('RESIZED with another %s alone is an edit', (_name, width, height, cellSize) => {
+    const s = plannerReducer(hydrated(), { type: 'RESIZED', width, height, cellSize });
+    expect([s.layoutWidth, s.layoutHeight, s.cellSize]).toEqual([width, height, cellSize]);
+    expect(s.past).toHaveLength(1);
+    expect(s.isDirty).toBe(true);
+  });
+
+  it('RESIZED to the same size is an edit when a placement reaches past the grid: it is dropped', () => {
+    const outside = plannerReducer(initialPlannerState, {
+      type: 'HYDRATE_FROM_LAYOUT',
+      width: 3,
+      height: 3,
+      cellSize: '50cm',
+      cellsJson: null,
+      placements: [placement('far', { startRow: 2, startCol: 2, spanRows: 2 })],
+    });
+    const s = plannerReducer(outside, {
+      type: 'RESIZED',
+      width: 3,
+      height: 3,
+      cellSize: '50cm',
+    });
+    expect(s.placements).toEqual([]);
+    expect(s.past).toHaveLength(1);
+    expect(s.removedCount).toBe(1);
+  });
+
+  it('SET_ALL_CELLS(true) on a grid whose cells are all active returns the same state object', () => {
+    const s = hydrated();
+    expect(plannerReducer(s, { type: 'SET_ALL_CELLS', active: true })).toBe(s);
+  });
+
+  it('SET_ALL_CELLS(true) with one inactive cell is an edit', () => {
+    const oneOff = play(
+      hydrated(),
+      { type: 'SET_SHAPE_EDIT_MODE', enabled: true },
+      { type: 'PAINT_START', row: 0, col: 0 },
+      { type: 'PAINT_END' }
+    );
+    const s = plannerReducer(oneOff, { type: 'SET_ALL_CELLS', active: true });
+    expect(s.grid![0][0].active).toBe(true);
+    expect(s.past).toHaveLength(oneOff.past.length + 1);
+  });
+
+  it('SET_ALL_CELLS(false) on a grid with no active cell and no placement returns the same state object', () => {
+    const allOff = plannerReducer(hydrated(), { type: 'SET_ALL_CELLS', active: false });
+    expect(allOff.placements).toEqual([]);
+    expect(plannerReducer(allOff, { type: 'SET_ALL_CELLS', active: false })).toBe(allOff);
+  });
+
+  it('SET_ALL_CELLS(false) on a grid with no active cell is an edit when a placement is still there: it is dropped', () => {
+    // A layout as a server could hand it: every cell off, one placement.
+    const off = plannerReducer(initialPlannerState, {
+      type: 'HYDRATE_FROM_LAYOUT',
+      width: 2,
+      height: 2,
+      cellSize: '50cm',
+      cellsJson: JSON.stringify([
+        { row: 0, col: 0, active: false },
+        { row: 0, col: 1, active: false },
+        { row: 1, col: 0, active: false },
+        { row: 1, col: 1, active: false },
+      ]),
+      placements: [placement('stray')],
+    });
+    const s = plannerReducer(off, { type: 'SET_ALL_CELLS', active: false });
+    expect(s.placements).toEqual([]);
+    expect(s.past).toHaveLength(1);
+    expect(s.removedCount).toBe(1);
+  });
+
+  it('REMOVE_PLACEMENT of an id that is not there returns the same state object', () => {
+    const s = hydrated();
+    expect(plannerReducer(s, { type: 'REMOVE_PLACEMENT', placementId: 'gone' })).toBe(s);
+  });
+
+  it('REPLACE_PLACEMENT with the plant and the spans the placement already has, after an edit and its UNDO, returns the same state object', () => {
+    // The UNDO leaves one entry in future: the replacement must keep it.
+    const undone = undo(flipOverride(hydrated()));
+    expect(undone.future).toHaveLength(1);
+    expect(
+      plannerReducer(undone, {
+        type: 'REPLACE_PLACEMENT',
+        placementId: 'srv-1',
+        plantId: 'plant-srv-1',
+        spanRows: 1,
+        spanCols: 1,
+      })
+    ).toBe(undone);
+  });
+
+  it.each<[string, string, number, number]>([
+    ['another plant', 'another-plant', 1, 1],
+    ['another number of rows', 'plant-srv-1', 2, 1],
+    ['another number of columns', 'plant-srv-1', 1, 2],
+  ])('REPLACE_PLACEMENT with %s is an edit: one entry appended, the future emptied, the draft dirty', (_name, plantId, spanRows, spanCols) => {
+    const undone = undo(flipOverride(hydrated()));
+    const s = plannerReducer(undone, {
+      type: 'REPLACE_PLACEMENT',
+      placementId: 'srv-1',
+      plantId,
+      spanRows,
+      spanCols,
+    });
+    expect(s.placements[0]).toMatchObject({ id: 'srv-1', plantId, spanRows, spanCols });
+    expect(s.past).toHaveLength(undone.past.length + 1);
+    expect(s.future).toEqual([]);
+    expect(s.isDirty).toBe(true);
   });
 });

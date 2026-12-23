@@ -1499,6 +1499,7 @@ export default function GardenPlanner() {
     []
   );
   const handleUndo = useCallback(() => dispatch({ type: 'UNDO' }), []);
+  const handleRedo = useCallback(() => dispatch({ type: 'REDO' }), []);
 
   const addRowTop = useCallback(() => dispatch({ type: 'ADD_ROW_TOP' }), []);
   const addRowBottom = useCallback(
@@ -1668,8 +1669,8 @@ export default function GardenPlanner() {
   // the confirmation; the dispatch below is the pre-existing one, unchanged —
   // history (undo) and the absence of a toast are exactly what they were.
   // The confirm handler re-reads selectedPlacementId at confirm time (never
-  // an id captured at open): REMOVE_PLACEMENT is not idempotent, so a stale
-  // id would push a phantom undo entry and dirty the draft.
+  // an id captured at open) and dispatches only while a placement is
+  // selected.
   const handleRequestRemoveSelectedPlacement = useCallback(() => {
     if (!selectedPlacementId) return;
     setRemoveDialogOpen(true);
@@ -2312,10 +2313,9 @@ export default function GardenPlanner() {
   }
 
   // SMA-18 R3 (CR 07a87095): the rail and sheet mounts of PlantSidebar
-  // shared SIXTEEN byte-identical props (fourteen at R3; lot 2 added the
-  // lifted tab pair) — one object, spread at both call sites, so a future
-  // prop addition cannot silently land in only one of the two mounts (it
-  // would land in the one tested least). The props that legitimately
+  // share FOURTEEN byte-identical props — one object, spread at both call
+  // sites, so a future prop addition cannot silently land in only one of
+  // the two mounts (it would land in the one tested least). The props that legitimately
   // DIFFER — variant, the drag source, the three sheet-flavored arming
   // handlers — stay explicit at each site so the divergence remains
   // visible.
@@ -2329,8 +2329,6 @@ export default function GardenPlanner() {
     selectedSoilType: soilType,
     onSoilFillAll: handleSoilFillAll,
     language,
-    shapeEditMode,
-    onShapeEditToggle: handleShapeEditToggle,
     catalogReady,
     catalogFailed,
     onCatalogRetry: handleCatalogRetry,
@@ -2861,6 +2859,7 @@ export default function GardenPlanner() {
               // once, threaded down; GridControls no longer re-derives it.
               isMobile={isMobile}
               shapeEditMode={shapeEditMode}
+              onShapeEditToggle={handleShapeEditToggle}
               infraMode={infraMode}
               infraArmed={infraType !== null}
               placeMode={placeMode}
@@ -2870,12 +2869,14 @@ export default function GardenPlanner() {
               onDisarm={handleDisarmPlant}
               zoom={zoom}
               canUndo={state.past.length > 0}
+              canRedo={state.future.length > 0}
               exposureVisible={exposureVisible}
               exposureMoment={exposureMoment}
               exposureSeason={exposureSeason}
               onSelectAll={handleSelectAll}
               onDeselectAll={handleDeselectAll}
               onUndo={handleUndo}
+              onRedo={handleRedo}
               onZoomIn={handleZoomIn}
               onZoomOut={handleZoomOut}
               onToggleExposure={handleToggleExposure}
@@ -2954,15 +2955,15 @@ export default function GardenPlanner() {
             </Box>
 
             {/* SMA-18 lot 2 R2 (Alexandre, phone pass over the LAN): below
-                sm, undo and zoom join the grid CARD — reaching them meant
-                scrolling up to a toolbar the user is no longer looking at.
-                The dictated order: undo · percentage · zoom out · zoom in ·
+                sm, undo, redo and zoom join the grid CARD — reaching them
+                meant scrolling up to a toolbar the user is no longer looking
+                at. The order: undo · redo · percentage · zoom out · zoom in ·
                 compass (the compass keeps its corner; this row sits to its
                 left). SAME anchoring mechanism as the compass — absolute
                 against the card (position:relative context), NOT the scroll
                 area — so the row stays put while the grid scrolls under it;
                 same top offset (-10) and 40px height as the compass disc so
-                the five read as ONE line. Chrome = the compass disc's own
+                the six read as ONE line. Chrome = the compass disc's own
                 (card/cardBd/shadow), pill-rounded like every chip. The
                 toolbar's cluster is UNMOUNTED below sm (GridControls), so
                 each accessible name exists exactly once per viewport. */}
@@ -2991,7 +2992,9 @@ export default function GardenPlanner() {
                   order="grid"
                   zoom={zoom}
                   canUndo={state.past.length > 0}
+                  canRedo={state.future.length > 0}
                   onUndo={handleUndo}
+                  onRedo={handleRedo}
                   onZoomIn={handleZoomIn}
                   onZoomOut={handleZoomOut}
                 />

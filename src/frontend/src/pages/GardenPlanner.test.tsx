@@ -741,7 +741,7 @@ describe('GardenPlanner exposure layer (SMA-17 5.3-D)', () => {
     fireEvent.click(screen.getByRole('switch', { name: 'Exposure' }));
     const cells = within(grid).getAllByRole('gridcell');
     const undo = screen.getByRole('button', { name: 'Undo last action' });
-    expect(undo).toBeDisabled(); // no content edit yet
+    expect(undo).toHaveAttribute('aria-disabled', 'true'); // no content edit yet
 
     fireEvent.click(cells[1]!);
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Shade' }));
@@ -950,9 +950,7 @@ describe('GardenPlanner Place mode + spacing footprints (SMA-193 5.5)', () => {
 
     // Shape-edit ON, then Escape: the mode must SURVIVE (pre-5.5 behavior —
     // the review's Escape/Cancel equivalence regression).
-    // The FormControlLabel wraps the switch — clicking the label text flips
-    // it (the input carries no accessible name of its own).
-    fireEvent.click(screen.getByText('Edit shape'));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit shape' }));
     expect(
       screen.getByRole('button', { name: 'Select all' })
     ).toBeInTheDocument();
@@ -1849,6 +1847,172 @@ describe('GardenPlanner placement panel (SMA-309)', () => {
   });
 });
 
+// The shape pencil on the page: the one way into shape mode, in the toolbar
+// at every width — the catalogue, rail or sheet, holds no switch.
+describe('GardenPlanner shape pencil', () => {
+  afterEach(() => {
+    // Unmount FIRST: the planner reads the stubbed `matchMedia` until it is
+    // gone — only then is the stub dropped.
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  async function renderPlan() {
+    vi.mocked(fetchGarden).mockResolvedValue(garden);
+    vi.mocked(fetchLayout).mockResolvedValue(layout);
+    vi.mocked(fetchPlants).mockResolvedValue([basil]);
+    renderPlanner();
+    return await screen.findByRole('grid');
+  }
+  const pencil = () => screen.getByRole('button', { name: 'Edit shape' });
+
+  it('enters shape mode and says pressed; a second click leaves it', async () => {
+    await renderPlan();
+    expect(pencil()).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByRole('button', { name: 'Select all' })).toBeNull();
+
+    fireEvent.click(pencil());
+    expect(pencil()).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Select all' })).toBeInTheDocument();
+
+    fireEvent.click(pencil());
+    expect(pencil()).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByRole('button', { name: 'Select all' })).toBeNull();
+  });
+
+  it('the Selection button leaves shape mode: the pencil is no longer pressed', async () => {
+    await renderPlan();
+    fireEvent.click(pencil());
+    expect(pencil()).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Selection' }));
+    expect(pencil()).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByRole('button', { name: 'Select all' })).toBeNull();
+  });
+
+  it('on a phone the pencil enters shape mode with no sheet opened', async () => {
+    mockMatchMedia(PHONE);
+    await renderPlan();
+    fireEvent.click(pencil());
+    expect(pencil()).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Select all' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('on a phone the catalogue sheet holds no shape switch: no checkbox, no « Edit shape » in it', async () => {
+    mockMatchMedia(PHONE);
+    await renderPlan();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Plants & infrastructure' })
+    );
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Plants & infrastructure',
+    });
+    expect(within(dialog).getAllByRole('tab')).toHaveLength(3);
+    expect(within(dialog).queryByRole('checkbox')).toBeNull();
+    expect(within(dialog).queryByText('Edit shape')).toBeNull();
+  });
+
+  it('on desktop the catalogue rail holds no shape switch: one « Edit shape » on the page, the pencil', async () => {
+    await renderPlan();
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+    expect(screen.queryByText('Edit shape')).toBeNull();
+    expect(screen.getAllByLabelText('Edit shape')).toEqual([pencil()]);
+  });
+});
+
+// The redo arrow on the page, from the toolbar's cluster (desktop).
+describe('GardenPlanner redo', () => {
+  const REDO = 'Redo last undone action';
+
+  /** The planner with one edit made: the second cell overridden to Shade. */
+  async function renderEdited() {
+    vi.mocked(fetchGarden).mockResolvedValue(garden);
+    vi.mocked(fetchLayout).mockResolvedValue(layout);
+    vi.mocked(fetchPlants).mockResolvedValue([basil]);
+    renderPlanner();
+    const grid = await screen.findByRole('grid');
+    await waitFor(() =>
+      expect(plantArea(grid).getByText('B')).toBeInTheDocument()
+    );
+    fireEvent.click(screen.getByRole('switch', { name: 'Exposure' }));
+    fireEvent.click(within(grid).getAllByRole('gridcell')[1]!);
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Shade' }));
+    const exposureOf = (index: number) =>
+      within(grid).getAllByRole('gridcell')[index]!.getAttribute('data-exposure');
+    expect(exposureOf(1)).toBe('shade');
+    return { grid, exposureOf };
+  }
+
+  it('Redo is inert until an Undo, then puts the undone edit back and is inert again', async () => {
+    const { exposureOf } = await renderEdited();
+    const redo = screen.getByRole('button', { name: REDO });
+    expect(redo).toHaveAttribute('aria-disabled', 'true');
+    // Inert: a click changes nothing.
+    fireEvent.click(redo);
+    expect(exposureOf(1)).toBe('shade');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo last action' }));
+    expect(exposureOf(1)).toBe('full');
+    expect(redo).not.toHaveAttribute('aria-disabled');
+
+    fireEvent.click(redo);
+    expect(exposureOf(1)).toBe('shade');
+    expect(redo).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByTestId('dirty-bar')).toBeInTheDocument();
+  });
+
+  it('an edit made after an Undo leaves Redo inert: a click on it changes nothing', async () => {
+    const { grid, exposureOf } = await renderEdited();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo last action' }));
+    const redo = screen.getByRole('button', { name: REDO });
+    expect(redo).not.toHaveAttribute('aria-disabled');
+    // Another edit: the third cell this time.
+    fireEvent.click(within(grid).getAllByRole('gridcell')[2]!);
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Shade' }));
+    expect(exposureOf(2)).toBe('shade');
+    expect(redo).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(redo);
+    expect([exposureOf(1), exposureOf(2)]).toEqual(['full', 'shade']);
+  });
+
+  it('after an Undo, a click on a placement with its own plant armed leaves Redo live, and Redo puts the undone edit back', async () => {
+    const { grid, exposureOf } = await renderEdited();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo last action' }));
+    const redo = screen.getByRole('button', { name: REDO });
+    expect(redo).not.toHaveAttribute('aria-disabled');
+    expect(screen.queryByTestId('dirty-bar')).toBeNull();
+    // The basil is armed, then its own placement, on the first cell, clicked.
+    const basilRow = screen
+      .getAllByRole('button')
+      .find((el) => within(el).queryAllByText('Basilicum fixture').length > 0);
+    expect(basilRow).toBeTruthy();
+    fireEvent.click(basilRow!);
+    fireEvent.click(within(grid).getAllByRole('gridcell')[0]!);
+    expect(redo).not.toHaveAttribute('aria-disabled');
+    expect(screen.queryByTestId('dirty-bar')).toBeNull();
+    fireEvent.click(redo);
+    expect(exposureOf(1)).toBe('shade');
+  });
+
+  it('Save, Undo, Redo: the saved plan is shown again and the bar is gone', async () => {
+    vi.mocked(saveLayout).mockResolvedValue(undefined);
+    const { exposureOf } = await renderEdited();
+    fireEvent.click(
+      within(screen.getByTestId('dirty-bar')).getByRole('button', {
+        name: 'Save',
+      })
+    );
+    await waitFor(() => expect(saveLayout).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.queryByTestId('dirty-bar')).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: 'Undo last action' }));
+    expect(screen.getByTestId('dirty-bar')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: REDO }));
+    expect(exposureOf(1)).toBe('shade');
+    expect(screen.queryByTestId('dirty-bar')).toBeNull();
+  });
+});
+
 // ── SMA-309 R2: the page keeps still ────────────────────────────────────────
 // The unsaved-changes banner leaves the document flow for a viewport-anchored
 // bar (zero layout shift by construction, visible while scrolling), and the
@@ -1926,6 +2090,38 @@ describe('GardenPlanner floating unsaved-changes bar + toasts (SMA-309 R2)', () 
     await waitFor(() =>
       expect(screen.queryByText('Layout saved successfully.')).toBeNull()
     );
+  });
+
+  it('Save, then Undo: the grid shows the plan before the edit, the bar is back, and its Cancel gives the saved plan back', async () => {
+    vi.mocked(saveLayout).mockResolvedValue(undefined);
+    const grid = await renderDirty();
+    const exposureOf = (index: number) =>
+      within(grid).getAllByRole('gridcell')[index]!.getAttribute('data-exposure');
+    // renderDirty's edit: the second cell overridden to Shade. The fourth
+    // cell is never edited and shows another category.
+    expect(exposureOf(1)).toBe('shade');
+    expect(exposureOf(3)).not.toBe('shade');
+    expect(exposureOf(3)).not.toBeNull();
+    fireEvent.click(
+      within(screen.getByTestId('dirty-bar')).getByRole('button', {
+        name: 'Save',
+      })
+    );
+    await waitFor(() => expect(saveLayout).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.queryByTestId('dirty-bar')).toBeNull());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo last action' }));
+
+    expect(exposureOf(1)).toBe(exposureOf(3));
+    const bar = screen.getByTestId('dirty-bar');
+    expect(within(bar).getByRole('alert')).toHaveTextContent(
+      'You have unsaved changes'
+    );
+    fireEvent.click(within(bar).getByRole('button', { name: 'Cancel' }));
+    expect(exposureOf(1)).toBe('shade');
+    expect(screen.queryByTestId('dirty-bar')).toBeNull();
+    // Nothing was sent again: the one save is still the only one.
+    expect(saveLayout).toHaveBeenCalledTimes(1);
   });
 
   it('dismissing a toast keeps its content mounted through the exit (R3, Critical)', async () => {
@@ -2589,22 +2785,13 @@ describe('SMA-18 mobile touch (lot 2)', () => {
     return await screen.findByRole('grid');
   }
 
-  // The touch-paint harness: MOBILE breakpoint, shape edit entered through
-  // the SHEET — the only below-lg home of the switch, i.e. the real mobile
-  // flow (open, toggle, close). Cells must be (re)queried by the caller
-  // AFTER this returns: entering a paint mode swaps the cell elements.
+  // The touch-paint harness: MOBILE breakpoint, shape edit entered by the
+  // toolbar's pencil, with no sheet opened. Cells must be (re)queried by the
+  // caller AFTER this returns: entering a paint mode swaps the cell elements.
   async function renderPaintableMobile() {
     mockMatchMedia(PHONE);
     const grid = await renderPaintable();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Plants & infrastructure' })
-    );
-    const dialog = await screen.findByRole('dialog', {
-      name: 'Plants & infrastructure',
-    });
-    fireEvent.click(within(dialog).getByText('Edit shape'));
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: 'Edit shape' }));
     return grid;
   }
 
@@ -2646,6 +2833,8 @@ describe('SMA-18 mobile touch (lot 2)', () => {
     const grid = await renderPaintableMobile();
     const cells = within(grid).getAllByRole('gridcell');
     fireEvent.pointerDown(cells[0]!, { ...at(0, 0), pointerId: 1, isPrimary: true, pointerType: 'touch' });
+    // The stroke did start: its first cell is painted inactive.
+    expect(cells[0]).toHaveStyle({ backgroundColor: '#ECEEEA' });
     fireEvent.pointerUp(document, { ...at(0, 0), pointerId: 1, isPrimary: true, pointerType: 'touch' });
     // The finger lifts, then the user pans elsewhere — nothing paints.
     fireEvent.pointerMove(document, { ...at(0, 1), pointerId: 1, isPrimary: true, pointerType: 'touch' });
@@ -2703,14 +2892,13 @@ describe('SMA-18 mobile touch (lot 2)', () => {
   it('the grid root clamps touch-action in a paint mode and not in Selection (FIX B)', async () => {
     // Deliberately the ONE desktop-breakpoint render left here (R4): this
     // pins the touch-action CSS contract on the grid root, which does not
-    // vary with the breakpoint — no coordinates involved — and the rail
-    // keeps the shape-edit switch directly reachable. Desktop COORDINATE
+    // vary with the breakpoint — no coordinates involved. Desktop COORDINATE
     // coverage lives in the SMA-193 DnD suite (61px track throughout).
     const grid = await renderPaintable();
     // Selection mode: no clamp — a finger scrolls the grid.
     expect(grid).not.toHaveStyle({ touchAction: 'none' });
     // A paint mode: the clamp is on — the finger paints instead.
-    fireEvent.click(screen.getByText('Edit shape'));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit shape' }));
     expect(grid).toHaveStyle({ touchAction: 'none' });
   });
 
@@ -2957,8 +3145,8 @@ describe('SMA-18 mobile touch (lot 2)', () => {
 
 // ── SMA-18 lot 2 R2 — the in-grid undo/zoom row on phones ─────────────────
 // Alexandre's phone pass: reaching zoom meant scrolling up to the toolbar,
-// away from the very thing being zoomed. Below sm the undo/zoom cluster
-// mounts INSIDE the grid card beside the compass (dictated order: undo ·
+// away from the very thing being zoomed. Below sm the undo/redo/zoom cluster
+// mounts INSIDE the grid card beside the compass (order: undo · redo ·
 // percentage · zoom out · zoom in · compass), anchored to the CARD like the
 // compass so it never scrolls away with the grid content. The toolbar's own
 // cluster is UNMOUNTED below sm — one control, one accessible name, at any
@@ -2980,24 +3168,33 @@ describe('SMA-18 lot 2 R2 — in-grid undo/zoom row (mobile)', () => {
     return await screen.findByRole('grid');
   }
 
-  it('below sm the row renders in the dictated order and each name resolves to exactly ONE control', async () => {
+  it('below sm the row renders undo, redo, percentage, zoom out, zoom in, and each name resolves to exactly ONE control', async () => {
     mockMatchMedia(PHONE);
     await renderMobile();
 
     const row = screen.getByTestId('grid-zoom-row');
-    // Dictated order, left to right: undo · percentage · zoom out · zoom in
-    // (the compass sits to the row's right, §8 corner — separate mount).
+    // Left to right: undo · redo · percentage · zoom out · zoom in (the
+    // compass sits to the row's right, §8 corner — separate mount).
     expect(
       Array.from(row.children).map(
         (el) => el.getAttribute('aria-label') ?? el.textContent
       )
-    ).toEqual(['Undo last action', '100%', 'Zoom out', 'Zoom in']);
+    ).toEqual([
+      'Undo last action',
+      'Redo last undone action',
+      '100%',
+      'Zoom out',
+      'Zoom in',
+    ]);
 
     // The accessible-name resolution: getByRole THROWS on duplicates, so
-    // these three lines pin "one control per name" — a future change that
+    // these four lines pin "one control per name" — a future change that
     // remounts the toolbar cluster below sm turns them red.
     expect(
       screen.getByRole('button', { name: 'Undo last action' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Redo last undone action' })
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Zoom out' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Zoom in' })).toBeInTheDocument();
@@ -3051,12 +3248,12 @@ describe('SMA-18 lot 2 R2 — in-grid undo/zoom row (mobile)', () => {
     ).toBeInTheDocument();
   });
 
-  it('undo works from the in-grid row (override → undone, disabled state tracks history)', async () => {
+  it('undo works from the in-grid row (override → undone, its aria-disabled tracks the history)', async () => {
     mockMatchMedia(PHONE);
     const grid = await renderMobile();
     const row = screen.getByTestId('grid-zoom-row');
     const undo = within(row).getByRole('button', { name: 'Undo last action' });
-    expect(undo).toBeDisabled(); // no content edit yet
+    expect(undo).toHaveAttribute('aria-disabled', 'true'); // no content edit yet
 
     // Same content edit as the desktop undo test: a manual cell override.
     fireEvent.click(screen.getByRole('switch', { name: 'Exposure' }));
@@ -3064,11 +3261,36 @@ describe('SMA-18 lot 2 R2 — in-grid undo/zoom row (mobile)', () => {
     fireEvent.click(cells[1]!);
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Shade' }));
     expect(cells[1]).toHaveAttribute('data-exposure', 'shade');
-    expect(undo).toBeEnabled();
+    expect(undo).not.toHaveAttribute('aria-disabled');
 
     fireEvent.click(undo);
     expect(cells[1]).toHaveAttribute('data-exposure', 'full');
-    expect(undo).toBeDisabled(); // history empty again
+    expect(undo).toHaveAttribute('aria-disabled', 'true'); // history empty again
+  });
+
+  it('redo works from the in-grid row: the undone override is back, and the arrow is inert before and after', async () => {
+    mockMatchMedia(PHONE);
+    const grid = await renderMobile();
+    const row = screen.getByTestId('grid-zoom-row');
+    const undo = within(row).getByRole('button', { name: 'Undo last action' });
+    const redo = within(row).getByRole('button', {
+      name: 'Redo last undone action',
+    });
+    expect(redo).toHaveAttribute('aria-disabled', 'true'); // nothing undone yet
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Exposure' }));
+    const cells = within(grid).getAllByRole('gridcell');
+    fireEvent.click(cells[1]!);
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Shade' }));
+    expect(redo).toHaveAttribute('aria-disabled', 'true'); // an edit is no undo
+    fireEvent.click(undo);
+    expect(cells[1]).toHaveAttribute('data-exposure', 'full');
+    expect(redo).not.toHaveAttribute('aria-disabled');
+
+    fireEvent.click(redo);
+    expect(cells[1]).toHaveAttribute('data-exposure', 'shade');
+    expect(redo).toHaveAttribute('aria-disabled', 'true'); // the future is empty
+    expect(undo).not.toHaveAttribute('aria-disabled');
   });
 
   it('above sm no in-grid row renders and the toolbar keeps its single cluster', async () => {
@@ -3150,7 +3372,7 @@ describe('GardenPlanner removal toast (SMA-421 S7)', () => {
     // Select the placement, then enter shape edit (which keeps the selection).
     fireEvent.click(within(grid).getAllByRole('gridcell')[0]!);
     expect(await screen.findByText('Selected placement')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('Edit shape'));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit shape' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove top row' }));
 
     expect(
@@ -3217,7 +3439,7 @@ describe('GardenPlanner remove-placement confirmation (SMA-18 lot 1)', () => {
     expect(await screen.findByTestId('dirty-bar')).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Undo last action' })
-    ).toBeEnabled();
+    ).not.toHaveAttribute('aria-disabled');
   });
 
   it('Cancel keeps the placement and the selection', async () => {
@@ -3245,7 +3467,7 @@ describe('GardenPlanner remove-placement confirmation (SMA-18 lot 1)', () => {
     expect(screen.queryByTestId('dirty-bar')).toBeNull();
     expect(
       screen.getByRole('button', { name: 'Undo last action' })
-    ).toBeDisabled();
+    ).toHaveAttribute('aria-disabled', 'true');
     // And the dialog does not re-surface for the next selection.
     fireEvent.click(within(grid).getAllByRole('gridcell')[0]!);
     expect(await screen.findByText('Selected placement')).toBeInTheDocument();
@@ -3611,7 +3833,7 @@ describe('GardenPlanner garden templates (SMA-18 lot 2)', () => {
     expect(plantArea(grid).getByText('D')).toBeInTheDocument(); // Daucus
 
     // ONE undo step: a single Undo restores the 2×2 WITH its basil and a
-    // clean draft, then Undo is disabled (hydration had cleared the history).
+    // clean draft, then Undo is inert (hydration had cleared the history).
     fireEvent.click(screen.getByRole('button', { name: 'Undo last action' }));
     const restored = screen.getByRole('grid');
     expect(restored).toHaveAttribute('aria-colcount', '2');
@@ -3621,7 +3843,7 @@ describe('GardenPlanner garden templates (SMA-18 lot 2)', () => {
     );
     expect(
       screen.getByRole('button', { name: 'Undo last action' })
-    ).toBeDisabled();
+    ).toHaveAttribute('aria-disabled', 'true');
     expect(screen.queryByTestId('dirty-bar')).toBeNull();
   });
 

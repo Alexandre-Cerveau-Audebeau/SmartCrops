@@ -5,8 +5,11 @@ import Button from '@mui/material/Button';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import IconButton from '@mui/material/IconButton';
 import Switch from '@mui/material/Switch';
+import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
+import EditIcon from '@mui/icons-material/Edit';
+import RedoIcon from '@mui/icons-material/Redo';
 import UndoIcon from '@mui/icons-material/Undo';
 import WbSunnyIcon from '@mui/icons-material/WbSunny';
 import ZoomInIcon from '@mui/icons-material/ZoomIn';
@@ -26,6 +29,15 @@ import { ZOOM_MAX, ZOOM_MIN } from './plannerReducer';
 
 const MOMENTS: Moment[] = ['morning', 'noon', 'evening'];
 const SEASONS: Season[] = ['summer', 'winter'];
+
+/**
+ * Provisional decision 4 (tight desktop widths), in one place. From this
+ * viewport width up, the toolbar's undo/redo/zoom cluster sets its five
+ * controls 2 px apart; under it, 4 px. Between the `lg` breakpoint and this
+ * width, the exposure row sets its groups 8 px apart; at every other width,
+ * 16 px.
+ */
+export const ROOMY_DESKTOP_MIN_WIDTH = 1300;
 
 /**
  * Toolbar row-2 segmented control (tokens §10): `--seg-bg` container radius 9
@@ -293,10 +305,59 @@ function ArmedPlantIndicator({
 }
 
 /**
- * SMA-18 lot 2 R2 (Alexandre, phone pass): the undo/zoom cluster, ONE
- * definition for its two homes — the toolbar's right slot (≥sm, mockup R4
- * order: undo · − · % · +) and the in-grid anchored row (<sm, the dictated
- * order: undo · % · − · +, the percentage reading as a label for the
+ * An arrow of the history, undo or redo: ONE definition for the two, in the
+ * toolbar's cluster as in the phone's pill. While `live` is false the arrow
+ * carries `aria-disabled`, never `disabled`: it keeps its place in the tab
+ * order. Its click calls onPress only while `live` is true. While it is
+ * false the ripple is off, and the rule below gives the icon the theme's
+ * disabled colour, a default cursor and no hover background. Under the
+ * keyboard's focus, live or inert, the arrow draws the house's focus ring: a
+ * solid 2 px outline in the primary colour, 2 px off it. MUI's own focus
+ * style is the ripple, which is off while the arrow is inert.
+ */
+function HistoryArrow({
+  label,
+  live,
+  onPress,
+  children,
+}: {
+  label: string;
+  live: boolean;
+  onPress: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <IconButton
+      size="small"
+      onClick={() => {
+        if (live) onPress();
+      }}
+      aria-disabled={!live || undefined}
+      disableRipple={!live}
+      aria-label={label}
+      sx={{
+        '&[aria-disabled="true"]': {
+          color: 'action.disabled',
+          cursor: 'default',
+          '&:hover': { backgroundColor: 'transparent' },
+        },
+        '&.Mui-focusVisible': {
+          outline: '2px solid',
+          outlineColor: 'primary.main',
+          outlineOffset: '2px',
+        },
+      }}
+    >
+      {children}
+    </IconButton>
+  );
+}
+
+/**
+ * SMA-18 lot 2 R2 (Alexandre, phone pass): the undo/redo/zoom cluster, ONE
+ * definition for its two homes — the toolbar's right slot (≥sm, order:
+ * undo · redo · − · % · +) and the in-grid anchored row (<sm, order:
+ * undo · redo · % · − · +, the percentage reading as a label for the
  * magnifiers that follow it). Same handlers, same ZOOM_MIN/ZOOM_MAX
  * disabled predicates, same accessible names — the two clusters can never
  * drift because there is only this one, and they are never MOUNTED at the
@@ -306,27 +367,39 @@ export function UndoZoomCluster({
   order,
   zoom,
   canUndo,
+  canRedo,
   onUndo,
+  onRedo,
   onZoomIn,
   onZoomOut,
 }: {
   order: 'toolbar' | 'grid';
   zoom: number;
   canUndo: boolean;
+  canRedo: boolean;
   onUndo: () => void;
+  onRedo: () => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
 }) {
   const { t } = useTranslation();
   const undoBtn = (
-    <IconButton
-      size="small"
-      onClick={onUndo}
-      disabled={!canUndo}
-      aria-label={t('planner.toolbar.undo')}
+    <HistoryArrow
+      label={t('planner.toolbar.undo')}
+      live={canUndo}
+      onPress={onUndo}
     >
       <UndoIcon fontSize="small" />
-    </IconButton>
+    </HistoryArrow>
+  );
+  const redoBtn = (
+    <HistoryArrow
+      label={t('planner.toolbar.redo')}
+      live={canRedo}
+      onPress={onRedo}
+    >
+      <RedoIcon fontSize="small" />
+    </HistoryArrow>
   );
   const readout = (
     <Typography variant="caption" sx={{ minWidth: 40, textAlign: 'center' }}>
@@ -356,6 +429,7 @@ export function UndoZoomCluster({
   return order === 'toolbar' ? (
     <>
       {undoBtn}
+      {redoBtn}
       {zoomOutBtn}
       {readout}
       {zoomInBtn}
@@ -363,6 +437,7 @@ export function UndoZoomCluster({
   ) : (
     <>
       {undoBtn}
+      {redoBtn}
       {readout}
       {zoomOutBtn}
       {zoomInBtn}
@@ -370,9 +445,144 @@ export function UndoZoomCluster({
   );
 }
 
+/**
+ * The narrowest slot in which the pencil shows its text: wider than the
+ * pencil with its text, in French as in English. In a narrower slot the
+ * pencil shows its icon alone, 30 × 30.
+ */
+const PENCIL_TEXT_MIN_SLOT = 100;
+
+/**
+ * The shape pencil: a toggle button named by `planner.shapeEditMode`; its
+ * `aria-pressed` says whether the mode is on. A click calls onToggle with
+ * the mode it asks for: on when it is off, off when it is on. Decision 2
+ * lives here: the active face is the pencil filled with `--prim`, its icon
+ * and its text white; at rest, no fill, the icon and the text in the
+ * colour of the toolbar's icons. Decision 1 is where GridControls mounts it:
+ * last in the exposure row, at every width.
+ *
+ * The pencil sits in a slot that takes the rest of its line. The slot's
+ * basis and minimum width are 30 px, so the row breaks its lines as around a
+ * 30 px pencil; the slot then grows into the room the line leaves, and
+ * pushes the pencil to its right end. The slot is an inline-size container:
+ * what it holds does not count towards its width, and the pencil shows its
+ * text, `planner.toolbar.editShape`, where the slot is at least
+ * PENCIL_TEXT_MIN_SLOT wide. The text never adds a line to the row. Its
+ * tooltip, `planner.toolbar.editShapeTooltip`, is its description under the
+ * pointer and under the keyboard's focus; its name, which holds the visible
+ * text, does not change.
+ */
+export function ShapePencil({
+  active,
+  onToggle,
+  tk,
+}: {
+  active: boolean;
+  onToggle: (enabled: boolean) => void;
+  tk: PlannerTokens;
+}) {
+  const { t } = useTranslation();
+  const roomForText = `@container (min-width: ${PENCIL_TEXT_MIN_SLOT}px)`;
+  return (
+    <Box
+      data-shape-pencil-slot
+      sx={{
+        display: 'flex',
+        justifyContent: 'flex-end',
+        flex: '1 0 30px',
+        minWidth: 30,
+        containerType: 'inline-size',
+      }}
+    >
+      <Tooltip
+        title={t('planner.toolbar.editShapeTooltip')}
+        describeChild
+        disableTouchListener
+      >
+        <IconButton
+          size="small"
+          data-shape-pencil
+          aria-label={t('planner.shapeEditMode')}
+          aria-pressed={active}
+          onClick={() => onToggle(!active)}
+          sx={{
+            gap: '6px',
+            // A circle around the icon alone, a pill around the icon and the text.
+            borderRadius: '15px',
+            [roomForText]: { pr: '12px' },
+            ...(active && {
+              bgcolor: tk.prim,
+              color: '#fff',
+              '&:hover': { bgcolor: tk.prim },
+            }),
+          }}
+        >
+          <EditIcon fontSize="small" />
+          <Box
+            component="span"
+            data-shape-pencil-text
+            sx={{
+              display: 'none',
+              fontSize: { xs: 12, sm: 13.5 },
+              fontWeight: 700,
+              lineHeight: 1.2,
+              whiteSpace: 'nowrap',
+              [roomForText]: { display: 'inline' },
+            }}
+          >
+            {t('planner.toolbar.editShape')}
+          </Box>
+        </IconButton>
+      </Tooltip>
+    </Box>
+  );
+}
+
+/**
+ * The shape row: « Select all » then « Deselect all », 8 px apart, pushed to
+ * the right end of the row as the pencil is to the right end of the exposure
+ * row above it; the second button wraps to a line of its own when the row is
+ * too narrow for both. Decision 6 lives here: in shape mode the
+ * two buttons form a row of their own, which GridControls mounts while the
+ * mode is on as the last child of the toolbar card, so the rows above it keep
+ * their place in the card. Its top margin is the vertical step of the card's
+ * divider: 12 px, 10 px under sm.
+ */
+function ShapeSelectionRow({
+  onSelectAll,
+  onDeselectAll,
+}: {
+  onSelectAll: () => void;
+  onDeselectAll: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Box
+      data-toolbar-row="shape"
+      sx={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        justifyContent: 'flex-end',
+        alignItems: 'center',
+        gap: 1,
+        mt: { xs: '10px', sm: '12px' },
+      }}
+    >
+      <Button variant="outlined" size="small" onClick={onSelectAll}>
+        {t('planner.shape.selectAll')}
+      </Button>
+      <Button variant="outlined" size="small" onClick={onDeselectAll}>
+        {t('planner.shape.deselectAll')}
+      </Button>
+    </Box>
+  );
+}
+
 interface GridControlsProps {
   hasGrid: boolean;
   shapeEditMode: boolean;
+  /** The pencil of the exposure row: called with the mode it asks for. */
+  onShapeEditToggle: (enabled: boolean) => void;
   /** Infrastructure paint mode + whether a type is armed (SMA-15 5.4). */
   infraMode?: boolean;
   infraArmed?: boolean;
@@ -411,12 +621,14 @@ interface GridControlsProps {
   isMobile: boolean;
   zoom: number;
   canUndo: boolean;
+  canRedo: boolean;
   exposureVisible: boolean;
   exposureMoment: Moment;
   exposureSeason: Season;
   onSelectAll: () => void;
   onDeselectAll: () => void;
   onUndo: () => void;
+  onRedo: () => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
   onToggleExposure: () => void;
@@ -430,14 +642,17 @@ interface GridControlsProps {
 
 /**
  * The planner TOOLBAR CARD (SMA-17 5.3-D R2, mockup É1 / tokens §10): lives
- * in the grid column, above the grid card. Row 1 = editing actions (undo +
- * zoom; the mode buttons land here with their chantiers); row 2 = the
- * exposure layer controls. The page header owns the garden title and the
+ * in the grid column, above the grid card. Row 1 = editing actions: the mode
+ * buttons, the armed-plant indicator and, from sm, the undo/redo/zoom
+ * cluster; row 2 = the exposure layer controls, then the shape pencil; in
+ * shape mode a last row, ShapeSelectionRow, holds « Select all » and
+ * « Deselect all ». The page header owns the garden title and the
  * Réglages/Annuler/Enregistrer actions (relocated in R2).
  */
 export const GridControls = memo(function GridControls({
   hasGrid,
   shapeEditMode,
+  onShapeEditToggle,
   infraMode = false,
   infraArmed = false,
   placeMode = false,
@@ -448,12 +663,14 @@ export const GridControls = memo(function GridControls({
   isMobile,
   zoom,
   canUndo,
+  canRedo,
   exposureVisible,
   exposureMoment,
   exposureSeason,
   onSelectAll,
   onDeselectAll,
   onUndo,
+  onRedo,
   onZoomIn,
   onZoomOut,
   onToggleExposure,
@@ -481,6 +698,7 @@ export const GridControls = memo(function GridControls({
 
   return (
     <Box
+      data-planner-toolbar
       sx={{
         bgcolor: tk.card,
         border: `1px solid ${tk.cardBd}`,
@@ -497,9 +715,10 @@ export const GridControls = memo(function GridControls({
           Placer with 5.5 (SMA-193) — mockup order Sélection/Placer/Infras —
           and Sols appended with SMA-14 (the mockup stopped at three only
           because soils were never designed). Modes are mutually exclusive
-          with shape-edit (the sidebar toggle) — no button reads active
-          while shape-edit is on. */}
+          with shape-edit (the pencil of the second row) — no button reads
+          active while shape-edit is on. */}
       <Box
+        data-toolbar-row="actions"
         sx={{
           display: 'flex',
           flexWrap: 'wrap',
@@ -557,17 +776,6 @@ export const GridControls = memo(function GridControls({
             )}
           </Box>
         )}
-        {shapeEditMode && (
-          <>
-            <Button variant="outlined" size="small" onClick={onSelectAll}>
-              {t('planner.shape.selectAll')}
-            </Button>
-            <Button variant="outlined" size="small" onClick={onDeselectAll}>
-              {t('planner.shape.deselectAll')}
-            </Button>
-          </>
-        )}
-
         {armedPlant && (
           <ArmedPlantIndicator
             armedPlant={armedPlant}
@@ -577,20 +785,30 @@ export const GridControls = memo(function GridControls({
           />
         )}
 
-        {/* R4 (mockup arrangement): undo sits INSIDE the right cluster,
-            immediately left of the zoom-out magnifier. SMA-18 lot 2 R2:
-            ≥sm ONLY — below sm the same cluster (shared component above)
+        {/* R4 (mockup arrangement): undo and redo sit INSIDE the right
+            cluster, left of the zoom-out magnifier. SMA-18 lot 2 R2: ≥sm
+            ONLY — below sm the same cluster (shared component above)
             mounts inside the grid card beside the compass instead, where
-            the user is actually looking. */}
+            the user is actually looking. The gap between its controls is
+            4 px, and 2 px from ROOMY_DESKTOP_MIN_WIDTH up. */}
         {!isMobile && (
           <Box
-            sx={{ display: 'flex', alignItems: 'center', gap: 0.5, ml: 'auto' }}
+            data-toolbar-cluster
+            sx={(theme) => ({
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              ml: 'auto',
+              [theme.breakpoints.up(ROOMY_DESKTOP_MIN_WIDTH)]: { gap: '2px' },
+            })}
           >
             <UndoZoomCluster
               order="toolbar"
               zoom={zoom}
               canUndo={canUndo}
+              canRedo={canRedo}
               onUndo={onUndo}
+              onRedo={onRedo}
               onZoomIn={onZoomIn}
               onZoomOut={onZoomOut}
             />
@@ -608,15 +826,19 @@ export const GridControls = memo(function GridControls({
         }}
       />
 
-      {/* Row 2 (tokens §10): Exposition toggle + moment/season presets. The
-          presets only drive the legend title until 5.4 ships cast shadows. */}
+      {/* Row 2 (tokens §10): Exposition toggle + moment/season presets, then
+          the shape pencil. The presets only drive the legend title until 5.4
+          ships cast shadows. The gap between the row's groups is 16 px, and
+          8 px between the `lg` breakpoint and ROOMY_DESKTOP_MIN_WIDTH. */}
       <Box
-        sx={{
+        data-toolbar-row="exposure"
+        sx={(theme) => ({
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
           gap: 2,
-        }}
+          [theme.breakpoints.between('lg', ROOMY_DESKTOP_MIN_WIDTH)]: { gap: 1 },
+        })}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <WbSunnyIcon sx={{ color: tk.expoIcc, fontSize: 20 }} />
@@ -663,7 +885,21 @@ export const GridControls = memo(function GridControls({
           onChange={onSetExposureSeason}
           tk={tk}
         />
+        <ShapePencil
+          active={shapeEditMode}
+          onToggle={onShapeEditToggle}
+          tk={tk}
+        />
       </Box>
+
+      {/* In shape mode, the shape row: the last child of the card, under the
+          exposure row (decision 6, ShapeSelectionRow). */}
+      {shapeEditMode && (
+        <ShapeSelectionRow
+          onSelectAll={onSelectAll}
+          onDeselectAll={onDeselectAll}
+        />
+      )}
     </Box>
   );
 });

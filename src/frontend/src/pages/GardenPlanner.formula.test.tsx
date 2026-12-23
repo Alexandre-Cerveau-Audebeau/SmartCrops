@@ -96,7 +96,7 @@ const REMOVE = ['Remove top row', 'Remove bottom row', 'Remove left column', 'Re
 async function enterShapeMode() {
   await screen.findByRole('grid');
   await waitFor(() => expect(fetchFormulas).toHaveBeenCalled());
-  fireEvent.click(screen.getByText('Edit shape'));
+  fireEvent.click(screen.getByRole('button', { name: 'Edit shape' }));
   await screen.findByRole('button', { name: ADD[0]! });
 }
 
