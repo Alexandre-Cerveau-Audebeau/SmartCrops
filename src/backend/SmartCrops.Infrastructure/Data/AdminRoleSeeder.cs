@@ -18,11 +18,11 @@ namespace SmartCrops.Infrastructure.Data;
 /// admin access; revocation stays an explicit operator action (a future SMA-34
 /// endpoint).</para>
 ///
-/// <para>Uniform ownership contract (SMA-390 R1): the seeder GRANTS but
+/// <para>Uniform ownership contract (SMA-390): the seeder GRANTS but
 /// never CONFIRMS — <c>EmailConfirmed</c> is left exactly as found. An
 /// account registered on a listed address by someone who does not own the
 /// mailbox therefore stays unconfirmed — inert on both gates (the /login
-/// 403 and the OnTokenValidated lock) and still open to the SMA-320 R2
+/// 403 and the OnTokenValidated lock) and still open to the SMA-320
 /// Google-merge neutralization — while the legitimate
 /// owner activates the role through the mailed confirmation link, which they
 /// can, because they own the mailbox.</para>
@@ -50,7 +50,7 @@ public static class AdminRoleSeeder
         IEnumerable<string> adminEmails,
         ILogger logger)
     {
-        // 1. Ensure the Admin role exists — shared primitive (SMA-389/390 R1),
+        // 1. Ensure the Admin role exists — shared primitive (SMA-389/390),
         //    carrying the TOCTOU contract: a lost creation race is success and
         //    the grant pass below still runs.
         if (!await AdminRolePrimitives.EnsureRoleExistsAsync(roleManager, Roles.Admin, logger))

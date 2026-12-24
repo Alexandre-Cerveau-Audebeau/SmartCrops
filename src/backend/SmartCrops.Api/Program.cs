@@ -84,7 +84,7 @@ var authBuilder = builder.Services.AddAuthentication(options =>
             {
                 context.Fail("Security stamp mismatch");
             }
-            // SMA-320 R1: an unconfirmed account's token is inert EVERYWHERE,
+            // SMA-320: an unconfirmed account's token is inert EVERYWHERE,
             // regardless of how it was issued — the Login gate refuses to
             // ISSUE, this refuses to HONOR (complementary locks, not
             // redundant: Register/Google/exchange paths all mint stamped
@@ -92,7 +92,7 @@ var authBuilder = builder.Services.AddAuthentication(options =>
             // LIVE state, so confirming the address revives existing tokens
             // without a re-login. Google-created accounts are born confirmed,
             // and a Google merge into an UNCONFIRMED account confirms it after
-            // neutralizing the pre-existing credential (R2 safe linking) — so
+            // neutralizing the pre-existing credential (safe linking) — so
             // Google users pass here. Deliberately INSIDE the stamp-present
             // branch: the test fixtures' stampless tokens return early above
             // and never reach this check, by design.
@@ -112,7 +112,7 @@ if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(goo
     {
         options.ClientId = googleClientId;
         options.ClientSecret = googleClientSecret;
-        // SMA-320 R2: the default Google claim mapping drops email_verified,
+        // SMA-320: the default Google claim mapping drops email_verified,
         // and the safe-linking contract (AuthController.EnsureSafeGoogleMergeAsync)
         // REQUIRES it — merging into an existing account rests on Google having
         // verified the address. The userinfo v3 payload carries it as a boolean;
@@ -151,7 +151,7 @@ builder.Services.AddCors(options =>
 // SMTP relay behind it) from bursts. "passwordReset" (SMA-323) is a SISTER
 // policy, deliberately NOT a reuse of "contact": a shared budget would let
 // contact-form traffic consume a user's reset attempts at the exact moment
-// they need them. "account" (SMA-341 R4) is a THIRD sister for the same
+// they need them. "account" (SMA-341) is a THIRD sister for the same
 // reason, deliberately NOT a reuse of "passwordReset": the partition keys on
 // IP + policy NAME, so a reuse would drain one bucket — a user who just
 // reset their password has already spent up to three of its five permits
@@ -425,7 +425,7 @@ builder.Services.AddOptions<SmtpOptions>()
 
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 
-// ── Frontend base URL (SMA-31 R2) ────────────────────────────────────────
+// ── Frontend base URL (SMA-31) ───────────────────────────────────────────
 // Confirmation links depend on it, and the send path wraps its resolution in a
 // catch-all — so a missing value outside Development must fail the boot (same
 // pattern as SmtpOptions above), not degrade into "delivery failed" log noise.
@@ -442,8 +442,8 @@ if (!builder.Environment.IsDevelopment())
         // concatenate "{BaseUrl}/confirm-email", so the value must be an absolute
         // http(s) URI carrying no query and no fragment — anything past
         // authority+path would land INSIDE the appended segment and break the
-        // link ("https://app/?tenant=1" + "/confirm-email" is not a valid URL,
-        // R4). A trailing slash is the one tolerated oddity, trimmed at the
+        // link ("https://app/?tenant=1" + "/confirm-email" is not a valid URL).
+        // A trailing slash is the one tolerated oddity, trimmed at the
         // consumer (AuthController.ResolveFrontendBaseUrl).
         .Validate(
             o => Uri.TryCreate(o.BaseUrl, UriKind.Absolute, out var uri)
@@ -541,13 +541,13 @@ if (string.IsNullOrWhiteSpace(jwtKeyValue) || string.IsNullOrWhiteSpace(jwtIssue
 if (Encoding.UTF8.GetByteCount(jwtKeyValue) < 32)
     throw new InvalidOperationException("Jwt:Key must be at least 32 bytes for HS256.");
 
-// SMA-328 R1 — force the Data Protection key ring options to materialize AT
+// SMA-328 — force the Data Protection key ring options to materialize AT
 // BOOT: an unwritable DataProtection:KeysPath must kill the boot, not the
 // first login that needs a protector. Harmless when KeysPath is blank — the
 // framework's ephemeral defaults resolve without touching the filesystem.
 _ = app.Services.GetRequiredService<IOptions<KeyManagementOptions>>().Value;
 
-// SMA-328 R4 — closes the last lazy-death corner: a Production boot with zero
+// SMA-328 — closes the last lazy-death corner: a Production boot with zero
 // DB configuration no longer waits for the first DbContext resolution to
 // fail. The deliberate test-host skip below is untouched — those hosts are
 // not Production.
@@ -558,7 +558,7 @@ if (app.Environment.IsProduction() && !ConnectionStringResolver.IsConfigured(app
 }
 
 // DB init runs when ANY database source is configured — the gate consults the
-// SAME predicate as the resolver (SMA-328 R3), so discrete Database:*
+// SAME predicate as the resolver (SMA-328), so discrete Database:*
 // deployments now RUN boot-time migrations (the ratified production path)
 // instead of silently skipping them. Absent config keeps the deliberate
 // test-host skip (unit test environments boot no database). An INCOMPLETE
@@ -598,8 +598,8 @@ if (!app.Environment.IsEnvironment("Testing")
             {
                 // Per-document rejections come back IN-BAND (Failures), not as
                 // an exception — a fill that rejected documents leaves search
-                // results incomplete and must surface at ERROR level (R1:
-                // Warning bypasses error-level deployment monitoring). FILLED
+                // results incomplete and must surface at ERROR level (Warning
+                // bypasses error-level deployment monitoring). FILLED
                 // is reserved for zero-failure fills.
                 if (ensure.Reindex!.Failures.Count > 0)
                 {

@@ -38,7 +38,7 @@ public class FormulasController(SmartCropsDbContext context) : ControllerBase
     /// two reads could straddle a switch of formula and a creation, and pair
     /// the formula of before with the gardens of after — a Novice « beyond its
     /// limit » that the account never was; one statement answers from one
-    /// instant. The pattern of <c>GET /api/dashboard/preferences</c> (S4).</para>
+    /// instant. The pattern of <c>GET /api/dashboard/preferences</c>.</para>
     /// </summary>
     [HttpGet]
     public async Task<ActionResult<FormulasResponse>> GetFormulas(CancellationToken ct = default)

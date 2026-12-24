@@ -29,8 +29,8 @@ public static class ConnectionStringResolver
     /// </summary>
     // Single reader for the two configuration sources, consumed by BOTH
     // IsConfigured and Resolve: the boot-time gate and the DbContext
-    // registration structurally cannot diverge anymore — the R3 Major's root
-    // cause, now enforced by shape. Validation stays in Resolve.
+    // registration structurally cannot diverge anymore.
+    // Validation stays in Resolve.
     private static (string? Host, string? Fallback) ReadSources(IConfiguration configuration) =>
         (configuration["Database:Host"], configuration.GetConnectionString("DefaultConnection"));
 

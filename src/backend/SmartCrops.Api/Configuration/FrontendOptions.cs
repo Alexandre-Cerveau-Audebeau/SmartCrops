@@ -4,7 +4,7 @@ namespace SmartCrops.Api.Configuration;
 
 /// <summary>
 /// Options binding for the <c>"Frontend"</c> section of <c>appsettings.json</c>
-/// (SMA-31 R2). <see cref="BaseUrl"/> is the public base URL of the SPA, used to
+/// (SMA-31). <see cref="BaseUrl"/> is the public base URL of the SPA, used to
 /// build the links a user clicks from an email (confirmation) or an OAuth
 /// redirect. Validated at startup outside Development — mirroring the
 /// <c>SmtpOptions</c> pattern — so a misconfigured deployment fails loud at boot
