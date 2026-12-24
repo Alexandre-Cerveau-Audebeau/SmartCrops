@@ -125,7 +125,7 @@ public class FormulasController(SmartCropsDbContext context) : ControllerBase
             await SwapLayoutsAsync(userId, current, target.Key, ct);
         }
 
-        // SMA-437, review of the v3, M1 — the stamp turns with the formula. This
+        // SMA-437 — the stamp turns with the formula. This
         // UPDATE writes the row OUTSIDE Identity, and `UserManager.UpdateAsync`
         // rewrites EVERY column of it with `ConcurrencyStamp` as its only guard:
         // an Identity write that read the account before this switch committed

@@ -37,8 +37,8 @@ public class DashboardController(
     /// <summary>
     /// Cache key for <see cref="CatalogPlantCountAsync"/>.
     ///
-    /// <para><c>internal</c> rather than <c>private</c> (round 6, Extension
-    /// #5-1): the TTL test has to OWN the cache window it asserts on. The
+    /// <para><c>internal</c> rather than <c>private</c>: the TTL test has to
+    /// OWN the cache window it asserts on. The
     /// <c>IMemoryCache</c> is a collection-wide singleton the Respawn reset
     /// does not touch, so an entry written minutes earlier by another test
     /// could expire between that test's two reads; evicting it by name before
@@ -48,20 +48,20 @@ public class DashboardController(
     internal const string CatalogPlantCountKey = "dashboard:catalogPlantCount";
 
     /// <summary>
-    /// How long the catalog size is reused before it is counted again (round 1,
-    /// E2). Five minutes: the catalog is reference data an admin import changes,
+    /// How long the catalog size is reused before it is counted again.
+    /// Five minutes: the catalog is reference data an admin import changes,
     /// the figure only feeds a « … of 536 in the catalog » caption, and a caption
     /// five minutes behind an import is not a defect anyone can see.
     /// </summary>
     private static readonly TimeSpan CatalogPlantCountTtl = TimeSpan.FromMinutes(5);
 
     /// <summary>
-    /// Single-flight gate on the catalog-count refill (round 3, E″2). Static
+    /// Single-flight gate on the catalog-count refill. Static
     /// because the controller is created per request and the stampede it
     /// prevents is between requests. See <see cref="CatalogPlantCountAsync"/>.
     ///
-    /// <para>PER PROCESS, and the deployment topology decides what that is worth
-    /// (round 4, C3 — E‴2 / G‴1). This gate and <c>IMemoryCache</c> have the same
+    /// <para>PER PROCESS, and the deployment topology decides what that is worth.
+    /// This gate and <c>IMemoryCache</c> have the same
     /// scope, so they are consistent with each other; what they are not is
     /// global. N API instances starting cold run N scans, not one. That is the
     /// intended trade while the catalog is a few hundred rows behind a
@@ -93,7 +93,7 @@ public class DashboardController(
     private const int MaxOptionsBytesPerBlock = 2 * 1024;
 
     /// <summary>
-    /// Ceiling on the whole PUT body, in bytes (round 2, E'4 / N1). The per-block
+    /// Ceiling on the whole PUT body, in bytes. The per-block
     /// ceilings above are applied by <c>Validate</c>, which runs AFTER model
     /// binding has already materialized every block and every options
     /// dictionary; this one is applied before, so an oversized document costs a
@@ -135,8 +135,8 @@ public class DashboardController(
     /// against the 27 597 of <c>GET /api/gardens</c> for the same two gardens,
     /// because it carries plans rather than full plant catalog rows.</para>
     ///
-    /// <para>NO CEILING, and that is a recorded trade, not an omission (round 6,
-    /// Extension #4-2 / #5-2). The response carries every garden of the caller
+    /// <para>NO CEILING, and that is a recorded trade, not an omission.
+    /// The response carries every garden of the caller
     /// with every placement; the growth is gardens per account × placements per
     /// garden, the second bounded by the 100 × 100 grid and the 20 × 20 span.
     /// A <c>Take(n)</c> here would drop gardens from the one widget that is the
@@ -219,7 +219,7 @@ public class DashboardController(
                     })
                     .ToList(),
                 // `VarietyCount` and `OccupiedCells` are NOT projected here any
-                // more (round 7, S26 — Extension #7-4): EF Core translated each
+                // more: EF Core translated each
                 // as a correlated subquery over `GardenPlacements`, two extra
                 // scans per garden for figures the placement list above already
                 // carries. They are derived from it below, by the rule this file
@@ -271,7 +271,7 @@ public class DashboardController(
             .ToList();
 
         // Counts by variety — derived IN MEMORY from the placements query 1 has
-        // already loaded, never re-read (round 1, E3).
+        // already loaded, never re-read.
         //
         // The previous shape asked `GardenPlacements` a second time for the same
         // rows. Two independent reads of a table the user can rewrite between
@@ -361,7 +361,7 @@ public class DashboardController(
 
     /// <summary>
     /// Size of the plant catalog, counted at most once every
-    /// <see cref="CatalogPlantCountTtl"/> (round 1, E2).
+    /// <see cref="CatalogPlantCountTtl"/>.
     ///
     /// <para><c>context.Plants.CountAsync</c> ran on EVERY dashboard load. On
     /// PostgreSQL an unqualified <c>COUNT(*)</c> is a scan, so its cost grows with
@@ -371,7 +371,7 @@ public class DashboardController(
     /// with it, so it was pure added latency on the critical path of the page.</para>
     ///
     /// <para>« Shares no dependency » is about the DATA, not about the
-    /// connection (round 7, S05 — Extension #8-1): both reads use the injected
+    /// connection: both reads use the injected
     /// scoped <c>context</c>, and a <c>DbContext</c> rejects a second concurrent
     /// operation on the same instance, so this count must NOT be run alongside
     /// <see cref="LoadVarietyDisplayAsync"/> with <c>Task.WhenAll</c>. If the
@@ -383,7 +383,7 @@ public class DashboardController(
     /// caption saying 536 for five minutes after a 537th plant arrives is the
     /// intended behaviour, not a tolerated one.</para>
     ///
-    /// <para>Round 3, E″2 — the refill is SERIALIZED. Every request that arrives
+    /// <para>The refill is SERIALIZED. Every request that arrives
     /// while the window is empty misses the cache before any of them has written
     /// it back, so a cold start or a TTL expiry under load ran the same scan once
     /// per concurrent request — the stampede the cache exists to prevent. One
@@ -416,8 +416,8 @@ public class DashboardController(
     }
 
     /// <summary>
-    /// The stored light schedule, and a WARNING when it read as none (round 7,
-    /// S06 — Extension #7-6). The degradation is the right call for
+    /// The stored light schedule, and a WARNING when it read as none.
+    /// The degradation is the right call for
     /// availability — one unreadable row must not take the page down — but it
     /// was silent on both failure paths, so a row that needed repair looked
     /// like a garden with no schedule. The reader stays pure; the entry point
@@ -480,7 +480,7 @@ public class DashboardController(
     /// The set is bounded by the caller's own varieties, and only stable-source
     /// rows are read.</para>
     ///
-    /// <para>Round 1, E3: it also carries <c>PlantType</c> and <c>IsEdible</c>.
+    /// <para>It also carries <c>PlantType</c> and <c>IsEdible</c>.
     /// They used to come from a second <c>GROUP BY</c> over the caller's
     /// placements; they are catalog facts about a plant, this read is already
     /// keyed on exactly those plants, and moving them here is what let the second
@@ -633,7 +633,7 @@ public class DashboardController(
     /// saves never race on the unique index — the second finds the first's
     /// row.</para>
     ///
-    /// <para>SMA-437, review of the v3, M11 — the level that is not the
+    /// <para>SMA-437 — the level that is not the
     /// account's formula is refused as a problem the client reads,
     /// <c>formula.stale</c> (<see cref="FormulaRefusals.Stale"/>): the tab
     /// that sent it read its layout before the formula changed in another
@@ -653,7 +653,7 @@ public class DashboardController(
         var formula = await AccountFormulaLock.LockAsync(context, userId, ct);
         if (formula is null) return Unauthorized();
 
-        // SMA-437, review of the v3, M11 — a known level that is not the
+        // SMA-437 — a known level that is not the
         // account's formula names a STALE tab: its formula changed in another
         // tab or device since it read its layout (only PUT /api/formulas/current
         // changes it, R8), and the layout it sends visited the formula it
@@ -877,8 +877,8 @@ public class DashboardController(
     private static string? Validate(SaveDashboardPreferencesRequest request, string formula)
     {
         if (!DashboardPresets.IsKnownLevel(request.Level)) return "unknown level";
-        // Answered by PutPreferences as `formula.stale` before this runs (SMA-437,
-        // review of the v3, M11); kept so the check holds on its own.
+        // Answered by PutPreferences as `formula.stale` before this runs
+        // (SMA-437); kept so the check holds on its own.
         if (request.Level != formula) return $"level '{request.Level}' is not the account's formula '{formula}'";
         if (DashboardPresets.For(request.Level).Count == 0) return $"level '{request.Level}' has no dashboard block to store";
         if (request.Blocks.Count == 0) return "blocks must not be empty";
