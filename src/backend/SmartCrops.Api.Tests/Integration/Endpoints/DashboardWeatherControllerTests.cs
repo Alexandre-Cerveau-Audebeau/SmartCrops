@@ -312,7 +312,7 @@ public class DashboardWeatherControllerTests : IntegrationTestBase
     [Fact]
     public async Task Get_ThreeSlowPlaces_DegradeTogether_InsideTheBrowserBudget()
     {
-        // Review round 3 (D2): three distinct places at once, under the
+        // Three distinct places at once, under the
         // provider-wide ceiling of four — all three are admitted at once and
         // stall together, the pipeline gives up on each at ten seconds IN
         // PARALLEL, and the one response lands well inside the browser's
@@ -345,8 +345,8 @@ public class DashboardWeatherControllerTests : IntegrationTestBase
     [Fact]
     public async Task Get_Degraded_LeavesNoCoordinateInAnyLogLine()
     {
-        // Review round 2 (S6), extending the round 1 proof (S2, the HTTP
-        // logger's q= redaction) to the cache's own warnings: with the
+        // The HTTP logger redacts its q=; the cache's own warnings must not
+        // name the place by its coordinates either: with the
         // production logging wired, a degraded refresh leaves the place's
         // coordinates in NO line of NO category — neither the four-decimal
         // query nor the two-decimal cache key. A host of its own, so its

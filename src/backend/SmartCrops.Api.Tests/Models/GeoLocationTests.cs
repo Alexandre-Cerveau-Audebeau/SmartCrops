@@ -4,7 +4,7 @@ using SmartCrops.Core.Models;
 namespace SmartCrops.Api.Tests.Models;
 
 /// <summary>
-/// SMA-336 PR 3a/5, review round 1 (K4) — the projection guard of
+/// SMA-336 PR 3a/5 — the projection guard of
 /// <see cref="GeoLocation.Create"/>: a place needs a name AND both
 /// coordinates; a blank name is no name, on both carriers.
 /// </summary>

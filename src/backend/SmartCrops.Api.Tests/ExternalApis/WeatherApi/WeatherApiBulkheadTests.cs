@@ -4,7 +4,7 @@ using SmartCrops.Infrastructure.ExternalApis.WeatherApi;
 namespace SmartCrops.Api.Tests.ExternalApis.WeatherApi;
 
 /// <summary>
-/// SMA-336 PR 3a/5, review round 2 (S4) — the bulkhead's admission rules on
+/// SMA-336 PR 3a/5 — the bulkhead's admission rules on
 /// their own, without a client: up to the ceiling at once, up to the queue's
 /// depth waiting, and a refusal — a value, never an exception — past that.
 /// The wait's expiry is proven with the client

@@ -93,7 +93,7 @@ public sealed class StubWeatherApiHttpHandler : HttpMessageHandler
             return new HttpResponseMessage(HttpStatusCode.NotFound);
         }
 
-        // Recorded BEFORE any delay (review round 1, F1): an attempt the
+        // Recorded BEFORE any delay: an attempt the
         // pipeline cancels while the stub is being slow on purpose still
         // reached the transport, and the counter that serves as proof must
         // say so — it used to be recorded after the delay and under-count

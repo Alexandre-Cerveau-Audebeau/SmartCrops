@@ -100,7 +100,7 @@ public class RedactingHttpClientLoggerTests
     public void RedactUri_WeatherApiForecast_RedactsKeyAndCoordinates_KeepsTheRest()
     {
         // SMA-336 PR 3a/5: WeatherAPI.com carries its credential as `key=` too,
-        // so the Perenual rule covers it with no change. Review round 1: its
+        // so the Perenual rule covers it with no change. Its
         // q= is a garden's coordinates — the user's place — and is scrubbed as
         // well, while the parameters that say WHAT was asked stay readable.
         var uri = new Uri($"https://api.weatherapi.com/v1/forecast.json?key={PerenualKey}&q=45.7640,4.8357&days=5&alerts=yes&aqi=no&lang=fr");

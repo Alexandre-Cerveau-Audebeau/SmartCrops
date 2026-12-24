@@ -128,7 +128,7 @@ public class ProfileLocationEndpointsTests : IntegrationTestBase
     [InlineData("   ")]
     public async Task PutProfileLocation_BlankName_Returns400_AndStoresNothing(string name)
     {
-        // Review round 1 (K4): a blank name is no name, on the account too.
+        // A blank name is no name, on the account too.
         var userId = await RegisterAsync();
         AuthAs(userId);
 

@@ -5,11 +5,11 @@ using SmartCrops.Infrastructure.ExternalApis.WeatherApi;
 namespace SmartCrops.Api.Tests.ExternalApis.WeatherApi;
 
 /// <summary>
-/// SMA-336 PR 3a/5, review round 1 — the options contract of the weather
+/// SMA-336 PR 3a/5 — the options contract of the weather
 /// client as the host arms it (<c>ValidateDataAnnotations</c> plus
 /// <see cref="WeatherApiOptionsValidator"/>): the shipped defaults pass; a
 /// User-Agent that would make <c>ParseAdd</c> throw at the first call is
-/// refused at options resolution instead, by name (C4).
+/// refused at options resolution instead, by name.
 /// </summary>
 public class WeatherApiOptionsTests
 {
@@ -75,11 +75,11 @@ public class WeatherApiOptionsTests
     [InlineData("ftp://api.weatherapi.com/v1/")]
     public void BaseUrl_NotHttps_IsRefusedByName(string baseUrl)
     {
-        // Review round 2 (S5): the key and the user's place travel in the
+        // The key and the user's place travel in the
         // query string of every call. [Url] alone admits http:// (and ftp://),
         // which would put both on the wire in clear — the validator refuses
         // any scheme but https at boot, by name, with or without the path's
-        // trailing slash (review round 3, D1).
+        // trailing slash.
         var ex = Assert.Throws<OptionsValidationException>(() => Resolve(o => o.BaseUrl = baseUrl).Value);
 
         Assert.Contains("WeatherApi:BaseUrl", ex.Message);
@@ -92,7 +92,7 @@ public class WeatherApiOptionsTests
     [InlineData("https://weather-proxy.internal/v1")]
     public void BaseUrl_Https_IsAccepted(string baseUrl)
     {
-        // With or without the trailing slash (review round 3, D1): the
+        // With or without the trailing slash: the
         // validator accepts both spellings as given; the client makes them
         // the same base address before any request
         // (WeatherApiClientTests.BaseUrl_WithOrWithoutItsTrailingSlash_…).
@@ -114,7 +114,7 @@ public class WeatherApiOptionsTests
     [Fact]
     public void TimeoutSeconds_MinimumIsDerivedFromThePipelineTotal()
     {
-        // Review round 1 (K2): the floor is a named constant, one above the
+        // The floor is a named constant, one above the
         // pipeline's total budget — never a literal that could drift.
         Assert.Equal(10, WeatherApiOptions.PipelineTotalTimeoutSeconds);
         Assert.Equal(11, WeatherApiOptions.MinTimeoutSeconds);
@@ -124,7 +124,7 @@ public class WeatherApiOptionsTests
     [Fact]
     public void CallDeadline_SitsBetweenThePipelineTotalAndTheBrowserBudget()
     {
-        // Review round 3 (D2): one end-to-end budget per call — the wait for
+        // One end-to-end budget per call — the wait for
         // a slot and the pipeline together — above the pipeline's total (a
         // call admitted at once keeps its retries) and under the browser's
         // 15 s (a late admission followed by a stalled provider ends inside
