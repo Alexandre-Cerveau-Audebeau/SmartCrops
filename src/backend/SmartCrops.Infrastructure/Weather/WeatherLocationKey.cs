@@ -13,7 +13,7 @@ namespace SmartCrops.Infrastructure.Weather;
 /// coordinates — the rounding only decides who shares.
 ///
 /// <para>The key IS the place, so it never goes to a log line: a log names a
-/// place by <see cref="ToLogTag"/>, an opaque tag (review round 2, S6).</para>
+/// place by <see cref="ToLogTag"/>, an opaque tag.</para>
 /// </summary>
 public static class WeatherLocationKey
 {

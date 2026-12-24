@@ -20,9 +20,9 @@ public class GardenConfiguration : IEntityTypeConfiguration<Garden>
         // Lengths of the three text columns, and the invariants the database
         // enforces: each coordinate in its range, NEVER one without the other
         // — a latitude alone is not half a place — and NEVER a pair without a
-        // non-blank name (review round 1, K4): the endpoints refuse a blank
+        // non-blank name: the endpoints refuse a blank
         // name, this makes a direct write refuse it too. « Blank » is what
-        // string.IsNullOrWhiteSpace says (review round 2, K5): the SQL class
+        // string.IsNullOrWhiteSpace says: the SQL class
         // spells out its twenty-five characters, so a tab or a no-break space
         // is no name for the database either. All four are NULL-tolerant
         // (NULL is « not located »), so existing rows are unaffected, as with

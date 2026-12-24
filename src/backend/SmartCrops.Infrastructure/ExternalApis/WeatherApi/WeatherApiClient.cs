@@ -40,10 +40,10 @@ namespace SmartCrops.Infrastructure.ExternalApis.WeatherApi;
 /// shared key's goodwill in one instant. A call the bulkhead does not admit
 /// (its queue full, or its wait past the pipeline's total budget) is
 /// classified <see cref="WeatherApiFailureKind.Transport"/> without a request,
-/// exactly like a provider that stalled (review round 2, S4). And the wait
+/// exactly like a provider that stalled. And the wait
 /// and the call share ONE deadline besides — <see cref="CallDeadline"/>,
 /// under the browser's 15 s — so a slot freed late does not buy a stalled
-/// provider a second full budget (review round 3, D2).</para>
+/// provider a second full budget.</para>
 /// </summary>
 public sealed class WeatherApiClient
 {
@@ -51,14 +51,13 @@ public sealed class WeatherApiClient
     /// Ceiling on a buffered response body, in bytes. A five-day forecast with
     /// its hours is a few dozen kilobytes; one megabyte leaves room for every
     /// documented field and none for a body the widget could not use — the
-    /// typed client refuses to buffer past it (review round 1, C3).
+    /// typed client refuses to buffer past it.
     /// </summary>
     public const int MaxResponseContentBytes = 1024 * 1024;
 
     /// <summary>
     /// The end-to-end deadline of one call — the wait for a slot and the HTTP
-    /// pipeline together: <see cref="WeatherApiOptions.CallDeadlineSeconds"/>
-    /// (review round 3, D2).
+    /// pipeline together: <see cref="WeatherApiOptions.CallDeadlineSeconds"/>.
     /// </summary>
     public static readonly TimeSpan CallDeadline = TimeSpan.FromSeconds(WeatherApiOptions.CallDeadlineSeconds);
 
@@ -184,7 +183,7 @@ public sealed class WeatherApiClient
             return WeatherApiResult<T>.Failed(WeatherApiFailureKind.MissingKey);
         }
 
-        // ONE deadline for the whole call (review round 3, D2): the wait for
+        // ONE deadline for the whole call: the wait for
         // a slot and the HTTP pipeline together, linked to the caller's token.
         // Each of the two has a budget of its own — the queue wait and the
         // pipeline's total, ten seconds each — and a slot freed late followed
@@ -196,11 +195,11 @@ public sealed class WeatherApiClient
 
         try
         {
-            // The provider-wide ceiling (review round 1): a slot is held from
+            // The provider-wide ceiling: a slot is held from
             // the request to the end of the body read, retries included.
             // Waiting for one honours the caller's token and the deadline
             // exactly like the call itself — and the wait is bounded on its
-            // own too (review round 2, S4): a full queue or a wait past the
+            // own too: a full queue or a wait past the
             // pipeline's total budget comes back as a REFUSAL, which is a
             // Transport failure like a stalled provider, never an exception.
             using var slot = await _bulkhead.EnterAsync(budget);
@@ -280,7 +279,7 @@ public sealed class WeatherApiClient
             // TotalRequestTimeout (retries could not complete within the
             // budget) or its circuit breaker (the circuit is open). The base
             // class catches both: a rejection is never allowed past this
-            // classification boundary (review round 1, C2).
+            // classification boundary.
             _logger.LogWarning(
                 ex,
                 "WeatherAPI {Operation} was rejected by the resilience pipeline ({Rejection})",
@@ -313,7 +312,7 @@ public sealed class WeatherApiClient
     /// segment, so <c>https://api.weatherapi.com/v1</c> would have sent
     /// <c>search.json</c> and <c>forecast.json</c> to the host root under a
     /// valid-looking setting; both spellings are the same address here,
-    /// before any request (review round 3, D1). The validator requires the
+    /// before any request. The validator requires the
     /// scheme, not the slash.
     /// </summary>
     public static Uri BaseAddressFrom(string baseUrl)

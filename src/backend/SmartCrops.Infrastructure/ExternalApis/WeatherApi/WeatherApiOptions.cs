@@ -28,9 +28,9 @@ public class WeatherApiOptions
     /// The provider's base address. <c>[Url]</c> alone admits <c>http://</c>
     /// and <c>ftp://</c>; <see cref="WeatherApiOptionsValidator"/> requires an
     /// absolute <c>https</c> URL at boot, because the key and the user's place
-    /// travel in the query string of every call (review round 2, S5). With or
+    /// travel in the query string of every call. With or
     /// without its trailing slash: the client adds one before any request
-    /// (<see cref="WeatherApiClient.BaseAddressFrom"/>, review round 3, D1),
+    /// (<see cref="WeatherApiClient.BaseAddressFrom"/>),
     /// so the two routes resolve under <c>/v1/</c> either way.
     /// </summary>
     [Required]
@@ -54,7 +54,7 @@ public class WeatherApiOptions
 
     /// <summary>
     /// End-to-end budget of ONE call, in seconds — the wait for a bulkhead
-    /// slot and the resilience pipeline together (review round 3, D2). Past
+    /// slot and the resilience pipeline together. Past
     /// it the call is classified <c>Transport</c>, wherever it stands.
     /// Strictly above the pipeline's total, so a call admitted at once keeps
     /// its whole budget and its retries; strictly under the browser's 15 s
@@ -68,7 +68,7 @@ public class WeatherApiOptions
     /// Lowest <see cref="TimeoutSeconds"/> accepted: strictly ABOVE the
     /// pipeline's total, so <see cref="HttpClient.Timeout"/> can never cut the
     /// pipeline short and turn its retries and its budget into a plain
-    /// cancellation (review round 1, K2 — the SMA-71 lesson, enforced).
+    /// cancellation (the SMA-71 lesson, enforced).
     /// </summary>
     public const int MinTimeoutSeconds = PipelineTotalTimeoutSeconds + 1;
 
@@ -103,8 +103,7 @@ public class WeatherApiOptions
     /// behind the first four rather than bursting them all against the shared
     /// key. The queue itself is bounded — at most
     /// <see cref="WeatherApiBulkhead.QueueDepthPerSlot"/> times this many
-    /// waiting calls, none for longer than the pipeline's total budget
-    /// (review round 2, S4).
+    /// waiting calls, none for longer than the pipeline's total budget.
     /// </summary>
     [Range(1, 64)]
     public int MaxConcurrentCalls { get; set; } = 4;

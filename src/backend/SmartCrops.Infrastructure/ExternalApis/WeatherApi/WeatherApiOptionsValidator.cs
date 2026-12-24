@@ -4,13 +4,13 @@ namespace SmartCrops.Infrastructure.ExternalApis.WeatherApi;
 
 /// <summary>
 /// Startup validation of <see cref="WeatherApiOptions"/> beyond what data
-/// annotations can say (SMA-336 PR 3a/5, review rounds 1 and 2). Registered as
+/// annotations can say (SMA-336 PR 3a/5). Registered as
 /// <see cref="IValidateOptions{TOptions}"/> and armed by <c>ValidateOnStart</c>,
 /// so a bad value fails the boot with a message naming the setting, never the
 /// first dashboard with a 500.
 ///
 /// <list type="bullet">
-///   <item><b>BaseUrl must be an absolute https URL</b> (review round 2, S5).
+///   <item><b>BaseUrl must be an absolute https URL</b>.
 ///   <c>[Url]</c> admits <c>http://</c> and <c>ftp://</c>, and the key and the
 ///   user's place travel in the query string of every call: any scheme but
 ///   <c>https</c> would put both on the wire in clear. The same rule
@@ -18,10 +18,10 @@ namespace SmartCrops.Infrastructure.ExternalApis.WeatherApi;
 ///   tolerance for <c>http</c> a browser-facing link can afford. The path's
 ///   trailing slash is NOT required: with or without it the setting is
 ///   accepted as given, and <see cref="WeatherApiClient.BaseAddressFrom"/>
-///   makes both the same base address before any request (review round 3,
-///   D1) — otherwise <c>https://…/v1</c> would have resolved every route at
+///   makes both the same base address before any request — otherwise
+///   <c>https://…/v1</c> would have resolved every route at
 ///   the host root.</item>
-///   <item><b>UserAgent must PARSE as a header value</b> (review round 1, C4).
+///   <item><b>UserAgent must PARSE as a header value</b>.
 ///   The typed client sets it with <c>ParseAdd</c>, which throws
 ///   <see cref="FormatException"/> on a malformed value — at the first
 ///   geocoding call or the first cold weather fetch, outside every catch of

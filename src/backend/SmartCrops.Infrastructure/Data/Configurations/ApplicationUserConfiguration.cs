@@ -20,9 +20,9 @@ namespace SmartCrops.Infrastructure.Data.Configurations;
 /// <para>The four CHECK constraints mirror <c>GardenConfiguration</c>'s, name
 /// for name with the table swapped, so the two carriers of a location can
 /// never diverge on what a valid place is: each coordinate in range, the
-/// pair complete, and a non-blank name whenever there is a pair (review
-/// round 1, K4) — blank in the sense of <c>string.IsNullOrWhiteSpace</c>,
-/// spelled out as a character class (review round 2, K5).</para>
+/// pair complete, and a non-blank name whenever there is a pair — blank in
+/// the sense of <c>string.IsNullOrWhiteSpace</c>, spelled out as a
+/// character class.</para>
 /// </summary>
 public class ApplicationUserConfiguration : IEntityTypeConfiguration<ApplicationUser>
 {

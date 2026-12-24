@@ -344,7 +344,7 @@ builder.Services.AddScoped<IPerenualPestCatalogService, PerenualPestCatalogServi
 // the browser's fetch gives up at 15 s — a provider outage must come back as
 // a degraded answer inside that budget, never as a client-side timeout.
 // The three durations are named constants on WeatherApiOptions, whose
-// TimeoutSeconds range is derived from the total (K2): HttpClient can never
+// TimeoutSeconds range is derived from the total: HttpClient can never
 // re-cut the pipeline early. Constraints the handler's own validator
 // enforces: TotalRequestTimeout > AttemptTimeout, SamplingDuration >= 2 ×
 // AttemptTimeout.
@@ -352,12 +352,12 @@ builder.Services.AddOptions<WeatherApiOptions>()
     .Bind(builder.Configuration.GetSection(WeatherApiOptions.SectionName))
     .ValidateDataAnnotations()
     .ValidateOnStart();
-// Beyond the annotations (review round 1, C4): the User-Agent must PARSE as a
+// Beyond the annotations: the User-Agent must PARSE as a
 // header value, or ParseAdd would throw at the first call, outside every
 // catch. ValidateOnStart above runs this validator too, so it fails the boot.
 builder.Services.AddSingleton<IValidateOptions<WeatherApiOptions>, WeatherApiOptionsValidator>();
 
-// Provider-wide ceiling on calls in flight (review round 1): one singleton
+// Provider-wide ceiling on calls in flight: one singleton
 // for the process, shared by every request and both endpoints, because what
 // it protects is the deployment's single key. A dashboard with more distinct
 // places than the ceiling queues the rest behind the first few.
@@ -365,7 +365,7 @@ builder.Services.AddSingleton<WeatherApiBulkhead>();
 
 // The HttpClient shape lives on the client class (one place for the host and
 // the tests): base address, timeout, User-Agent, and the buffered-body
-// ceiling (review round 1, C3).
+// ceiling.
 builder.Services.AddHttpClient<WeatherApiClient>((sp, client) =>
     WeatherApiClient.ConfigureHttpClient(client, sp.GetRequiredService<IOptions<WeatherApiOptions>>().Value))
 .RemoveAllLoggers()

@@ -4,7 +4,7 @@ namespace SmartCrops.Infrastructure.ExternalApis.WeatherApi;
 
 /// <summary>
 /// Scrubs the <c>q=</c> parameter out of a WeatherAPI.com request URI before it
-/// is logged (SMA-336 PR 3a/5, review round 1). The value is not a credential:
+/// is logged (SMA-336 PR 3a/5). The value is not a credential:
 /// it is the user's own place — the text typed into the geocoding field
 /// (<c>search.json?q=…</c>, an address as often as a town) or a garden's
 /// coordinates to four decimals (<c>forecast.json?q=lat,lon</c>). The request
