@@ -38,7 +38,7 @@ public class FormulaSwitchTests : IntegrationTestBase
     /// A plan as the planner writes it (<c>serializeCellsJson</c>,
     /// <c>GardenLayout.ts</c>): every cell that is not a plain one — a cell
     /// taken out of the plan, a soil, a wall, a trellis that shades the
-    /// afternoon (PR #306, fix round 1, S1).
+    /// afternoon.
     /// </summary>
     private const string DrawnPlan =
         """[{"row":0,"col":14,"active":false},{"row":2,"col":3,"soil":"loam"},{"row":7,"col":0,"infrastructure":"wall"},{"row":7,"col":1,"infrastructure":"trellis","exposureOverride":"afternoon"}]""";
@@ -134,13 +134,13 @@ public class FormulaSwitchTests : IntegrationTestBase
     }
 
     /// <summary>
-    /// SMA-448, lot F5-b — PR #300, fix round 1, P1 (Alexandre, 29/09): an
+    /// SMA-448, lot F5-b (Alexandre, 29/09): an
     /// account that ARRIVES at the Expert formula with no Expert layout in the
     /// archive — a Gardener who arranged its page, entering the Expert for the
     /// first time — reads the Expert preset, the Gardens widget in the Full
     /// width; since SMA-437, lot V3-08, step S5 (A-15), the preset without a
-    /// hole — the Weather after the Gardens, in the Full width too; since
-    /// PR #301, fix round 1, R1 (Alexandre, 29/09 — the alternative B), Tips
+    /// hole — the Weather after the Gardens, in the Full width too, then
+    /// (Alexandre, 29/09 — the alternative B) Tips
     /// in Large beside To-do and Harvest in Medium, then This month, Counts and
     /// Statistics in the Full width. The Gardener's arrangement waits in the
     /// archive, untouched (V4).
@@ -233,9 +233,8 @@ public class FormulaSwitchTests : IntegrationTestBase
     /// and, read as values, the rows, the geometry, the cell size, the plan,
     /// the placements, the opening, the place, the last modification.
     ///
-    /// <para>PR #306, fix round 1, S1 (CodeRabbit, GitHub and the Extension):
-    /// the plan was null before and after every switch — a switch that erased
-    /// it went unseen, and this test passed against a server that did.</para>
+    /// <para>The first garden's plan is drawn, never null: were it null before
+    /// and after every switch, a switch that erased it would go unseen.</para>
     /// </summary>
     [Fact]
     public async Task PutCurrent_ASwitchDownAndBack_LeavesEveryGardenPlanAndPlacement_AsItWas()
@@ -272,7 +271,7 @@ public class FormulaSwitchTests : IntegrationTestBase
         Assert.Equal(new[] { first, second }.Order(), start.Select(g => g.Id).Order());
         Assert.Equal(3, start.Sum(g => g.PlacementCount));
         Assert.All(start, g => Assert.Equal(((int?)15, (int?)15, "50cm"), (g.LayoutWidth, g.LayoutHeight, g.CellSize)));
-        // The plan as drawn, stored as it was sent — never a null compared to a null (S1).
+        // The plan as drawn, stored as it was sent — never a null compared to a null.
         Assert.Equal(DrawnPlan, start.Single(g => g.Id == first).CellsJson);
         Assert.Null(start.Single(g => g.Id == second).CellsJson);
         Assert.NotNull(start.Single(g => g.Id == first).LastOpenedAt);
@@ -521,7 +520,7 @@ public class FormulaSwitchTests : IntegrationTestBase
     /// — the gardens, then the placements, each by id —, each row as
     /// PostgreSQL writes it out (<c>row_to_json</c>): every column, the plan's
     /// text within. Two reads compared as strings, ordinally, are the same
-    /// bytes (PR #306, fix round 1, S1).
+    /// bytes.
     /// </summary>
     private async Task<string> StoredRowsAsync(string userId)
     {

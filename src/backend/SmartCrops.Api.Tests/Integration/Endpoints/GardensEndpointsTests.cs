@@ -178,7 +178,7 @@ public class GardensEndpointsTests : IntegrationTestBase
     [InlineData(null, "rooftop", null, null, "gardenType")]
     [InlineData(null, "balcony", "08:00", "12:00", "indoor")]
     [InlineData(null, "indoor", "8h00", "12:00", "HH:mm")]
-    [InlineData(null, "indoor", "0١:0٢", "12:00", "HH:mm")] // round 8: ASCII digits only
+    [InlineData(null, "indoor", "0١:0٢", "12:00", "HH:mm")] // ASCII digits only
     [InlineData(null, "indoor", "12:00", "12:00", "start < end")]
     public async Task Layout_InvalidConfig_Returns400(
         string? orientation,
@@ -345,7 +345,7 @@ public class GardensEndpointsTests : IntegrationTestBase
         AuthAs(userId);
 
         // A null element in the array must be rejected via the 400 path, not
-        // NRE on slot.Start/End (CR b62dbb77).
+        // NRE on slot.Start/End.
         var response = await UpdateGardenAsync(gardenId, "G", new
         {
             Orientation = (string?)null,
@@ -387,9 +387,9 @@ public class GardensEndpointsTests : IntegrationTestBase
 
     // ── Helpers (same standalone pattern as GardenLayoutEndpointsTests) ───────
 
-    // ROUND 7 (S25 — Extension #7-5): the READ path of the two gardens
+    // The READ path of the two gardens
     // endpoints degrades a stored document the write path would refuse, the way
-    // the dashboard aggregate does — and it was covered on the aggregate only.
+    // the dashboard aggregate does.
     [Theory]
     [InlineData("[{}]")]
     [InlineData("[{\"start\":\"20:00\",\"end\":\"08:00\"}]")]

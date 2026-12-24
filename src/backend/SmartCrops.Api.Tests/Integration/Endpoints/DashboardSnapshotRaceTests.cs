@@ -15,16 +15,14 @@ using SmartCrops.Infrastructure.Interceptors;
 namespace SmartCrops.Api.Tests.Integration.Endpoints;
 
 /// <summary>
-/// SMA-336 PR 2/5, round 3 (E″1) — the aggregate is ONE snapshot, proved by
+/// SMA-336 PR 2/5 — the aggregate is ONE snapshot, proved by
 /// losing the race on purpose.
 ///
-/// <para>Round 1 removed a second <c>GardenPlacements</c> read from
-/// <c>GET /api/dashboard</c> and locked it with
-/// <c>GetDashboard_VarietyCountsAndGardenIdsComeFromTheSameSnapshot</c>. That
-/// lock is honest about what it checks — the invariants — but CodeRabbit is
-/// right that it does not exercise the defect: every write completes before the
-/// request starts, so a quiescent database satisfies those invariants under the
-/// two-read implementation too.</para>
+/// <para><c>GET /api/dashboard</c> reads the placements in ONE statement, and
+/// <c>GetDashboard_VarietyCountsAndGardenIdsComeFromTheSameSnapshot</c> checks
+/// the invariants that follow. It does not exercise the race, though: every
+/// write completes before the request starts, so a quiescent database satisfies
+/// those invariants under a two-read implementation too.</para>
 ///
 /// <para>This class supplies the missing half. A command interceptor waits for
 /// the garden-and-placements query to COME BACK, then inserts a second
@@ -78,10 +76,10 @@ public class DashboardSnapshotRaceTests : IAsyncLifetime
             // descriptors, re-register, and carry the production interceptor
             // across so the timestamps keep working.
             //
-            // Round 4 (C2 — E‴1): BOTH descriptor types go — every
+            // BOTH descriptor types go — every
             // `DbContextOptions<SmartCropsDbContext>`, and every
             // `IDbContextOptionsConfiguration<SmartCropsDbContext>` beside it.
-            // The defect the finding describes is real: where a provider keeps
+            // The second one matters: where a provider keeps
             // one configuration descriptor per `AddDbContext` call and applies
             // ALL of them, dropping only the options descriptor leaves the
             // production `AddInfrastructure` configuration live next to this
@@ -92,12 +90,12 @@ public class DashboardSnapshotRaceTests : IAsyncLifetime
             // `Microsoft.EntityFrameworkCore.dll` 8.0.11, 8.0.29 and 8.0.30
             // contain no type whose name ends in `OptionsConfiguration` at all;
             // that interface arrives with EF Core 9. On 8.0.30 the options
-            // descriptor alone is the whole registration, which is why the
-            // round 3 loop worked and why this test still proves what it
+            // descriptor alone is the whole registration: removing it is
+            // enough there, and this test proves what it
             // claims. The clause is kept because it costs one string comparison
             // per descriptor once at fixture start-up, and it is exactly the
             // guard this fixture needs the day the solution moves to EF Core 9
-            // — the version where the finding's premise becomes true.
+            // — the version where that second descriptor exists.
             //
             // Matched by NAME on the generic type definition rather than by
             // `typeof(...)` for the same reason: the type does not exist on the
@@ -129,8 +127,8 @@ public class DashboardSnapshotRaceTests : IAsyncLifetime
 
     public async Task DisposeAsync()
     {
-        // Null-safe for the same reason as IntegrationTestBase.DisposeAsync
-        // (round 7, S23 — Extension #7-1): if InitializeAsync threw before these
+        // Null-safe for the same reason as IntegrationTestBase.DisposeAsync:
+        // if InitializeAsync threw before these
         // were assigned — the Respawn reset, the factory build, the interceptor
         // resolution can each throw — disposing them would NRE and mask the
         // original setup failure.

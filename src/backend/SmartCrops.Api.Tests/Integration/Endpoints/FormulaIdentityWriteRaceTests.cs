@@ -14,7 +14,7 @@ using SmartCrops.Infrastructure.Interceptors;
 namespace SmartCrops.Api.Tests.Integration.Endpoints;
 
 /// <summary>
-/// SMA-437, review of the v3, M1 — a formula switch is never undone in silence
+/// SMA-437 — a formula switch is never undone in silence
 /// by an Identity write of the same account, proved by losing the race on
 /// purpose (the <see cref="FormulaPreferencesSnapshotRaceTests"/> pattern).
 ///
@@ -117,7 +117,7 @@ public class FormulaIdentityWriteRaceTests : IAsyncLifetime
     }
 
     /// <summary>
-    /// The review's case: a Gardener that never chose, saving its default
+    /// A Gardener that never chose, saving its default
     /// location while the same account, in another tab, switches to the Expert
     /// — the switch landing between the location's read of the account and its
     /// write.

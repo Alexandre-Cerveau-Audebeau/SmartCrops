@@ -9,11 +9,11 @@ namespace SmartCrops.Api.Tests.Infrastructure;
 /// reads anything else. Fires at most once, and only while armed; the race's
 /// own commands pass through untouched.
 ///
-/// <para>Written for <c>GET /api/dashboard/preferences</c> (SMA-448, PR #293,
-/// fix round 1, S4) and shared with <c>GET /api/formulas</c> (lot F3, step
-/// L2, E9): each snapshot test names the joined read it requires, so a read
+/// <para>Written for <c>GET /api/dashboard/preferences</c> (SMA-448) and
+/// shared with <c>GET /api/formulas</c> (lot F3, step
+/// L2): each snapshot test names the joined read it requires, so a read
 /// gone back to two statements matches nothing, <see cref="Fired"/> stays
-/// false, and the test says so (R2-G1 — GitHub 4111245319).</para>
+/// false, and the test says so.</para>
 /// </summary>
 internal sealed class FormulaReadRaceInterceptor(Func<string, bool> isTheRead) : DbCommandInterceptor
 {

@@ -4,14 +4,14 @@ namespace SmartCrops.Api.Tests.DTOs;
 
 /// <summary>
 /// Unit tests for <see cref="LightScheduleDocument"/> — the slot pattern, on
-/// its own (SMA-336 round 8, GitHub review of <c>0bb6325</c>, outside the diff).
+/// its own (SMA-336).
 ///
 /// <para>The integration suites hold the write path and the two readers to the
 /// rules through HTTP; this class holds the PATTERN to its digits. In .NET
 /// <c>\d</c> is every Unicode decimal digit unless the regex runs under
 /// <c>RegexOptions.ECMAScript</c>, so <c>0١:0٢</c> matched the 24h pattern,
 /// passed the ordinal comparison and survived <see cref="LightScheduleDocument.Parse(string?)"/>.
-/// The pattern is <c>[0-9]</c> now, and this is the test the finding asked for.</para>
+/// The pattern is <c>[0-9]</c> now, and this is the test that keeps it so.</para>
 /// </summary>
 public class LightScheduleDocumentTests
 {
@@ -20,7 +20,7 @@ public class LightScheduleDocumentTests
     // The digit goes where the old pattern had a `\d` — the second digit of a
     // 0x/1x hour and the second digit of the minute. The first digit of each
     // was `[01]` / `[0-5]` already, explicit ASCII ranges, so a non-ASCII
-    // digit THERE was refused before this round too.
+    // digit THERE was refused by the old pattern too.
     [Theory]
     [InlineData("0١:0٢", "12:00")] // Arabic-Indic digits in the start
     [InlineData("08:00", "1٢:0٠")] // and in the end
@@ -39,7 +39,7 @@ public class LightScheduleDocumentTests
     {
         // The read side of the same rule: a document a client could have stored
         // before the fix (both write paths validated with `\d`) reads as no
-        // schedule at all, and the round-7 reason names the rule it broke.
+        // schedule at all, and the reason names the rule it broke.
         var slots = LightScheduleDocument.Parse("[{\"start\":\"0١:0٢\",\"end\":\"12:00\"}]", out var reason);
 
         Assert.Null(slots);

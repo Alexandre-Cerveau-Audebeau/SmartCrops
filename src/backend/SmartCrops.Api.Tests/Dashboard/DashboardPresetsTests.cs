@@ -3,7 +3,7 @@ using SmartCrops.Core.Dashboard;
 namespace SmartCrops.Api.Tests.Dashboard;
 
 /// <summary>
-/// SMA-336 round 1 (E4) — the invariant every preset must hold: it lists every
+/// SMA-336 — the invariant every preset must hold: it lists every
 /// block its level PERMITS, exactly once. Until SMA-437 that was every block of
 /// <see cref="DashboardLayout.Blocks.All"/>; since the Key figures band (lot 1,
 /// PR B, step B1 — pre-flight D4), the blocks of a level ARE those of its
@@ -93,11 +93,11 @@ public class DashboardPresetsTests
     /// <summary>
     /// « en tête du preset Expert » (contract § 3.3 [A], § 4.5): the band first,
     /// in the Full width — its one size. Then the Gardens in the Full width
-    /// (SMA-448, lot F5-b — PR #300, fix round 1, P1, Alexandre, 29/09:
+    /// (SMA-448, lot F5-b — Alexandre, 29/09:
     /// « personnellement je préfère que de base, en Expert, le widget Jardins
     /// soit en large comme ça »), and the Weather after them in the Full width
     /// (SMA-437, lot V3-08, step S5 — A-15: no cell empty at one, two or four
-    /// columns). Since PR #301, fix round 1, R1 — Alexandre, 29/09: « Je pense
+    /// columns). Then — Alexandre, 29/09: « Je pense
     /// que l'option B est la mieux, car le user peut voir directement les
     /// avantages de son offre, et peut réduire ce qu'il veut » —, Tips in Large
     /// beside To-do and Harvest in Medium, one above the other, then This
@@ -122,7 +122,7 @@ public class DashboardPresetsTests
     /// <summary>
     /// The frozen design's Gardener (<c>_spec.md</c> § 8) — Weather Medium,
     /// Gardens Large, Tips, This month, To-do and Counts Medium, Harvest
-    /// hidden — but To-do in Large since PR #301, fix round 1, R2 (retained
+    /// hidden — but To-do in Large (retained
     /// for want of an objection, 29/09): the six visible widgets filled
     /// fourteen cells, and four columns left half a row empty at the end of
     /// the page. To-do grows down into it, and no other card moves. Literals
@@ -180,8 +180,8 @@ public class DashboardPresetsTests
     {
         var preset = DashboardPresets.For(level);
 
-        // `Assert.Contains`, not `Assert.NotNull(preset.First(...))` (round 2,
-        // E'1): `First` throws when the key is missing and returns a reference
+        // `Assert.Contains`, not `Assert.NotNull(preset.First(...))`:
+        // `First` throws when the key is missing and returns a reference
         // type when it is not, so the null check could never fail. This states
         // the property the test is named for.
         Assert.All(

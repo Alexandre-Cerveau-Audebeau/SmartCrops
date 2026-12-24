@@ -10,7 +10,7 @@ using SmartCrops.Infrastructure.Data;
 namespace SmartCrops.Api.Tests.Integration.Endpoints;
 
 /// <summary>
-/// SMA-448, PR #297, fix round 1 (S1 — GitHub G1, Extension E1): the
+/// SMA-448: the
 /// validations of <c>PUT /api/gardens/{id}/layout</c> that depend on the
 /// request alone — the cell size's whitelist and the config's — run BEFORE
 /// the transaction and the account's lock. A malformed request used to open
@@ -123,7 +123,7 @@ public class GardenLayoutValidationOrderTests : IntegrationTestBase
         }
         finally
         {
-            // Released whatever the assertion says (SMA-448, PR #297, fix round 2, T1 — GitHub G4, Extension):
+            // Released whatever the assertion says (SMA-448):
             // a failed assertion would otherwise leave the row locked, and the next test's reset would wait on it.
             await holder.DisposeAsync();
         }
@@ -134,7 +134,7 @@ public class GardenLayoutValidationOrderTests : IntegrationTestBase
 
     // ── Helpers ─────────────────────────────────────────────────────────────
 
-    /// <summary>Another transaction holding the account's row — what a switch of formula or another save holds (<see cref="AccountFormulaLock"/>); released on dispose — and released at once when the lock cannot be taken (SMA-448, PR #297, fix round 2, T1).</summary>
+    /// <summary>Another transaction holding the account's row — what a switch of formula or another save holds (<see cref="AccountFormulaLock"/>); released on dispose — and released at once when the lock cannot be taken (SMA-448).</summary>
     private async Task<LockHolder> HoldTheAccountsLockAsync(string userId)
     {
         var connection = new NpgsqlConnection(Fixture.ConnectionString);

@@ -9,8 +9,8 @@ using SmartCrops.Infrastructure.Data;
 namespace SmartCrops.Api.Tests.Integration.Endpoints;
 
 /// <summary>
-/// Closes the PR #33 test gap: <c>GET</c> and <c>PUT /api/gardens/{id}/layout</c>
-/// shipped without integration test coverage. These tests exercise the full
+/// Integration tests of <c>GET</c> and <c>PUT /api/gardens/{id}/layout</c>.
+/// These tests exercise the full
 /// request pipeline (JWT auth, ownership filtering, FK validation, replace-all
 /// placements transactional behavior) against a real PG container.
 /// </summary>

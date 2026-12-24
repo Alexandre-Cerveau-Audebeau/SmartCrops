@@ -6,7 +6,7 @@ namespace SmartCrops.Api.Tests.Integration;
 /// <summary>
 /// An <see cref="ILoggerProvider"/> that keeps every entry it is handed, so a
 /// test can assert that an endpoint SAID something — the one thing a response
-/// body cannot show (round 7, S06).
+/// body cannot show.
 /// </summary>
 public sealed class CapturingLoggerProvider : ILoggerProvider
 {

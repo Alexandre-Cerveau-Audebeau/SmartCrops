@@ -4,7 +4,7 @@ using SmartCrops.Core.Dashboard;
 namespace SmartCrops.Api.Tests.Dashboard;
 
 /// <summary>
-/// PR #287, fix round 1, S2 (CodeRabbit, both surfaces) — the dashboard's
+/// The dashboard's
 /// vocabulary, its size table and its presets exist twice, here in
 /// <c>SmartCrops.Core/Dashboard</c> and in the client, each pinned by its own
 /// literals: a change made on one side only failed no test. Both suites now
