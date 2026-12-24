@@ -615,13 +615,32 @@ jobs:
           # command at the start of a log line, and its older ##[command]
           # form anywhere in one.
           flat() { tr '\r\n' '  ' | sed 's/##\[/## [/g'; }
+          # The api route's body is parsed by node, which the runner's image
+          # holds: without node the step stops here, before any request.
+          if ! command -v node > /dev/null 2>&1; then
+            echo "node is not on this runner, and the api route's body is parsed with it - failing loudly rather than guessing"
+            exit 1
+          fi
+          # The two judges of a body file. is_page: one of its lines holds the
+          # root element. is_list: the whole file parses as JSON, into an
+          # array of at least one element. JSON.parse takes blanks and line
+          # breaks around the values and throws on a body cut short; node then
+          # exits non-zero, and what it wrote on stderr is dropped.
+          is_page() { grep -q -E -- 'id="root"' "$1"; }
+          is_list() {
+            node -e '
+              const body = require("fs").readFileSync(process.argv[1], "utf8");
+              const list = JSON.parse(body);
+              process.exit(Array.isArray(list) && list.length > 0 ? 0 : 1);
+            ' "$1" 2> /dev/null
+          }
           check() {
-            # $1 label, $2 url, $3 extended regular expression searched in the
-            # body. Up to 6 attempts, 5 s apart, 10 s each. curl verifies the
+            # $1 label, $2 url, $3 the judge the body file is handed to. Up to
+            # 6 attempts, 5 s apart, 10 s each. curl verifies the
             # certificate chain and the host name (no --insecure), follows no
             # redirect and speaks https only. The three files are emptied
             # before each attempt, so the evidence below is the last attempt's.
-            local label=$1 url=$2 want=$3 attempt code rc
+            local label=$1 url=$2 judge=$3 attempt code rc
             for attempt in 1 2 3 4 5 6; do
               : > "$RUNNER_TEMP/smoke.body"
               : > "$RUNNER_TEMP/smoke.headers"
@@ -631,7 +650,7 @@ jobs:
                 --output "$RUNNER_TEMP/smoke.body" \
                 --dump-header "$RUNNER_TEMP/smoke.headers" \
                 --write-out '%{http_code}' "$url" 2> "$RUNNER_TEMP/smoke.err") || rc=$?
-              if [ "$rc" -eq 0 ] && [ "$code" = "200" ] && grep -q -E -- "$want" "$RUNNER_TEMP/smoke.body"; then
+              if [ "$rc" -eq 0 ] && [ "$code" = "200" ] && "$judge" "$RUNNER_TEMP/smoke.body"; then
                 echo "$label: 200 and the expected body, attempt $attempt"
                 return 0
               fi
@@ -648,8 +667,8 @@ jobs:
             return 1
           }
           failed=0
-          check "home page" "$base/" 'id="root"' || failed=1
-          check "public api route" "$base/api/planttypes" '^\[\{' || failed=1
+          check "home page" "$base/" is_page || failed=1
+          check "public api route" "$base/api/planttypes" is_list || failed=1
           if [ "$failed" -ne 0 ]; then
             echo "SMOKE TEST FAILED - the deploy itself completed: production runs this commit, and nothing is rolled back"
             exit 1
