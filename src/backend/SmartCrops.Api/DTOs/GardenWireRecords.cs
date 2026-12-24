@@ -4,15 +4,10 @@ namespace SmartCrops.Api.DTOs;
 /// The wire records SHARED by <c>GET /api/gardens/{id}/layout</c> and
 /// <c>GET /api/dashboard</c>.
 ///
-/// <para>Round 1, E5: they were declared in <c>GardensController.cs</c>, so
-/// <see cref="DashboardResponse"/> — which lives here, in the contract layer —
-/// had to <c>using SmartCrops.Api.Controllers</c> to reach them. The dependency
-/// ran the wrong way: a contract that names its own controller cannot be reused
-/// by a second one without dragging the first along, and a third consumer would
-/// have repeated the import. Two endpoints already share these three records.</para>
-///
-/// <para>The move is name-preserving and namespace-only. No serialized shape
-/// changes, and both controllers already import <c>SmartCrops.Api.DTOs</c>.</para>
+/// <para>They are declared here, beside <see cref="DashboardResponse"/>, rather
+/// than in <c>GardensController.cs</c>: a contract that names its own controller
+/// cannot be reused by a second one without dragging the first along. Two
+/// endpoints already share these three records.</para>
 /// </summary>
 /// <param name="Orientation">Free-form orientation string, stored as-is.</param>
 /// <param name="GardenType">Free-form garden type, stored as-is.</param>

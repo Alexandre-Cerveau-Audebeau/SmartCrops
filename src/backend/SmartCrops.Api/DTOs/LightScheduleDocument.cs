@@ -7,24 +7,19 @@ namespace SmartCrops.Api.DTOs;
 /// The stored <c>LightScheduleJson</c> document: what makes it well-formed, and
 /// how it is read back.
 ///
-/// <para>SMA-336 PR 2/5, round 4 (C4 — E‴3). These four members lived in
-/// <c>GardensController</c>, and round 3 made <c>ParseLightSchedule</c>
-/// <c>internal</c> so the dashboard aggregate could share the reader rather than
-/// keep a second copy of its tolerance for a malformed value. Sharing the rule
-/// was right; the direction of the dependency was not. A controller is an HTTP
+/// <para>SMA-336 PR 2/5. Two controllers parse this document —
+/// <c>GardensController</c> for a garden and for its layout,
+/// <c>DashboardController</c> for the aggregate — so what makes it well-formed is
+/// written here once, and belongs to neither. A controller is an HTTP
 /// entry point, and making one the owner of a stored-document reader another
 /// controller calls fixes a direction that gets harder to unwind as more readers
 /// appear. The rule is about the COLUMN, not about the gardens endpoint.</para>
 ///
 /// <para>Here rather than in a new namespace: <c>GardenWireRecords.cs</c> already
 /// moved <see cref="GardenConfigDto"/> and <see cref="LightSlotDto"/> out of the
-/// controller for the same reason (round 1, E5), and this is the reader for the
+/// controller for the same reason, and this is the reader for the
 /// document those records describe. Both controllers already import
 /// <c>SmartCrops.Api.DTOs</c>, so no call site gains a using.</para>
-///
-/// <para>The bodies are the round 3 ones, moved unchanged. Nothing about what a
-/// document has to satisfy, or about what an unreadable one degrades to, differs
-/// from what shipped.</para>
 /// </summary>
 internal static class LightScheduleDocument
 {
@@ -37,8 +32,7 @@ internal static class LightScheduleDocument
     /// <summary>
     /// Strict 24h clock: 00:00 .. 23:59, in ASCII digits.
     ///
-    /// <para><c>[0-9]</c> rather than <c>\d</c> (round 8 — GitHub review of
-    /// <c>0bb6325</c>, outside the diff). In .NET a <c>\d</c> matches every
+    /// <para><c>[0-9]</c> rather than <c>\d</c>. In .NET a <c>\d</c> matches every
     /// Unicode decimal digit — the whole <c>Nd</c> category — unless the pattern
     /// runs under <c>RegexOptions.ECMAScript</c>, which this one does not. So
     /// <c>0١:0٢</c> (Arabic-Indic digits) matched, passed the ordinal comparison
@@ -50,13 +44,13 @@ internal static class LightScheduleDocument
     /// <para>The ASCII set is a subset of what was accepted, so every document a
     /// stored schedule could have been written with in ASCII reads exactly as
     /// before; one written with non-ASCII digits — none exists in the product's
-    /// data — now reads as none, with the round-7 warning naming the rule.</para>
+    /// data — now reads as none, with a warning naming the rule.</para>
     /// </summary>
     private static readonly Regex TimeSlotPattern =
         new(@"^([01][0-9]|2[0-3]):[0-5][0-9]$", RegexOptions.Compiled);
 
     /// <summary>
-    /// What makes a list of light slots WELL-FORMED, in one place (round 3, E″3).
+    /// What makes a list of light slots WELL-FORMED, in one place.
     ///
     /// <para>These rules used to live inline in <c>GardensController.ValidateConfig</c>,
     /// so only the write path knew them. <see cref="Parse"/> asks the same
@@ -94,7 +88,7 @@ internal static class LightScheduleDocument
     /// Reads the stored document, or null when it is not one this server would
     /// have accepted.
     ///
-    /// <para>Round 1, E4 / G1 — a MALFORMED document reads as no schedule at all,
+    /// <para>A MALFORMED document reads as no schedule at all,
     /// rather than throwing. <c>LightScheduleJson</c> is an unconstrained text
     /// column: the two API write paths validate what they store, but exports
     /// preserve legacy raw values and nothing stops a hand-edit or a truncated
@@ -109,20 +103,18 @@ internal static class LightScheduleDocument
     /// the failure this reader can answer; anything else is not, and would be
     /// hidden by a broader filter.</para>
     ///
-    /// <para>Round 3, E″3 — the round 1 fix caught the SYNTAX and stopped there,
-    /// which was incomplete rather than wrong: <c>[null]</c>, <c>[{}]</c>,
+    /// <para>Catching the SYNTAX is not enough: <c>[null]</c>, <c>[{}]</c>,
     /// <c>[{"start":"25:00","end":"20:00"}]</c> and a reversed range all
-    /// deserialize without raising, so they walked past the <c>catch</c> and
-    /// left this boundary as a schedule the write path would have refused with a
-    /// 400. The document is now held to the SAME slot rules the write path
+    /// deserialize without raising, so on the <c>catch</c> alone they would
+    /// leave this boundary as a schedule the write path refuses with a 400.
+    /// The document is held to the SAME slot rules the write path
     /// applies (<see cref="ValidateSlots"/>), and anything that fails them reads
     /// as no schedule at all.</para>
     /// </summary>
     internal static List<LightSlotDto>? Parse(string? json) => Parse(json, out _);
 
     /// <summary>
-    /// <see cref="Parse(string?)"/>, and WHY the document read as none (round 7,
-    /// S06 — Extension #7-6 / #8-2).
+    /// <see cref="Parse(string?)"/>, and WHY the document read as none.
     ///
     /// <para>Both degradations were silent: a corrupt row produced a garden whose
     /// exposure engine ran on default inputs, and the next config save wrote
