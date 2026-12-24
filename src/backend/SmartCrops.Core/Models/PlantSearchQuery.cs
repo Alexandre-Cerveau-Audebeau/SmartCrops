@@ -84,7 +84,7 @@ public record PlantSearchQuery
 /// </summary>
 public static class PlantSearchQueryValidator
 {
-    // Public-endpoint amplification guard (SMA-255 T3 CR): unbounded free text
+    // Public-endpoint amplification guard (SMA-255 T3): unbounded free text
     // or repeated multi-select keys would flow straight into the engine's
     // query_by/filter_by cost on every anonymous request — cap them here so
     // validation, not Typesense, is the first line of defense.

@@ -94,7 +94,7 @@ public class PlantTaxonomyController : ControllerBase
         {
             existingSource.ExternalId = result.GbifTaxonKey.Value.ToString();
             existingSource.Url = $"https://api.gbif.org/v1/species/{result.GbifTaxonKey.Value}";
-            // Loss-proof (pattern #102): only ever replace a body with another body —
+            // Loss-proof: only ever replace a body with another body —
             // a re-fetch that returns null must not erase a previously captured audit.
             existingSource.RawResponseJson = result.RawResponseJson ?? existingSource.RawResponseJson;
             existingSource.LastFetchedAt = DateTime.UtcNow;
@@ -171,7 +171,7 @@ public class PlantTaxonomyController : ControllerBase
     /// The optional <paramref name="limit"/> caps the chunk size and
     /// <paramref name="afterId"/> is a keyset cursor: when set, the query
     /// adds <c>WHERE Id &gt; afterId</c>, so every plant is scanned exactly
-    /// once per pass regardless of match outcome (CR r1 #2 — the previous
+    /// once per pass regardless of match outcome (the previous
     /// <c>OrderBy(Id).Take</c> over the <c>!GbifEnriched</c> set could stall
     /// if a front block of unmatchable plants stayed at the head of every
     /// chunk). The response includes <c>NextAfterId</c> (max processed Id,
@@ -322,7 +322,7 @@ public class PlantTaxonomyController : ControllerBase
                     continue;
                 }
 
-                // Loss-proof (pattern #102): never overwrite a captured body with
+                // Loss-proof: never overwrite a captured body with
                 // null — mirror the Enrich write site so the two stay consistent.
                 source.RawResponseJson = result.RawResponseJson ?? source.RawResponseJson;
                 source.LastFetchedAt = DateTime.UtcNow;

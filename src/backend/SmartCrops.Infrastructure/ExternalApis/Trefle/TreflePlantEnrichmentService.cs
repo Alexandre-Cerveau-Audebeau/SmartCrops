@@ -11,7 +11,7 @@ namespace SmartCrops.Infrastructure.ExternalApis.Trefle;
 ///
 /// <para>SMA-71: the VERBATIM <c>/species/{id}</c> body (token redacted) is
 /// captured string-first and retained on <c>PlantTrefleData.RawResponseJson</c> —
-/// the loss-proof filet, mirroring GBIF (#107) / Perenual (#102). This replaces the
+/// the loss-proof filet, mirroring GBIF / Perenual. This replaces the
 /// prior re-serialisation of the partial DTO, which silently dropped every field the
 /// DTO does not bind (e.g. <c>growth.soil_salinity</c>).</para>
 /// </summary>

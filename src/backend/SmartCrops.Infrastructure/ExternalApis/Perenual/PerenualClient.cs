@@ -306,7 +306,7 @@ public class PerenualClient
 
             // Read the literal body FIRST, then deserialise from it. The key is
             // scrubbed before the body leaves this method — species-list has no key
-            // in its body today, but the redaction contract is uniform with #102.
+            // in its body today, but the redaction contract is uniform across this client.
             var rawBody = await response.Content.ReadAsStringAsync(ct);
             var list = JsonSerializer.Deserialize<PerenualSpeciesListResponse>(rawBody, WebJsonOptions);
             var literal = PerenualKeyRedactor.Redact(rawBody, _apiKey);
