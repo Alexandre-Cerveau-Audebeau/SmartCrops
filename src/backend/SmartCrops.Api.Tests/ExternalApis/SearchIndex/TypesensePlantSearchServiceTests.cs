@@ -79,7 +79,7 @@ public class TypesensePlantSearchServiceTests
             ? filterBy.GetString()
             : null;
 
-    // ── Roster/registry parity (SMA-274 round 2) ─────────────────────────────
+    // ── Roster/registry parity (SMA-274) ─────────────────────────────────────
 
     [Fact]
     public void CountedFacetRoster_StaysInParityWith_PlantFacetFieldsRegistry()

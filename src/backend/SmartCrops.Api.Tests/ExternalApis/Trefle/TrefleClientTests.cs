@@ -202,7 +202,7 @@ public class TrefleClientTests
         // status (4xx / 5xx, including 429 rate-limit). The client catches it
         // and returns null so callers degrade gracefully — this is part of the
         // contract documented on SearchAsync, and worth a regression test now
-        // that the catch block was extended (round 2) to also swallow
+        // that the catch block was extended to also swallow
         // JsonException + NotSupportedException.
         var handler = new RecordingHandler(status, "{}");
         var client = NewClient(handler);

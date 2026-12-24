@@ -11,13 +11,13 @@ using SmartCrops.Core.Interfaces;
 namespace SmartCrops.Api.Tests.Integration.Endpoints;
 
 /// <summary>
-/// SMA-31 R3/R4 — startup validation contract of <c>Frontend:BaseUrl</c>, proven
+/// SMA-31 — startup validation contract of <c>Frontend:BaseUrl</c>, proven
 /// against dedicated factories (the shared fixture pins a slash-less URL, and the
 /// rejection proofs need the host boot itself to fail — the
 /// <c>ContactRateLimitTests</c> pattern, same container database).
 /// <para>The contract: a trailing slash is TOLERATED at startup and normalized at
 /// the consumer (<c>ResolveFrontendBaseUrl</c> trims it, links stay single-slash);
-/// a query- or fragment-bearing value is REJECTED at boot (R4) because emitted
+/// a query- or fragment-bearing value is REJECTED at boot because emitted
 /// links append a path segment, so anything past authority+path breaks them.
 /// "Testing" is not Development, so <c>ValidateOnStart</c> is armed here.</para>
 /// </summary>

@@ -403,8 +403,8 @@ public class PlantTaxonomyControllerTests : IntegrationTestBase
     [Fact]
     public async Task EnrichAll_UnmatchableFrontBlock_StillReachesTail()
     {
-        // REGRESSION for CR r1 #2: a front block of unmatchable plants must
-        // NOT stall the cursor. Pre-PR-2a-2-r2, OrderBy(Id).Take + a stalled
+        // REGRESSION: a front block of unmatchable plants must
+        // NOT stall the cursor. Before keyset pagination, OrderBy(Id).Take + a stalled
         // guard halted the phase as soon as the head of the !flagged set
         // returned only NoMatch -- larger Ids were never attempted. With
         // keyset pagination, the cursor advances past the unmatchables and
@@ -458,7 +458,7 @@ public class PlantTaxonomyControllerTests : IntegrationTestBase
     [Fact]
     public async Task EnrichAll_FailedPlant_RemainsUnflagged_RetriedOnFreshRun()
     {
-        // Hardening proof for CR r2 B-1 (PR #82): the seek cursor advances
+        // Hardening proof: the seek cursor advances
         // PAST a plant that threw during enrichment (Failed++, no flag) -- by
         // design, to avoid the "rethrow = poison-pill" and "last-successful-id =
         // re-stall" failure modes. The guarantee that no failed plant is lost
@@ -749,7 +749,7 @@ public class PlantTaxonomyControllerTests : IntegrationTestBase
     [Fact]
     public async Task Enrich_MatchWithNullRaw_DoesNotErasePreviouslyCapturedBody()
     {
-        // Loss-proof guard (CR r1): a re-fetch that matches but returns a null
+        // Loss-proof guard: a re-fetch that matches but returns a null
         // body must PRESERVE a previously captured RawResponseJson, not null it.
         var plantId = await SeedPlantWithGbifSourceAsync("Solanum lycopersicum");
         using (var seed = CreateScope())

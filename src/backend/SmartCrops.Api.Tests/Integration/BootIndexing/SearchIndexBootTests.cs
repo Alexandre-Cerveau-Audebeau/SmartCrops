@@ -36,7 +36,7 @@ public sealed class SearchIndexBootFixture : IAsyncLifetime
     public const string TypesenseApiKey = "boot-test-typesense-key";
 
     // Database name per the coding guideline ("Use the smartcrops database"):
-    // the container is isolated, so the canonical name costs nothing (R1).
+    // the container is isolated, so the canonical name costs nothing.
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:16-alpine")
         .WithDatabase("smartcrops")
         .WithUsername("test")
@@ -200,7 +200,7 @@ public sealed class SearchIndexBootTests : IClassFixture<SearchIndexBootFixture>
     [Fact]
     public async Task PartialFill_LogsErrorLevelPartialLine()
     {
-        // R1: per-document rejections come back in-band (Failures) without an
+        // Per-document rejections come back in-band (Failures) without an
         // exception — the boot must log ERROR-level PARTIAL, never a green
         // FILLED (a real engine cannot be made to reject documents on demand,
         // so the indexer is stubbed; the Program.cs branch under test is real).

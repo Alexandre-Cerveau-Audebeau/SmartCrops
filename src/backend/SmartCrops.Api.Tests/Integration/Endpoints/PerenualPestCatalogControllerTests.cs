@@ -111,7 +111,7 @@ public class PerenualPestCatalogControllerTests : IntegrationTestBase
         // The guard fails loud: TestServer surfaces the unhandled exception to the
         // caller; a pipeline with exception middleware would return 500 instead.
         // Tolerate either — the durable invariant is that NOTHING is persisted
-        // (asserting only the throw would be brittle to a middleware change). CR PR #103.
+        // (asserting only the throw would be brittle to a middleware change).
         HttpResponseMessage? response = null;
         try
         {
@@ -156,7 +156,7 @@ public class PerenualPestCatalogControllerTests : IntegrationTestBase
     {
         // The same PerenualPestId on two pages (pagination drift). The shared
         // cumulative dict must resolve the second occurrence to the first-added
-        // instance — a single row, no unique-index violation at SaveChanges. (CR PR #103 R2.)
+        // instance — a single row, no unique-index violation at SaveChanges.
         Fixture.PerenualPestCatalogStub.SetPage(1, Page(2,
             (7, "Aphids", "Aphidoidea", "{\"id\":7,\"v\":1}")));
         Fixture.PerenualPestCatalogStub.SetPage(2, Page(2,

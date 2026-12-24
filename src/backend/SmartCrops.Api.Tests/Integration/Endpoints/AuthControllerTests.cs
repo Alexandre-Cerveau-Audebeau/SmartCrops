@@ -234,7 +234,7 @@ public class AuthControllerTests : IntegrationTestBase
         var garbage = await ConfirmAsync(userId, "not-a-real-token");
         var unknownWithRealToken = await ConfirmAsync(Guid.NewGuid().ToString(), token);
 
-        // R2 timing equalization: the miss path now RUNS a validation instead of
+        // Timing equalization: the miss path now RUNS a validation instead of
         // short-circuiting. A well-formed token (decryptable, but embedding a
         // different user's id) must come back indistinguishable from garbage —
         // and must not have confirmed anyone as a side effect.
@@ -243,7 +243,7 @@ public class AuthControllerTests : IntegrationTestBase
             await garbage.Content.ReadAsStringAsync(),
             await unknownWithRealToken.Content.ReadAsStringAsync());
 
-        // R3 (converged 84e3259a / 0f0a359d): assert the invariant the comment above
+        // Assert the invariant the comment above
         // promises — neither probe run may have flipped the real account.
         var registeredUser = await FindUserAsync(email);
         Assert.NotNull(registeredUser);
@@ -324,7 +324,7 @@ public class AuthControllerTests : IntegrationTestBase
     [Fact]
     public async Task Register_IssuesNoSession_UntilConfirmedAndLoggedIn()
     {
-        // R1 (GitHub Major): registration used to hand out a working cookie
+        // Registration used to hand out a working cookie
         // while the Login gate was locked — the garage-door hole. One
         // end-to-end fact: the cookie-enabled client stays anonymous after
         // register, and only confirm + login open the session.
@@ -353,7 +353,7 @@ public class AuthControllerTests : IntegrationTestBase
     [Fact]
     public async Task StampedToken_ForUnconfirmedAccount_IsInert_UntilConfirmation()
     {
-        // R1: the OnTokenValidated lock reads LIVE state, not the token — the
+        // The OnTokenValidated lock reads LIVE state, not the token — the
         // SAME stamped token is refused before confirmation and honored after.
         var email = NewEmail();
         await RegisterAsync(email);
@@ -375,7 +375,7 @@ public class AuthControllerTests : IntegrationTestBase
 
     /// <summary>
     /// Builds the ExternalLoginInfo the Google middleware would hand the
-    /// callback (no fake-Google harness exists — R2's safe-merge contract is
+    /// callback (no fake-Google harness exists — the safe-merge contract is
     /// proven by driving <see cref="AuthController.EnsureSafeGoogleMergeAsync"/>
     /// plus <c>AddLoginAsync</c>, the exact sequence the callback runs).
     /// <paramref name="emailVerified"/> null = claim absent.
@@ -392,7 +392,7 @@ public class AuthControllerTests : IntegrationTestBase
     /// <summary>
     /// AspNetUserLogins is keyed on (LoginProvider, ProviderKey) and the
     /// fixture database is shared: keys follow the same unique-by-convention
-    /// rule as NewEmail so no two tests — or runs — can ever collide (R3).
+    /// rule as NewEmail so no two tests — or runs — can ever collide.
     /// </summary>
     private static string NewProviderKey(string label) => $"{label}-{Guid.NewGuid():N}";
 
@@ -467,7 +467,7 @@ public class AuthControllerTests : IntegrationTestBase
     [InlineData("garbage", false)]
     public async Task GoogleMerge_VerifiedClaim_GatesTheMerge(string? verifiedRaw, bool expectMerge)
     {
-        // Pins OUR TryParse consumption of the mapped claim (R3): MapJsonKey
+        // Pins OUR TryParse consumption of the mapped claim: MapJsonKey
         // stringifies the userinfo boolean, and the exact casing must not
         // matter — while anything unparsable or false refuses the merge and
         // leaves the account completely untouched.
@@ -501,7 +501,7 @@ public class AuthControllerTests : IntegrationTestBase
     [Fact]
     public async Task GoogleMerge_PasswordlessUnconfirmedAccount_ConfirmsWithoutRemovingAnything()
     {
-        // The HasPasswordAsync guard's FALSE branch (R3): a Google-only
+        // The HasPasswordAsync guard's FALSE branch: a Google-only
         // account left behind by a failed AddLoginAsync — no password to
         // remove, and RemovePasswordAsync must never be called (it fails on
         // an absent password and would turn every such merge into a refusal).
@@ -525,7 +525,7 @@ public class AuthControllerTests : IntegrationTestBase
     [Fact]
     public async Task GoogleMerge_EmailMismatch_RefusedAndAccountUntouched()
     {
-        // The precondition guard (R3): `user` must be the account the Google
+        // The precondition guard: `user` must be the account the Google
         // identity NAMES. A mismatched pair — a future caller bug — must
         // never neutralize an unrelated account's password.
         var email = NewEmail();
@@ -1072,7 +1072,7 @@ public class AuthControllerTests : IntegrationTestBase
         Assert.Equal(
             await garbage.Content.ReadAsStringAsync(),
             await unknown.Content.ReadAsStringAsync());
-        // The transient probe behind the unknown-id branch (R2) must be write-free:
+        // The transient probe behind the unknown-id branch must be write-free:
         // the real account still signs in with its original password.
         var login = await Client.PostAsJsonAsync("/api/auth/login", new { email, password = ValidPassword });
         Assert.Equal(HttpStatusCode.NoContent, login.StatusCode);
@@ -1119,7 +1119,7 @@ public class AuthControllerTests : IntegrationTestBase
         Assert.Equal(
             await garbage.Content.ReadAsStringAsync(),
             await unknown.Content.ReadAsStringAsync());
-        // The transient probe behind the unknown-id branch (R2) must be
+        // The transient probe behind the unknown-id branch must be
         // side-effect-free: the genuine mailed token is still alive afterwards.
         Assert.Equal(HttpStatusCode.NoContent, (await ValidateAsync(userId, token)).StatusCode);
     }
@@ -1132,7 +1132,7 @@ public class AuthControllerTests : IntegrationTestBase
         var validate = await ValidateAsync(userId, token);
         var reset = await ResetAsync(userId, token, "N3w!Passw0rd");
 
-        // THE invariant of R1-bis: verification must NOT consume the token — the
+        // THE invariant: verification must NOT consume the token — the
         // page pre-validates on load, then the user submits the SAME token.
         Assert.Equal(HttpStatusCode.NoContent, validate.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, reset.StatusCode);
@@ -1148,7 +1148,7 @@ public class AuthControllerTests : IntegrationTestBase
 
         var response = await ValidateAsync(userId, token);
 
-        // The exact scenario that motivated R1-bis: reopening an already-consumed
+        // The exact scenario the validation is for: reopening an already-consumed
         // link must be told apart from a live one BEFORE any form renders.
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -1160,7 +1160,7 @@ public class AuthControllerTests : IntegrationTestBase
             new AuthenticationHeaderValue("Bearer", Fixture.GenerateToken(userId));
 
     /// <summary>
-    /// R2: explicit credential clear for tests whose NAME promises anonymity.
+    /// Explicit credential clear for tests whose NAME promises anonymity.
     /// Today each test instance gets a fresh Client (InitializeAsync), so no
     /// header can leak between tests — but AuthAs writes into the shared
     /// default headers, and a test that claims to send an anonymous request
@@ -1236,7 +1236,7 @@ public class AuthControllerTests : IntegrationTestBase
         using var scope = CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<SmartCropsDbContext>();
         Assert.Equal(0, await db.Gardens.CountAsync(g => g.UserId == userId));
-        // Scoped to THIS test's garden (R2): a service-wide count against the
+        // Scoped to THIS test's garden: a service-wide count against the
         // shared fixture DB collides with neighbours that deliberately keep
         // placements alive ("Kept", "Mine"/"NotMine"). The scoped count is also
         // the invariant actually under test: the cascade behind Gardens fired.
@@ -1297,7 +1297,7 @@ public class AuthControllerTests : IntegrationTestBase
     [Fact]
     public async Task DeleteAccount_Anonymous_Returns401()
     {
-        // The name promises anonymity — make it a property of the test (R2).
+        // The name promises anonymity — make it a property of the test.
         AuthAsAnonymous();
 
         var response = await DeleteAccountAsync("whoever@example.com");
@@ -1330,7 +1330,7 @@ public class AuthControllerTests : IntegrationTestBase
                 FieldName = "CommonName",
                 SuggestedValue = "Sage",
             };
-            // Second row exercising the SYMMETRIC branch (R2): the user only
+            // Second row exercising the SYMMETRIC branch: the user only
             // REVIEWED this one. ReviewedBy carries no foreign key, so without
             // this assertion an admin deleting their own account would leave
             // their identity stamped on every moderation record they touched —
@@ -1351,8 +1351,8 @@ public class AuthControllerTests : IntegrationTestBase
             suggestionId = suggestion.Id;
             reviewedSuggestionId = reviewed.Id;
             // DB truth, not the tracked instance: the stored pre-deletion stamp
-            // is the baseline the anonymization must move (R3). Both rows get a
-            // baseline (R4): asserting only the authored one would let a
+            // is the baseline the anonymization must move. Both rows get a
+            // baseline: asserting only the authored one would let a
             // regression in the ReviewedBy chain's stamping pass unnoticed.
             seededUpdatedAt = await db.PlantSuggestions.AsNoTracking()
                 .Where(s => s.Id == suggestion.Id)
@@ -1377,14 +1377,14 @@ public class AuthControllerTests : IntegrationTestBase
         Assert.Null(kept!.UserId);
         // ExecuteUpdateAsync bypasses UpdateTimestampInterceptor (set-based
         // SQL, no tracked entities), so the endpoint stamps UpdatedAt itself
-        // (R3) — a stale stamp would make the audit trail claim the row was
+        // — a stale stamp would make the audit trail claim the row was
         // last touched before its own anonymization.
         Assert.NotEqual(seededUpdatedAt, kept.UpdatedAt);
         var keptReviewed = await checkDb.PlantSuggestions.FindAsync(reviewedSuggestionId);
         Assert.NotNull(keptReviewed);
         Assert.Null(keptReviewed!.ReviewedBy);
         Assert.NotEqual(seededReviewedUpdatedAt, keptReviewed.UpdatedAt);
-        // CONTRACTUAL, not incidental (R4): the endpoint takes ONE anonymizedAt
+        // CONTRACTUAL, not incidental: the endpoint takes ONE anonymizedAt
         // for both ExecuteUpdate chains on purpose — one logical anonymization
         // event, one instant. This equality pins that; loosen it only if the
         // two chains are ever deliberately decoupled.
@@ -1394,7 +1394,7 @@ public class AuthControllerTests : IntegrationTestBase
     [Fact]
     public async Task ExportAccount_Anonymous_Returns401()
     {
-        // The name promises anonymity — make it a property of the test (R2).
+        // The name promises anonymity — make it a property of the test.
         AuthAsAnonymous();
 
         var response = await Client.GetAsync("/api/auth/account/export");
@@ -1409,7 +1409,7 @@ public class AuthControllerTests : IntegrationTestBase
         var (_, otherId) = await RegisterUserAsync();
         await SeedGardenWithPlacementAsync(ownerId, "Mine");
         await SeedGardenWithPlacementAsync(otherId, "NotMine");
-        // Arts. 17/20 scope parity (R2): one suggestion the owner AUTHORED
+        // Arts. 17/20 scope parity: one suggestion the owner AUTHORED
         // (exported) and one they merely REVIEWED as an admin (excluded — a
         // moderation record about someone else's contribution).
         using (var scope = CreateScope())
@@ -1428,7 +1428,7 @@ public class AuthControllerTests : IntegrationTestBase
                 PlantId = plant.Id,
                 UserId = ownerId,
                 FieldName = "CommonName",
-                // Localized (R3): Language identifies the locale when FieldName
+                // Localized: Language identifies the locale when FieldName
                 // targets translated data — the export must preserve it.
                 Language = "fr",
                 SuggestedValue = "Authored by owner",
@@ -1455,7 +1455,7 @@ public class AuthControllerTests : IntegrationTestBase
         Assert.Matches(
             @"smartcrops-export-\d{4}-\d{2}-\d{2}\.json",
             response.Content.Headers.ContentDisposition?.FileName ?? "");
-        // Defence in depth (R3): a personal-data document must not be kept by
+        // Defence in depth: a personal-data document must not be kept by
         // the browser's disk cache or any intermediary.
         Assert.True(response.Headers.CacheControl?.NoStore);
 
@@ -1479,7 +1479,7 @@ public class AuthControllerTests : IntegrationTestBase
             .ToList();
         Assert.Contains("Authored by owner", suggestionValues);
         Assert.DoesNotContain("Merely reviewed by owner", suggestionValues);
-        // The locale rides along (R3): without it, two otherwise identical
+        // The locale rides along: without it, two otherwise identical
         // suggestions for different locales are the same row in the file.
         Assert.Equal("fr", root.GetProperty("suggestions")[0].GetProperty("language").GetString());
     }

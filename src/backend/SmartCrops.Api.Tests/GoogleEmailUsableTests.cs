@@ -5,11 +5,11 @@ using SmartCrops.Api.Controllers;
 namespace SmartCrops.Api.Tests;
 
 /// <summary>
-/// SMA-390 R1 — the single Google ownership-proof policy, unit-proven without
+/// SMA-390 — the single Google ownership-proof policy, unit-proven without
 /// an OAuth harness (the <c>BuildAuthCallbackRedirect</c> pattern): the
 /// callback consults <see cref="AuthController.IsGoogleEmailUsable"/> ABOVE
-/// the create/merge split, so these rows ARE the creation-branch policy the
-/// GitHub Critical asked to cover — an absent or non-true
+/// the create/merge split, so these rows ARE the creation-branch policy:
+/// an absent or non-true
 /// <c>email_verified</c> refuses a listed address before any account is
 /// created, merged, granted or minted.
 /// </summary>

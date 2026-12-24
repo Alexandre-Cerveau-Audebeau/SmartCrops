@@ -2,7 +2,7 @@ namespace SmartCrops.Api.Tests.Infrastructure;
 
 /// <summary>
 /// Unit tests for <see cref="TestWebAppBuilder"/>. Covers the fail-fast
-/// invariants on mutually exclusive DB modes added in PR #61 round 2.
+/// invariants on mutually exclusive DB modes.
 /// Other builder methods are exercised indirectly through the 223 backend
 /// tests that use the 4 migrated factories.
 /// </summary>

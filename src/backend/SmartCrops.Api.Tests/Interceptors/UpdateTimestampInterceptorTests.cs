@@ -56,7 +56,7 @@ public class InterceptorTestFactory : WebApplicationFactory<Program>
 /// provider-agnostic — it hooks into DbContext.SaveChanges, not the database
 /// layer — so in-memory is sufficient to exercise it. What in-memory CANNOT
 /// verify is PostgreSQL's <c>DEFAULT CURRENT_TIMESTAMP</c> at INSERT time;
-/// that is documented in test 2 and is out of scope for PR #37.
+/// that is documented in test 2 and is out of scope here.
 ///
 /// Thread-safety: the interceptor is stateless (no fields, static helper) and
 /// registered as a singleton; this is exercised by the production path and
@@ -266,7 +266,7 @@ public class UpdateTimestampInterceptorTests : IClassFixture<InterceptorTestFact
         placement.Notes = "updated";
         await db.SaveChangesAsync();
 
-        // Assert on a RELOADED row (SMA-285 R2): the tracked instance already
+        // Assert on a RELOADED row (SMA-285): the tracked instance already
         // held these values before SaveChangesAsync, so only a fresh read
         // proves the update — and the untouched PlacedAt — reached the store.
         db.ChangeTracker.Clear();

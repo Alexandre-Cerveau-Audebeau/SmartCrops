@@ -154,7 +154,7 @@ public class PerenualClientTests
         // exhausts its TotalRequestTimeout, Polly throws TimeoutRejectedException
         // (NOT OperationCanceledException). Without this catch the exception
         // surfaces as HTTP 500 to the controller. Regression test for the
-        // round-1 fix added during live smoke.
+        // fix added during live smoke.
         var handler = new ThrowingHandler(new TimeoutRejectedException("polly total timeout"));
         var client = NewClient(handler);
 
@@ -186,8 +186,8 @@ public class PerenualClientTests
     [Fact]
     public async Task GetSpeciesDetailsAsync_ReturnsNull_OnTransportFailure()
     {
-        // Symmetry with SearchAsync_ReturnsNull_OnTransportFailure (CR
-        // round 1 nitpick): ensure GetSpeciesDetailsAsync also degrades
+        // Symmetry with SearchAsync_ReturnsNull_OnTransportFailure:
+        // ensure GetSpeciesDetailsAsync also degrades
         // gracefully on HttpRequestException so future refactors that
         // diverge the two methods do not silently lose the defensive contract.
         var handler = new ThrowingHandler(new HttpRequestException("server fault"));
@@ -603,7 +603,7 @@ public class PerenualClientTests
     [Fact]
     public async Task GetSpeciesListAsync_ReturnsNull_OnHtmlContentType()
     {
-        // Symmetric to GetSpeciesDetailsAsync (PR #76 Content-Type guard).
+        // Symmetric to GetSpeciesDetailsAsync (Content-Type guard).
         // The off-by-one ≥8574 bug was only observed on /species/details/{id}
         // in production, but applying the same guard here is cheap and
         // prevents a CDN-error HTML page from crashing the catalog fetcher.
@@ -637,7 +637,7 @@ public class PerenualClientTests
         // Parity with SearchAsync_ReturnsNull_OnTimeout and
         // GetSpeciesDetailsAsync_ReturnsNull_OnTimeout — host-side HttpClient
         // timeout surfaces as TaskCanceledException without caller-token
-        // cancellation, must degrade gracefully to null. CR PR #92 R1 N1.
+        // cancellation, must degrade gracefully to null.
         var handler = new ThrowingHandler(new TaskCanceledException("request timed out"));
         var client = NewClient(handler);
 
@@ -724,7 +724,7 @@ public class PerenualClientTests
         Assert.Null(await client.GetPestDiseaseListAsync(1, CancellationToken.None));
     }
 
-    // Defensive-catch parity with GetSpeciesListAsync (CR PR #103): the harvest's
+    // Defensive-catch parity with GetSpeciesListAsync: the harvest's
     // "later-page null → counted failure" contract leans on the client degrading
     // to null across ALL fault modes, so every catch branch is pinned.
 

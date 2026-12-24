@@ -24,7 +24,7 @@ public class SmokeTests : IntegrationTestBase
         // The Plants table is created by the InitialCreate migration. Touch it via a
         // raw SELECT — if the table is missing the query throws and the assertion fails.
         // (An earlier version used ContinueWith(_ => true) which silently swallowed the
-        // fault and always reported success — round-2 fix surfaced by CodeRabbit.)
+        // fault and always reported success.)
         var ex = await Record.ExceptionAsync(() =>
             db.Database.ExecuteSqlRawAsync("SELECT 1 FROM \"Plants\" LIMIT 1;"));
         Assert.Null(ex);

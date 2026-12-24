@@ -7,7 +7,7 @@ using SmartCrops.Infrastructure.Data;
 namespace SmartCrops.Api.Tests.Integration.Invariants;
 
 /// <summary>
-/// Validates the invariants on the new <c>PlantPests</c> table introduced in PR #57:
+/// Validates the invariants on the <c>PlantPests</c> table:
 /// the NotBlank CHECK on <c>Name</c>, the DEFAULT timestamps, and the partial
 /// unique index on <c>(Source, SourceExternalId) WHERE SourceExternalId IS NOT NULL</c>.
 /// </summary>

@@ -99,7 +99,7 @@ public class AdminDashboardControllerTests : IntegrationTestBase
     [Fact]
     public async Task Stats_OnlyUntrackedAccounts_ReportsNoTrackedSince()
     {
-        // Round 1 (V1): accounts exist but none carries a CreatedAt yet — the
+        // Accounts exist but none carries a CreatedAt yet — the
         // "registered before" pivot must be null, not some default instant.
         await SeedUserAsync(createdAt: null);
         await SeedUserAsync(createdAt: null);
@@ -145,7 +145,7 @@ public class AdminDashboardControllerTests : IntegrationTestBase
             stats.LatestGardenCreatedAt!.Value,
             latestGardenAt.AddSeconds(-1),
             latestGardenAt.AddSeconds(1));
-        // V1: the pivot is the OLDEST stamp, the null-CreatedAt account ignored.
+        // The pivot is the OLDEST stamp, the null-CreatedAt account ignored.
         Assert.NotNull(stats.CreatedAtTrackedSince);
         Assert.InRange(
             stats.CreatedAtTrackedSince!.Value,
@@ -218,7 +218,7 @@ public class AdminDashboardControllerTests : IntegrationTestBase
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
-    // ── Users: page past the end (round 1, F1) ───────────────────────────────
+    // ── Users: page past the end ─────────────────────────────────────────────
 
     [Fact]
     public async Task Users_PageAtIntMaxValue_Returns200WithEmptyItemsAndExactTotal()

@@ -406,7 +406,7 @@ public class PlantTrefleControllerTests : IntegrationTestBase
     [Fact]
     public async Task EnrichAll_WithLimit_RespectsCursorAndReportsNextAfterId()
     {
-        // Smoke for the PR 2a-2 r2 cursor contract on this controller (full
+        // Smoke for the PR 2a-2 cursor contract on this controller (full
         // coverage lives on PlantTaxonomyController -- the three endpoints
         // are symmetric).
         await SeedPlantAsync("Solanum lycopersicum");
@@ -440,7 +440,7 @@ public class PlantTrefleControllerTests : IntegrationTestBase
     [Fact]
     public async Task EnrichAll_UnmatchableFrontBlock_StillReachesTail()
     {
-        // Replica of the PlantTaxonomyControllerTests regression (CR r2 B-4):
+        // Replica of the PlantTaxonomyControllerTests regression:
         // pins the seek-cursor contract on the Trefle controller against
         // symmetry drift. A front block of unmatchable plants must NOT stall
         // the cursor; chunk 2 with the advanced afterId must reach the tail.
@@ -491,7 +491,7 @@ public class PlantTrefleControllerTests : IntegrationTestBase
     [Fact]
     public async Task EnrichAll_FailedPlant_RemainsUnflagged_RetriedOnFreshRun()
     {
-        // Replica of the PlantTaxonomyControllerTests regression (CR r2 B-4):
+        // Replica of the PlantTaxonomyControllerTests regression:
         // pins the failure model on the Trefle controller. The cursor
         // advances PAST a failed plant within a single run; the fresh re-run
         // (no state file) picks it up at the head of the remaining set.

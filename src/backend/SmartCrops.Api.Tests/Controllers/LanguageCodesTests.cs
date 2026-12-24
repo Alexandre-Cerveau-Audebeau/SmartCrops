@@ -3,7 +3,7 @@ using SmartCrops.Api.Controllers;
 namespace SmartCrops.Api.Tests.Controllers;
 
 /// <summary>
-/// Contract locks for the shared lang-normalization helper (5.2 R2): one
+/// Contract locks for the shared lang-normalization helper (5.2): one
 /// behavior for every controller speaking the unified locale key.
 /// </summary>
 public class LanguageCodesTests

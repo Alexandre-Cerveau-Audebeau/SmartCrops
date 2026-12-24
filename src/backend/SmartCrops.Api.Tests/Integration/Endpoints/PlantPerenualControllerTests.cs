@@ -189,7 +189,7 @@ public class PlantPerenualControllerTests : IntegrationTestBase
     }
 
     /// <summary>
-    /// SMA-71 R2 (loss-proof): a forced re-enrich whose fetch returns null
+    /// SMA-71 (loss-proof): a forced re-enrich whose fetch returns null
     /// literals (e.g. a transient care-guide miss) must PRESERVE the previously
     /// captured literals on the audit row — the update branch null-coalesces
     /// rather than wiping them.
@@ -233,7 +233,7 @@ public class PlantPerenualControllerTests : IntegrationTestBase
         }
         Assert.NotNull(perenualData.CareGuideResponseJson);
         // Assert the CONTENT survived, not merely non-null — catches an accidental
-        // replacement with a different non-null value (CR R2 hardening).
+        // replacement with a different non-null value.
         using (var cgDoc = JsonDocument.Parse(perenualData.CareGuideResponseJson!))
         {
             Assert.Equal(1, cgDoc.RootElement.GetProperty("data")[0].GetProperty("id").GetInt32());
@@ -480,7 +480,7 @@ public class PlantPerenualControllerTests : IntegrationTestBase
     [Fact]
     public async Task Enrich_NullScalars_DoNotOverwriteExistingPlantValues()
     {
-        // Plant precedence pattern (PR #59 r4 canonical contract): null result
+        // Plant precedence pattern (canonical contract): null result
         // values must not erase curated Plant scalars.
         var plantId = await SeedPlantAsync("Aloe vera", configure: p =>
         {
@@ -512,7 +512,7 @@ public class PlantPerenualControllerTests : IntegrationTestBase
     /// <summary>
     /// Issue #71 regression: when the hardiness guard fires
     /// (<c>HardinessRejectedAsSuspect=true</c>), re-enrichment must SCRUB a
-    /// corrupt hardiness value that was persisted before PR #70's guard
+    /// corrupt hardiness value that was persisted before the guard
     /// existed — not preserve it. This is the documented exception to the
     /// null-coalesce contract: the plain
     /// <c>if (plant.X is null) plant.X = result.X;</c> rule would leave the
@@ -522,15 +522,15 @@ public class PlantPerenualControllerTests : IntegrationTestBase
     [Fact]
     public async Task Enrich_HardinessGuardFiring_ScrubsExistingCorruptValues()
     {
-        // Seed a plant carrying the corrupt min==max==2 value a pre-#70
-        // enrichment would have persisted.
+        // Seed a plant carrying the corrupt min==max==2 value an enrichment
+        // without the guard would have persisted.
         var plantId = await SeedPlantAsync("Solanum lycopersicum", configure: p =>
         {
             p.HardinessZoneMin = 2;
             p.HardinessZoneMax = 2;
         });
         // Guard fires upstream: the result carries null hardiness AND the
-        // rejection flag — mirroring the live PR #70 guard behaviour.
+        // rejection flag — mirroring the live guard behaviour.
         Fixture.PerenualStub.Enqueue(SampleMatch(
             perenualId: 8759,
             hardinessMin: null,
@@ -549,7 +549,7 @@ public class PlantPerenualControllerTests : IntegrationTestBase
     }
 
     /// <summary>
-    /// Pin the sentinel-scoped scrub (issue #71, CodeRabbit round 1): when valid
+    /// Pin the sentinel-scoped scrub (issue #71): when valid
     /// hardiness is set by another authoritative source (e.g. GBIF or Trefle),
     /// the Perenual guard's suspect-rejection must NOT destroy it — only
     /// sentinel-matching 2-2 values get scrubbed. This guards the ADR-0003
@@ -588,12 +588,12 @@ public class PlantPerenualControllerTests : IntegrationTestBase
     /// (<c>response.id != requestedPerenualId</c>, likely a different species),
     /// the controller must SKIP every destructive wrong-species write — the four
     /// collection/source targets (images, pests, long-description, source URL)
-    /// AND the payload-owned <c>EdibleParts</c> JSON overwrite (CodeRabbit round
-    /// 2: it lives in <c>ApplyPlantDenormalisation</c> but is a destructive write,
+    /// AND the payload-owned <c>EdibleParts</c> JSON overwrite
+    /// (it lives in <c>ApplyPlantDenormalisation</c> but is a destructive write,
     /// not gap-fill) — while still persisting the <c>PlantPerenualData</c> audit
     /// row and the null-coalesced scalar denormalisation. The response surfaces
     /// <c>CanonicalMismatchSkipped=true</c> and reports zero added rows
-    /// (Finding B: counts reflect what was persisted).
+    /// (counts reflect what was persisted).
     /// </summary>
     [Fact]
     public async Task Enrich_CanonicalMismatchDangerous_SkipsAllWrongSpeciesWrites()
@@ -625,7 +625,7 @@ public class PlantPerenualControllerTests : IntegrationTestBase
         var body = await response.Content.ReadFromJsonAsync<MatchedDto>();
         Assert.NotNull(body);
         Assert.True(body!.CanonicalMismatchSkipped);
-        // Finding B: reported counts reflect actual (zero) persistence.
+        // Reported counts reflect actual (zero) persistence.
         Assert.Equal(0, body.ImagesAdded);
         Assert.Equal(0, body.PestsAdded);
         Assert.Equal(0, body.LongDescriptionsAdded);
@@ -645,7 +645,7 @@ public class PlantPerenualControllerTests : IntegrationTestBase
             s => s.PlantId == plantId && s.SourceType == PlantSourceType.Perenual);
         Assert.EndsWith("/species/details/8759", source.Url);
 
-        // The payload-owned EdibleParts OVERWRITE is also skipped (CR round 2):
+        // The payload-owned EdibleParts OVERWRITE is also skipped:
         // the wrong-species "[\"fruit\"]" payload must not reach the read model.
         var plant = await db.Plants.SingleAsync(p => p.Id == plantId);
         Assert.Null(plant.EdibleParts);
@@ -659,7 +659,7 @@ public class PlantPerenualControllerTests : IntegrationTestBase
     }
 
     /// <summary>
-    /// CR round 3 hardening: when a canonical-id mismatch fires, the skip must
+    /// When a canonical-id mismatch fires, the skip must
     /// also PRESERVE an existing <c>EdibleParts</c> value set by another source
     /// (Manual / GBIF / Trefle / seed / prior Perenual enrich pre-mismatch).
     /// The companion test pins the "null stays null" branch; this one pins the
@@ -867,7 +867,7 @@ public class PlantPerenualControllerTests : IntegrationTestBase
     }
 
     /// <summary>
-    /// Regression for CR PR #76 r2 (R2-2): xData OVERWRITES on re-enrich rather
+    /// Regression: xData OVERWRITES on re-enrich rather
     /// than first-write-wins (??=). PlantPerenualData is Perenual-exclusive, so
     /// a force=true re-enrich must refresh stale xData with the latest upstream
     /// values (data drift observed in Phase 4 smoke).
@@ -1428,7 +1428,7 @@ public class PlantPerenualControllerTests : IntegrationTestBase
     [Fact]
     public async Task EnrichAll_WithLimit_RespectsCursorAndReportsNextAfterId()
     {
-        // Smoke for the PR 2a-2 r2 cursor contract on this controller (full
+        // Smoke for the PR 2a-2 cursor contract on this controller (full
         // coverage lives on PlantTaxonomyController -- the three endpoints
         // are symmetric).
         await SeedPlantAsync("Aloe vera");
@@ -1462,7 +1462,7 @@ public class PlantPerenualControllerTests : IntegrationTestBase
     [Fact]
     public async Task EnrichAll_UnmatchableFrontBlock_StillReachesTail()
     {
-        // Replica of the PlantTaxonomyControllerTests regression (CR r2 B-5):
+        // Replica of the PlantTaxonomyControllerTests regression:
         // pins the seek-cursor contract on the Perenual controller against
         // symmetry drift. A front block of unmatchable plants must NOT stall
         // the cursor; chunk 2 with the advanced afterId must reach the tail.
@@ -1513,7 +1513,7 @@ public class PlantPerenualControllerTests : IntegrationTestBase
     [Fact]
     public async Task EnrichAll_FailedPlant_RemainsUnflagged_RetriedOnFreshRun()
     {
-        // Replica of the PlantTaxonomyControllerTests regression (CR r2 B-5):
+        // Replica of the PlantTaxonomyControllerTests regression:
         // pins the failure model on the Perenual controller. The cursor
         // advances PAST a failed plant within a single run; the fresh re-run
         // (no state file) picks it up at the head of the remaining set.
@@ -1790,7 +1790,7 @@ public class PlantPerenualControllerTests : IntegrationTestBase
         Assert.Equal(10102, body.Total);
         Assert.Equal(2, body.Data.Count);
 
-        // Full Strategy A field round-trip — CR PR #92 R1 N3. The test name
+        // Full Strategy A field round-trip. The test name
         // promises all four discriminator fields, so assert each one on both
         // keeper and rejected, plus Family/OtherName which feed the
         // PowerShell client's category heuristic.

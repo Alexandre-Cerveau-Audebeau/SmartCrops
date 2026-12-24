@@ -18,11 +18,11 @@ namespace SmartCrops.Api.Tests.Integration.Endpoints;
 /// one resolves the Identity store on every request, hence the
 /// <c>WithConnectionString</c> against the shared Postgres container (the
 /// AuthFrontendUrlValidationTests delta applied to the rate-limit pattern).
-/// Covered per endpoint: forgot-password (the lot) and reset-password (R2 —
-/// the token-consuming mutation was the only door of the flow left open).
+/// Covered per endpoint: forgot-password, and reset-password, the mutation
+/// that consumes the token.
 /// xUnit instantiates the class per test, so each case gets a fresh factory
 /// and therefore a fresh window: the per-endpoint facts prove each door can
-/// throttle in ISOLATION only. The mixed-endpoint fact (R4) proves the other
+/// throttle in ISOLATION only. The mixed-endpoint fact proves the other
 /// half of the design inside one factory: forgot-password, validate and
 /// reset-password draw on ONE shared "passwordReset" budget.
 /// </summary>
@@ -90,7 +90,7 @@ public class PasswordResetRateLimitTests : IAsyncLifetime
     [Fact]
     public async Task Post_ResetPassword_ThirdRequestInWindow_Returns429()
     {
-        // R2 mirror of the forgot-password case. A dead token still counts against
+        // Mirror of the forgot-password case. A dead token still counts against
         // the window: the limiter sits in front of everything, which is the point —
         // reset-password is where Identity hashing burns CPU and where a guessed
         // token would get cashed in, so unlimited attempts were the real hole.
@@ -113,7 +113,7 @@ public class PasswordResetRateLimitTests : IAsyncLifetime
     [Fact]
     public async Task Post_MixedEndpoints_ThirdRequestInWindow_Returns429()
     {
-        // R4: the per-endpoint facts above each get a fresh factory, so they only
+        // The per-endpoint facts above each get a fresh factory, so they only
         // prove each door throttles in isolation. This one proves the actual
         // design — the three routes draw on ONE shared "passwordReset" budget:
         // dropping the attribute from a route, or giving it a private policy,

@@ -181,7 +181,7 @@ public class PerenualRawCacheControllerTests : IntegrationTestBase
         // transient must (a) write NO cache row (no-loss — never recorded as
         // "absent"), (b) be QUEUED in PerenualRevisitQueue, and (c) let the cursor
         // ADVANCE past it (nextCursor = max id 60), instead of pinning at 49 and
-        // re-hammering the throttled cluster (the #111 behaviour). A 4xx, not a
+        // re-hammering the throttled cluster. A 4xx, not a
         // 5xx: the standard resilience handler retries a 5xx, and its backoff is
         // paid in real seconds.
         Fixture.PerenualHttpStub.SetList(1, ListPage(1, 11, 50, 60));

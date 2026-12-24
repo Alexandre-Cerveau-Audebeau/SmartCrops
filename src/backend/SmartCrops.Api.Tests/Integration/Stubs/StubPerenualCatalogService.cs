@@ -44,7 +44,6 @@ public sealed class StubPerenualCatalogService : IPerenualCatalogService
     {
         // Honor cancellation before any work — keeps stub fidelity with the
         // production service so endpoint tests can exercise the cancel path.
-        // CR PR #92 R1 N2.
         ct.ThrowIfCancellationRequested();
         lock (_lock)
         {

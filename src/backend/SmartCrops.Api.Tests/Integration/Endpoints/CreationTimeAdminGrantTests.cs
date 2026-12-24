@@ -77,7 +77,7 @@ public class CreationTimeAdminGrantTests
             .Build();
 
     /// <summary>
-    /// R1 non-mutating precondition capture (replaces the former role
+    /// Non-mutating precondition capture (replaces the former role
     /// deletion, which cascaded membership off every other class in the
     /// sequential collection): record whether the shared Admin role row
     /// already exists. The test asserts the POST-state unconditionally; the
@@ -128,7 +128,7 @@ public class CreationTimeAdminGrantTests
         // grant path is still fully exercised — only the creation attribution
         // is out of scope for this run. Deliberately NOT auto-confirmed
         // (register proves nothing about mailbox ownership; a born-confirmed
-        // listed account would bypass the SMA-320 R2 squatter neutralization),
+        // listed account would bypass the SMA-320 squatter neutralization),
         // so the standard confirmation email must go out.
         using (var scope = factory.Services.CreateScope())
         {
@@ -224,7 +224,7 @@ public class CreationTimeAdminGrantTests
         await AuthController.EnsureAdminRoleIfListedAsync(users, roles, config, user, NullLogger.Instance);
         Assert.Single(await users.GetRolesAsync(user), Roles.Admin);
 
-        // R1 hygiene: the shared collection database must not inherit this
+        // Hygiene: the shared collection database must not inherit this
         // account — the membership row cascades with the user.
         Assert.True((await users.DeleteAsync(user)).Succeeded);
     }
@@ -232,7 +232,7 @@ public class CreationTimeAdminGrantTests
     [Fact]
     public async Task GrantThatCannotSucceed_NeverEscapes_TheSoftFailContract()
     {
-        // R1 (the review's soft-fail coverage ask): the doctrine is that a
+        // The doctrine is that a
         // grant failure never fails account creation — Register answers 201
         // with the account committed even when the role write cannot land.
         // The simplest faithful form (there is no seam to make AddToRoleAsync

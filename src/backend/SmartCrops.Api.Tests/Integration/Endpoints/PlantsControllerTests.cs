@@ -81,7 +81,7 @@ public class PlantsControllerTests : IntegrationTestBase
         // SMA-193: the planner's footprint sizing reads XPlantSpacing* from
         // the LIST payload. This pins the whole path — the ApplyListIncludes
         // PerenualData include AND the mapper projection — so dropping the
-        // include can never silently ship null spacing again (5.5 review).
+        // include can never silently ship null spacing again.
         await SeedAsync(
             new Plant
             {

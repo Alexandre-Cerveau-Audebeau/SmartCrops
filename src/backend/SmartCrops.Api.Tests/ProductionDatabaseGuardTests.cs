@@ -4,7 +4,7 @@ using SmartCrops.Api.Tests.Infrastructure;
 namespace SmartCrops.Api.Tests;
 
 /// <summary>
-/// SMA-328 R4 — a Production boot with ZERO database configuration must die
+/// SMA-328 — a Production boot with ZERO database configuration must die
 /// at startup with a named cause instead of waiting for the first DbContext
 /// resolution. The full With* helper set keeps every other environment-gated
 /// guard satisfied (JWT, options ValidateOnStart, frontend URL) so the ONLY
@@ -13,7 +13,7 @@ namespace SmartCrops.Api.Tests;
 public class ProductionDatabaseGuardTests
 {
     /// <summary>
-    /// The blank overrides are the R1 hardening: the in-memory test config only
+    /// The blank overrides are a hardening: the in-memory test config only
     /// overrides keys it SETS, so ambient <c>Database__*</c> /
     /// <c>ConnectionStrings__*</c> env vars on any machine would otherwise leak
     /// into these Production boots and flip the guard — or worse, make the boot

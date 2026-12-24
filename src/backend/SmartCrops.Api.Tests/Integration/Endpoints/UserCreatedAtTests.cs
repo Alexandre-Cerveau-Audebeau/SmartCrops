@@ -10,8 +10,8 @@ namespace SmartCrops.Api.Tests.Integration.Endpoints;
 /// SMA-414 (D1) — every account creation path stamps <c>CreatedAt</c> in UTC.
 /// The Register path is proven end-to-end through the endpoint. The Google
 /// callback creates its account inline in <c>GoogleCallback</c>, which this
-/// suite cannot drive (no OAuth harness exists), so that stamp is covered by
-/// code review only — stated as such in the lot report.
+/// suite cannot drive (no OAuth harness exists), so no test here covers that
+/// stamp.
 /// </summary>
 public class UserCreatedAtTests : IntegrationTestBase
 {

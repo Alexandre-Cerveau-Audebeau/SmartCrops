@@ -63,7 +63,7 @@ public class DataProtectionPersistenceTests
     }
 
     /// <summary>
-    /// SMA-328 R3 — exercises the WRITE branch of the boot probe specifically:
+    /// SMA-328 — exercises the WRITE branch of the boot probe specifically:
     /// an existing directory where CreateDirectory succeeds but the probe
     /// write fails (r-x permissions). The FILE-as-path sibling test covers the
     /// CreateDirectory branch; together they make the probe removal-detectable.
@@ -104,7 +104,7 @@ public class DataProtectionPersistenceTests
     }
 
     /// <summary>
-    /// SMA-328 R2 — an unusable DataProtection:KeysPath must kill the boot
+    /// SMA-328 — an unusable DataProtection:KeysPath must kill the boot
     /// with a message naming the config key. A temp FILE passed as the path
     /// exercises the CreateDirectory branch of the probe (it fails everywhere,
     /// portably); the read-only-directory sibling above exercises the WRITE

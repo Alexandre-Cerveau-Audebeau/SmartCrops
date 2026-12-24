@@ -11,8 +11,8 @@ namespace SmartCrops.Api.Tests.Integration.Invariants;
 /// uniqueness is only enforced where the WHERE filter matches.
 ///
 /// Coverage:
-/// - <c>PlantCommonNames(PlantId, LanguageCode) WHERE IsPrimary = TRUE</c> (PR #36)
-/// - <c>Plants.GbifTaxonKey WHERE GbifTaxonKey IS NOT NULL</c> (PR #36)
+/// - <c>PlantCommonNames(PlantId, LanguageCode) WHERE IsPrimary = TRUE</c>
+/// - <c>Plants.GbifTaxonKey WHERE GbifTaxonKey IS NOT NULL</c>
 /// </summary>
 public class PartialUniqueIndexTests : IntegrationTestBase
 {
