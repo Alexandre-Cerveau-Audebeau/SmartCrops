@@ -687,8 +687,8 @@ public class PlantPerenualController : ControllerBase
 
     /// <summary>
     /// Apply denormalized Perenual fields to the curated <c>Plant</c> read
-    /// model. Scalars use the canonical null-coalesce contract aligned with
-    /// PR #59 round 4: <c>if (plant.X is null) plant.X = result.X;</c> for
+    /// model. Scalars use the null-coalesce contract,
+    /// <c>if (plant.X is null) plant.X = result.X;</c> for
     /// every scalar. A curated value (Manual / GBIF / Trefle / seed) is never
     /// overwritten by Perenual — Perenual only fills gaps.
     ///
@@ -705,8 +705,8 @@ public class PlantPerenualController : ControllerBase
     /// <para>Narrow exception to the null-coalesce contract: when the hardiness
     /// guard fired upstream (<see cref="PerenualEnrichmentResult.HardinessRejectedAsSuspect"/>)
     /// <em>and</em> the persisted value matches the exact corruption sentinel
-    /// (min == max == 2), we scrub it — repairing rows enriched before PR #70's
-    /// guard landed, which the plain coalesce would otherwise preserve. The
+    /// (min == max == 2), the scrub sets both bounds to null — a stored
+    /// sentinel that the plain coalesce would otherwise preserve. The
     /// sentinel check keeps the scrub from destroying valid hardiness set by
     /// another authoritative source (GBIF / Trefle / Manual), honouring the
     /// "Perenual is complementary, not authoritative" contract. See issue #71.</para>
@@ -789,9 +789,9 @@ public class PlantPerenualController : ControllerBase
         // Manual/GBIF/Trefle/Perenual all compete for them per ADR-0003), xData
         // lives on the Perenual-EXCLUSIVE PlantPerenualData (design D1) — no
         // cross-source collision is possible — so we OVERWRITE on every
-        // (re-)enrich, consistent with the rest of UpsertPerenualData. This lets
-        // force=true refresh stale xData when Perenual updates upstream (data
-        // drift observed in Phase 4 smoke). See CR PR #76 r2.
+        // (re-)enrich, consistent with the rest of UpsertPerenualData: each
+        // assignment below replaces the stored value with the payload's, a
+        // null included.
         if (!genusMismatch && plant.PerenualData is not null)
         {
             plant.PerenualData.XWateringBasedTempMinC = result.XWateringBasedTempMinC;

@@ -5,7 +5,7 @@ namespace SmartCrops.Core.Models;
 /// (SMA-13 batch 2 scale-up). Decoupled from the Infrastructure-side binding
 /// (<c>PerenualSpeciesListResponse</c>) so the API layer depends only on Core
 /// types — the catalog admin endpoint is a thin pass-through, but the project
-/// pattern (PR #89 M1) keeps controllers off Infrastructure concrete classes.
+/// pattern keeps controllers off Infrastructure concrete classes.
 ///
 /// <para>Pagination metadata is nullable to tolerate Perenual omitting fields
 /// on edge responses (observed on empty result sets). The catalog fetcher

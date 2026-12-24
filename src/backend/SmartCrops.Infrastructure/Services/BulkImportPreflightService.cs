@@ -29,7 +29,7 @@ namespace SmartCrops.Infrastructure.Services;
 ///   <item><b>Case-insensitive name comparison</b> on both cross-checks: two
 ///   candidates whose <c>ScientificName</c> only differs by case (e.g.
 ///   <c>"Salvia rosmarinus"</c> vs <c>"salvia rosmarinus"</c>) deduplicate at
-///   bulk-create time via the <c>LOWER</c> functional unique index (PR #81);
+///   bulk-create time via the <c>LOWER</c> functional unique index;
 ///   they are not a taxon overlap. Same logic for the DB side — only emit a
 ///   <c>db_existing</c> overlap when the candidate name and the persisted
 ///   name truly differ.</item>
@@ -111,7 +111,7 @@ public class BulkImportPreflightService : IBulkImportPreflightService
         // distinct scientific names (case-insensitive) is a taxon collision
         // inside the batch. Pure case variants of the same name are excluded
         // because they deduplicate at bulk-create via the LOWER functional
-        // index (PR #81) — not a true overlap.
+        // index — not a true overlap.
         var groups = resolutions
             .GroupBy(r => r.Key)
             .Where(g => g.Count() > 1);

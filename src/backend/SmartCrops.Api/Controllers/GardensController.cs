@@ -293,16 +293,14 @@ public class GardensController(
 
     /// <summary>
     /// Sets the garden's own location, every column at once, and stamps the
-    /// resolution instant (UTC). <b>The city is authoritative</b> (SMA-454,
-    /// fix round 1 — Alexandre's decision of 01/10/2026, which reverses the
-    /// « hand-set values kept » rule of SMA-336 PR 3a/5): the latitude ALWAYS
-    /// writes the garden's hemisphere and latitude band
+    /// resolution instant (UTC). <b>The city is authoritative</b> (SMA-454):
+    /// the latitude ALWAYS writes the garden's hemisphere and latitude band
     /// (<see cref="LatitudeBands"/>), over values set by hand. The
     /// configuration of a garden always sets both, so filling only the empty
-    /// ones left a city without effect on them.
+    /// ones would leave a city without effect on them.
     ///
-    /// <para><b>The derivation leaves no provenance in the row</b> (review
-    /// round 1, C5): a derived value and one set by hand afterwards are the
+    /// <para><b>The derivation leaves no provenance in the row</b>: a
+    /// derived value and one set by hand afterwards are the
     /// same column. The derivation is made VISIBLE instead: this endpoint
     /// logs, at Information level, the garden id and the derived words it
     /// wrote — never the place — so an operator can trace where an exposure
@@ -329,7 +327,7 @@ public class GardensController(
 
         request.ToGeoLocation(DateTime.UtcNow).ApplyTo(garden);
 
-        // The city is authoritative: both halves, always (SMA-454, fix round 1).
+        // The city is authoritative: both halves, always (SMA-454).
         var (hemisphere, band) = LatitudeBands.Derive(request.Latitude);
         garden.Hemisphere = hemisphere;
         garden.LatitudeBand = band;
@@ -353,7 +351,7 @@ public class GardensController(
     /// <summary>
     /// Clears the garden's own location: it then inherits the account's
     /// default again — « Revenir à la ville du profil ». The city is
-    /// authoritative here too (SMA-454, fix round 1): when the account HAS a
+    /// authoritative here too (SMA-454): when the account HAS a
     /// city, its latitude writes the garden's hemisphere and latitude band, as
     /// <see cref="PutLocation"/> does with the garden's own, and the same log
     /// line says so, never the place. Without one, they stay as they are —
@@ -437,7 +435,7 @@ public class GardensController(
     /// body is bounded, though — one MiB, <see cref="MaxOrderBodyBytes"/>,
     /// applied before the binding (SMA-437, review of the v3, M6). Strict on write:
     /// 400 for an empty list or a duplicated id, decided on the request alone
-    /// before the lock (S1); 403 <c>formula.gardenOrder</c> for a formula
+    /// before the lock; 403 <c>formula.gardenOrder</c> for a formula
     /// without the custom order (<see cref="FormulaRefusals.GardenOrder"/>,
     /// R8); 400 — on the list, never a 404 naming a garden — for an id that
     /// is not one of the caller's gardens, and nothing is written then. A
@@ -452,7 +450,7 @@ public class GardensController(
         if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
         // What depends on the request alone is decided here, before the
-        // transaction and the lock (S1).
+        // transaction and the lock.
         if (request.Ids.Count == 0) return BadRequest("ids must not be empty.");
         if (request.Ids.Distinct().Count() != request.Ids.Count) return BadRequest("ids must be distinct.");
 
@@ -557,16 +555,16 @@ public class GardensController(
     /// account apply one after the other, so a plan is never measured against
     /// the formula the account has just left.
     ///
-    /// <para><b>The order of the answers</b> (SMA-448, PR #297, fix round 1,
-    /// S1): 401 without a caller; then <b>400</b> for a request malformed in
+    /// <para><b>The order of the answers</b> (SMA-448): 401 without a
+    /// caller; then <b>400</b> for a request malformed in
     /// itself — an unknown cell size, an invalid config —, decided on the
-    /// request alone, BEFORE the transaction and the account's lock (a
-    /// malformed request used to hold the lock for the time of a lock, a
-    /// load and a rejection, and to wait for a release it did not need);
-    /// then, under the lock, 404 for a garden the caller does not own, 403
-    /// <c>formula.gardenSize</c> beyond the formula, and the writes. Two
+    /// request alone, BEFORE the transaction and the account's lock;
+    /// then, under the lock, 401 for an account the lock does not find,
+    /// 404 for a garden the caller does not own, 403
+    /// <c>formula.gardenSize</c> beyond the formula, 400 for a placement
+    /// whose plant does not exist, and the writes. Two
     /// consequences, assumed: an invalid cell size on a garden of another
-    /// account answers 400 (it was 404 — a 400 says nothing about the
+    /// account answers 400 (a 400 says nothing about the
     /// garden), and a request at once too large and malformed answers 400
     /// before the formula's 403.</para>
     /// </summary>
@@ -577,7 +575,7 @@ public class GardensController(
         if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
         // What depends on the request alone is decided here, before the
-        // transaction and the lock (S1).
+        // transaction and the lock.
         // SMA-448, lot F3, step L2 (pre-flight, constat 7): the cell size is a
         // whitelist here too — the three the planner offers. An unknown value
         // used to be stored as it came and read as 25 cm by the client.
@@ -614,7 +612,7 @@ public class GardensController(
             return FormulaRefusals.GardenSize(definition, current, new GardenSize(request.Width, request.Height));
         }
 
-        // Config present — validated above, before the lock (S1) -> the full
+        // Config present — validated above, before the lock -> the full
         // overwrite of the five fields; absent -> the stored config is kept.
         if (request.Config is { } config)
         {

@@ -12,15 +12,13 @@ namespace SmartCrops.Core.Dashboard;
 public record DashboardPresetBlock(string Key, string Size, bool Hidden);
 
 /// <summary>
-/// SMA-336 — the three level presets, verbatim from the frozen design
-/// (<c>_spec.md</c> § 8): « Novice : Météo Moyen, Jardins Moyen, Conseils Petit,
-/// Ce mois-ci Petit », « Jardinier : Météo Moyen, Jardins Grand, Conseils Moyen,
-/// Ce mois-ci Moyen, À faire Moyen, Compteurs Moyen », « Expert : les huit
-/// widgets en Grand » — the Expert's Gardens in the Full width since SMA-448,
-/// lot F5-b, its Weather since SMA-437, lot V3-08, which leaves no hole, and
-/// its This month, Counts and Statistics since that lot's fix round 1 (see
-/// <see cref="ExpertPreset"/>). Since SMA-448 (lot F1) they are
-/// also the WIDGETS each formula has, and <see cref="FormulaCatalog"/> serves
+/// SMA-336 — the three level presets. They come from the frozen design
+/// (<c>_spec.md</c> § 8), and each one's own comment says where it stands
+/// apart from it: the Novice has no widget, the Gardener has To-do in
+/// Large and no Statistics, and the Expert has the band, the Gardens, the
+/// Weather, This month, Counts and Statistics in the Full width
+/// (<see cref="ExpertPreset"/>). They are also the WIDGETS each formula
+/// has (SMA-448, lot F1), and <see cref="FormulaCatalog"/> serves
 /// them.
 ///
 /// <para>Every preset lists every block its level permits: a block a level does
@@ -32,10 +30,9 @@ public record DashboardPresetBlock(string Key, string Size, bool Hidden);
 /// also the fallback the API serves when a user has no saved layout, or one
 /// stored under an unknown schema version.</para>
 ///
-/// <para>Checked against <c>src/frontend/src/constants/dashboardLayout.reference.json</c>
-/// (PR #287, fix round 1, S2). The client kept a byte-identical copy until
-/// SMA-448 (lot F1): it now receives the preset with the formula's
-/// capabilities, served by <see cref="FormulaCatalog"/>.</para>
+/// <para>Checked against <c>src/frontend/src/constants/dashboardLayout.reference.json</c>.
+/// The client receives the preset with the formula's capabilities, served
+/// by <see cref="FormulaCatalog"/> (SMA-448, lot F1).</para>
 /// </summary>
 public static class DashboardPresets
 {
@@ -63,12 +60,11 @@ public static class DashboardPresets
     /// Statistics back from its gallery, nor save it. Récolte stays, hidden, as
     /// before (Alexandre, 26/09, question 3).
     ///
-    /// <para>PR #301, fix round 1, R2 — To-do in Large, where the frozen design
-    /// has it in Medium (retained for want of an objection, 29/09). The six
-    /// visible widgets filled fourteen cells, and four columns left half a row
-    /// empty at the end of the page, under Counts (SMA-437, lot V3-08: the
-    /// hole measure saw it). To-do grows down into that half row and no other
-    /// card moves: no cell empty at one, two or four columns
+    /// <para>To-do in Large, where the frozen design has it in Medium. With
+    /// To-do in Medium the six visible widgets fill fourteen cells, and
+    /// four columns leave half a row empty at the end of the page, under
+    /// Counts (SMA-437, lot V3-08). In Large, To-do fills that half row:
+    /// no cell empty at one, two or four columns
     /// (`dashboardLayoutGrid.ts`, `emptyCells`).</para>
     /// </summary>
     private static readonly IReadOnlyList<DashboardPresetBlock> GardenerPreset =
@@ -83,28 +79,23 @@ public static class DashboardPresets
     ];
 
     /// <summary>
-    /// Written by hand since the band (pre-flight D8), where it was derived from
-    /// the keys: the band first, in the Full width, then the eight in Large —
-    /// but the Gardens, in the Full width since SMA-448, lot F5-b (PR #300, fix
-    /// round 1, P1 — Alexandre, 29/09: « personnellement je préfère que de base,
-    /// en Expert, le widget Jardins soit en large comme ça »). What an account
+    /// Written by hand (pre-flight D8), one line per widget. The band
+    /// first, in the Full width; then, where the frozen design has the
+    /// eight in Large: the Gardens (SMA-448, lot F5-b) and the Weather
+    /// (SMA-437, lot V3-08, step S5, A-15) in the Full width, Tips in
+    /// Large, To-do and Harvest in Medium, and This month, Counts and
+    /// Statistics in the Full width. What an account
     /// arriving at the Expert formula without a layout of its own reads, and
     /// what « Réinitialiser » brings back; a stored layout does not change.
     ///
-    /// <para>SMA-437, lot V3-08, step S5 (A-15) — WITHOUT A HOLE. PR #300's
-    /// Weather in Large, placed before the Gardens, held two rows the Gardens
-    /// could not share: at four columns, 566 × 566 px stayed empty right of the
-    /// Weather (SMA-448, 29/09). The Gardens now follow the band, then the
-    /// Weather in the Full width — every city side by side, the Expert's.</para>
-    ///
-    /// <para>PR #301, fix round 1, R1 — Alexandre's choice at his visual pass
-    /// (29/09), the alternative B: « Je pense que l'option B est la mieux, car
-    /// le user peut voir directement les avantages de son offre, et peut réduire
-    /// ce qu'il veut ». Tips in Large, To-do and Harvest in Medium one above
-    /// the other beside it, then This month, Counts and Statistics in the Full
-    /// width: every Full width the formula has, shown, and no cell empty at
-    /// one, two or four columns (`dashboardLayoutGrid.ts`, `emptyCells`). One
-    /// line per widget here; each stays the user's to shrink.</para>
+    /// <para>WITHOUT A HOLE (SMA-437, lot V3-08): the Gardens follow the
+    /// band, then the Weather in the Full width — every city side by side —
+    /// because a Weather in Large placed before the Gardens holds two rows
+    /// the Gardens cannot share. Tips in Large has To-do and Harvest in
+    /// Medium one above the other beside it; with the three Full widths
+    /// after them, no cell is empty at one, two or four columns
+    /// (`dashboardLayoutGrid.ts`, `emptyCells`). Each widget stays the
+    /// user's to shrink.</para>
     /// </summary>
     private static readonly IReadOnlyList<DashboardPresetBlock> ExpertPreset =
     [

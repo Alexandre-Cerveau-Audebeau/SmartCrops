@@ -16,7 +16,7 @@ public static class ValidationPatterns
     ///
     /// Matches the canonical lowercase normalization applied by the
     /// <c>ToLowerInvariant</c> value converter on
-    /// <c>PlantCommonName.LanguageCode</c> (introduced in PR #36).
+    /// <c>PlantCommonName.LanguageCode</c>.
     /// Per BCP 47 RFC 5646 §2.1.1, language tag comparison is
     /// case-insensitive, so storing <c>"fr-fr"</c> is semantically
     /// equivalent to <c>"fr-FR"</c>.
