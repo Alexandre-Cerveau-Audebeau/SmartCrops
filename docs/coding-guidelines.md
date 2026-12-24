@@ -94,6 +94,7 @@ Conventions may evolve; significant changes should be made via PR and discussed.
 ## 6. Documentation
 
 - **XML doc expectation**: document public C# methods, properties, and classes with non-trivial behavior — this is the team standard. The CI Docstring Coverage check enforces an 80% floor (warnings tolerated, but missing docs are still a violation of the standard, to be improved incrementally).
+- **Code comments say what the code does, and why.** A comment or an XML doc in product code states the behavior and the reason for it — never how the code was reviewed: no PR number, no review round, no reviewer, no finding identifier. That history lives in git and in Linear. References to a requirement stay: a ticket (`SMA-123`), the lot of that ticket, an ADR. Migrations are immutable history, comments included: theirs are left as written.
 - **`/// <summary>`** for the top-level description, `<param>` for each parameter, `<returns>` for non-void return, `<exception>` for thrown exceptions when relevant.
 - **JSDoc on exported `utils/*.ts` members.** The 80% docstring floor applies to the frontend too: exported helpers/mappers in `utils/*.ts` carry a JSDoc. (Target, not a merge gate.)
 - **README.md** at the repo root summarizes the project. Subdirectory docs follow the local convention: Claude Code skills use `.claude/skills/<name>/SKILL.md` as the canonical entry point (with `README.md` as optional human-readable supplement); other subdirectories may use `README.md` or directory-local conventions as appropriate.
