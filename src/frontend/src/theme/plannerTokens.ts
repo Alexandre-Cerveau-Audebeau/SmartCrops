@@ -6,8 +6,7 @@
 // consume; the grid/layer/legend tokens land with their own lots.
 //
 // Compass letter colors: §8 names `compTx` (N letter) and `compMut` (E/S/O)
-// WITHOUT giving hex values (CodeRabbit flagged this on the develop review of
-// a605d2a, Finding 3). Resolved by explicit product decision (SMA-17):
+// WITHOUT giving hex values. Resolved by explicit product decision (SMA-17):
 // compTx -> --t-title, compMut -> --muted. Do NOT invent other values here — if
 // a token is missing from the doc, STOP AND REPORT rather than guessing.
 
@@ -485,7 +484,7 @@ export function getPlannerTokens(mode: PlannerThemeMode): PlannerTokens {
 /**
  * iPhone-style switch (§10: 34×19 track fully enclosing the 15px thumb,
  * active `--prim`, inactive `--track`) — lifted VERBATIM from the Exposition
- * toggle (R5) so every planner switch shares the exact same look.
+ * toggle so every planner switch shares the exact same look.
  */
 /** §4 grid metrics: the inter-cell gap in px per breakpoint — the single
  * numeric source the grid, the overlays and the DnD pointer→cell math share

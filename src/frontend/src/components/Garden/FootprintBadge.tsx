@@ -5,13 +5,13 @@ import { footprintBadgeSx } from '../../theme/plannerTokens';
 import { usePlannerTokens } from '../../theme/usePlannerTokens';
 
 /**
- * Footprint badge (SMA-193 R2/R3), shared since SMA-18 by the sidebar list
- * rows AND the armed identity chip — and since SMA-309 by the placement
- * detail panel's identity header. ONE rendering so the three can never drift.
- * Known → "N×N" with the plain footprint aria; unknown → the dashed "1×1?"
- * whose tooltip carries the États-component explanation and whose aria
- * combines footprint + meaning (describeChild keeps the NAME while the open
- * tooltip becomes the DESCRIPTION).
+ * Footprint badge (SMA-193), shared since SMA-18 by the sidebar list rows AND
+ * the armed identity chip — and since SMA-309 by the placement detail panel's
+ * identity header. ONE rendering so the three can never drift. Known → "N×N"
+ * with the plain footprint aria; unknown → the dashed "1×1?" whose tooltip
+ * carries the États-component explanation and whose aria combines footprint +
+ * meaning (describeChild keeps the NAME while the open tooltip becomes the
+ * DESCRIPTION).
  *
  * Extracted to its own module in SMA-309: it was a module-local function in
  * PlantSidebar, unreachable from the panel. `footprintBadgeSx` deliberately

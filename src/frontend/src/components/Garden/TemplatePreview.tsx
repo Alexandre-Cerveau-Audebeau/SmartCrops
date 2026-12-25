@@ -51,15 +51,15 @@ interface FittedProps extends CommonProps {
    * The cell and the gap are measured together by `fitPreview` — see there for
    * why one cannot be derived from the other.
    *
-   * Or COVER the frame it is mounted in (`{ cover: true }` — SMA-448, lot F2,
-   * PR #296, fix round 1, V1: the plan band of a Novice card, Alexandre's
-   * finding of 27/09): the plan fills its frame from edge to edge on both
-   * axes, its ratio kept, centred, cropped by the frame — `object-fit: cover`
-   * for a grid. In CSS, not in numbers: fluid tracks, both minimum sizes at
-   * 100 % of the frame and the plan's aspect ratio, which the engine
-   * transfers from the axis that binds to the other (CSS Sizing 4); the
-   * frame — positioned, `overflow: hidden` — crops the rest. No box to
-   * measure, no observer: the frame's size is whatever the card gives it.
+   * Or COVER the frame it is mounted in (`{ cover: true }` — SMA-448, lot F2:
+   * the plan band of a Novice card, Alexandre's finding of 27/09): the plan
+   * fills its frame from edge to edge on both axes, its ratio kept, centred,
+   * cropped by the frame — `object-fit: cover` for a grid. In CSS, not in
+   * numbers: fluid tracks, both minimum sizes at 100 % of the frame and the
+   * plan's aspect ratio, which the engine transfers from the axis that binds to
+   * the other (CSS Sizing 4); the frame — positioned, `overflow: hidden` —
+   * crops the rest. No box to measure, no observer: the frame's size is
+   * whatever the card gives it.
    */
   fitTo: { maxW: number; maxH: number } | { cover: true };
   resolvePlantId?: never;
@@ -67,7 +67,7 @@ interface FittedProps extends CommonProps {
 }
 
 /**
- * The two modes are separate by TYPE, not by convention (round 1, E21).
+ * The two modes are separate by TYPE, not by convention.
  *
  * A template's placement carries a scientific name; a real garden's carries a
  * plant ID. They used to be the same field on the same interface, and this
@@ -104,11 +104,11 @@ function TemplatePreview(props: Props) {
   const { template, cellColors } = props;
   const tk = usePlannerTokens();
 
-  // MEMOIZED on the plan (round 1, E14, interim measure). `templateGrid`
-  // allocates one object per cell of the whole plan — 1 200 for a 40 × 30
-  // garden, 10 000 at the layout ceiling — and it ran on every render. This
-  // component is `memo`'d, but both call sites pass `fitTo` as an inline object
-  // literal, so its props are never referentially equal and the memo never held.
+  // MEMOIZED on the plan (an interim measure). `templateGrid` allocates one
+  // object per cell of the whole plan — 1 200 for a 40 × 30 garden, 10 000 at
+  // the layout ceiling — and it ran on every render. This component is `memo`'d,
+  // but GardenThumbnail passes `fitTo` as an inline object literal, so its props
+  // are never referentially equal there and the memo never holds.
   const grid = useMemo(() => templateGrid(template), [template]);
 
   // Fitting is opt-in, and when it is off NOTHING below changes: the same fixed
@@ -134,23 +134,22 @@ function TemplatePreview(props: Props) {
   };
   const inset = plantInsetPx(fit.cellPx);
 
-  // A fitted plan STAYS IN ITS BOX (round 8 — the overflow half of Extension
-  // #9-16, raised in round 7 § 5). `fitPreview` floors the cell at one pixel,
+  // A fitted plan STAYS IN ITS BOX. `fitPreview` floors the cell at one pixel,
   // so a plan with more columns or rows than the box has pixels was drawn past
   // the box — 100 × 100 px for the layout ceiling in a 48 px thumbnail — and
   // `width: fit-content` let the overrun push the card and the table row. The
   // grid below is untouched: the same tracks, the same one node per cell the
-  // cost measurement pins. It is DRAWN scaled, from its top-left corner, into
-  // a box of the scaled size — the layout sees the box, the eye sees the whole
+  // cost measurement pins. It is DRAWN scaled, from its top-left corner, into a
+  // box of the scaled size — the layout sees the box, the eye sees the whole
   // plan downsampled into it. See `fitPreviewBox` for why a scale and not a
   // crop.
   const bounded = cover
     ? ({
-        // COVER (V1): the smallest box of the plan's ratio that is at least
-        // the frame on both axes, centred in it — the frame crops the rest.
-        // A SIZE CONTAINER (U2): the plantings' insets are container units
-        // of ONE cell — its size owes nothing to its contents, so containing
-        // it changes nothing of the box above.
+        // COVER: the smallest box of the plan's ratio that is at least the
+        // frame on both axes, centred in it — the frame crops the rest. A SIZE
+        // CONTAINER: the plantings' insets are container units of ONE cell —
+        // its size owes nothing to its contents, so containing it changes
+        // nothing of the box above.
         containerType: 'size',
         position: 'absolute',
         top: '50%',
@@ -183,9 +182,9 @@ function TemplatePreview(props: Props) {
    * The string `getPlantColor` hashes for one block.
    *
    * The branch is on the MODE, so each placement kind is read by the only code
-   * that can read it (round 1, E21): a fitted plan's key is already final, a
-   * template's is a scientific name the picker resolves to the id the plant
-   * will carry once applied.
+   * that can read it: a fitted plan's key is already final, a template's is a
+   * scientific name the picker resolves to the id the plant will carry once
+   * applied.
    */
   const plantColorKey = (index: number): string => {
     if (props.fitTo) return props.template.placements[index].plantKey;
@@ -263,8 +262,7 @@ function TemplatePreview(props: Props) {
             // in container units of ONE cell on each axis, never a
             // percentage: a percentage margin resolves on the inline size of
             // the planting's own grid AREA, top and bottom included, and a
-            // planting wider than tall lost its height with its span (PR
-            // #296, fix round 2, U2 — GitHub `4115367541`).
+            // planting wider than tall lost its height with its span.
             m: cover ? coverPlantInset(template.rows, template.cols, fit.gapPx) : `${inset}px`,
             borderRadius: '3px',
             bgcolor: getPlantColor(plantColorKey(i)),

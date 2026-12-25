@@ -91,7 +91,7 @@ interface PlacementDetailPanelProps {
   /**
    * Origin carried to the plant detail page through router state — the SAME
    * mechanism the PlantsInGardenSection chips use, so the detail page offers
-   * its back-to-garden affordance from the panel link too (SMA-309 R2).
+   * its back-to-garden affordance from the panel link too (SMA-309).
    */
   gardenId?: string;
   gardenName?: string;
@@ -110,7 +110,7 @@ const MOMENT_ORDER: Moment[] = ['morning', 'noon', 'evening'];
 
 // Intl constructors are among the costlier stdlib objects to instantiate and
 // the only variable input here is the language — one formatter per locale,
-// cached at module scope instead of rebuilt on every render (SMA-309 R3).
+// cached at module scope instead of rebuilt on every render (SMA-309).
 const listFormatCache = new Map<string, Intl.ListFormat>();
 function getListFormat(language: string): Intl.ListFormat {
   let fmt = listFormatCache.get(language);
@@ -174,7 +174,7 @@ export const PlacementDetailPanel = memo(function PlacementDetailPanel({
   // render-phase adjust pattern (no effect, no extra paint); a misfit draft
   // on the SAME placement survives, per the mockup.
   const [synced, setSynced] = useState(placement);
-  // Notes draft (SMA-309, R3): the draft is the LIVE UI value; the reducer is
+  // Notes draft (SMA-309): the draft is the LIVE UI value; the reducer is
   // committed on BLUR — one undoable step per editing session, one pushHistory
   // per edit instead of one grid deep-copy per keystroke. The page's ONE
   // dirty/Save cycle still owns persistence (no auto-save). Because nothing
@@ -201,14 +201,14 @@ export const PlacementDetailPanel = memo(function PlacementDetailPanel({
     }
   }
 
-  // NO unmount flush, deliberately (R3). Every persistence path blurs the
-  // field before it acts (Save/Cancel/X are pointer interactions — mousedown
-  // blurs first), so a commit is never missed there. The one blur-less
-  // teardown is Escape, and Escape ABANDONS the uncommitted draft by design:
-  // a flush was tried and rejected, because the same unmount also fires when
-  // Cancel clears the selection — where flushing would re-commit the just-
-  // discarded text onto the restored state, the exact resurrection the
-  // resync gate above exists to kill.
+  // NO unmount flush, deliberately. Every persistence path blurs the field
+  // before it acts (Save/Cancel/X are pointer interactions — mousedown blurs
+  // first), so a commit is never missed there. The one blur-less teardown is
+  // Escape, and Escape ABANDONS the uncommitted draft by design: a flush was
+  // tried and rejected, because the same unmount also fires when Cancel clears
+  // the selection — where flushing would re-commit the just-discarded text onto
+  // the restored state, the exact resurrection the resync gate above exists to
+  // kill.
 
   // Exposure override picker: anchored on the panel's own control, so opening
   // it can never disturb the selection that renders this panel (the cell-click
@@ -368,14 +368,13 @@ export const PlacementDetailPanel = memo(function PlacementDetailPanel({
     );
 
   return (
-    // R4 (item F, owner preference): the panel is a plain card filling the
-    // ALWAYS-reserved 330px right lane — the LANE (in GardenPlanner) owns
-    // stickiness and scrolling; the panel no longer positions itself.
-    // R5 (CR accept): planner-token surface (mode-aware, no theme drift).
-    // SMA-18 lot 2: in the SHEET the card chrome goes away (the Drawer
-    // Paper owns radius/elevation/bgcolor) and the root IS the scroll
-    // surface — flex:1/minHeight:0 takes the Paper's bounded height, the
-    // PlantSidebar sheet-variant contract.
+    // Owner preference: the panel is a plain card filling the ALWAYS-reserved
+    // 330px right lane — the LANE (in GardenPlanner) owns stickiness and
+    // scrolling; the panel no longer positions itself. Planner-token surface
+    // (mode-aware, no theme drift). SMA-18 lot 2: in the SHEET the card chrome
+    // goes away (the Drawer Paper owns radius/elevation/bgcolor) and the root
+    // IS the scroll surface — flex:1/minHeight:0 takes the Paper's bounded
+    // height, the PlantSidebar sheet-variant contract.
     <Box
       sx={
         variant === 'sheet'
@@ -484,9 +483,8 @@ export const PlacementDetailPanel = memo(function PlacementDetailPanel({
               color: tk.tTitle,
             }}
           >
-            {/* Shared Library resolver (SMA-194); localized unknown fallback
-                (F4), reserved for plants missing from a READY catalog
-                (SMA-288). */}
+            {/* Shared Library resolver (SMA-194); localized unknown fallback,
+                reserved for plants missing from a READY catalog (SMA-288). */}
             {displayName}
           </Typography>
           {plant && (
@@ -606,9 +604,9 @@ export const PlacementDetailPanel = memo(function PlacementDetailPanel({
 
       {/* Notes (SMA-309): edits ride the page's existing dirty/Save cycle —
           the cap mirrors GardenPlacement.Notes through the reducer's exported
-          constant. R3: TextField's OWN label (programmatic association for
-          free — htmlFor, click-to-focus, consistent AT behaviour — where the
-          old detached Typography + aria-label had none of it), and the commit
+          constant. TextField's OWN label (programmatic association for free —
+          htmlFor, click-to-focus, consistent AT behaviour — where the old
+          detached Typography + aria-label had none of it), and the commit
           happens on blur: buttons fire blur before click, so Save right after
           typing still commits first. */}
       {onSetNotes && (
@@ -624,9 +622,9 @@ export const PlacementDetailPanel = memo(function PlacementDetailPanel({
             value={notesDraft}
             onChange={(e) => setNotesDraft(e.target.value)}
             // No-edit blurs dispatch nothing: a legacy note stored UNTRIMMED
-            // by the pre-R3 per-keystroke path would otherwise round-trip
-            // through the reducer's trim on a mere focus-then-blur — a
-            // phantom undo entry and a dirty bar the user never caused.
+            // by the former per-keystroke path would otherwise round-trip
+            // through the reducer's trim on a mere focus-then-blur — a phantom
+            // undo entry and a dirty bar the user never caused.
             onBlur={() => {
               if (notesDraft !== (placement.notes ?? '')) {
                 onSetNotes(notesDraft);

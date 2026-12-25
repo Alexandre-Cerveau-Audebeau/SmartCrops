@@ -14,7 +14,7 @@ import { slotHours } from './lightSchedule';
  * discrete (height × season × latitudeBand) table; per-cell aggregation into
  * 4 categories; manual per-cell override wins; indoor lightSchedule is a
  * uniform override. Constants the model left open are implemented below and
- * pinned by tests — ratified (SMA-17 harvest #176; v32 §0.3.25).
+ * pinned by tests — ratified (SMA-17; v32 §0.3.25).
  */
 
 export type ExposureCategory = 'full' | 'morning' | 'afternoon' | 'shade';
@@ -130,7 +130,7 @@ function shadowDelta(sun: Orientation, orientation: Orientation): [number, numbe
   }
 }
 
-// ── Shadow-length table (ratified — SMA-17 harvest #176; v32 §0.3.25) ────────
+// ── Shadow-length table (ratified — SMA-17; v32 §0.3.25) ─────────────────────
 // Discrete lengths in CELLS at latitudeBand 'mid':
 //   low (≤0.5m):            0 summer / 1 winter
 //   mid (~1-2m wall/fence): 1 summer / 2 winter
@@ -159,9 +159,8 @@ export function shadowLength(
  * Aggregate the three per-moment lit states into a category.
  * Mockup-grounded contract: all three lit → full; morning+noon → morning;
  * noon+evening → afternoon; noon blocked → shade (regardless of the sides).
- * Ratified (SMA-17 harvest #176; v32 §0.3.25) for the non-mockup combo:
- * noon-only → full (best remaining light). All 8 combinations are pinned by
- * tests.
+ * Ratified (SMA-17; v32 §0.3.25) for the non-mockup combo: noon-only → full
+ * (best remaining light). All 8 combinations are pinned by tests.
  */
 export function aggregateExposure(lit: {
   morning: boolean;
@@ -175,12 +174,12 @@ export function aggregateExposure(lit: {
   return 'full'; // ratified: noon-only
 }
 
-// ── Indoor short-circuit (ratified thresholds — SMA-17 harvest #176) ─────────
+// ── Indoor short-circuit (ratified thresholds — SMA-17) ──────────────────────
 // Indoor gardens (gardenType='indoor'): the lightSchedule replaces the sun
 // entirely and applies UNIFORMLY to the grid. Ratified mapping of total lit
 // hours/day: ≥8h → full; 4–8h → morning (partial); <4h → shade. 'afternoon'
 // is unused for indoor. Malformed/null slots contribute 0 (same structural
-// guard as the dialog's hydration filter, R6).
+// guard as the dialog's hydration filter).
 function indoorCategory(lightSchedule: LightSlot[] | null): ExposureCategory {
   const total = (lightSchedule ?? [])
     .filter(

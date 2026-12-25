@@ -19,16 +19,15 @@ interface Props {
 }
 
 /**
- * SMA-437, review of the v3, M9 — the question asked before a door leaves the
- * planner with UNSAVED changes. « Voir les formules », in the toast of a plan
- * the formula refused (R3-E1, L4), led to Mes Jardins at once and threw the
- * draft away — placements included — without a word: the planner keeps no
- * draft outside its state, and the client has no navigation guard. The
- * structure follows `RemovePlacementDialog` (a self-contained MUI Dialog,
- * the aria wiring on the title and the body) in the warning tone of the
- * unsaved-changes bar whose state (`isDirty`, SMA-309) decides whether it
- * is asked at all. The dialog owns NO planner state: it asks, and the page
- * keeps or leaves.
+ * SMA-437 — the question asked before a door leaves the planner with UNSAVED
+ * changes. « Voir les formules », in the toast of a plan the formula refused
+ * (L4), led to Mes Jardins at once and threw the draft away — placements
+ * included — without a word: the planner keeps no draft outside its state, and
+ * the client has no navigation guard. The structure follows
+ * `RemovePlacementDialog` (a self-contained MUI Dialog, the aria wiring on the
+ * title and the body) in the warning tone of the unsaved-changes bar whose
+ * state (`isDirty`, SMA-309) decides whether it is asked at all. The dialog
+ * owns NO planner state: it asks, and the page keeps or leaves.
  *
  * Initial focus lands on « Rester », the safe default; Enter confirms nothing
  * from the body — losing a draft is not a gesture to auto-repeat into. It

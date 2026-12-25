@@ -26,13 +26,12 @@ const COLUMN_AXIS_PX = 20;
 /** The A4 landscape sheet and the print view's margins, in mm. The `@page`
  * rule keeps the LATERAL margins only; the vertical 12 mm are rendered by
  * the print view itself as one empty spacer row in its table's <thead> and
- * <tfoot> — repeated by the browser on every page (round 2, V3 + F7). On
- * Chrome and Edge the zero top/bottom `@page` margin is also what keeps the
- * browser's own header and footer (date, URL, page number) off the sheet —
- * they are drawn inside the page margin boxes, which a zero margin leaves no
- * room for; on other browsers that depends on the print dialog's « Headers
- * and footers » option (round 3). The printable area is the sheet minus this
- * 12 mm frame. */
+ * <tfoot> — repeated by the browser on every page. On Chrome and Edge the zero
+ * top/bottom `@page` margin is also what keeps the browser's own header and
+ * footer (date, URL, page number) off the sheet — they are drawn inside the
+ * page margin boxes, which a zero margin leaves no room for; on other browsers
+ * that depends on the print dialog's « Headers and footers » option. The
+ * printable area is the sheet minus this 12 mm frame. */
 export const PRINT_PAGE_MM = { width: 297, height: 210, margin: 12 } as const;
 
 /** CSS reference pixel: 96 px per inch, 25.4 mm per inch. */
@@ -41,16 +40,16 @@ const CSS_PX_PER_MM = 96 / 25.4;
 /**
  * Vertical room the header takes above the grid on the FIRST page, in px —
  * subtracted from the printable height before the grid's scale is computed,
- * so the header and the grid share page 1 (round 3, V4: a 40 × 30 garden
- * printed its header alone on page 1 and the grid on page 2). Measured on
- * the rendered header (Chrome, Inter): h1 24 px × line-height 1.2 = 28.8,
- * meta line 12.5 px × 1.5 = 18.75 under a 4 px margin, date 11 px × 1.5 =
- * 16.5 under a 2 px margin → 70.05 px — font-independent, every line height
- * being explicit, and exact as long as the title and the meta line stay on
- * one line each, which the print view enforces (nowrap + ellipsis) — plus the
- * grid's 10 px top margin = 80.05 px. 88 keeps 8 px against the paginator's
- * LayoutUnit rounding of the 12 mm spacer rows. The legend, the plant list
- * and the footer are NOT reserved: they flow onto the next page.
+ * so the header and the grid share page 1 (a 40 × 30 garden printed its header
+ * alone on page 1 and the grid on page 2). Measured on the rendered header
+ * (Chrome, Inter): h1 24 px × line-height 1.2 = 28.8, meta line 12.5 px × 1.5 =
+ * 18.75 under a 4 px margin, date 11 px × 1.5 = 16.5 under a 2 px margin →
+ * 70.05 px — font-independent, every line height being explicit, and exact as
+ * long as the title and the meta line stay on one line each, which the print
+ * view enforces (nowrap + ellipsis) — plus the grid's 10 px top margin =
+ * 80.05 px. 88 keeps 8 px against the paginator's LayoutUnit rounding of the 12
+ * mm spacer rows. The legend, the plant list and the footer are NOT reserved:
+ * they flow onto the next page.
  */
 export const PRINT_HEADER_RESERVE_PX = 88;
 
@@ -58,11 +57,11 @@ export const PRINT_HEADER_RESERVE_PX = 88;
  * own — a safety net for a browser that never fires the event. */
 export const PRINT_FALLBACK_MS = 15_000;
 
-/** Upper bound on one html-to-image capture (CodeRabbit #266 round 1): the
- * library awaits every font and image `fetch` without a timeout, so a
- * resource request that never settles would otherwise leave the export job
- * running — and the panel locked — until a reload. Past this delay the
- * capture is abandoned and reported as a failure. */
+/** Upper bound on one html-to-image capture: the library awaits every font and
+ * image `fetch` without a timeout, so a resource request that never settles
+ * would otherwise leave the export job running — and the panel locked — until a
+ * reload. Past this delay the capture is abandoned and reported as a
+ * failure. */
 export const PNG_CAPTURE_TIMEOUT_MS = 20_000;
 
 /** Attribute marking the print view's root: the print stylesheet hides every
@@ -76,12 +75,11 @@ export const PLAN_PRINT_ROOT_ATTR = 'data-plan-print-root';
  * own header and footer — date, URL, page number — off the sheet; on other
  * browsers it depends on the print dialog's « Headers and footers » option),
  * the user-agent `body` margin reset
- * (CodeRabbit #266 round 2, Major: it added ~8 px per side beyond the area
- * `printableAreaPx` models), the view hidden on screen and alone on paper
- * as a `display: table` root whose <thead>/<tfoot> spacer rows carry the
- * vertical 12 mm on every page, and `print-color-adjust: exact` so the
- * browser keeps the cell fills, the §3 hatch and the §15 soil trames (all
- * CSS backgrounds/gradients) on paper.
+ * (it added ~8 px per side beyond the area `printableAreaPx` models), the view
+ * hidden on screen and alone on paper as a `display: table` root whose
+ * <thead>/<tfoot> spacer rows carry the vertical 12 mm on every page, and
+ * `print-color-adjust: exact` so the browser keeps the cell fills, the §3 hatch
+ * and the §15 soil trames (all CSS backgrounds/gradients) on paper.
  */
 export const PLAN_PRINT_CSS = `
 @page { size: A4 landscape; margin: 0 ${PRINT_PAGE_MM.margin}mm; }
@@ -116,7 +114,7 @@ export function gridPixelSize(
 
 /** Printable area left to the grid on the first A4 landscape page, in px:
  * the sheet minus the 12 mm frame, the height minus the header reserve
- * (round 3, V4) so the header and the grid share page 1. */
+ * so the header and the grid share page 1. */
 export function printableAreaPx(): { width: number; height: number } {
   const usable = (mm: number) =>
     (mm - 2 * PRINT_PAGE_MM.margin) * CSS_PX_PER_MM;
@@ -157,8 +155,7 @@ export function slugify(name: string): string {
  * Decodes a percent-encoded data-URL payload into raw bytes: every `%HH`
  * becomes one byte and the literal text between them is UTF-8 encoded —
  * never `decodeURIComponent`, which throws a `URIError` on a binary payload
- * such as `%89PNG` (CodeRabbit #266 round 1). A `%` not followed by two hex
- * digits is kept literally.
+ * such as `%89PNG`. A `%` not followed by two hex digits is kept literally.
  */
 function percentDecode(payload: string): Uint8Array<ArrayBuffer> {
   const encoder = new TextEncoder();

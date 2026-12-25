@@ -41,19 +41,19 @@ export const SOIL_TYPES = [
 export type SoilType = (typeof SOIL_TYPES)[number];
 
 /**
- * The eraser sentinel (SMA-14 R3) — ARMABLE like a type, NEVER STORABLE:
- * "no soil" is a state one chooses (a garden mixes cultivable ground with
- * paving or concrete), not merely the default of a cell nobody painted.
- * Deliberately NOT a member of SOIL_TYPES, so `isSoilType` keeps rejecting
- * it at the JSON boundary and `CellData.soil` cannot carry it — the shape
- * that keeps SoilType unpolluted.
+ * The eraser sentinel (SMA-14) — ARMABLE like a type, NEVER STORABLE: "no soil"
+ * is a state one chooses (a garden mixes cultivable ground with paving or
+ * concrete), not merely the default of a cell nobody painted. Deliberately NOT
+ * a member of SOIL_TYPES, so `isSoilType` keeps rejecting it at the JSON
+ * boundary and `CellData.soil` cannot carry it — the shape that keeps SoilType
+ * unpolluted.
  *
- * COMPILE-TIME guard (R4): the `Exclude` annotation is a type-level
- * assertion of the never-a-member invariant that several files' comments
- * rely on — if a future SOIL_TYPES entry ever collides with 'erase', the
- * annotation resolves to `never` and the BUILD fails, instead of waiting
- * for the runtime `isSoilType(SOIL_ERASER) === false` test (kept — the two
- * guard different moments: authoring time vs parsed-data time).
+ * COMPILE-TIME guard: the `Exclude` annotation is a type-level assertion of the
+ * never-a-member invariant that several files' comments rely on — if a future
+ * SOIL_TYPES entry ever collides with 'erase', the annotation resolves to
+ * `never` and the BUILD fails, instead of waiting for the runtime
+ * `isSoilType(SOIL_ERASER) === false` test (kept — the two guard different
+ * moments: authoring time vs parsed-data time).
  */
 export const SOIL_ERASER: Exclude<'erase', SoilType> = 'erase';
 

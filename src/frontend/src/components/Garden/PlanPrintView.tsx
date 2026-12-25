@@ -30,9 +30,9 @@ import GardenGrid, { type PlacementOverlay } from './GardenGrid';
 const LIGHT_THEME = createAppTheme('light');
 const tk = getPlannerTokens('light');
 
-/** One empty spacer row per page edge (round 2, V3 + F7): the vertical 12 mm
- * the @page rule no longer carries, rendered by the browser at the top and
- * the bottom of EVERY page because it repeats a table's <thead> and <tfoot>. */
+/** One empty spacer row per page edge: the vertical 12 mm the @page rule no
+ * longer carries, rendered by the browser at the top and the bottom of EVERY
+ * page because it repeats a table's <thead> and <tfoot>. */
 const PAGE_SPACER_SX = {
   height: `${PRINT_PAGE_MM.margin}mm`,
   p: 0,
@@ -145,15 +145,15 @@ export function PlanPrintView({
       <ThemeProvider theme={LIGHT_THEME}>
         <GlobalStyles styles={PLAN_PRINT_CSS} />
         {/* The attribute is PLAN_PRINT_ROOT_ATTR — the stylesheet above hides
-            every other <body> child on paper and this one on screen. Round 2
-            (V3 + F7): the root is a TABLE whose <thead> and <tfoot> hold one
-            empty 12 mm row each — the browser repeats both at the top and the
-            bottom of EVERY printed page, which is how the vertical margin
-            reaches page 2 and beyond now that @page keeps only the lateral
-            margins (on Chrome and Edge that zero top/bottom margin is also
-            what keeps the browser's own header and footer off the sheet;
-            elsewhere it is the print dialog's « Headers and footers »
-            option). All the content sits in the <tbody>. */}
+            every other <body> child on paper and this one on screen. The root
+            is a TABLE whose <thead> and <tfoot> hold one empty 12 mm row each —
+            the browser repeats both at the top and the bottom of EVERY printed
+            page, which is how the vertical margin reaches page 2 and beyond now
+            that @page keeps only the lateral margins (on Chrome and Edge that
+            zero top/bottom margin is also what keeps the browser's own header
+            and footer off the sheet; elsewhere it is the print dialog's
+            « Headers and footers » option). All the content sits in the
+            <tbody>. */}
         <Box
           component="table"
           data-plan-print-root=""
@@ -177,9 +177,9 @@ export function PlanPrintView({
                 component="td"
                 sx={{ p: 0, border: 0, verticalAlign: 'top' }}
               >
-                {/* Round 3 (V4): the header stays with the grid (break-after)
-                    and keeps the height PRINT_HEADER_RESERVE_PX models —
-                    title and meta line on one line each. */}
+                {/* The header stays with the grid (break-after) and keeps the
+                    height PRINT_HEADER_RESERVE_PX models — title and meta line
+                    on one line each. */}
                 <Box
                   component="header"
                   sx={{ breakInside: 'avoid', breakAfter: 'avoid' }}
@@ -222,15 +222,15 @@ export function PlanPrintView({
 
                 {/* The grid keeps its on-screen geometry and is scaled as a
                     whole (transform: scale, aspect preserved) into a wrapper
-                    sized to the scaled footprint. Round 3 (V4 + V5): a
-                    transform leaves the inner box's LAYOUT size untouched
-                    (2 458 × 1 847 px for 40 × 30) and the paginator fragments
-                    that overflow — the grid was pushed to page 2 and sliced
-                    up to a blank page 4 — so the wrapper CLIPS it: with
-                    overflow hidden it is one unbreakable block of exactly the
-                    scaled size. The inner box is a top-aligned flex container
-                    so the inline-flex grid sits at its top instead of on a
-                    text baseline (6 px lower, 1 px past the footprint). */}
+                    sized to the scaled footprint. A transform leaves the inner
+                    box's LAYOUT size untouched (2 458 × 1 847 px for 40 × 30)
+                    and the paginator fragments that overflow — the grid was
+                    pushed to page 2 and sliced up to a blank page 4 — so the
+                    wrapper CLIPS it: with overflow hidden it is one unbreakable
+                    block of exactly the scaled size. The inner box is a
+                    top-aligned flex container so the inline-flex grid sits at
+                    its top instead of on a text baseline (6 px lower, 1 px past
+                    the footprint). */}
                 <Box
                   data-testid="plan-print-grid"
                   sx={{

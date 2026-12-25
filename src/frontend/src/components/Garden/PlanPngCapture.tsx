@@ -72,11 +72,10 @@ export function PlanPngCapture({
       const node = stageRef.current;
       if (!node) throw new Error('plan stage unmounted');
       const { toPng } = await import('html-to-image');
-      // Bounded (CodeRabbit #266 round 1): html-to-image awaits every font
-      // and image fetch without a timeout. Past `timeoutMs` the race rejects
-      // into the failure path below and the timer is cleared either way; a
-      // rasterization that lands after the deadline has no continuation
-      // left, so it can never download.
+      // Bounded: html-to-image awaits every font and image fetch without a
+      // timeout. Past `timeoutMs` the race rejects into the failure path below
+      // and the timer is cleared either way; a rasterization that lands after
+      // the deadline has no continuation left, so it can never download.
       const deadline = new Promise<never>((_, reject) => {
         timer = window.setTimeout(
           () => reject(new Error('plan capture timed out')),

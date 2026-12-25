@@ -159,10 +159,10 @@ export default function GardenTemplatesDialog({
   const titleId = useId();
   const descriptionId = useId();
   // The active card = the hovered one OR the one holding keyboard focus —
-  // two states, tracked independently (CodeRabbit round 1): with a single
-  // state, the pointer leaving a card the keyboard had focused cleared its
-  // border and filled button while focus was still inside it. mouseleave
-  // only releases hover; blur only releases focus.
+  // two states, tracked independently: with a single state, the pointer leaving
+  // a card the keyboard had focused cleared its border and filled button while
+  // focus was still inside it. mouseleave only releases hover; blur only
+  // releases focus.
   const [hoverKey, setHoverKey] = useState<GardenTemplateKey | null>(null);
   const [focusKey, setFocusKey] = useState<GardenTemplateKey | null>(null);
   const resetActive = () => {
@@ -171,10 +171,10 @@ export default function GardenTemplatesDialog({
   };
 
   // Reset both keys on the CLOSING edge (open → false), whichever side closed
-  // the dialog (CodeRabbit round 2): handleClose and handleApply reset on
-  // their own, but a parent that flips `open` itself would otherwise re-open
-  // with the last hovered / focused card still active, with no pointer or
-  // focus on it. Render-time adjust — the DeleteGardenDialog idiom (lot 1):
+  // the dialog: handleClose and handleApply reset on their own, but a parent
+  // that flips `open` itself would otherwise re-open with the last hovered /
+  // focused card still active, with no pointer or focus on it. Render-time
+  // adjust — the DeleteGardenDialog idiom (lot 1):
   // react-hooks/set-state-in-effect forbids the effect variant; keyed on the
   // edge so the opening fade never flashes a reset.
   const [prevOpen, setPrevOpen] = useState(open);

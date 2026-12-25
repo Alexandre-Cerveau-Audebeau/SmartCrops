@@ -46,14 +46,14 @@ const PAPER_MAX_WIDTH_PX = 560;
 
 /**
  * SMA-18 lot 1: type-the-name confirmation before deleting a garden — the
- * DeleteAccountDialog brake (SMA-341) applied to gardens, reused from BOTH
- * the "Mes Jardins" card and the planner's settings Danger zone. The dialog
+ * DeleteAccountDialog brake (SMA-341) applied to gardens, shared by the Gardens
+ * widget, the Novice page and the planner's settings Danger zone. The dialog
  * owns the API call so the pending/error states live in one place: a failure
- * keeps it open with the typed value intact for a retry — and is named for
- * what it is (SMA-437, review of the v3, M3 — R3-E1, as the creation of a
- * garden does): a session that expired, with the way to sign in again; a
- * right the account lacks; a failure and its retry. The name field takes
- * the initial focus — typing the name is the first expected gesture (round 1).
+ * keeps it open with the typed value intact for a retry — and is named for what
+ * it is (SMA-437, as the creation of a garden does): a session that expired,
+ * with the way to sign in again; a right the account lacks; a failure and its
+ * retry. The name field takes the initial focus — typing the name is the first
+ * expected gesture.
  */
 export default function DeleteGardenDialog({
   open,
@@ -74,9 +74,9 @@ export default function DeleteGardenDialog({
   // Reset the brake on the CLOSING edge (open → false), whichever side closed
   // it: handleClose resets on its own, but a parent that flips `open` itself
   // — e.g. after a failed request — would otherwise re-open on stale input
-  // and a stale error (round 1, GitHub minor). Render-time adjust, as in
-  // useSelection (react-hooks/set-state-in-effect forbids the effect
-  // variant); keyed on the edge so the opening fade never flashes a reset.
+  // and a stale error. Render-time adjust, as in useSelection
+  // (react-hooks/set-state-in-effect forbids the effect variant); keyed on the
+  // edge so the opening fade never flashes a reset.
   const [prevOpen, setPrevOpen] = useState(open);
   if (open !== prevOpen) {
     setPrevOpen(open);
@@ -201,19 +201,18 @@ export default function DeleteGardenDialog({
             fullWidth
             size="small"
             autoComplete="off"
-            // Typing the name is the first expected gesture (round 1, P2).
+            // Typing the name is the first expected gesture.
             autoFocus
             disabled={deleting}
           />
         </Box>
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2 }}>
-        {/* SMA-336 round 4 (E'''2, extended): `handleClose` refuses to close
-            while the request runs and every control is disabled, and the
-            spinner is `aria-hidden` — so the pending state was invisible to a
-            screen reader here too. Mounted at all times and empty when idle:
-            a live region inserted together with its text is announced
-            unreliably. */}
+        {/* SMA-336: `handleClose` refuses to close while the request runs and
+            every control is disabled, and the spinner is `aria-hidden` — so the
+            pending state was invisible to a screen reader here too. Mounted at
+            all times and empty when idle: a live region inserted together with
+            its text is announced unreliably. */}
         <Typography
           role="status"
           aria-live="polite"

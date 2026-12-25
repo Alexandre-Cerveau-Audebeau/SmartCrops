@@ -38,12 +38,12 @@ export type FootprintFitResult =
 /**
  * Whether a candidate footprint can be placed: positive spans, fully inside
  * the grid, every covered cell ACTIVE, and no other placement overlapped.
- * The guard enforces the ≥1 span invariant ITSELF (R4) instead of trusting
- * callers — a zero-span rectangle would otherwise pass the bounds check,
- * skip the cell loop entirely, and never overlap anything. Infrastructure
- * under a plant is deliberately allowed (5.4 renders the composite).
- * `ignorePlacementId` excludes the placement being moved/resized from the
- * overlap scan so it never collides with itself.
+ * The guard enforces the ≥1 span invariant ITSELF instead of trusting callers —
+ * a zero-span rectangle would otherwise pass the bounds check, skip the cell
+ * loop entirely, and never overlap anything. Infrastructure under a plant is
+ * deliberately allowed (5.4 renders the composite). `ignorePlacementId`
+ * excludes the placement being moved/resized from the overlap scan so it never
+ * collides with itself.
  */
 export function footprintFits(
   grid: CellData[][],
@@ -100,7 +100,7 @@ export function spacingToFootprintCells(
   const cm = spacingToCm(spacingValue, unit);
   if (cm === null) return { cells: 1, known: false };
   const cellCm = cellSizeToMeters(cellSize) * 100;
-  // Epsilon before ceil (R3): absorbs float dust from unit conversion so an
+  // Epsilon before ceil: absorbs float dust from unit conversion so an
   // exactly-divisible spacing can never round UP to an extra cell.
   return { cells: Math.max(1, Math.ceil(cm / cellCm - 1e-9)), known: true };
 }
@@ -157,6 +157,5 @@ export function partitionPlacementsForTemplate(
 }
 
 // The spreadsheet cell grammar (colToLetter, cellRef) lives in
-// utils/cellRef.ts since review round 1 of SMA-18 lot 1: pure formatting
-// with no planner state, shared by the panel, the toasts and the
-// components-layer confirmation dialog.
+// utils/cellRef.ts since SMA-18 lot 1: pure formatting with no planner state,
+// shared by the panel, the toasts and the components-layer confirmation dialog.

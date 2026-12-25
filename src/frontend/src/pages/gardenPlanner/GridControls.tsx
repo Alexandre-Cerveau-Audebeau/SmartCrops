@@ -186,12 +186,11 @@ function ModeButton({
 }
 
 /**
- * SMA-18 (R2; extracted R3 per the file's PresetSegmented/ModeButton
- * precedent): armed-plant indicator — right of the mode group, before
- * undo/zoom, visible on EVERY sidebar tab. Same tinted-prim chip pair as
- * the sidebar (§1/§2 cntChipBg + prim). The danger X (owner accept, R2) is
- * a SIBLING of the role="status" block so status announcements never
- * include the button.
+ * SMA-18 (extracted per the file's PresetSegmented/ModeButton precedent):
+ * armed-plant indicator — right of the mode group, before undo/zoom, visible on
+ * EVERY sidebar tab. Same tinted-prim chip pair as the sidebar (§1/§2 cntChipBg +
+ * prim). The danger X (owner accept) is a SIBLING of the role="status" block so
+ * status announcements never include the button.
  */
 function ArmedPlantIndicator({
   armedPlant,
@@ -250,7 +249,7 @@ function ArmedPlantIndicator({
         >
           <ModeIconPlace />
         </Box>
-        {/* R2 (owner accept): the meaning is VISIBLE, not aria-only. */}
+        {/* Owner accept: the meaning is VISIBLE, not aria-only. */}
         <Typography
           component="span"
           noWrap
@@ -267,8 +266,8 @@ function ArmedPlantIndicator({
           component="span"
           noWrap
           sx={{
-            // 220 → 180 (R2): the prefix + X joined the chip — the
-            // name yields the width so undo/zoom never move.
+            // 220 → 180: the prefix + X joined the chip — the name yields the
+            // width so undo/zoom never move.
             maxWidth: 180,
             fontSize: 13,
             fontWeight: 700,
@@ -354,14 +353,14 @@ function HistoryArrow({
 }
 
 /**
- * SMA-18 lot 2 R2 (Alexandre, phone pass): the undo/redo/zoom cluster, ONE
- * definition for its two homes — the toolbar's right slot (≥sm, order:
- * undo · redo · − · % · +) and the in-grid anchored row (<sm, order:
- * undo · redo · % · − · +, the percentage reading as a label for the
- * magnifiers that follow it). Same handlers, same ZOOM_MIN/ZOOM_MAX
- * disabled predicates, same accessible names — the two clusters can never
- * drift because there is only this one, and they are never MOUNTED at the
- * same breakpoint, so a name exists exactly once at any viewport.
+ * SMA-18 lot 2 (Alexandre): the undo/redo/zoom cluster, ONE definition for its
+ * two homes — the toolbar's right slot (≥sm, order: undo · redo · − · % · +)
+ * and the in-grid anchored row (<sm, order: undo · redo · % · − · +, the
+ * percentage reading as a label for the magnifiers that follow it). Same
+ * handlers, same ZOOM_MIN/ZOOM_MAX disabled predicates, same accessible names —
+ * the two clusters can never drift because there is only this one, and they are
+ * never MOUNTED at the same breakpoint, so a name exists exactly once at any
+ * viewport.
  */
 export function UndoZoomCluster({
   order,
@@ -586,7 +585,7 @@ interface GridControlsProps {
   /** Infrastructure paint mode + whether a type is armed (SMA-15 5.4). */
   infraMode?: boolean;
   infraArmed?: boolean;
-  /** Place mode (SMA-193 5.5) — no armed gate since lot 3 R2 (move-only entry). */
+  /** Place mode (SMA-193 5.5) — no armed gate since lot 3 (move-only entry). */
   placeMode?: boolean;
   /** Soil paint mode + whether a type is armed (SMA-14) — the infra gate. */
   soilMode?: boolean;
@@ -606,16 +605,15 @@ interface GridControlsProps {
      * shape stays backward-compatible; absent = single. */
     footprintMulti?: boolean;
   } | null;
-  /** SMA-18 R2: explicit disarm from the indicator's X — same dispatch as
-   * the sidebar chip's X (SET_PLACE_PLANT null on the page side). */
+  /** SMA-18: explicit disarm from the indicator's X — same dispatch as the
+   * sidebar chip's X (SET_PLACE_PLANT null on the page side). */
   onDisarm?: () => void;
   /**
-   * SMA-18 lot 2 R3 (GitHub Major 7f61fafb): the below-sm decision is made
-   * ONCE, by the page — GardenPlanner already derives this exact value at
-   * the same breakpoint to mount the in-grid cluster, so re-deriving it
-   * here meant two matchMedia subscriptions answering one question. The
-   * prop is REQUIRED: the invariant "exactly one undo/zoom cluster mounts"
-   * (which the Extension verified holds) now rests on a single source of
+   * SMA-18 lot 2: the below-sm decision is made ONCE, by the page —
+   * GardenPlanner already derives this exact value at the same breakpoint to
+   * mount the in-grid cluster, so re-deriving it here meant two matchMedia
+   * subscriptions answering one question. The prop is REQUIRED: the invariant
+   * "exactly one undo/zoom cluster mounts" now rests on a single source of
    * truth by construction.
    */
   isMobile: boolean;
@@ -641,13 +639,12 @@ interface GridControlsProps {
 }
 
 /**
- * The planner TOOLBAR CARD (SMA-17 5.3-D R2, mockup É1 / tokens §10): lives
- * in the grid column, above the grid card. Row 1 = editing actions: the mode
- * buttons, the armed-plant indicator and, from sm, the undo/redo/zoom
- * cluster; row 2 = the exposure layer controls, then the shape pencil; in
- * shape mode a last row, ShapeSelectionRow, holds « Select all » and
- * « Deselect all ». The page header owns the garden title and the
- * Réglages/Annuler/Enregistrer actions (relocated in R2).
+ * The planner TOOLBAR CARD (SMA-17 5.3-D, mockup É1 / tokens §10): lives in the
+ * grid column, above the grid card. Row 1 = editing actions: the mode buttons,
+ * the armed-plant indicator and, from sm, the undo/redo/zoom cluster; row 2 =
+ * the exposure layer controls, then the shape pencil; in shape mode a last row,
+ * ShapeSelectionRow, holds « Select all » and « Deselect all ». The page header
+ * owns the garden title and the Réglages/Annuler/Enregistrer actions.
  */
 export const GridControls = memo(function GridControls({
   hasGrid,
@@ -735,7 +732,7 @@ export const GridControls = memo(function GridControls({
               onClick={onSelectionMode}
               tk={tk}
             />
-            {/* Lot 3 R2 (product ruling 22 Jul): Placer opens WITHOUT an armed
+            {/* Lot 3 (product ruling 22 Jul): Placer opens WITHOUT an armed
                 plant — armless entry is the move-only mode (deliberate
                 divergence from the Infrastructures gate below). */}
             {onPlaceMode && (
@@ -785,12 +782,12 @@ export const GridControls = memo(function GridControls({
           />
         )}
 
-        {/* R4 (mockup arrangement): undo and redo sit INSIDE the right
-            cluster, left of the zoom-out magnifier. SMA-18 lot 2 R2: ≥sm
-            ONLY — below sm the same cluster (shared component above)
-            mounts inside the grid card beside the compass instead, where
-            the user is actually looking. The gap between its controls is
-            4 px, and 2 px from ROOMY_DESKTOP_MIN_WIDTH up. */}
+        {/* Mockup arrangement: undo and redo sit INSIDE the right cluster, left
+            of the zoom-out magnifier. SMA-18 lot 2: ≥sm ONLY — below sm the
+            same cluster (shared component above) mounts inside the grid card
+            beside the compass instead, where the user is actually looking. The
+            gap between its controls is 4 px, and 2 px from
+            ROOMY_DESKTOP_MIN_WIDTH up. */}
         {!isMobile && (
           <Box
             data-toolbar-cluster
@@ -843,8 +840,8 @@ export const GridControls = memo(function GridControls({
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <WbSunnyIcon sx={{ color: tk.expoIcc, fontSize: 20 }} />
           {/* §10: switch 34×19, thumb 15, active --prim, inactive --track —
-              the shared iosSwitchSx (R5), unchanged look. FormControlLabel
-              (R3, CR accept): clicking the label toggles. */}
+              the shared iosSwitchSx, unchanged look. FormControlLabel: clicking
+              the label toggles. */}
           <FormControlLabel
             control={
               <Switch
