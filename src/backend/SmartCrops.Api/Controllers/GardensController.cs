@@ -194,7 +194,7 @@ public class GardensController(
     /// SMA-448, lot F3, step L1 — a garden beyond the formula's number is
     /// refused: 403 <c>formula.gardenLimit</c> with the limit and the count
     /// (<see cref="FormulaRefusals.GardenLimit"/>; V3: a limit shown is a
-    /// limit applied). <b>Without a race</b> (pre-flight § C.4.1; constat 8):
+    /// limit applied). <b>Without a race</b> (pre-flight § C.4.1):
     /// the account's row is locked for the transaction
     /// (<see cref="AccountFormulaLock"/>, the lock of lot F1), its gardens
     /// counted under the lock, and the garden inserted before it is released
@@ -575,7 +575,7 @@ public class GardensController(
 
         // What depends on the request alone is decided here, before the
         // transaction and the lock.
-        // SMA-448, lot F3, step L2 (pre-flight, constat 7): the cell size is a
+        // SMA-448, lot F3, step L2 (pre-flight): the cell size is a
         // whitelist here too — the three the planner offers. An unknown value
         // used to be stored as it came and read as 25 cm by the client.
         if (!AllowedCellSizes.Contains(request.CellSize))

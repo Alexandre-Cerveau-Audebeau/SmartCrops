@@ -188,7 +188,7 @@ public class GardenLayoutEndpointsTests : IntegrationTestBase
     }
 
     /// <summary>
-    /// SMA-448, lot F3, step L2 (pre-flight, constat 7) — the cell size is a
+    /// SMA-448, lot F3, step L2 (pre-flight) — the cell size is a
     /// whitelist on the server too: 25cm, 50cm or 1m, the three the planner
     /// offers. Any other value was stored as it came, and read as 25 cm by
     /// the client; it is refused now, and nothing is written.

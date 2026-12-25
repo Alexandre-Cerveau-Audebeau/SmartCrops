@@ -75,10 +75,10 @@ public class GardenLocationEndpointsTests : IntegrationTestBase
     [Fact]
     public async Task PutLocation_LimaOnANorthernGarden_TurnsItSouthern_WithLimasBand()
     {
-        // The visual pass of SMA-454 (01/10): the configuration of a garden
-        // always sets a hemisphere and a band, « N » / « mid » by default, and
-        // Lima left them so. The city is authoritative: twelve
-        // degrees south is « S », and the tropical band.
+        // The city is authoritative (SMA-454 — Alexandre's decision of
+        // 01/10/2026). The configuration of a garden always sets a hemisphere
+        // and a band, « N » / « mid » by default, and Lima writes its own over
+        // them: twelve degrees south is « S », and the tropical band.
         var userId = await SeedUserAsync();
         var gardenId = await SeedGardenAsync(userId, hemisphere: "N", band: "mid");
         AuthAs(userId);

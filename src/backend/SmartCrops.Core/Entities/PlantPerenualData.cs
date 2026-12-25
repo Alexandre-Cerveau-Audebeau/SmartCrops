@@ -69,8 +69,9 @@ public class PlantPerenualData : IHasUpdatedAt
     /// Plant anatomy structured data, stored as a JSON array of
     /// <c>{part, color[]}</c> objects (SMA-71 queryable column). Populated by
     /// the resolver from the upstream <c>plant_anatomy</c> array; <c>null</c>
-    /// when Perenual ships an empty array. (The column predates SMA-71 but the
-    /// resolver wrote <c>null</c> until this PR started populating it.)
+    /// when Perenual ships an empty array. The queryable-columns backfill
+    /// derives it again from the stored <see cref="LiteralResponseJson"/>,
+    /// without calling Perenual.
     /// </summary>
     public string? PlantAnatomyJson { get; set; }
 

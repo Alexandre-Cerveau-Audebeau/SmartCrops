@@ -202,8 +202,8 @@ public class BulkImportControllerTests : IntegrationTestBase
         // Two case-variant spellings of the same scientific name
         // shipped in the SAME request must dedup in-memory (case-insensitive)
         // to a single Created row — not crash the batch SaveChanges on the
-        // unique index. Pins the in-batch case-insensitive dedup behaviour
-        // introduced beyond the original prompt.
+        // unique index. Pins the in-batch case-insensitive dedup of
+        // BulkImportService: the second occurrence is Skipped, never staged.
         AuthAsAdmin();
         var request = new BulkImportRequest(new List<BulkImportItem>
         {

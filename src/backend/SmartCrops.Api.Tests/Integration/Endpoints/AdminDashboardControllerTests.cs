@@ -120,7 +120,7 @@ public class AdminDashboardControllerTests : IntegrationTestBase
         var fresh = await SeedUserAsync(createdAt: now.AddDays(-1));
         var recent = await SeedUserAsync(createdAt: now.AddDays(-10));
         var oldestTrackedAt = now.AddDays(-40);
-        await SeedUserAsync(createdAt: oldestTrackedAt);    // outside both windows; the V1 pivot
+        await SeedUserAsync(createdAt: oldestTrackedAt);    // outside both windows; the pivot
         await SeedUserAsync(createdAt: null);               // pre-migration: never counted in windows
         var latestGardenAt = now.AddHours(-2);
         var gardenA = await SeedGardenAsync(fresh, latestGardenAt);
