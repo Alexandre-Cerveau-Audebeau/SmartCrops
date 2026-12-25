@@ -62,10 +62,10 @@ const noteSx = { fontSize: DASHBOARD_TYPE.secondary, lineHeight: 1.45, color: 't
 
 /**
  * What the region says of a write of the order that did not go through
- * (SMA-437, review of the v3, M3 — R3-E1, the words the creation of a garden
- * and the save of a plan already use): the formula without the custom order,
- * the session that expired, the right the account lacks — none of them one
- * « the next change retries » is true of —, or the failure a retry may cure.
+ * (SMA-437: the words the creation of a garden and the save of a plan already
+ * use): the formula without the custom order, the session that expired, the
+ * right the account lacks — none of them one « the next change retries » is
+ * true of —, or the failure a retry may cure.
  */
 function orderFailureText(failure: GardenOrderFailure | null, t: TFunction): string {
   if (failure?.kind === 'refused') {
@@ -112,9 +112,9 @@ export default function GardensOptionsPanel({ options, sorts, gardens, ready, on
   const count = parsed.count ?? defaultGardensCount(phone);
   const cap = gardensCap(count);
 
-  // The one live region of the panel (the rule of #278, S2 of PR #288): a
-  // region is announced when text CHANGES inside it, not when it is inserted
-  // already filled — mounted once, born empty, written by its ref.
+  // The one live region of the panel: a region is announced when text CHANGES
+  // inside it, not when it is inserted already filled — mounted once, born
+  // empty, written by its ref.
   const regionRef = useRef<HTMLDivElement | null>(null);
   const say = useCallback((text: string) => {
     if (regionRef.current) regionRef.current.textContent = text;
@@ -128,12 +128,11 @@ export default function GardensOptionsPanel({ options, sorts, gardens, ready, on
   // [P]. Never the PAST at the mount: a panel opened after a write that
   // landed must not announce it. A failure the hook still holds IS the
   // present — `failure` is cleared by the next move alone (`schedule`,
-  // useGardenOrder.ts) — so a panel mounted on 'error' says it (SMA-457,
-  // PR #319, fix round 1, S1 — CodeRabbit Extension, draw 1a5247d8): the
-  // ref is seeded as if nothing had been said yet, the region is born empty
-  // and then changes, hence announced; nothing is drawn twice, the button
-  // beside it being rendered from the same state. A DOM write from the ref,
-  // no state. A failure is said for what it is (`orderFailureText`, M3).
+  // useGardenOrder.ts) — so a panel mounted on 'error' says it (SMA-457): the
+  // ref is seeded as if nothing had been said yet, the region is born empty and
+  // then changes, hence announced; nothing is drawn twice, the button beside it
+  // being rendered from the same state. A DOM write from the ref, no state. A
+  // failure is said for what it is (`orderFailureText`).
   const saidStateRef = useRef<GardenOrderState>(order.state === 'error' ? 'idle' : order.state);
   useEffect(() => {
     if (saidStateRef.current === order.state) return;
@@ -165,9 +164,8 @@ export default function GardensOptionsPanel({ options, sorts, gardens, ready, on
 
   const byId = new Map(gardens.map((garden) => [garden.id, garden]));
   const ordered = order.ids.map((id) => byId.get(id)).filter((garden): garden is DashboardGardenData => garden !== undefined);
-  // What `isNew` asks of the WHOLE list, read once per list (PR #300, fix
-  // round 1, A — the family of the rank lookup): whether any garden is ranked
-  // on the server, and the local order as a set. Each row ran
+  // What `isNew` asks of the WHOLE list, read once per list: whether any garden
+  // is ranked on the server, and the local order as a set. Each row ran
   // `gardens.some` or `order.order.includes` for its own chip, and the list
   // holds every garden — a scan per row, O(n²) for an Expert without a limit.
   const anyRanked = useMemo(() => gardens.some((candidate) => candidate.sortOrder !== null), [gardens]);
@@ -388,9 +386,9 @@ export default function GardensOptionsPanel({ options, sorts, gardens, ready, on
           '&:not(:empty)': { backgroundColor: 'surfaceSubtle', borderRadius: '8px', p: '8px 10px' },
         }}
       />
-      {/* The way back a session that expired needs (SMA-437, review of the
-          v3, M3 — R3-E1): the one button, rendered by React BESIDE the region
-          — the region keeps its rule, text alone, written by its ref. */}
+      {/* The way back a session that expired needs (SMA-437): the one button,
+          rendered by React BESIDE the region — the region keeps its rule, text
+          alone, written by its ref. */}
       {order.state === 'error' && order.failure?.kind === 'unauthorized' && (
         <Box sx={{ alignSelf: 'flex-start' }}>
           <ReconnectButton />

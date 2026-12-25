@@ -25,14 +25,13 @@ interface Props {
 const RAINY_CHANCE = 50;
 
 /**
- * A figure for the eye and a sentence for the ear (round 1, G5 — GitHub
- * 4008082523; E5 / E6 — Extension 7779069d / 29ad2a6a). A row read « Tue,
- * Sunny, 80%, 9°, 17° » with nothing saying which degree was the minimum, and
- * the dash of an unknown chance carried an `aria-label` on a generic `span`,
- * which the ARIA contract does not name. The visible text is hidden from
- * assistive technology and the spoken one sits off-screen — `visuallyHidden`,
- * the product's one recipe — so the accessible name comes from CONTENT, with
- * no role to invent for a number.
+ * A figure for the eye and a sentence for the ear. A row read « Tue, Sunny,
+ * 80%, 9°, 17° » with nothing saying which degree was the minimum, and the dash
+ * of an unknown chance carried an `aria-label` on a generic `span`, which the
+ * ARIA contract does not name. The visible text is hidden from assistive
+ * technology and the spoken one sits off-screen — `visuallyHidden`, the
+ * product's one recipe — so the accessible name comes from CONTENT, with no
+ * role to invent for a number.
  */
 function Spoken({ visible, sentence }: { visible: string; sentence: string }) {
   return (
@@ -55,20 +54,20 @@ function Spoken({ visible, sentence }: { visible: string; sentence: string }) {
  *
  * The weekday is `Intl` on the date's own local midnight (`weekdayShort`), so
  * « Jeu. » stays Thursday west of Greenwich; the place's own date reads
- * « Auj. ». A null chance of rain (K3) prints a dash with an accessible name,
- * never « 0 % ».
+ * « Auj. ». A null chance of rain prints a dash with an accessible name, never
+ * « 0 % ».
  *
- * WHOLE rows only (SMA-336 mobile lot, step 3 — pre-flight constat 12). The
- * artboard gives the days what is left of the card (`A5MeteoTailles.dc.html`
- * l. 299: `flex: 1; justify-content: space-between`, rows of `min-height:
- * 44px`, l. 232) and budgets the partial invitation at 122 px (`_spec.md`
- * § 10.25); the invitation WITH its field and its help line is ≈ 160 px on a
- * 566 px card, so on a desktop the five rows ran under it — « Mar. » and
- * « Mer. » printed through the dashed panel. Measured now: the list is
- * `overflow: hidden`, and the rows that do not fit its height are hidden
- * whole (`useRowBudget`) — « Auj. », « Dim. », « Lun. » with the invitation,
- * the five days without it — never a row cut through its glyphs. On a phone
- * the row is as tall as its card (step 1) and all five always fit.
+ * WHOLE rows only (SMA-336 mobile lot, step 3). The artboard gives the days
+ * what is left of the card (`A5MeteoTailles.dc.html` l. 299:
+ * `flex: 1; justify-content: space-between`, rows of `min-height: 44px`, l. 232)
+ * and budgets the partial invitation at 122 px (`_spec.md` § 10.25); the
+ * invitation WITH its field and its help line is ≈ 160 px on a 566 px card, so
+ * on a desktop the five rows ran under it — « Mar. » and « Mer. » printed
+ * through the dashed panel. Measured now: the list is `overflow: hidden`, and
+ * the rows that do not fit its height are hidden whole (`useRowBudget`) —
+ * « Auj. », « Dim. », « Lun. » with the invitation, the five days without it —
+ * never a row cut through its glyphs. On a phone the row is as tall as its card
+ * (step 1) and all five always fit.
  */
 export default function WeatherDays({ days, today, system }: Props) {
   const { t, i18n } = useTranslation();
@@ -91,8 +90,8 @@ export default function WeatherDays({ days, today, system }: Props) {
         flex: 1,
         minHeight: 0,
         // What the budget hides stays inside the list, never under the panel
-        // that follows (the V34 mechanism, pre-flight cause C4). With the
-        // rows overflowing, `space-between` packs from the top by definition.
+        // that follows. With the rows overflowing, `space-between` packs from
+        // the top by definition.
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',

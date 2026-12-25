@@ -47,21 +47,20 @@ interface Props {
   /** The GARDENS aggregate failed. */
   loadError: boolean;
   /**
-   * The WEATHER aggregate failed (round 1, S-2 — Extension `3e914892`). NOT
-   * blocking: the exposure family reads the plans and the catalog alone, so
-   * its tips stand; the block says in one line that the watering family
-   * could not be checked, with the « Réessayer » that `onRetry` already
-   * carries for it — the ③b « indisponible » pattern of the To-do block.
-   * Failure only, not loading: while the forecast loads there is nothing to
-   * retry, and a thirsty garden is simply not « checked » yet (T6).
+   * The WEATHER aggregate failed. NOT blocking: the exposure family reads the
+   * plans and the catalog alone, so its tips stand; the block says in one line
+   * that the watering family could not be checked, with the « Réessayer » that
+   * `onRetry` already carries for it — the ③b « indisponible » pattern of the
+   * To-do block. Failure only, not loading: while the forecast loads there is
+   * nothing to retry, and a thirsty garden is simply not « checked » yet (T6).
    */
   weatherError?: boolean;
-  /** Either aggregate has a request out — the union the « Réessayer » buttons wait on (round 7 of ③b, S33). */
+  /** Either aggregate has a request out — the union the « Réessayer » buttons wait on. */
   refreshing?: boolean;
   /**
-   * The GARDENS aggregate alone has a request out (round 5, S-8 — GitHub
-   * `4055087124`): what the fatal sentence's announcement follows. Defaults
-   * to `refreshing` for a caller that does not tell the aggregates apart.
+   * The GARDENS aggregate alone has a request out: what the fatal sentence's
+   * announcement follows. Defaults to `refreshing` for a caller that does not
+   * tell the aggregates apart.
    */
   gardensRefreshing?: boolean;
   /** The WEATHER aggregate alone has a request out: what the weather note's announcement follows. Same default. */
@@ -85,8 +84,8 @@ const MEDIUM_ROW_GAP = 8;
 /**
  * Tips a Large card lists at rest — the frozen design's cap of TEN data rows
  * (`_spec.md` § 4 l. 77-82, verrou 11). Past it, the button below deploys the
- * rest into the same scrolling zone: the ④a pattern (`MonthBlock`, V26) —
- * named, `aria-expanded`, session-only, no transition.
+ * rest into the same scrolling zone: the ④a pattern (`MonthBlock`) — named,
+ * `aria-expanded`, session-only, no transition.
  */
 const LARGE_ROWS = 10;
 
@@ -152,30 +151,29 @@ export default function TipsBlock({
   const TipsIcon = BLOCK_ICONS.tips;
   /** The « Pourquoi » panels open in this session, by tip id. */
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
-  /** V26 — the Large list deployed past its ten rows. Session-only. */
+  /** The Large list deployed past its ten rows. Session-only. */
   const [expanded, setExpanded] = useState(false);
   const idPrefix = useId();
 
   // ONE derivation for the chip, the lists, the groups and the invitations —
-  // per input, not per render (round 1, S-1 — Extension `fc64eee0`): the
-  // « Pourquoi » and V26 toggles below change no input of it, and each pass
-  // walks every garden and every placement and rebuilds three catalog maps.
+  // per input, not per render: the « Pourquoi » and deploy toggles below change
+  // no input of it, and each pass walks every garden and every placement and
+  // rebuilds three catalog maps.
   const advice = useMemo(() => gardenAdvice(gardens, views, varieties, weather), [gardens, views, varieties, weather]);
   const { tips, byGarden, gardensWithoutOrientation, unknownExposure } = advice;
 
   /**
-   * The Medium list's MEASURED cap (fix round 1, #2 — GitHub `4059024239`),
-   * the To-do card's pattern (arbitrage 3): the spec's two slots, then only
-   * the whole rows that FIT the list's height. A tip is a sentence of
-   * unbounded garden and plant names over a link line; on a narrow card it
-   * can wrap to three lines and stand taller than its slot, and the list's
-   * `overflow: hidden` (D4) would then cut it through a line. The rows beyond
-   * the budget are hidden whole and counted in « +N », so `onExpand` reaches
-   * them. Unmeasured — jsdom, the first paint — the budget is infinite and
-   * the slots stand alone. Zero rows outside Medium so the observer is
-   * re-armed on a resize of the widget; the ref is attached in Medium only.
-   * With two invitations there is no slot left and no list: every tip is
-   * then in « +N » (fix round 2, #9).
+   * The Medium list's MEASURED cap, the To-do card's pattern (arbitrage 3): the
+   * spec's two slots, then only the whole rows that FIT the list's height. A
+   * tip is a sentence of unbounded garden and plant names over a link line; on
+   * a narrow card it can wrap to three lines and stand taller than its slot,
+   * and the list's `overflow: hidden` (D4) would then cut it through a line.
+   * The rows beyond the budget are hidden whole and counted in « +N », so
+   * `onExpand` reaches them. Unmeasured — jsdom, the first paint — the budget
+   * is infinite and the slots stand alone. Zero rows outside Medium so the
+   * observer is re-armed on a resize of the widget; the ref is attached in
+   * Medium only. With two invitations there is no slot left and no list: every
+   * tip is then in « +N ».
    */
   const mediumInvites = size === 'medium' ? gardensWithoutOrientation.slice(0, MEDIUM_SLOTS) : [];
   const mediumShown = size === 'medium' ? tips.slice(0, Math.max(0, MEDIUM_SLOTS - mediumInvites.length)) : [];
@@ -285,8 +283,8 @@ export default function TipsBlock({
         key={tip.id}
         data-tips-tip={tip.kind}
         data-tips-stale={tip.kind === 'watering' && tip.stale ? '' : undefined}
-        // Beyond the measured budget (#2): in the DOM for the observer, out
-        // of sight and out of the reading — what is said is what is shown.
+        // Beyond the measured budget: in the DOM for the observer, out of sight
+        // and out of the reading — what is said is what is shown.
         data-tips-hidden={hidden ? '' : undefined}
         aria-hidden={hidden || undefined}
         sx={{ display: 'flex', gap: '12px', alignItems: 'flex-start', minWidth: 0, visibility: hidden ? 'hidden' : 'visible' }}
@@ -317,7 +315,7 @@ export default function TipsBlock({
                     sx={{
                       // The chevron turns with the panel; no transition is
                       // attached, so there is nothing for
-                      // `prefers-reduced-motion` to neutralise (the V26 rule).
+                      // `prefers-reduced-motion` to neutralise.
                       transform: isOpen ? 'rotate(180deg)' : 'none',
                     }}
                   />
@@ -458,10 +456,10 @@ export default function TipsBlock({
 
   /**
    * « Météo indisponible — les conseils d'arrosage ne peuvent pas être
-   * vérifiés pour l'instant. Réessayer » (round 1, S-2): said ONCE, beside
-   * the tips the plans alone give, with the retry the fatal branch alone
-   * used to reach. Medium and Large; the Small card has no line for it and
-   * its empty sentence already says the watering was not assessed.
+   * vérifiés pour l'instant. Réessayer »: said ONCE, beside the tips the plans
+   * alone give, with the retry the fatal branch alone used to reach. Medium and
+   * Large; the Small card has no line for it and its empty sentence already
+   * says the watering was not assessed.
    */
   const weatherNote = weatherError && (
     <Box
@@ -560,19 +558,18 @@ export default function TipsBlock({
    * Medium — two slots, a tip or an invitation each (`Main.dc.html`,
    * `A4Manquantes.dc.html`); the invitation takes its slot in the flow.
    *
-   * TRUTH BEFORE FILLING (round 4, S-7 — GitHub `4054339776`): with no tip
-   * and a garden whose orientation is unknown, the empty panel used to be
-   * drawn ABOVE the invitation — « Rien à signaler — vos plantes sont là où
-   * elles aiment être » beside a garden whose plants were NOT checked, which
-   * is false — in a one-row card whose `overflow: hidden` then clipped the
-   * invitation (measured in a real engine: on a phone the 109 px invitation
-   * lost 91.5 px alone and 70.5 px beside a checked garden; on a desktop the
-   * second of two lost 52.5 of its 65.5 px). When an invitation is drawn the
-   * panel yields: the invitation alone says what there is to say, as in
-   * Large, where it stands alone in the middle of the card when no garden has
-   * a verdict (SMA-437, A-23). The panel stays
-   * when nothing else is drawn — the early return below — where « rien à
-   * signaler » is only said of gardens that were checked (T6).
+   * TRUTH BEFORE FILLING: with no tip and a garden whose orientation is
+   * unknown, the empty panel used to be drawn ABOVE the invitation — « Rien à
+   * signaler — vos plantes sont là où elles aiment être » beside a garden whose
+   * plants were NOT checked, which is false — in a one-row card whose
+   * `overflow: hidden` then clipped the invitation (measured in a real engine:
+   * on a phone the 109 px invitation lost 91.5 px alone and 70.5 px beside a
+   * checked garden; on a desktop the second of two lost 52.5 of its 65.5 px).
+   * When an invitation is drawn the panel yields: the invitation alone says
+   * what there is to say, as in Large, where it stands alone in the middle of
+   * the card when no garden has a verdict (SMA-437, A-23). The panel stays when
+   * nothing else is drawn — the early return below — where « rien à signaler »
+   * is only said of gardens that were checked (T6).
    */
   const mediumBody = () => {
     const invites = mediumInvites;
@@ -586,9 +583,8 @@ export default function TipsBlock({
     // draws none, and « +N » counts them all; the invitation stays, and tips
     // existing, the « nothing to report » panel is never drawn (the early
     // return below is for no tip and no invitation). NONE likewise where two
-    // invitations took both slots (fix round 2, #9 — GitHub `r4059946374`,
-    // ledger `64f225c7`). `visible` is what is DRAWN, invitations aside;
-    // every other tip is in « +N ».
+    // invitations took both slots. `visible` is what is DRAWN, invitations
+    // aside; every other tip is in « +N ».
     const visible = Math.min(shown.length, mediumBudget);
     const rest = tips.length - visible;
     const overflowing = visible < shown.length;
@@ -610,10 +606,10 @@ export default function TipsBlock({
             data-tips-list
             // `overflow: hidden` is the guard of the mobile lot (pre-flight
             // D4): a list that cannot hold its rows keeps them inside itself,
-            // never under the invitation that follows (V37's mechanism).
-            // Packed from the top while a row is hidden — `space-evenly`
-            // would centre the overflowing rows and push the first one above
-            // the list's edge — spread as the artboard draws it when all fit.
+            // never under the invitation that follows. Packed from the top
+            // while a row is hidden — `space-evenly` would centre the
+            // overflowing rows and push the first one above the list's edge —
+            // spread as the artboard draws it when all fit.
             sx={{
               flex: 1,
               minHeight: 0,
@@ -654,11 +650,10 @@ export default function TipsBlock({
    *
    * A group holds the garden's tips, or « Rien à signaler » when the garden
    * was checked and has nothing to say (T6). The invitation of a garden whose
-   * orientation is unknown is no longer in its group (round 1, S-3, which had
-   * put it there): it is the ONE card at the foot of the zone that names
-   * every such garden (SMA-437, A-21). The chip counts the tips, says « rien
-   * à signaler » for a checked garden, and is absent when nothing was checked
-   * — a verdict the widget cannot state.
+   * orientation is unknown is not in its group: it is the ONE card at the foot
+   * of the zone that names every such garden (SMA-437, A-21). The chip counts
+   * the tips, says « rien à signaler » for a checked garden, and is absent when
+   * nothing was checked — a verdict the widget cannot state.
    */
   const group = (entry: GardenAdvice, own: Tip[], last: boolean) => {
     const TypeIcon = gardenTypeIcon(entry.garden.config.gardenType);
@@ -716,7 +711,7 @@ export default function TipsBlock({
   const largeBody = () => {
     const shown = expanded ? tips : tips.slice(0, LARGE_ROWS);
     // Counted on the CAP, not on what is drawn, so the label does not change
-    // under the reader's hand (the V26 rule).
+    // under the reader's hand.
     const rest = Math.max(0, tips.length - LARGE_ROWS);
     const shownIds = new Set(shown.map((tip) => tip.id));
     // Every garden the widget has a verdict about has its group, in the
@@ -753,13 +748,12 @@ export default function TipsBlock({
     }
     return (
       <>
-        {/* COMPACT, at the top, and its own scroll when the card is too short
-            (the O2 / V26 rules): the foot and the button below stay put. The
-            invitation is the zone's LAST child, stuck to its bottom (A-21):
-            seen while the zone scrolls, back in the flow after the last group
-            at its end — and, inside the zone, it takes none of the zone's
-            height (round 1, S-3: drawn under the zone with `flexShrink: 0`,
-            three row invitations left it 0 px on a phone). */}
+        {/* COMPACT, at the top, and its own scroll when the card is too short:
+            the foot and the button below stay put. The invitation is the zone's
+            LAST child, stuck to its bottom (A-21): seen while the zone scrolls,
+            back in the flow after the last group at its end — and, inside the
+            zone, it takes none of the zone's height (drawn under the zone with
+            `flexShrink: 0`, three row invitations left it 0 px on a phone). */}
         <Box
           id={groupsId}
           data-tips-groups
@@ -836,37 +830,34 @@ export default function TipsBlock({
   );
 
   /**
-   * What the card ANNOUNCES to assistive technology (round 2, S-4 —
-   * Extension `95084e7e` / `fc363e9a`): the sentence a state change puts on
-   * screen — « Impossible de charger les conseils. » when the plans fail,
-   * « Météo indisponible — … » when the forecast fails while the plans stand
-   * — through a live region that exists from the FIRST render, empty: the
-   * `WeatherInvite` recipe (round 1 of ③b, E7), `role="status"`,
-   * `aria-live="polite"`, off-screen through `visuallyHidden`. A region
-   * inserted together with its text is read unreliably, which is why the
-   * attributes do not sit on the visible sentences themselves (they are
-   * born with their text); one that is already there and whose text changes
-   * is read once, politely — and an empty first render announces nothing.
-   * The text is the sentence the reader sees, where it is drawn: nothing
-   * while the card loads, nothing for the weather note on a Small card,
-   * which does not draw it.
+   * What the card ANNOUNCES to assistive technology: the sentence a state
+   * change puts on screen — « Impossible de charger les conseils. » when the
+   * plans fail, « Météo indisponible — … » when the forecast fails while the
+   * plans stand — through a live region that exists from the FIRST render,
+   * empty: the `WeatherInvite` recipe, `role="status"`, `aria-live="polite"`,
+   * off-screen through `visuallyHidden`. A region inserted together with its
+   * text is read unreliably, which is why the attributes do not sit on the
+   * visible sentences themselves (they are born with their text); one that is
+   * already there and whose text changes is read once, politely — and an empty
+   * first render announces nothing. The text is the sentence the reader sees,
+   * where it is drawn: nothing while the card loads, nothing for the weather
+   * note on a Small card, which does not draw it.
    *
-   * Round 3, S-5 (GitHub `4052436613`): the text is written by an EFFECT,
-   * into the DOM, never by the render that creates the region. Rendered as
-   * a child, it was born WITH the region when the card mounted in a failed
-   * state — the page's grid mounts once the preferences land, a widget
-   * shown again is remounted — the very case the recipe calls unreliable;
-   * and a « Réessayer » that failed again left the text as it was, so the
-   * second failure was never said. Here the region is inserted with NO text
-   * node, by construction; the effect below writes the sentence after the
-   * commit that inserted it, empties it while a retry is out (a removal,
-   * which is not announced) and writes it again when the retry fails — one
-   * DOM write per change, guarded by `textContent !== next`, so nothing is
-   * said twice for one change. An ASSUMED departure from the `WeatherInvite`
-   * recipe, where React renders the text: the same through a local state —
-   * `setState` in the effect, the form G-3 proposed — is an ERROR under this
-   * project's `react-hooks/set-state-in-effect`, and writing the DOM is the
-   * use that rule names as the effect's own. One effect, two dependencies.
+   * The text is written by an EFFECT, into the DOM, never by the render that
+   * creates the region. Rendered as a child, it was born WITH the region when
+   * the card mounted in a failed state — the page's grid mounts once the
+   * preferences land, a widget shown again is remounted — the very case the
+   * recipe calls unreliable; and a « Réessayer » that failed again left the
+   * text as it was, so the second failure was never said. Here the region is
+   * inserted with NO text node, by construction; the effect below writes the
+   * sentence after the commit that inserted it, empties it while a retry is out
+   * (a removal, which is not announced) and writes it again when the retry
+   * fails — one DOM write per change, guarded by `textContent !== next`, so
+   * nothing is said twice for one change. An ASSUMED departure from the
+   * `WeatherInvite` recipe, where React renders the text: the same through a
+   * local state — `setState` in the effect — is an ERROR under this project's
+   * `react-hooks/set-state-in-effect`, and writing the DOM is the use that rule
+   * names as the effect's own. One effect, two dependencies.
    *
    * SMA-437, lot V3-07, P3 (contract A-6, A-20): the region and its write are
    * `useLiveRegion()`'s — born empty, written by its ref, the same guard (the
@@ -874,8 +865,8 @@ export default function TipsBlock({
    * WHEN. The hook empties the region 5 s after the sentence (the contract of
    * the mockups' report), a removal no one hears; the note on the card stays.
    * An INVISIBLE region (`visible: false`): the one kind the hook still
-   * empties since Alexandre's decision of 30/09 (PR #303, fix round 1, R1) —
-   * off screen, emptying it moves nothing.
+   * empties since Alexandre's decision of 30/09 — off screen, emptying it moves
+   * nothing.
    */
   const announced = loading
     ? ''
@@ -884,10 +875,10 @@ export default function TipsBlock({
       : weatherError && size !== 'small'
         ? t('dashboard.blocks.tips.weatherUnavailable')
         : '';
-  // Round 5, S-8 (GitHub `4055087124`): each announced sentence follows the
-  // ONE flag of its own aggregate — the fatal sentence the gardens', the
-  // weather note the weather's — so a refresh of the OTHER aggregate neither
-  // empties nor re-announces it; `refreshing`, the union, keeps the buttons.
+  // Each announced sentence follows the ONE flag of its own aggregate — the
+  // fatal sentence the gardens', the weather note the weather's — so a refresh
+  // of the OTHER aggregate neither empties nor re-announces it; `refreshing`,
+  // the union, keeps the buttons.
   const announcedRefreshing = loadError ? gardensRefreshing : weatherRefreshing;
   const { announce, regionProps } = useLiveRegion<HTMLElement>({ visible: false });
   useEffect(() => {

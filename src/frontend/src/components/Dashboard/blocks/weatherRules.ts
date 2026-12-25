@@ -142,10 +142,10 @@ export function alertTheme(alert: WeatherAlert): AlertTheme | null {
 }
 
 /**
- * The theme of an alert for its IDENTITY (round 1, G7) — read on the event
- * alone, the headline only when the event is missing: an « Avalanche »
- * bulletin whose headline also mentions the wind must not be filed under the
- * wind alert of the same window.
+ * The theme of an alert for its IDENTITY — read on the event alone, the
+ * headline only when the event is missing: an « Avalanche » bulletin whose
+ * headline also mentions the wind must not be filed under the wind alert of the
+ * same window.
  */
 function identityTheme(alert: WeatherAlert): AlertTheme | null {
   return themeOfText(alert.event ?? alert.headline);
@@ -168,15 +168,15 @@ function severityRank(severity: string | null): number {
  * DEDUPLICATED when the same alert arrives twice — typically once per language
  * (Météo-France issues FR and EN bulletins of one vigilance).
  *
- * The key carries NO localized text (round 1, G7): keyed on `event`, a French
- * « Vent violent » and its English « Strong wind » over one window made two
- * keys, two chips, and ate the three-chip line. It is the validity window,
- * the severity RANK (« Severe » and « severe » are one), and the alert's
- * THEME — `alertTheme`'s FR / EN patterns are the language-independent
- * category the wire does not carry (PR 3a/5 kept neither the provider's
- * `category` nor its `msgtype`). An alert no pattern recognises keeps its
- * text as identity: merging two distinct uncategorised alerts would HIDE a
- * warning, which is worse than showing a duplicate. Order preserved.
+ * The key carries NO localized text: keyed on `event`, a French « Vent
+ * violent » and its English « Strong wind » over one window made two keys, two
+ * chips, and ate the three-chip line. It is the validity window, the severity
+ * RANK (« Severe » and « severe » are one), and the alert's THEME —
+ * `alertTheme`'s FR / EN patterns are the language-independent category the
+ * wire does not carry (PR 3a/5 kept neither the provider's `category` nor its
+ * `msgtype`). An alert no pattern recognises keeps its text as identity:
+ * merging two distinct uncategorised alerts would HIDE a warning, which is
+ * worse than showing a duplicate. Order preserved.
  */
 export function officialAlerts(alerts: readonly WeatherAlert[]): WeatherAlert[] {
   const minimum = SEVERITY_RANK[WEATHER_RULES.officialMinSeverity]!;
@@ -225,9 +225,9 @@ export type GardenerSentence = 'frostTonight' | 'rainToday' | 'waterEvening' | '
 
 /**
  * The slots of « cette nuit » — the night the place is IN, or the one it is
- * heading to — the ONE window the frost sentence reads (round 1 G8, round 2 D3,
- * round 3 E1 — Extension 8f5fdcf2). The rule, from the place's own clock
- * (`localTime`), with `nightFromHour` = 18 and `nightUntilHour` = 7:
+ * heading to — the ONE window the frost sentence reads. The rule, from the
+ * place's own clock (`localTime`), with `nightFromHour` = 18 and
+ * `nightUntilHour` = 7:
  *
  * - BEFORE `nightUntilHour` (00:00–06:59), the night is the one ENDING this
  *   morning: the slots of `days[0]` from the current hour to 06 h inclusive.
@@ -235,8 +235,8 @@ export type GardenerSentence = 'frostTonight' | 'rainToday' | 'waterEvening' | '
  *   01:00 a 03 h frost today is tonight's; a 03 h frost tomorrow is not.
  * - FROM `nightUntilHour` on (07:00–23:59), the night is the one STARTING this
  *   evening: the slots of `days[0]` from the later of `nightFromHour` and the
- *   current hour — a slot the clock has passed is over (D3), the slot being
- *   lived counts — plus the slots of `days[1]` before `nightUntilHour`.
+ *   current hour — a slot the clock has passed is over, the slot being lived
+ *   counts — plus the slots of `days[1]` before `nightUntilHour`.
  * - Unknown hour: the whole evening-plus-next-morning window, as before.
  *
  * A slot whose hour cannot be read is ignored. Empty when the place has no
@@ -275,9 +275,8 @@ export function gardenerSentence(location: WeatherLocation): GardenerSentence | 
   const rules = WEATHER_RULES.sentence;
 
   const tonight = nightSlots(location);
-  // The night slots are the NIGHT's own temperatures (round 1, G8 — GitHub
-  // 4008082543, Extension 9ddae1b5 / 1058691c): the day's minimum may have
-  // happened at 06 h and says nothing about tonight — 1 °C at dawn and a
+  // The night slots are the NIGHT's own temperatures: the day's minimum may
+  // have happened at 06 h and says nothing about tonight — 1 °C at dawn and a
   // 12 °C night printed « Gel possible cette nuit ». The minimum is the
   // fallback for a place whose hours did not travel, and nothing more.
   const frostTonight =
@@ -286,8 +285,8 @@ export function gardenerSentence(location: WeatherLocation): GardenerSentence | 
       : today.minTempC <= rules.frostNightMaxC;
   if (frostTonight) return 'frostTonight';
 
-  // A null chance is UNKNOWN (K3): it asserts no rain, so the sentence falls to
-  // the total rainfall alone, and to « no rain » when that is unknown too.
+  // A null chance is UNKNOWN: it asserts no rain, so the sentence falls to the
+  // total rainfall alone, and to « no rain » when that is unknown too.
   const rainToday =
     (today.chanceOfRain ?? 0) >= rules.rainChanceMin ||
     (today.totalPrecipMm ?? 0) >= rules.rainMinMm;

@@ -118,10 +118,9 @@ export default function WeatherInvite({ variant, missing, total, onSaved }: Prop
     </Box>
   );
 
-  // Off-screen through the product's ONE recipe, `visuallyHidden` (round 1,
-  // E7 — Extension a4a64059): `fontSize: 0 / height: 0 / overflow: hidden` was
-  // a local one, and the shared utility is the one known to keep the text in
-  // the accessibility tree.
+  // Off-screen through the product's ONE recipe, `visuallyHidden`:
+  // `fontSize: 0 / height: 0 / overflow: hidden` was a local one, and the
+  // shared utility is the one known to keep the text in the accessibility tree.
   const status = (
     <Typography role="status" aria-live="polite" sx={visuallyHidden}>
       {saving ? t('dashboard.location.saving') : ''}

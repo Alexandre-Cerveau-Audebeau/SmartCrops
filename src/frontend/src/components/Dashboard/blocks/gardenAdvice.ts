@@ -32,10 +32,10 @@ import { localDateOf } from './weatherTime';
  *   pluie avant jeudi ». ONE tip per garden (arbitrage Q7, T7), naming the
  *   high-need varieties and the cell of the first of them.
  *
- * THE BOUNDARY WITH THE TO-DO TASK (pre-flight § B.2, constat 13). ③b's
- * « Arroser ce soir — N plantes (Terrasse), pas de pluie prévue » and this
- * widget's watering tip read the same catalog field and the same forecast,
- * so they could say the same thing twice. They do not, by construction:
+ * THE BOUNDARY WITH THE TO-DO TASK (pre-flight § B.2). ③b's « Arroser ce soir —
+ * N plantes (Terrasse), pas de pluie prévue » and this widget's watering tip
+ * read the same catalog field and the same forecast, so they could say the same
+ * thing twice. They do not, by construction:
  *
  * - The TASK says TONIGHT: one action, dated today, counting PLACEMENTS —
  *   it fires on a dry `days[0]` (`isDryDay`) with a dry evening still ahead.
@@ -71,9 +71,9 @@ import { localDateOf } from './weatherTime';
  * sentence « cette case est à l'ombre l'après-midi » has no meaning there.
  *
  * NO tip of the third kind the pre-flight examined and rejected (§ B.4,
- * constat 14; Alexandre's arbitrage of 17 Sept. 2026): the calendar of ④a says
- * the month and the To-do task says today, and a third surface saying the
- * same would break that rule.
+ * Alexandre's arbitrage of 17 Sept. 2026): the calendar of ④a says the month
+ * and the To-do task says today, and a third surface saying the same would
+ * break that rule.
  *
  * Every threshold is named and consigned as ARBITRARY beside its measure.
  */
@@ -117,10 +117,9 @@ export type ShadedAt = 'morning' | 'noon' | 'afternoon';
 
 interface TipBase {
   /**
-   * Content-bearing identity (lesson E9 / E10 of ③b): the kind, the garden,
-   * the cell and whatever the sentence prints — a refresh that changes the
-   * sentence makes ANOTHER tip. It is the React key and the key of the
-   * session-only « Pourquoi » state.
+   * Content-bearing identity: the kind, the garden, the cell and whatever the
+   * sentence prints — a refresh that changes the sentence makes ANOTHER tip. It
+   * is the React key and the key of the session-only « Pourquoi » state.
    */
   id: string;
   gardenId: string;
@@ -158,7 +157,7 @@ export interface WateringTip extends TipBase {
   dryDays: number;
   /** The first rainy day of the forecast, « yyyy-MM-dd », or null when no day known is rainy. */
   nextRainDay: string | null;
-  /** Read on the place's LAST KNOWN weather (the G2 rule of ③b): said beside the sentence. */
+  /** Read on the place's LAST KNOWN weather: said beside the sentence. */
   stale: boolean;
 }
 
@@ -364,9 +363,9 @@ function isRainyDay(day: { chanceOfRain: number | null; totalPrecipMm: number | 
 
 /**
  * The place's days from its OWN today on — the D1 filter of `todoTasks`,
- * read by the tip and by `evaluated` alike (round 3, S-6 — GitHub
- * `4052583264`), so what the tip counted and what « checked » means are the
- * same days. An unknown `localTime` trusts every day, as the task does.
+ * read by the tip and by `evaluated` alike, so what the tip counted and what
+ * « checked » means are the same days. An unknown `localTime` trusts every day,
+ * as the task does.
  *
  * A place whose days ALL precede its `localTime` is not a shape the
  * transport produces: `localTime` and `days` are mapped from ONE cached
@@ -466,10 +465,10 @@ export function gardenAdvice(
     // The watering family has something to check only when a high-need
     // variety is planted; then it is checked only when the garden reads a
     // place with at least one forecast day from its own today on — the days
-    // the tip counts (round 3, S-6), not the raw `days` `locationOfGarden`
-    // tests: a place left with none has been counted on nothing, and « rien
-    // à signaler » may not be said of it (a shape the transport does not
-    // produce — see `daysFromToday`).
+    // the tip counts, not the raw `days` `locationOfGarden` tests: a place left
+    // with none has been counted on nothing, and « rien à signaler » may not be
+    // said of it (a shape the transport does not produce — see
+    // `daysFromToday`).
     const wateringApplies = placedVarietiesOf(garden, byPlant).some(isHighNeed);
     const location = locationOfGarden(garden.id, weather);
     const wateringChecked =

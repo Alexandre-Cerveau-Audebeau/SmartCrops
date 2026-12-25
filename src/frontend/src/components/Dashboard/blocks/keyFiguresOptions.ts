@@ -14,7 +14,7 @@
  *
  * The catalogue and the defaults are pinned literally here and on the server
  * (`DashboardKeyFigures.cs`), and both sides compare theirs to
- * `constants/dashboardLayout.reference.json` — the S2 rule of PR #287.
+ * `constants/dashboardLayout.reference.json`.
  */
 
 import { moveItem } from '../../../utils/dashboardLayoutGrid';
@@ -67,9 +67,9 @@ export function isKeyFigure(value: unknown): value is KeyFigure {
 export interface KeyFiguresOptions {
   /**
    * Keys another build owns — read by nobody here, replaced by nobody here
-   * (the lesson of `countersOptions`, Extension #4-11): the layout PUT
-   * replaces the whole options document, so a key this build drops on read
-   * is a newer build's setting erased on the next write.
+   * (the lesson of `countersOptions`): the layout PUT replaces the whole
+   * options document, so a key this build drops on read is a newer build's
+   * setting erased on the next write.
    */
   [key: string]: unknown;
   /** The four figures, in the order the tiles read them: emplacement 1 to 4. */

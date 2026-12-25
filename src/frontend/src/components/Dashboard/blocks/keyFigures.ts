@@ -45,14 +45,13 @@ import type { KeyFigure } from './keyFiguresOptions';
  * une ville »… The calendar tasks and the exposure tips are true without it;
  * hiding them would be the misleading zero.
  *
- * Round 1, É8 — a page never contradicts itself: every figure is computed
- * through the weather the page hands its derivations, the very weather the
- * widgets showing the same information are handed — `TodoBlock`,
- * `TipsBlock`, `MonthBlock`. Round 2, É8: that weather is the page's ONE
- * `displayWeather`, empty while the weather is in failure — the last
- * aggregate `useDashboardWeather` keeps across a failed refresh (E2 b of ③b)
- * names the stored place, and is not counted on. The sub-line follows the
- * page's weather STATE, as those widgets' own notes do, and is true.
+ * A page never contradicts itself: every figure is computed through the weather
+ * the page hands its derivations, the very weather the widgets showing the same
+ * information are handed — `TodoBlock`, `TipsBlock`, `MonthBlock`. That weather
+ * is the page's ONE `displayWeather`, empty while the weather is in failure —
+ * the last aggregate `useDashboardWeather` keeps across a failed refresh names
+ * the stored place, and is not counted on. The sub-line follows the page's
+ * weather STATE, as those widgets' own notes do, and is true.
  */
 
 /**
@@ -131,7 +130,10 @@ interface WeatherGap {
   gardens: number | null;
 }
 
-/** The sub-line of arbitrage 4 — the proposed letter, validated with this PR. */
+/**
+ * The sub-line of arbitrage 4: why the tile was computed without the weather,
+ * for every garden or for some of them.
+ */
 function weatherGapPhrase(gap: WeatherGap): Phrase {
   if (gap.gardens === null) return { key: `weather.${gap.reason}` };
   return { key: `weather.some.${gap.reason}`, options: { count: gap.gardens } };
@@ -165,12 +167,11 @@ function derivations(input: KeyFiguresInput) {
   };
   const clock = input.clock ?? DEFAULT_TODO_CLOCK;
   // The weather the figures are computed THROUGH: the one the page hands the
-  // To-do, Tips and This month widgets too (round 1, É8) — its
-  // `displayWeather`, empty while the first load is out and after any failure
-  // (round 2, É8) — so a tile and its widget never give two counts on one
-  // page. No condition of its own here: the page's is the only one. What the
-  // tile SAYS of the weather follows the page's state (`weatherGap`), as the
-  // widgets' notes do.
+  // To-do, Tips and This month widgets too — its `displayWeather`, empty while
+  // the first load is out and after any failure — so a tile and its widget
+  // never give two counts on one page. No condition of its own here: the page's
+  // is the only one. What the tile SAYS of the weather follows the page's state
+  // (`weatherGap`), as the widgets' notes do.
   const weather = input.weather;
 
   return {

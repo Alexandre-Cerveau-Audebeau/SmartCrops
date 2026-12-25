@@ -121,7 +121,7 @@ export function gardensCap(count: GardensCount): number | null {
   return count === GARDENS_COUNT_ALL ? null : count;
 }
 
-/** A wire instant as a number, or −∞ when it cannot be read — the guard of `GardensBlock` (round 7, S30). */
+/** A wire instant as a number, or −∞ when it cannot be read — the guard of `GardensBlock`. */
 const instant = (value: string | null): number => {
   if (value === null) return -Infinity;
   const parsed = Date.parse(value);
@@ -166,9 +166,8 @@ const byName =
  * panel is open takes the head too, and a deleted id is simply not found.
  *
  * The local order is read through an INDEX (id → rank) built once per sort,
- * never scanned in the comparator (PR #299, fix round 1, A): the Expert has
- * no ceiling on gardens, and `indexOf` in a comparator made a sort of N
- * gardens cost O(N² log N).
+ * never scanned in the comparator: the Expert has no ceiling on gardens, and
+ * `indexOf` in a comparator made a sort of N gardens cost O(N² log N).
  */
 const byCustom = (order: readonly string[] | null) => {
   const rank = order === null ? null : new Map(order.map((id, index) => [id, index]));

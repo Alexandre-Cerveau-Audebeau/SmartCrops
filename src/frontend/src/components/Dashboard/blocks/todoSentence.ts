@@ -9,9 +9,9 @@ import { weekdayLong } from './weatherTime';
  * The sentence of a task — with the garden in brackets on an ungrouped list
  * of several gardens, without it where the garden is already named (a group
  * of the Large « À faire » card, the Novice card). A cold task names the
- * TOLERANCE it is about (SMA-336 PR 3b/5, round 1, O1: « 3 plantes sensibles
- * sous 8° », not « 3 plantes connues sensibles »); a task planned on a
- * place's LAST KNOWN weather says so (G2).
+ * TOLERANCE it is about (SMA-336 PR 3b/5: « 3 plantes sensibles sous 8° », not
+ * « 3 plantes connues sensibles »); a task planned on a place's LAST KNOWN
+ * weather says so.
  *
  * PR 4a/5 — the calendar tasks name PLANTS, not a number of them
  * (`Main.dc.html`: « Tailler — Thym, Romarin et Tournesol (septembre) »).

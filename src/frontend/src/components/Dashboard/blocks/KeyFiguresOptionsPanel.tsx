@@ -85,24 +85,22 @@ export default function KeyFiguresOptionsPanel({ options, input, onChange }: Pro
   const figures = parsed.figures;
 
   // The one live region of the panel: what a move, a replacement or a reset
-  // did, said once (the reorderable list hands its sentences here). Round 1,
-  // S2 — the rule learned in #278: a live region is announced when text
-  // CHANGES inside it, not when it is inserted already filled. So it is mounted
-  // ONCE, outside the two views, born empty, and stays mounted; its text is
-  // written into it by its ref — never rendered by React, never set in an
-  // effect. SMA-437, lot V3-07, P3 (contract A-6, A-20): the region and its
-  // write are `useLiveRegion()`'s. A note ON SCREEN (PR #303, fix round 1,
-  // R1 — Alexandre, 30/09): it keeps its sentence until the next one
-  // replaces it or the panel closes with it, never emptied after 5 s.
+  // did, said once (the reorderable list hands its sentences here). A live
+  // region is announced when text CHANGES inside it, not when it is inserted
+  // already filled. So it is mounted ONCE, outside the two views, born empty,
+  // and stays mounted; its text is written into it by its ref — never rendered
+  // by React, never set in an effect. SMA-437, lot V3-07, P3 (contract A-6,
+  // A-20): the region and its write are `useLiveRegion()`'s. A note ON SCREEN
+  // (Alexandre, 30/09): it keeps its sentence until the next one replaces it or
+  // the panel closes with it, never emptied after 5 s.
   const { announce, regionProps } = useLiveRegion({ visible: true });
   // What a replacement or a swap says: written once the four emplacements are
   // drawn again — by the ref callback of their view, which MOUNTS as the
-  // catalogue closes (the two views are keyed apart, below: R2-1 of PR #288;
-  // unkeyed, React reused the catalogue's node for the four and only swapped
-  // its ref), once the emplacement it came from has taken the focus back —
-  // React attaches a child's ref before its parent's —, and into the region
-  // that stayed: a mutation the region announces. Never into the catalogue it
-  // closes.
+  // catalogue closes (the two views are keyed apart, below; unkeyed, React
+  // reused the catalogue's node for the four and only swapped its ref), once
+  // the emplacement it came from has taken the focus back — React attaches a
+  // child's ref before its parent's —, and into the region that stayed: a
+  // mutation the region announces. Never into the catalogue it closes.
   const pendingSaid = useRef<string | null>(null);
   const sayPendingOnReturn = useCallback(
     (node: HTMLDivElement | null) => {

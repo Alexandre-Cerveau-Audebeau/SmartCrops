@@ -69,7 +69,7 @@ interface Props {
   onRetry: () => void;
   /** Opens the location dialog — on the PROFILE default when `null`. */
   onLocate: (gardenId: string | null) => void;
-  /** The widget's own invitation WROTE the profile default — the page re-reads as after a write (round 4, F1). */
+  /** The widget's own invitation WROTE the profile default — the page re-reads as after a write. */
   onLocated: () => void;
 }
 
@@ -262,12 +262,12 @@ export default function WeatherBlock({
 
   /**
    * `.dv` — the 1 px rule between the band and the five days. In PIXELS, spelled
-   * out (round 1, V20): MUI's `sx` runs every sizing value through
-   * `sizingTransform`, which reads a number in `(0, 1]` as a FRACTION — so
-   * `height: 1` was emitted as `height: 100%`, and this « rule » stood the full
-   * height of the card's column, painted `borderSubtle` (a saturated green on
-   * the night card), with `flexShrink: 0`. The five rows behind it kept their
-   * DOM and lost their space. `WeatherBlock.visibility.test.tsx` pins the pixel.
+   * out: MUI's `sx` runs every sizing value through `sizingTransform`, which
+   * reads a number in `(0, 1]` as a FRACTION — so `height: 1` was emitted as
+   * `height: 100%`, and this « rule » stood the full height of the card's
+   * column, painted `borderSubtle` (a saturated green on the night card), with
+   * `flexShrink: 0`. The five rows behind it kept their DOM and lost their
+   * space. `WeatherBlock.visibility.test.tsx` pins the pixel.
    */
   const divider = (
     <Box
@@ -280,8 +280,8 @@ export default function WeatherBlock({
   );
 
   /**
-   * The place line's gesture (round 1, V21 b): the name is a button that opens
-   * the location dialog on the profile default — the SAME dialog the gear's
+   * The place line's gesture: the name is a button that opens the location
+   * dialog on the profile default — the SAME dialog the gear's
    * « Localisation… » opens — in every state the line is drawn in.
    */
   const editPlace = () => onLocate(null);
@@ -410,13 +410,13 @@ export default function WeatherBlock({
   /**
    * SMA-448, lot F4 — the Expert's COMPACT CITY NAVIGATOR of the Small and
    * Medium cards (V3-02; contract v3 § 4.6, A-N2): two chevrons, the city's
-   * name — the same door to the location dialog as the place line, V21 b —
-   * its rank « 1 / 6 » and, on the Medium card, the pagination dots; on the
-   * Small card the width does not carry the dots, and the rank alone says
-   * there is more to see. It TAKES THE PLACE of the place line, which it
-   * names, so the card never writes the name twice. A named group, never a
-   * dropdown; the chevrons wrap around, like the tabs' arrow keys.
-   * Nothing when the account reads one city: the place line, as ever.
+   * name — the same door to the location dialog as the place line — its rank
+   * « 1 / 6 » and, on the Medium card, the pagination dots; on the Small card
+   * the width does not carry the dots, and the rank alone says there is more to
+   * see. It TAKES THE PLACE of the place line, which it names, so the card
+   * never writes the name twice. A named group, never a dropdown; the chevrons
+   * wrap around, like the tabs' arrow keys. Nothing when the account reads one
+   * city: the place line, as ever.
    */
   const navigator = (location: WeatherLocation) => {
     const index = locations.findIndex((candidate) => candidate.key === location.key);
@@ -457,7 +457,7 @@ export default function WeatherBlock({
         <Box sx={{ minWidth: 0, flex: '0 1 auto' }}>
           <WeatherPlace name={location.name} onEdit={editPlace} editLabel={editPlaceLabel(location)} />
         </Box>
-        {/* The figure for the eye, the sentence for the ear (G5's recipe). */}
+        {/* The figure for the eye, the sentence for the ear. */}
         <Typography
           component="span"
           data-weather-rank
@@ -528,8 +528,8 @@ export default function WeatherBlock({
         footer={
           today && scale ? (
             <>
-              {/* `.sub` « Aujourd'hui » — added at round 2 bis because four
-                  blocks left three voids of 41 px (`_spec.md` § 6); on a stale
+              {/* `.sub` « Aujourd'hui » — without it, the four other blocks
+                  would leave three voids of 41 px (`_spec.md` § 6); on a stale
                   place it is where the age of the data is said. */}
               {subLine(note ?? t('dashboard.blocks.weather.todayLine'))}
               <Box sx={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -563,11 +563,11 @@ export default function WeatherBlock({
    * — and STACKED on a phone (SMA-336 mobile lot, step 3; pre-flight D2,
    * arbitrage 1): hero on the full width, then the six slots on the full
    * width, then the band. Under 600 px the 160 / 200 px hero column left the
-   * six slots 104 / 64 px at 360 — « 14 h15 h16 h », icons on icons, V36 —
-   * a WIDTH no row height could cure. Stacked and on an auto-height row (step
-   * 1), the four weather states measured at zero overlap. From `sm` up every
-   * declaration is the one the artboard has: the row, its 24 px gap, the
-   * 136 px fixed head of the Large card (`_spec.md` § 10.26).
+   * six slots 104 / 64 px at 360 — « 14 h15 h16 h », icons on icons — a WIDTH
+   * no row height could cure. Stacked and on an auto-height row (step 1), the
+   * four weather states measured at zero overlap. From `sm` up every
+   * declaration is the one the artboard has: the row, its 24 px gap, the 136 px
+   * fixed head of the Large card (`_spec.md` § 10.26).
    */
   const head = (location: WeatherLocation, fixed: boolean) => (
     <Box
@@ -710,9 +710,9 @@ export default function WeatherBlock({
               aria-selected={selected}
               // Only the ACTIVE place has a panel in the DOM (the one
               // `role="tabpanel"` below): pointing an unselected tab at an absent
-              // id is an unresolvable IDREF — axe `aria-valid-attr-value`
-              // (round 1, G4 — GitHub 4008082515). The ARIA tabs pattern allows
-              // omitting `aria-controls` when the panel is not rendered.
+              // id is an unresolvable IDREF — axe `aria-valid-attr-value`. The
+              // ARIA tabs pattern allows omitting `aria-controls` when the panel
+              // is not rendered.
               {...(selected ? { 'aria-controls': `${tabId(location.key)}-panel` } : {})}
               tabIndex={selected ? 0 : -1}
               onClick={() => setSelectedKey(location.key)}
