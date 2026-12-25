@@ -32,7 +32,7 @@ public class GardenAndUserLocationMigrationTests
     private static readonly string[] Tables = ["Gardens", "AspNetUsers"];
 
     /// <summary>
-    /// The name rule as PostgreSQL receives it (review round 2, K5): a pair
+    /// The name rule as PostgreSQL receives it: a pair
     /// never travels with a name that is NULL or made only of whitespace —
     /// whitespace in the .NET sense of <c>string.IsNullOrWhiteSpace</c>, the
     /// rule the endpoints and <c>GeoLocation.Create</c> apply, spelled out
@@ -107,8 +107,7 @@ public class GardenAndUserLocationMigrationTests
             Assert.Contains($"name: \"{name}\"", source);
         }
 
-        // Four per carrier (review round 1, K4 added the name rule to this
-        // same migration while the lot was unmerged), every one dropped on Down.
+        // Four per carrier, every one dropped on Down.
         Assert.Equal(8, Regex.Matches(source, @"\.AddCheckConstraint\(").Count);
         Assert.Equal(8, Regex.Matches(source, @"\.DropCheckConstraint\(").Count);
         Assert.Equal(12, Regex.Matches(source, @"\.DropColumn\(").Count);
@@ -118,14 +117,14 @@ public class GardenAndUserLocationMigrationTests
         // The name rule, verbatim, on both carriers: a pair never travels
         // without a name made of something other than whitespace.
         Assert.Equal(2, Regex.Matches(source, Regex.Escape(AsCSharpSourceText(NameRule))).Count);
-        // And the round 1 spelling is gone: btrim only knew the space.
+        // And never through btrim, which only knows the space.
         Assert.DoesNotContain("btrim(\\\"LocationName\\\")", source);
     }
 
     [Fact]
     public void NameRule_WhitespaceClass_IsExactlyDotNetWhitespace()
     {
-        // Review round 2 (K5): the SQL character class must cover the SAME
+        // The SQL character class must cover the SAME
         // characters as char.IsWhiteSpace — no more (a real name refused), no
         // fewer (a blank name accepted, as btrim did for a tab). Every BMP code
         // point is checked against the class parsed out of the rule.

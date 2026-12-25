@@ -121,7 +121,7 @@ public class WeatherApiClientTests
     [InlineData("https://api.weatherapi.com/v1")]
     public async Task BaseUrl_WithOrWithoutItsTrailingSlash_ReachesTheSameRoutes(string baseUrl)
     {
-        // Review round 3 (D1): System.Uri resolves a relative route against
+        // System.Uri resolves a relative route against
         // the PARENT of a base path's last segment — pinned here as the
         // reason — so a base URL without its trailing slash would send both
         // routes to the host root. The client adds the slash before any
@@ -453,7 +453,7 @@ public class WeatherApiClientTests
     [Fact]
     public async Task ForecastAsync_OpenCircuit_IsTransport()
     {
-        // Review round 1 (C2): the circuit breaker's rejection is a sibling of
+        // The circuit breaker's rejection is a sibling of
         // the timeout's under ExecutionRejectedException — an open circuit must
         // read as Transport exactly like an exhausted budget, never escape.
         var client = NewClient(new ThrowingHandler(new BrokenCircuitException("synthetic open circuit")));
@@ -505,7 +505,7 @@ public class WeatherApiClientTests
     [Fact]
     public async Task ForecastAsync_OversizedBody_IsTransport_NotBuffered()
     {
-        // Review round 1 (C3): a valid JSON document padded past the ceiling.
+        // A valid JSON document padded past the ceiling.
         // The typed client must refuse to buffer it (HttpRequestException →
         // Transport) rather than hold megabytes per call for a body the widget
         // could not use anyway.
@@ -535,7 +535,7 @@ public class WeatherApiClientTests
     [Fact]
     public async Task ForecastAsync_BeyondTheCeilingAndItsQueue_TheExcessIsTransport_WithoutAProviderCall()
     {
-        // Review round 2 (S4): a ceiling of two and a queue of twice that.
+        // A ceiling of two and a queue of twice that.
         // Eight cold places at once: two go through, four wait, and the last
         // two are refused ON THE SPOT — a Transport result, no request, no
         // exception — instead of queuing for the life of the process.
@@ -569,7 +569,7 @@ public class WeatherApiClientTests
     [Fact]
     public async Task ForecastAsync_QueuedPastTheWaitBudget_IsTransport_InsideTheBrowserBudget()
     {
-        // Review round 2 (S4): a ceiling of one whose slot is held for the
+        // A ceiling of one whose slot is held for the
         // whole test. The second call queues, and its wait must END BY ITSELF
         // inside the pipeline's total budget — as Transport, never an
         // exception — well within the browser's 15 s, with no request made.
@@ -595,7 +595,7 @@ public class WeatherApiClientTests
     [Fact]
     public async Task ForecastAsync_AdmittedLate_ThenStalled_IsTransport_AtTheCallDeadline()
     {
-        // Review round 3 (D2): a ceiling of one. The first call holds the
+        // A ceiling of one. The first call holds the
         // slot for nine seconds, so the second waits almost its whole queue
         // budget; the slot is then freed, the second call is admitted, and
         // the provider stalls on it for good. Two budgets of ten seconds in

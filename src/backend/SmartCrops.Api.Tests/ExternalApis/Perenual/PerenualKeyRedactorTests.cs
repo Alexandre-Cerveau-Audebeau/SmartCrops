@@ -12,7 +12,7 @@ namespace SmartCrops.Api.Tests.ExternalApis.Perenual;
 /// </summary>
 public class PerenualKeyRedactorTests
 {
-    // Synthetic, obviously-fake token — never a real credential (SMA-71 R2: the
+    // Synthetic, obviously-fake token — never a real credential (SMA-71: the
     // production key value previously lived here and is now scrubbed from source).
     private const string Key = "sk-TEST-REDACT-DO-NOT-USE-FAKE";
 
@@ -79,7 +79,7 @@ public class PerenualKeyRedactorTests
         Assert.Equal(string.Empty, PerenualKeyRedactor.Redact(string.Empty, Key));
     }
 
-    // ── AssertRedacted: persistence-boundary fail-fast guard (SMA-71 R2) ──────
+    // ── AssertRedacted: persistence-boundary fail-fast guard (SMA-71) ─────────
 
     [Fact]
     public void AssertRedacted_Throws_WhenKeyParamSurvives_WithoutLeakingTheValue()

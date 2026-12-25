@@ -117,7 +117,7 @@ public class PlantTrefleController : ControllerBase
     /// The optional <paramref name="limit"/> caps the chunk size and
     /// <paramref name="afterId"/> is a keyset cursor: when set, the query
     /// adds <c>WHERE Id &gt; afterId</c>, so every plant is scanned exactly
-    /// once per pass regardless of match outcome (CR r1 #2 — the previous
+    /// once per pass regardless of match outcome (the previous
     /// <c>OrderBy(Id).Take</c> over the <c>!TrefleEnriched</c> set could
     /// stall if a front block of unmatchable plants stayed at the head of
     /// every chunk). The response includes <c>NextAfterId</c> (max processed

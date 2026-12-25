@@ -51,7 +51,7 @@ public sealed record GeoLocation(
     /// <summary>
     /// The same projection from the six raw columns — for a query that
     /// selects them without materializing the carrier. A blank name reads as
-    /// no name (review round 1, K4): the endpoints refuse one and the database
+    /// no name: the endpoints refuse one and the database
     /// checks it, so a row with coordinates and a blank name is data this
     /// build did not write — « not located », never a place without a name.
     /// </summary>

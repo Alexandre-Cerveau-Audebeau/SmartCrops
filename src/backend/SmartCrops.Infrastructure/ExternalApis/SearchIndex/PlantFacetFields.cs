@@ -4,7 +4,7 @@ namespace SmartCrops.Infrastructure.ExternalApis.SearchIndex;
 
 /// <summary>
 /// Single registry of the COUNTED facet field names of the plants collection
-/// (SMA-274 CR): the filter builder's emit sites, the search service's
+/// (SMA-274): the filter builder's emit sites, the search service's
 /// disjunctive roster and its derived facet_by, and the collection schema all
 /// consume these constants, so a facet rename can't silently desync one
 /// surface from the others. The wire-contract tests deliberately keep their

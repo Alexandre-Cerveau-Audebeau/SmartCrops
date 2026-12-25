@@ -33,8 +33,8 @@ public class PlantRepository(SmartCropsDbContext context) : IPlantRepository
     }
 
     /// <summary>
-    /// Shared lean-list eager load for the catalogue list/type/search paths
-    /// (CodeRabbit DRY). Loads:
+    /// Shared lean-list eager load for the catalogue list/type/search paths.
+    /// Loads:
     /// <list type="bullet">
     ///   <item>the plant type label;</item>
     ///   <item><b>SMA-5</b>: the requested language's translation + English fallback

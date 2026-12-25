@@ -6,7 +6,7 @@ using SmartCrops.Infrastructure.Data;
 namespace SmartCrops.Api.Tests.Integration.Invariants;
 
 /// <summary>
-/// Validates the CHECK constraints added in PR #57 on the <c>Plants</c> table.
+/// Validates the CHECK constraints below, on the <c>Plants</c> table.
 ///
 /// Scope (additive only — pre-flight inventory confirmed these were absent):
 /// - <c>CK_Plants_Year_Range</c> (1700 to current year)
@@ -22,8 +22,7 @@ public class PlantNewRangeConstraintsTests : IntegrationTestBase
 
     // Valid year inputs are sourced dynamically so the upper-bound entry tracks
     // the actual CHECK ceiling (EXTRACT(YEAR FROM CURRENT_DATE)) instead of being
-    // pinned to a calendar year that would silently rot — round-2 fix surfaced
-    // by CodeRabbit (the previous InlineData(2026) would have broken on Jan 1, 2027).
+    // pinned to a calendar year that would silently rot.
     public static IEnumerable<object[]> ValidYearsData()
     {
         yield return [1700];                       // lower bound inclusive

@@ -42,7 +42,7 @@ public sealed record WeatherFetchOutcome(CachedForecast? Data, bool Stale, Weath
 ///   minutes — SMA-387), counted from the success that wrote it, rewritten
 ///   on every success and read ONLY when a refresh fails: the answer is then
 ///   the last weather known, flagged stale with its own instant. Reading it
-///   never extends it (review round 2, C7): a sliding window would have been
+///   never extends it: a sliding window would have been
 ///   renewed by every failed refresh, and under steady traffic during an
 ///   outage a forecast could have been served stale for ever.</item>
 /// </list>
@@ -51,13 +51,13 @@ public sealed record WeatherFetchOutcome(CachedForecast? Data, bool Stale, Weath
 /// wave.</b> Every request that misses the fresh entry goes through one gate
 /// for THAT place. The first one in — the winner — STARTS the refresh; it
 /// and everyone who arrives while that refresh is in flight await the SAME
-/// task and receive the SAME outcome, success or failure (review round 2,
-/// C6). A global gate — the shape the catalog count uses — would serialize
+/// task and receive the SAME outcome, success or failure. A global gate —
+/// the shape the catalog count uses — would serialize
 /// every user behind a network call of several seconds, so the gate is per
 /// key.</para>
 ///
 /// <para><b>The refresh finishes alone; the wait is each caller's own.</b>
-/// Two lifetimes, kept apart (review round 3, D3). The REFRESH runs detached
+/// Two lifetimes, kept apart. The REFRESH runs detached
 /// from the request that started it — on <see cref="CancellationToken.None"/>,
 /// in a service scope of its own, holding the gate itself until it ends — so
 /// the browser that started it may leave and the answer still serves
@@ -105,7 +105,7 @@ public sealed class WeatherForecastCache
     private readonly ILogger<WeatherForecastCache> _logger;
 
     // One gate per fresh key, held only while a caller is inside or waiting,
-    // or a refresh is in flight (review round 1, C1; round 3, D3). The key
+    // or a refresh is in flight. The key
     // set is the users' stored places — not a fixed catalogue — so a gate
     // that outlived its holders would let this dictionary grow for the life
     // of the process. A holder counts its holders — the callers, plus one
@@ -126,7 +126,7 @@ public sealed class WeatherForecastCache
 
         /// <summary>
         /// The refresh in flight for this key, whose outcome every caller of
-        /// the wave receives (review round 2, C6); null between waves. Guarded
+        /// the wave receives; null between waves. Guarded
         /// by the lock on the gate.
         /// </summary>
         public TaskCompletionSource<WeatherFetchOutcome>? Flight;
@@ -185,7 +185,7 @@ public sealed class WeatherForecastCache
                 {
                     // We are the winner: the refresh is ours to START. The
                     // flight takes a hold on the gate of its own, given back
-                    // when the refresh ends — not when we leave (D3).
+                    // when the refresh ends — not when we leave.
                     started = new TaskCompletionSource<WeatherFetchOutcome>(TaskCreationOptions.RunContinuationsAsynchronously);
                     gate.Flight = started;
                     gate.Callers++;
@@ -287,7 +287,7 @@ public sealed class WeatherForecastCache
         {
             var entry = new CachedForecast(result.Value, DateTime.UtcNow);
             _cache.Set(freshKey, entry, new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = FreshTtl });
-            // Absolute, not sliding (review round 2, C7): the age of the last
+            // Absolute, not sliding: the age of the last
             // known forecast is counted from the success that wrote it, and
             // reading it during an outage never extends it.
             _cache.Set(lastKnownKey, entry, new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = LastKnownTtl });
@@ -295,7 +295,7 @@ public sealed class WeatherForecastCache
         }
 
         // The key is the rounded coordinates, so a log line names the
-        // place by an opaque tag instead (review round 2, S6).
+        // place by an opaque tag instead.
         var placeTag = WeatherLocationKey.ToLogTag(locationKey);
 
         if (_cache.TryGetValue(lastKnownKey, out CachedForecast? lastKnown) && lastKnown is not null)
@@ -378,7 +378,7 @@ public sealed class WeatherForecastCache
     /// the request that won the gate must not take the answer down with it
     /// when its own browser gives up. Bounded by the client's own end-to-end
     /// deadline, which covers its wait for a slot and the resilience pipeline
-    /// together (review round 3, D2).
+    /// together.
     /// </summary>
     private async Task<WeatherApiResult<WeatherApiForecastResponse>> FetchAsync(
         double latitude,

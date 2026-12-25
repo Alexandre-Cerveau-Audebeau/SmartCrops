@@ -14,7 +14,7 @@ using SmartCrops.Infrastructure.Interceptors;
 namespace SmartCrops.Api.Tests.Integration.Endpoints;
 
 /// <summary>
-/// SMA-448, PR #293, fix round 1 — S4: <c>GET /api/dashboard/preferences</c>
+/// SMA-448: <c>GET /api/dashboard/preferences</c>
 /// reads the account's formula and its layout in ONE snapshot, proved by
 /// losing the race on purpose (the <see cref="DashboardSnapshotRaceTests"/>
 /// pattern).
@@ -43,13 +43,12 @@ public class FormulaPreferencesSnapshotRaceTests : IAsyncLifetime
     // The ONE statement that reads the account's formula AND its layout
     // row — the joined read, and only it: the switch's own lock on the
     // same row reads `FOR UPDATE`, and a read of the whole user would
-    // carry its other columns. Requiring the layout's table too (PR #293,
-    // fix round 2, R2-G1 — GitHub 4111245319): a `GetPreferences` gone
-    // back to two reads, the row first, would have let the old predicate
-    // fire on the formula read that came SECOND — after both reads, where
-    // the switch could no longer pair anything wrongly — and the test
-    // would have passed on a regression. Now no statement of a split read
-    // matches, `Fired` stays false, and the test says so.
+    // carry its other columns. The layout's table is required too: on the
+    // formula alone, a `GetPreferences` gone back to two reads, the row
+    // first, would let the race fire on the formula read that comes SECOND
+    // — after both reads, where the switch can no longer pair anything
+    // wrongly — and the test would pass on a regression. No statement of a
+    // split read matches, `Fired` stays false, and the test says so.
     private readonly FormulaReadRaceInterceptor _interceptor = new(text =>
         text.Contains("FROM \"AspNetUsers\"", StringComparison.Ordinal)
         && text.Contains("\"Formula\"", StringComparison.Ordinal)
@@ -111,7 +110,7 @@ public class FormulaPreferencesSnapshotRaceTests : IAsyncLifetime
     }
 
     /// <summary>
-    /// The finding's case: an Expert with a layout of its own, and a switch to
+    /// An Expert with a layout of its own, and a switch to
     /// the Gardener — a formula never visited, whose row the switch empties —
     /// landing between the formula read and the layout read.
     /// </summary>

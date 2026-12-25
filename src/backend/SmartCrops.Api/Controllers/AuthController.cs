@@ -51,7 +51,7 @@ public record ResendConfirmationRequest([Required, EmailAddress] string Email);
 /// from the reset link's query string, URL-decoded by the SPA; the new password floor
 /// mirrors <see cref="ChangePasswordRequest"/>.</summary>
 public record ResetPasswordRequest([Required] string UserId, [Required] string Token, [Required, MinLength(6)] string NewPassword);
-/// <summary>Payload of <c>POST /api/auth/reset-password/validate</c> (SMA-323 R1-bis).</summary>
+/// <summary>Payload of <c>POST /api/auth/reset-password/validate</c> (SMA-323).</summary>
 public record ValidateResetTokenRequest([Required] string UserId, [Required] string Token);
 /// <summary>Payload of <c>DELETE /api/auth/account</c> (SMA-341). The confirmation is
 /// the account's OWN email address, typed by the user — uniform across account types
@@ -85,10 +85,10 @@ public record AccountExportProfile(
     DateTime? LocationResolvedAt,
     string Formula,
     DateTime? FormulaChosenAt);
-/// <summary>One plant suggestion the user AUTHORED (R2, arts. 17/20 scope
+/// <summary>One plant suggestion the user AUTHORED (arts. 17/20 scope
 /// parity): the deletion path anonymizes these rows as the person's data, so
 /// the portability export must carry them too — the two articles cover one
-/// data set. <see cref="Language"/> (R3) identifies the locale when
+/// data set. <see cref="Language"/> identifies the locale when
 /// <see cref="FieldName"/> targets translated data — without it, two otherwise
 /// identical suggestions for different locales are the same row in the file.</summary>
 public record AccountExportSuggestion(Guid PlantId, string FieldName, string? Language, string SuggestedValue, string? Reason, string Status, DateTime CreatedAt);
@@ -129,7 +129,7 @@ public record AccountExportGarden(
 /// portability export ages badly.</summary>
 public record AccountExportResponse(DateTime ExportedAt, int SchemaVersion, AccountExportProfile Profile, List<AccountExportGarden> Gardens, List<AccountExportSuggestion> Suggestions)
 {
-    /// <summary>The version external consumers pin against (R2): named HERE,
+    /// <summary>The version external consumers pin against: named HERE,
     /// beside the contract it versions, rather than as a bare literal in the
     /// endpoint. Bump on any breaking shape change.</summary>
     public const int CurrentSchemaVersion = 1;
@@ -177,20 +177,20 @@ public class AuthController(
         // deliberately NOT auto-confirmed here: register is a public
         // unauthenticated endpoint, so listing an email vouches for its
         // OWNER, not for whoever posts it first — a born-confirmed listed
-        // account would let a squatter bypass the SMA-320 R2 pre-hijacking
+        // account would let a squatter bypass the SMA-320 pre-hijacking
         // neutralization forever (EnsureSafeGoogleMergeAsync only neutralizes
         // UNCONFIRMED accounts) and hold a live password backdoor into an
         // admin account. The mailed confirmation link is the mailbox proof;
         // the role is inert until it lands (the Login gate and the
-        // OnTokenValidated lock both refuse unconfirmed accounts). Since R1
-        // the boot seeder follows the SAME contract — it grants without
+        // OnTokenValidated lock both refuse unconfirmed accounts). The
+        // boot seeder follows the SAME contract — it grants without
         // confirming (the SMA-80 auto-confirm fell as door (c) of the
         // squatter family) — so no path confirms an address it did not verify.
         await EnsureAdminRoleIfListedAsync(userManager, roleManager, configuration, user, logger);
 
         await SendConfirmationEmailAsync(user, request.Email, ct);
 
-        // SMA-320 R1: no session for a fresh account. The account starts
+        // SMA-320: no session for a fresh account. The account starts
         // unconfirmed, and both locks (the Login gate and the OnTokenValidated
         // check) would reject its token anyway — handing out an inert cookie
         // would only manufacture confusing half-logged-in states. Registration
@@ -250,7 +250,7 @@ public class AuthController(
     }
 
     /// <summary>
-    /// R2 of SMA-323: builds the throwaway user that the unknown-id branches of
+    /// SMA-323: builds the throwaway user that the unknown-id branches of
     /// <see cref="ConfirmEmail"/>, <see cref="ResetPassword"/> and
     /// <see cref="ValidateResetToken"/> probe with before answering. Identity reads
     /// Id/SecurityStamp straight off the instance during token validation and never
@@ -273,7 +273,7 @@ public class AuthController(
     /// returns 204 rather than an error. Deliberately opaque: an unknown user id and a
     /// bad token return the identical 400, and the unknown-user branch validates a
     /// token of equivalent shape before answering, so neither the body nor the
-    /// response time reveals which account ids exist (R2).
+    /// response time reveals which account ids exist.
     /// </summary>
     [HttpPost("confirm-email")]
     public async Task<IActionResult> ConfirmEmail([FromBody] ConfirmEmailRequest request)
@@ -403,10 +403,10 @@ public class AuthController(
     /// Deliberately NOT idempotent, unlike confirm-email: ResetPasswordAsync rotates
     /// the security stamp, so a consumed token fails on replay — that is the point of
     /// a reset token. An unknown user id returns the same body — and, through the
-    /// transient probe (R2), the same response time — as an invalid token (never
+    /// transient probe, the same response time — as an invalid token (never
     /// reveal which ids exist); a refused password returns the raw IdentityError[]
     /// like ChangePassword, so the client can show WHY. Behind the shared
-    /// "passwordReset" budget since R2: this is the endpoint that consumes the token
+    /// "passwordReset" budget: this is the endpoint that consumes the token
     /// and pays for Identity hashing, so it is the one most worth throttling.
     /// </summary>
     [HttpPost("reset-password")]
@@ -416,11 +416,11 @@ public class AuthController(
         var user = await userManager.FindByIdAsync(request.UserId);
         if (user is null)
         {
-            // Timing equalization (R2): probe through the same reset path a real
+            // Timing equalization: probe through the same reset path a real
             // user takes — safe because ResetPasswordAsync validates the token
             // BEFORE the password, so nothing can ever be written — and answer
             // exactly what a real user with a dead token gets.
-            // The manager's ErrorDescriber is the DI-configured one (R4): a custom
+            // The manager's ErrorDescriber is the DI-configured one: a custom
             // or localized describer (SMA-32) must reach these responses, which a
             // locally constructed instance would silently bypass.
             _ = await userManager.ResetPasswordAsync(CreateProbeUser(request.UserId), request.Token, request.NewPassword);
@@ -440,7 +440,7 @@ public class AuthController(
     }
 
     /// <summary>
-    /// SMA-323 R1-bis: pre-validates a reset link so the SPA can hide the password
+    /// SMA-323: pre-validates a reset link so the SPA can hide the password
     /// form when the link is already dead (consumed, expired, tampered) instead of
     /// letting the user type a new password that the submit will refuse. Verification
     /// does NOT consume the token — an Identity reset token dies when the security
@@ -448,9 +448,9 @@ public class AuthController(
     /// is safe: a 204/400 here tells the holder of the link nothing they would not
     /// learn by submitting, and the real authority remains <see cref="ResetPassword"/>
     /// itself. Shares the "passwordReset" budget with forgot-password and
-    /// reset-password itself (since R2): one throttling door for the whole journey,
+    /// reset-password itself: one throttling door for the whole journey,
     /// so no endpoint of the flow can be hammered. The unknown-user branch returns
-    /// the same body — and, through the transient probe (R2), the same response
+    /// the same body — and, through the transient probe, the same response
     /// time — as an invalid token.
     /// </summary>
     [HttpPost("reset-password/validate")]
@@ -460,7 +460,7 @@ public class AuthController(
         var user = await userManager.FindByIdAsync(request.UserId);
         if (user is null)
         {
-            // Timing equalization (R2): pay the same verification cost a real
+            // Timing equalization: pay the same verification cost a real
             // account pays — the identical provider/purpose pair — before
             // answering exactly what a dead token answers.
             _ = await userManager.VerifyUserTokenAsync(
@@ -537,7 +537,7 @@ public class AuthController(
 
         try
         {
-            // Resolved INSIDE the try (R2): a missing Frontend:BaseUrl outside
+            // Resolved INSIDE the try: a missing Frontend:BaseUrl outside
             // Development still fails loud, but now flows through the finally — outside
             // the try, the throw would skip the external-scheme sign-out and leak that
             // cookie on a misconfigured deployment.
@@ -551,9 +551,9 @@ public class AuthController(
             if (string.IsNullOrEmpty(email))
                 return Redirect($"{frontendUrl}/login?error=no-email");
 
-            // SMA-390 R1 (uniform ownership contract, closes the GitHub
-            // Critical): the email_verified claim is the ownership proof for
-            // EVERY Google path — hoisted ABOVE the user-null split so ONE
+            // SMA-390 (uniform ownership contract): the email_verified
+            // claim is the ownership proof for EVERY Google path — hoisted
+            // ABOVE the user-null split so ONE
             // gate covers the creation branch (which used to mint a
             // born-confirmed, possibly admin-granted account without the
             // proof) and the merge branch alike. Absent or false → refuse
@@ -590,12 +590,12 @@ public class AuthController(
                 // first JWT already carries the role. Unlisted emails no-op.
                 // Google-created accounts are born confirmed because the
                 // hoisted email_verified gate above IS this path's ownership
-                // proof (R1 uniform contract).
+                // proof (uniform contract).
                 await EnsureAdminRoleIfListedAsync(userManager, roleManager, configuration, user, logger);
             }
             else
             {
-                // SMA-320 R2: the merge is an OWNERSHIP claim over an existing
+                // SMA-320: the merge is an OWNERSHIP claim over an existing
                 // account — it must be proven and made safe BEFORE any login is
                 // added or any token minted (the fresh stamp the minting below
                 // reads is the one the neutralization rotates).
@@ -634,7 +634,7 @@ public class AuthController(
     }
 
     /// <summary>
-    /// SMA-390 R1 — the single Google ownership-proof policy: the
+    /// SMA-390 — the single Google ownership-proof policy: the
     /// email_verified claim (mapped in Program.cs via MapJsonKey, stringified
     /// by the claim pipeline) must be present and true. Consulted by the
     /// callback ABOVE the create/merge split so no Google path can create,
@@ -649,7 +649,7 @@ public class AuthController(
     }
 
     /// <summary>
-    /// SMA-320 R2 — safe Google linking (the pre-hijacking fix). Merging a
+    /// SMA-320 — safe Google linking (the pre-hijacking fix). Merging a
     /// Google identity into an EXISTING account is an ownership claim, and the
     /// attack it must survive is: an attacker pre-registers the victim's email
     /// with a known password; the victim later signs in with Google; the naive
@@ -660,7 +660,7 @@ public class AuthController(
     /// Google identity actually NAMES — the email claim must match
     /// <c>user.Email</c> (the precondition the callback satisfies by resolving
     /// the user from that very claim; a mismatched caller would neutralize an
-    /// unrelated account's password, so the invariant lives here, R3) — and
+    /// unrelated account's password, so the invariant lives here) — and
     /// Google's <c>email_verified</c> claim IS the ownership proof this merge
     /// rests on: absent or false, the merge is refused outright (a). When the
     /// target account was never confirmed — the pre-hijacking window — its
@@ -677,9 +677,9 @@ public class AuthController(
     /// caller links and mints AFTER this method, so the fresh session carries
     /// the rotated stamp. A confirmed account (c) is the standard
     /// verified-email linking case: password untouched, nothing to
-    /// neutralize. The R1 lockout UX resolves itself here: the merge confirms
+    /// neutralize. The lockout UX resolves itself here: the merge confirms
     /// the account, so the exchanged token works. Refusals are logged
-    /// (R3) — a silent security decision cannot be operated.</para>
+    /// — a silent security decision cannot be operated.</para>
     ///
     /// <para>Static and store-driven so the contract is provable against the
     /// real Identity store without a fake-Google harness (none exists — the
@@ -692,7 +692,7 @@ public class AuthController(
         ExternalLoginInfo info,
         ILogger logger)
     {
-        // The precondition guard (R3): `user` must be the account this Google
+        // The precondition guard: `user` must be the account this Google
         // identity names. Both sides non-null, case-insensitive — anything
         // else is a caller bug or a hostile pair, never a linkable state.
         var claimedEmail = info.Principal.FindFirstValue(ClaimTypes.Email);
@@ -708,7 +708,7 @@ public class AuthController(
 
         // (a) The verified claim is mapped in Program.cs (MapJsonKey) from the
         // userinfo boolean — stringified, hence TryParse. Absent or false:
-        // refuse like any invalid callback. Since R1 the callback pre-gates
+        // refuse like any invalid callback. The callback pre-gates
         // every path via IsGoogleEmailUsable BEFORE the create/merge split —
         // this check is kept as defense-in-depth so the primitive stays safe
         // for any future caller.
@@ -727,7 +727,7 @@ public class AuthController(
                 if (!removeResult.Succeeded)
                 {
                     // A store failure is a refusal like the two above, and is
-                    // said like them (R3) — by the error CODES alone: no
+                    // said like them — by the error CODES alone: no
                     // address, no account id (SMA-371).
                     logger.LogError(
                         "google merge refused: the latent password could not be removed ({ErrorCodes})",
@@ -764,11 +764,11 @@ public class AuthController(
     /// callback) call this right after the account exists. The listing
     /// semantics and the role-ensure (with its TOCTOU contract: a lost
     /// creation race is success) live in the shared
-    /// <see cref="AdminRolePrimitives"/> (R1) — one definition for this hook
+    /// <see cref="AdminRolePrimitives"/> — one definition for this hook
     /// and the seeder. Grant failures are logged and never fail the
     /// registration — the boot seeder remains the catch-up path (same
     /// soft-fail doctrine). The audit lines name their subject with the
-    /// non-PII <c>user.Id</c> join key and the MASKED address (R1 — a
+    /// non-PII <c>user.Id</c> join key and the MASKED address (a
     /// privilege grant an operator cannot attribute is not auditable).
     /// Deliberately NO security-stamp work: no token exists for a freshly
     /// created account, and both mint sites re-read roles from the store at
@@ -1041,7 +1041,7 @@ public class AuthController(
         // correction with community value and no personal content; erasure
         // requires severing the link to the person, not destroying the
         // contribution. (0 rows carry a UserId today; this is structural.)
-        // UpdatedAt is stamped EXPLICITLY (R3): ExecuteUpdateAsync is set-based
+        // UpdatedAt is stamped EXPLICITLY: ExecuteUpdateAsync is set-based
         // SQL with no tracked entities, so UpdateTimestampInterceptor — which
         // only sees tracked SaveChanges — never fires here, and the audit
         // trail would silently claim the rows were last touched before their
@@ -1130,7 +1130,7 @@ public class AuthController(
     /// <summary>
     /// SMA-341 (GDPR art. 20): machine-readable export of the caller's own data —
     /// profile, gardens with their full layout, placements with their notes, and
-    /// the plant suggestions they authored (with their locale, R3). Served
+    /// the plant suggestions they authored (with their locale). Served
     /// as a FILE download (this codebase's first): <c>File()</c> with a
     /// <c>fileDownloadName</c> emits <c>Content-Disposition: attachment</c>, so the
     /// browser saves a dated <c>.json</c> instead of rendering a wall of JSON — the
@@ -1165,7 +1165,7 @@ public class AuthController(
             .AsNoTracking()
             .ToListAsync(ct);
 
-        // ONE timestamp for both the document and the filename (R2): two
+        // ONE timestamp for both the document and the filename: two
         // DateTime.UtcNow reads can straddle UTC midnight and produce a file
         // named for one day whose exportedAt says the day before — a
         // self-contradicting compliance artifact a user may hold for years.
@@ -1234,11 +1234,11 @@ public class AuthController(
                 .ToList());
 
         var fileName = $"smartcrops-export-{exportedAt:yyyy-MM-dd}.json";
-        // Defence in depth (R3): the document carries email, name, city,
+        // Defence in depth: the document carries email, name, city,
         // layouts, notes and suggestions — tell the browser's disk cache and
         // any intermediary not to keep a copy.
         Response.Headers.CacheControl = "no-store";
-        // Buffering ceiling, recorded on both review surfaces (R2): the whole
+        // Buffering ceiling: the whole
         // document is materialized and serialized to a byte array before a
         // single byte reaches the wire. Fine at today's shape (a handful of
         // gardens, low-hundreds of placements); it becomes a memory-pressure
@@ -1280,7 +1280,7 @@ public class AuthController(
         }
 
         // Every consumer concatenates "{base}/path", so a config value ending in "/"
-        // would emit "//confirm-email"-style links (R3). Startup validation tolerates
+        // would emit "//confirm-email"-style links. Startup validation tolerates
         // the slash; it is normalized here, at the single consumption point.
         return frontendUrl.TrimEnd('/');
     }

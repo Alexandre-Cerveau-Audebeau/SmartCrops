@@ -7,7 +7,7 @@ using SmartCrops.Infrastructure.Weather;
 namespace SmartCrops.Api.Tests.DTOs;
 
 /// <summary>
-/// SMA-336 PR 3a/5, review round 1 (K3) — the mapper's honesty on what the
+/// SMA-336 PR 3a/5 — the mapper's honesty on what the
 /// provider did NOT say: a missing <c>is_day</c> or chance of rain travels as
 /// null, never as « night » or « 0 % », while a present value is carried as
 /// is (clamped to 0..100 for a percentage).

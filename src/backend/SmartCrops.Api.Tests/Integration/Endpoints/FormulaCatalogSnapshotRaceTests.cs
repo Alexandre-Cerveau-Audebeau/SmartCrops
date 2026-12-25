@@ -14,7 +14,7 @@ using SmartCrops.Infrastructure.Interceptors;
 namespace SmartCrops.Api.Tests.Integration.Endpoints;
 
 /// <summary>
-/// SMA-448, lot F3, step L2 — E9 (PR #293, fix round 1): <c>GET /api/formulas</c>
+/// SMA-448, lot F3, step L2: <c>GET /api/formulas</c>
 /// reads the account's formula and its gardens in ONE snapshot, proved by
 /// losing the race on purpose (the <see cref="FormulaPreferencesSnapshotRaceTests"/>
 /// pattern, the same interceptor).

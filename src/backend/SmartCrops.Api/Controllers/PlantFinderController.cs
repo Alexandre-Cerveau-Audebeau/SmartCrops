@@ -19,7 +19,7 @@ namespace SmartCrops.Api.Controllers;
 /// <c>?hardinessZoneMin=4&amp;hardinessZoneMax=9</c>. See
 /// <see cref="PlantSearchQuery"/> for the full parameter roster. The display
 /// language binds as <c>lang</c> — the same key as the legacy list endpoints
-/// (CodeRabbit alignment) — NOT <c>language</c>, which is ignored.
+/// — NOT <c>language</c>, which is ignored.
 /// </summary>
 [ApiController]
 [Route("api/plants/finder")]

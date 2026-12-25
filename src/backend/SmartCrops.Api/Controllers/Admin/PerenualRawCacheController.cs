@@ -252,7 +252,7 @@ public class PerenualRawCacheController : ControllerBase
                         // id is never recorded as "absent" on a transient fault), QUEUE it
                         // for a spaced revisit pass, and let the cursor ADVANCE past it
                         // (maxId = id below). This stops the forward sweep from re-hammering
-                        // a throttled cluster (the #111 cursor pin) so the phase completes;
+                        // a throttled cluster so the phase completes;
                         // the id is drained later. A future forward sweep re-fetches it too,
                         // unless it skips an existing cache row (a forced re-fetch that fails
                         // keeps the row it had), and never resolves the queue row.
@@ -286,7 +286,7 @@ public class PerenualRawCacheController : ControllerBase
 
         // SMA-103 cursor invariant: ALWAYS advance past the largest id handled,
         // regardless of outcome — a transient id is accounted for via the revisit
-        // queue, not by pinning the sweep (the #111 pin re-hammered the throttled
+        // queue, not by pinning the sweep (which re-hammered the throttled
         // cluster and never completed). Empty chunk ⇒ phase exhausted (null).
         int? nextCursor = ids.Count == 0 ? null : maxId;
 

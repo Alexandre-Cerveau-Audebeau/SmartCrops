@@ -4,7 +4,7 @@ using SmartCrops.Api.Tests.Integration.Stubs;
 namespace SmartCrops.Api.Tests.Integration.Stubs;
 
 /// <summary>
-/// SMA-336 PR 3a/5, review round 1 (F1) — the stub's own contract, because
+/// SMA-336 PR 3a/5 — the stub's own contract, because
 /// its <c>Received</c> counter is the PROOF the cache and rate-limit tests
 /// rest on: every request that reaches the transport is counted, including a
 /// forecast the pipeline cancels while the stub is being slow on purpose.

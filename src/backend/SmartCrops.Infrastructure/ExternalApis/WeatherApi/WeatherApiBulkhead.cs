@@ -17,7 +17,7 @@ public enum BulkheadRefusal
 
 /// <summary>
 /// Provider-wide ceiling on WeatherAPI.com calls in flight at once (SMA-336
-/// PR 3a/5, review rounds 1 and 2). ONE singleton for the whole process,
+/// PR 3a/5). ONE singleton for the whole process,
 /// shared by every request and by both endpoints: what it protects is the
 /// deployment's single key, not a request — a caller with many distinct
 /// garden locations would otherwise start that many provider calls in the
@@ -26,7 +26,7 @@ public enum BulkheadRefusal
 ///
 /// <para>The ceiling is <see cref="WeatherApiOptions.MaxConcurrentCalls"/>. A
 /// call past it WAITS for a slot rather than being refused — but the wait is
-/// bounded twice over (review round 2, S4). At most
+/// bounded twice over. At most
 /// <see cref="QueueDepthPerSlot"/> × ceiling calls may wait at once: a fuller
 /// queue is refused on the spot. And no call waits longer than
 /// <see cref="QueueWait"/>, the resilience pipeline's total budget: the wait
@@ -37,7 +37,7 @@ public enum BulkheadRefusal
 /// RESULT — <see cref="Lease.Refusal"/>, classified <c>Transport</c> by the
 /// client — never an exception. The wait is counted, besides, against the
 /// call's end-to-end deadline (<see cref="WeatherApiOptions.CallDeadlineSeconds"/>,
-/// held by the client, review round 3, D2): a slot freed late followed by a
+/// held by the client): a slot freed late followed by a
 /// stalled provider cannot stack the two budgets past the browser's.</para>
 ///
 /// <para>Not an <c>IHostedService</c>, not a Polly strategy inside the HTTP
@@ -61,7 +61,7 @@ public sealed class WeatherApiBulkhead
     /// provider would. The wait and the call that follows it share ONE
     /// deadline besides, <see cref="WeatherApiOptions.CallDeadlineSeconds"/>,
     /// held by the client: a late admission does not buy the provider a
-    /// second full budget (review round 3, D2).
+    /// second full budget.
     /// </summary>
     public static readonly TimeSpan QueueWait = TimeSpan.FromSeconds(WeatherApiOptions.PipelineTotalTimeoutSeconds);
 

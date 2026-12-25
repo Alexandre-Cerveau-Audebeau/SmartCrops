@@ -7,7 +7,7 @@ using SmartCrops.Api.Tests.Infrastructure;
 namespace SmartCrops.Api.Tests.Integration.Endpoints;
 
 /// <summary>
-/// SMA-341 R4 — dedicated factory proving the "account" fixed-window policy:
+/// SMA-341 — dedicated factory proving the "account" fixed-window policy:
 /// PermitLimit pinned to 2, so the third request in the window is rejected 429
 /// before reaching the controller (the PasswordResetRateLimitTests pattern,
 /// including its lesson: the endpoints resolve the Identity store, hence
@@ -89,7 +89,7 @@ public class AccountRateLimitTests : IAsyncLifetime
     [Fact]
     public async Task Get_MixedEndpoints_ThirdRequestInWindow_Returns429()
     {
-        // The PasswordResetRateLimitTests R4 lesson applied here from day one:
+        // The PasswordResetRateLimitTests lesson applied here from day one:
         // per-endpoint facts only prove isolation — this proves export and
         // deletion draw on ONE shared "account" budget, so dropping the
         // attribute from either endpoint (or giving it a private policy) fails

@@ -115,7 +115,7 @@ public static class PlantListItemMapper
         // so an FR row that carries only a name doesn't mask the EN description (FR
         // descriptions are out of scope until SMA-61). When both are null the client
         // falls back to ScientificName for the name. No arbitrary third-language
-        // fallback (CodeRabbit NEW-4). The list query filtered-includes only the
+        // fallback. The list query filtered-includes only the
         // requested language + English, so these are cheap in-memory picks.
         var requested = plant.Translations.FirstOrDefault(t => t.Language == language);
         var english = plant.Translations.FirstOrDefault(t => t.Language == "en");
@@ -197,7 +197,7 @@ public static class PlantListItemMapper
 
     /// <summary>
     /// The image sources whose URLs are STABLE (SMA-118), beside the ranking
-    /// they feed (round 7, S24 — Extension #7-3). Perenual is excluded: its
+    /// they feed. Perenual is excluded: its
     /// signed S3 URLs expire and then 403. The predicate was written three times
     /// — here, in the gardens-list <c>Include</c> and in the dashboard
     /// aggregate — and three copies of the rule that keeps a plant from wearing

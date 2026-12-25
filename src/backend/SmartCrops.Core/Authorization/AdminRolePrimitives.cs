@@ -4,9 +4,9 @@ using Microsoft.Extensions.Logging;
 namespace SmartCrops.Core.Authorization;
 
 /// <summary>
-/// SMA-389/390 R1 — the two admin-grant invariants that were implemented twice
-/// (boot seeder and creation-time hook), single-sourced after both review
-/// surfaces converged on the drift risk. Lives in Core beside
+/// SMA-389/390 — the two admin-grant invariants that were implemented twice
+/// (boot seeder and creation-time hook), single-sourced so that the two cannot
+/// drift apart. Lives in Core beside
 /// <see cref="Roles"/>: Core already references
 /// Microsoft.Extensions.Identity.Stores for <c>ApplicationUser</c>, so
 /// <see cref="RoleManager{TRole}"/> and <see cref="ILogger"/> come free.

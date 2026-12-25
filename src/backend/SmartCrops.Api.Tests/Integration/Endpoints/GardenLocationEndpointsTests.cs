@@ -15,8 +15,8 @@ namespace SmartCrops.Api.Tests.Integration.Endpoints;
 /// SMA-336 PR 3a/5 — <c>PUT</c> / <c>DELETE /api/gardens/{id}/location</c>
 /// and the location the garden endpoints now serve. What it pins: the six
 /// columns written together with a fresh UTC stamp; the hemisphere and band
-/// the city's latitude ALWAYS writes — the city is authoritative (SMA-454,
-/// fix round 1), a hand-set « S » included; form validation before any write;
+/// the city's latitude ALWAYS writes — the city is authoritative (SMA-454),
+/// a hand-set « S » included; form validation before any write;
 /// ownership as 404, never 403; <c>UpdatedAt</c> moving with the write; the
 /// clear that derives the exposure from the profile's city when there is
 /// one, and keeps it otherwise; and the effective location on <c>GET</c> —
@@ -77,7 +77,7 @@ public class GardenLocationEndpointsTests : IntegrationTestBase
     {
         // The visual pass of SMA-454 (01/10): the configuration of a garden
         // always sets a hemisphere and a band, « N » / « mid » by default, and
-        // Lima left them so. The city is authoritative (fix round 1): twelve
+        // Lima left them so. The city is authoritative: twelve
         // degrees south is « S », and the tropical band.
         var userId = await SeedUserAsync();
         var gardenId = await SeedGardenAsync(userId, hemisphere: "N", band: "mid");
@@ -95,7 +95,7 @@ public class GardenLocationEndpointsTests : IntegrationTestBase
     [Fact]
     public async Task PutLocation_OverwritesAHandSetHemisphereAndBand()
     {
-        // The city is authoritative (SMA-454, fix round 1 — the « hand-set
+        // The city is authoritative (SMA-454 — the « hand-set
         // values kept » rule of SMA-336 reversed): a southern, sub-polar
         // exposure set by hand on a garden placed in Lyon becomes Lyon's.
         var userId = await SeedUserAsync();
@@ -128,7 +128,7 @@ public class GardenLocationEndpointsTests : IntegrationTestBase
     [Fact]
     public async Task PutLocation_SaysInTheLog_WhatItDerived_AndNeverThePlace()
     {
-        // Review round 1 (C5): no provenance column, so the log is the trace
+        // No provenance column, so the log is the trace
         // that the values came from the latitude — the garden id and the two
         // derived words, never the coordinates or the name.
         var userId = await SeedUserAsync();
@@ -272,7 +272,7 @@ public class GardenLocationEndpointsTests : IntegrationTestBase
     [InlineData("\t")]
     public async Task PutLocation_BlankName_Returns400_AndStoresNothing(string name)
     {
-        // Review round 1 (K4): a blank name is no name — refused before any
+        // A blank name is no name — refused before any
         // write, exactly like a missing one.
         var userId = await SeedUserAsync();
         var gardenId = await SeedGardenAsync(userId, hemisphere: null, band: null);
@@ -391,8 +391,8 @@ public class GardenLocationEndpointsTests : IntegrationTestBase
         Assert.Null(garden.Latitude);
         Assert.Null(garden.Longitude);
         Assert.Null(garden.LocationResolvedAt);
-        // No city on the profile, nothing to derive from (SMA-454, fix round
-        // 1): the exposure stays what the garden's own city wrote.
+        // No city on the profile, nothing to derive from (SMA-454): the
+        // exposure stays what the garden's own city wrote.
         Assert.Equal("N", garden.Hemisphere);
         Assert.Equal("mid", garden.LatitudeBand);
     }
@@ -400,7 +400,7 @@ public class GardenLocationEndpointsTests : IntegrationTestBase
     [Fact]
     public async Task DeleteLocation_BackToTheProfileCity_DerivesTheExposureFromIt()
     {
-        // « Revenir à la ville du profil » (SMA-454, fix round 1): the garden
+        // « Revenir à la ville du profil » (SMA-454): the garden
         // reads the account's city from now on, and that city writes its
         // exposure — Lyon's, after Lima's.
         var userId = await SeedUserAsync();

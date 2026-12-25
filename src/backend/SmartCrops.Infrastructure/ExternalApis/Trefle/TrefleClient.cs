@@ -111,7 +111,7 @@ public class TrefleClient
 
             // Read the literal body FIRST, then deserialise from the string. The
             // token is scrubbed before the body leaves this method (defence-in-depth —
-            // the Trefle body has no token today, but the contract is uniform with #102).
+            // the Trefle body has no token today, but the contract is uniform with Perenual's).
             var rawBody = await response.Content.ReadAsStringAsync(ct);
             var species = JsonSerializer.Deserialize<TrefleSpeciesResponse>(rawBody, WebJsonOptions);
             var literal = TrefleTokenRedactor.Redact(rawBody, _token);

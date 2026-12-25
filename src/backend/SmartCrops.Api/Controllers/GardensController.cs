@@ -92,7 +92,7 @@ public record SavePlacementRequest(
 /// caller's; a list may name SOME of the gardens (the others keep their place)
 /// and has no ceiling on its length — the Expert's gardens are unlimited
 /// (A-N5). The body it travels in has one, applied before the binding
-/// (SMA-437, review of the v3, M6: <c>GardensController.MaxOrderBodyBytes</c>).
+/// (SMA-437: <c>GardensController.MaxOrderBodyBytes</c>).
 /// </summary>
 public record SaveGardenOrderRequest([Required] List<Guid> Ids);
 
@@ -105,8 +105,7 @@ public class GardensController(
 {
     /// <summary>
     /// Ceiling on the whole body of <c>PUT /api/gardens/order</c>, in bytes
-    /// (SMA-437, review of the v3, M6 — the hygiene #267 gave
-    /// <c>PUT /api/dashboard/preferences</c>, forgotten by F5-a). The list has
+    /// (SMA-437); <c>PUT /api/dashboard/preferences</c> has its own. The list has
     /// no ceiling on its length (A-N5), which never asked for an unbounded
     /// body: without this one, Kestrel's default (30 MB; nothing in
     /// <c>Program.cs</c>) is the only bound, and an authenticated caller can
@@ -433,7 +432,7 @@ public class GardensController(
     /// apply one after the other. <b>Without a ceiling on its length</b>: the
     /// list travels as one array parameter, not one parameter per garden; its
     /// body is bounded, though — one MiB, <see cref="MaxOrderBodyBytes"/>,
-    /// applied before the binding (SMA-437, review of the v3, M6). Strict on write:
+    /// applied before the binding (SMA-437). Strict on write:
     /// 400 for an empty list or a duplicated id, decided on the request alone
     /// before the lock; 403 <c>formula.gardenOrder</c> for a formula
     /// without the custom order (<see cref="FormulaRefusals.GardenOrder"/>,
@@ -703,8 +702,8 @@ public class GardensController(
     }
 
     /// <summary>
-    /// The stored light schedule, and a WARNING when it read as none (round 7,
-    /// S06 — Extension #7-6): the same signal <c>DashboardController</c> gives,
+    /// The stored light schedule, and a WARNING when it read as none: the same
+    /// signal <c>DashboardController</c> gives,
     /// for the same reason — a row that needs repair must not look like a
     /// garden with no schedule, on any of the three endpoints that read it.
     /// </summary>

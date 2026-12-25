@@ -9,7 +9,7 @@ namespace SmartCrops.Api.Tests.Integration.Invariants;
 /// SMA-336 PR 3a/5 — the location CHECK constraints, exercised against
 /// PostgreSQL (the in-memory provider enforces none of them). Proof by failure
 /// on both carriers: a latitude of 91, a longitude of 181, a latitude without
-/// its longitude and a pair without a non-blank name (review round 1, K4)
+/// its longitude and a pair without a non-blank name
 /// must each be REJECTED by the database, by the named constraint; a valid
 /// pair and an all-NULL row must be accepted.
 /// </summary>
@@ -70,9 +70,9 @@ public class GardenLocationConstraintTests : IntegrationTestBase
     [InlineData("　")]
     public async Task Garden_PairWithoutAName_IsRejectedByPostgres(string? locationName)
     {
-        // Review round 1 (K4): the endpoints refuse a blank name; a direct
+        // The endpoints refuse a blank name; a direct
         // write must be refused by the database too — a pair is not a place
-        // without a name. Review round 2 (K5): « blank » is what
+        // without a name. « Blank » is what
         // string.IsNullOrWhiteSpace says, not « made of spaces » — a tab, a
         // line break, a no-break space are no name either.
         var userId = await SeedUserAsync();

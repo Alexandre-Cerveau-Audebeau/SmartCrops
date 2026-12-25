@@ -195,8 +195,7 @@ public static class WeatherDtoMapper
 
     /// <summary>
     /// A percentage the browser can trust: 0..100 when the provider gave one,
-    /// null when it did not — an unknown chance of rain is not a dry day
-    /// (review round 1, K3).
+    /// null when it did not — an unknown chance of rain is not a dry day.
     /// </summary>
     private static int? Percent(int? value) => value is { } v ? Math.Clamp(v, 0, 100) : null;
 

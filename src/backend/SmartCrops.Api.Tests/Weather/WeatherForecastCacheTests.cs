@@ -147,7 +147,7 @@ public class WeatherForecastCacheTests
     [Fact]
     public async Task GetAsync_ConcurrentMissesOnOnePlace_ProviderFailing_ShareOneFailure_AndTheNextRequestTriesAgain()
     {
-        // Review round 2 (C6): five requests for one cold place while the
+        // Five requests for one cold place while the
         // provider refuses. The winner's answer is EVERYONE'S answer — one
         // call, five identical failures — and nothing is memorized: the
         // request that comes after the wave goes to the provider again.
@@ -207,7 +207,7 @@ public class WeatherForecastCacheTests
     [Fact]
     public async Task GetAsync_TheCreatorThatGivesUp_LeavesAtOnce_AndTheFlightGoesOn_WithoutADuplicate()
     {
-        // Review round 3 (D3): the request that STARTED the refresh leaves
+        // The request that STARTED the refresh leaves
         // (its token) while the provider still holds the answer. It must get
         // a clean OperationCanceledException at once — not the outcome after
         // the pipeline's ten seconds — and the refresh must go on, holding
@@ -249,7 +249,7 @@ public class WeatherForecastCacheTests
     [Fact]
     public async Task LastKnown_IsNotRenewedByReads_AndExpiresAfterItsTtl()
     {
-        // Review round 2 (C7), under the memory cache's own clock
+        // Under the memory cache's own clock
         // (MemoryCacheOptions.Clock): a success at T0, then an hour of reads
         // every five minutes during an outage, from the end of the fresh
         // window. A sliding expiration renewed the last known entry on every
@@ -320,7 +320,7 @@ public class WeatherForecastCacheTests
     [Fact]
     public async Task GetAsync_DistinctPlaces_NeverExceedTheProviderWideCeiling()
     {
-        // Review round 1 (S3): six cold places at once and a ceiling of two.
+        // Six cold places at once and a ceiling of two.
         // The handler is held open, so at most two requests can be in flight;
         // the four others must queue for a slot, not burst against the key.
         var (cache, handler) = Build(maxConcurrentCalls: 2);
@@ -397,7 +397,7 @@ public class WeatherForecastCacheTests
     [Fact]
     public async Task Gates_AreReleased_OnceNoCallerIsInFlight()
     {
-        // Review round 1 (C1): the single-flight gate of a place lives while a
+        // The single-flight gate of a place lives while a
         // caller holds or waits for it, and not one instant longer — five
         // places fetched one after the other leave nothing behind.
         var (cache, handler) = Build();
@@ -438,7 +438,7 @@ public class WeatherForecastCacheTests
     [Fact]
     public async Task Warnings_NeverCarryThePlacesCoordinates()
     {
-        // Review round 2 (S6): the cache key IS the rounded coordinates, so
+        // The cache key IS the rounded coordinates, so
         // the two warnings of a failed refresh must name the place some other
         // way — an opaque tag — and carry no digit of latitude or longitude.
         var logs = new CapturingLoggerProvider();
@@ -485,13 +485,13 @@ public class WeatherForecastCacheTests
     [Fact]
     public void LogTag_IsOpaque_StableWithinTheProcess_AndDistinctPerPlace()
     {
-        // Review round 2 (S6): the tag reads the same for the same key
+        // The tag reads the same for the same key
         // throughout a run, differs between places, and has the documented
         // opaque shape — « place- » and twelve hexadecimal digits. Opacity is
         // asserted on the coordinates as they are FORMATTED, under either
         // decimal separator: a bare « 45 » can occur in any hexadecimal
         // digest by chance (about one run in twenty-four), so it is not
-        // asserted (review round 3, D4).
+        // asserted.
         var lyon = WeatherLocationKey.ToLogTag(WeatherLocationKey.From(45.76, 4.84));
         var annecy = WeatherLocationKey.ToLogTag(WeatherLocationKey.From(45.9, 6.12));
 

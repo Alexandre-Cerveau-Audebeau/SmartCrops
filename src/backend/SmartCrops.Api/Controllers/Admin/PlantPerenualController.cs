@@ -150,7 +150,7 @@ public class PlantPerenualController : ControllerBase
         // mismatch, and bypassed by the admin overrideMismatch escape hatch
         // (Étage 2). When it fires, ApplyPlantDenormalisation skips all scalar +
         // xData gap-fill. The Perenual genus is computed in the resolver and
-        // surfaced on the result (CR #76 r1: keeps the API layer off the
+        // surfaced on the result (keeps the API layer off the
         // Infrastructure dependency path); both sides are whitespace-normalised
         // so padded values can't poison the comparison.
         var genusMismatch = false;
@@ -263,7 +263,7 @@ public class PlantPerenualController : ControllerBase
     /// The optional <paramref name="limit"/> caps the chunk size and
     /// <paramref name="afterId"/> is a keyset cursor: when set, the query
     /// adds <c>WHERE Id &gt; afterId</c>, so every plant is scanned exactly
-    /// once per pass regardless of match outcome (CR r1 #2 — the previous
+    /// once per pass regardless of match outcome (the previous
     /// <c>OrderBy(Id).Take</c> over the <c>!PerenualEnriched</c> set could
     /// stall if a front block of unmatchable plants stayed at the head of
     /// every chunk). The response includes <c>NextAfterId</c> (max processed

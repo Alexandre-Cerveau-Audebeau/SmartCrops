@@ -37,7 +37,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- PR #287, fix round 1, S2: the ONE reference file of the dashboard layout
+    <!-- The ONE reference file of the dashboard layout
          (blocks, sizes, levels, the size table, the presets), read by this
          project's DashboardLayoutReferenceTests and by the client's
          dashboardLayout.reference.test.ts. It lives in the frontend tree, which

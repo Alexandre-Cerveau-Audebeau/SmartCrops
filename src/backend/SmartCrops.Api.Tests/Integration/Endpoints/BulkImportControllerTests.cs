@@ -199,7 +199,7 @@ public class BulkImportControllerTests : IntegrationTestBase
     [Fact]
     public async Task Create_CaseVariantInSameRequest_DedupsToOne()
     {
-        // CR PR #80 r1: two case-variant spellings of the same scientific name
+        // Two case-variant spellings of the same scientific name
         // shipped in the SAME request must dedup in-memory (case-insensitive)
         // to a single Created row — not crash the batch SaveChanges on the
         // unique index. Pins the in-batch case-insensitive dedup behaviour
@@ -234,7 +234,7 @@ public class BulkImportControllerTests : IntegrationTestBase
     [Fact]
     public async Task Create_CaseVariantAlreadyInDb_Skips()
     {
-        // CR bulk-create follow-up #2: a case-variant of a scientific name
+        // A case-variant of a scientific name
         // that ALREADY exists in the DB (seeded "Mentha piperita", request
         // ships "mentha piperita") must be deduped to Skipped — not silently
         // created as a second row. Before the LOWER-based dedup query +

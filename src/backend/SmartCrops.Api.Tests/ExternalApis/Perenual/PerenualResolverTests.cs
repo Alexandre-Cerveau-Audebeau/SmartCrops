@@ -146,7 +146,7 @@ public class PerenualResolverTests
     [Fact]
     public void ConvertHeightToCm_PrefersHeightTypedEntry()
     {
-        // CR round 1 REVIEW_NEEDED fix: when a Spread (or other non-height)
+        // When a Spread (or other non-height)
         // entry ships first, the resolver must skip it and pick the
         // Height-typed entry — otherwise MinHeightCm/MaxHeightCm would
         // carry spread values, silently corrupting the read model.
@@ -268,7 +268,7 @@ public class PerenualResolverTests
     [Fact]
     public void ExtractImages_SkipsNullEntries()
     {
-        // CR round 1 REVIEW_NEEDED fix: System.Text.Json can produce null
+        // System.Text.Json can produce null
         // entries in other_images when the wire payload contains a literal
         // null. Without the guard, AddImage would NRE and the whole
         // enrichment transaction would roll back.
@@ -1076,7 +1076,7 @@ public class PerenualResolverTests
         Assert.Equal(expected, PerenualResolver.DerivePerenualGenus(input));
     }
 
-    // ── Reversed min/max ranges (CR PR #76 r1 — EnsureOrderedRange) ────────
+    // ── Reversed min/max ranges (EnsureOrderedRange) ───────────────────────
     // A reversed-but-in-range pair (min > max) is nulled on BOTH bounds so it
     // can't violate the PlantPerenualData min/max CHECK constraints on write.
 

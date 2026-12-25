@@ -62,12 +62,12 @@ public class AdminRoleSeederTests : IntegrationTestBase
     [Fact]
     public async Task Seed_GrantsListedUnconfirmedUser_WithoutConfirming()
     {
-        // SMA-390 R1 (uniform ownership contract — inverts the former SMA-80
+        // SMA-390 (uniform ownership contract — inverts the former SMA-80
         // behavior): a listed unconfirmed account is GRANTED the role but the
         // seeder never confirms — EmailConfirmed stays exactly as found. The
         // granted role is inert on both gates until the mailbox proof lands,
         // and a squatter-created listed account stays neutralizable by the
-        // SMA-320 R2 Google merge.
+        // SMA-320 Google merge.
         using var scope = CreateScope();
         var (roles, users) = Managers(scope);
         var email = $"unconfirmed-{Guid.NewGuid():N}@example.com";
@@ -86,7 +86,7 @@ public class AdminRoleSeederTests : IntegrationTestBase
     public async Task Seed_DoesNotConfirmOrGrant_UnlistedUnconfirmedUser()
     {
         // Security guard: an account NOT in AdminSeed:Emails must never be
-        // granted — and since R1 the seeder confirms NOTHING at all, listed
+        // granted — and the seeder confirms NOTHING at all, listed
         // or not; this fact pins the unlisted half.
         using var scope = CreateScope();
         var (roles, users) = Managers(scope);

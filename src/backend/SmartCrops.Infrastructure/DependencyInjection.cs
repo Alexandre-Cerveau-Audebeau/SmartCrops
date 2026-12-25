@@ -84,7 +84,7 @@ public static class DependencyInjection
         // emails (AdminSeed:Emails, CSV; set via the AdminSeed__Emails env var in
         // docker-compose.override.yml — never committed). Additive/idempotent: it
         // never revokes a role for an absent email. CSV semantics live in the
-        // shared AdminRolePrimitives (SMA-389/390 R1) — one definition for the
+        // shared AdminRolePrimitives (SMA-389/390) — one definition for the
         // seeder and the creation-time hook.
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();

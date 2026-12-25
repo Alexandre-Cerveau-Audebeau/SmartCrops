@@ -24,7 +24,7 @@ namespace SmartCrops.Api.Tests.Integration.Endpoints;
 /// A-N5, A-N6): <c>POST /api/gardens/{id}/open</c>, the ONE stamp of a
 /// garden's last opening, and <c>PUT /api/gardens/order</c>, the account's
 /// custom order, set-based and without a ceiling on the number of gardens
-/// (its body has one since SMA-437 M6 — the last test of its section). Both leave
+/// (its body has one since SMA-437 — the last test of its section). Both leave
 /// <c>UpdatedAt</c> INTACT — « dernière modification » stays true — which is
 /// the proof the pre-flight asks for first (§ D, proof 1): a write through a
 /// tracked entity would make <c>UpdateTimestampInterceptor</c> advance it.
@@ -300,11 +300,11 @@ public class GardensSettingsEndpointsTests : IntegrationTestBase
     }
 
     /// <summary>
-    /// SMA-437, review of the v3, M6 — the body of <c>PUT /api/gardens/order</c>
-    /// carries the ceiling <c>PUT /api/dashboard/preferences</c> gave itself in
-    /// #267: <c>[RequestSizeLimit]</c>, one MiB, applied before model binding.
-    /// TestServer does not provide <c>IHttpMaxRequestBodySizeFeature</c> (#267's
-    /// probe, repeated for this lot: a 1.2 MB body sent through
+    /// SMA-437 — the body of <c>PUT /api/gardens/order</c> carries a ceiling:
+    /// <c>[RequestSizeLimit]</c>, one MiB, applied before model binding (the
+    /// body of <c>PUT /api/dashboard/preferences</c> has its own).
+    /// TestServer does not provide <c>IHttpMaxRequestBodySizeFeature</c> (probed:
+    /// a 1.2 MB body sent through
     /// <see cref="IntegrationTestBase.Client"/> is bound in full and refused on
     /// its ids, never 413), so no request can prove the ceiling here. The
     /// attribute is read on the action by reflection, and the filter it builds

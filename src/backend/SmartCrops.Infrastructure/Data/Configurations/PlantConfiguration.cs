@@ -100,7 +100,7 @@ public class PlantConfiguration : IEntityTypeConfiguration<Plant>
         // case are the same species, so they must not coexist. EF Core can't model a
         // functional index via the fluent API, hence the raw-SQL approach; this index
         // is therefore invisible to the model snapshot (expected — probe-sync stays
-        // empty). See bulk-create CR follow-up.
+        // empty).
         // (no builder.HasIndex(p => p.ScientificName).IsUnique() here anymore)
 
         builder.Property(p => p.SunExposure).HasMaxLength(50);

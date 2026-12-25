@@ -575,10 +575,9 @@ public partial class PerenualResolver
             return (null, null);
         }
 
-        // Pass 1: prefer an entry explicitly tagged as Height (CR round 1
-        // correctness fix). Phase 4 smoke worked by chance because Aloe ships
-        // a single untagged Height entry first; a plant shipping Spread first
-        // (or in addition) would mislead the height denormalisation.
+        // Pass 1: prefer an entry explicitly tagged as Height, wherever it
+        // stands in the list. On the first usable entry alone, a plant
+        // shipping Spread first would have its spread read as its height.
         foreach (var dim in dims)
         {
             if (dim?.Type is not null
@@ -842,7 +841,7 @@ public partial class PerenualResolver
                 // System.Text.Json can produce null entries when the wire
                 // payload contains a literal null inside the array
                 // (e.g. `other_images: [null, {...}]`). Skip to avoid an
-                // NRE in AddImage. CR round 1 defensive fix.
+                // NRE in AddImage.
                 if (img is null)
                 {
                     continue;

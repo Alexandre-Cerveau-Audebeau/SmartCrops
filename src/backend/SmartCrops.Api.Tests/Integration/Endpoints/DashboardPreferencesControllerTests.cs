@@ -303,13 +303,11 @@ public class DashboardPreferencesControllerTests : IntegrationTestBase
     /// one is, and any block is one the formula does not have. And it reads
     /// as its preset: no block, capabilities without a widget.
     ///
-    /// <para>A document of HIDDEN blocks too (PR #296, fix round 1 — the
-    /// Extension's second draw, <c>d3a7eba8…</c>): a hidden block a formula
+    /// <para>A document of HIDDEN blocks too: a hidden block a formula
     /// lacks is dropped rather than refused, for the tab opened before the
     /// formulas (pre-flight § C.7.3) — so a Novice document of hidden blocks
     /// alone passed, emptied into a stored layout of nothing, and read back
-    /// as a stored layout rather than the preset. Red on <c>8a9b1b9</c>: 204
-    /// and a row.</para>
+    /// as a stored layout rather than the preset.</para>
     /// </summary>
     [Fact]
     public async Task PutPreferences_Novice_HasNoWidget_EveryDocumentIsRefused_AndItReadsNoBlock()
@@ -449,8 +447,8 @@ public class DashboardPreferencesControllerTests : IntegrationTestBase
         AuthAs(userId);
 
         // `"blocks":[null]` is valid jsonb. Nullable annotations are not runtime
-        // checks, so it deserializes to a list holding a null; before round 1
-        // Merge dereferenced it and the read answered 500 (E3).
+        // checks, so it deserializes to a list holding a null. Merge would
+        // dereference it and the read would answer 500: Parse drops it first.
         await InsertRawLayoutAsync(
             userId,
             DashboardLayout.CurrentSchemaVersion,
@@ -892,18 +890,18 @@ public class DashboardPreferencesControllerTests : IntegrationTestBase
     /// (<c>PUT /api/formulas/current</c>) changes the level. On develop any
     /// known level was accepted (<c>Validate</c>, l. 805): 204.
     ///
-    /// <para>SMA-437, review of the v3, M11 — and the refusal is one the
+    /// <para>SMA-437 — and the refusal is one the
     /// CLIENT can read: the tab that sends it is STALE — its formula changed
     /// in another tab or device since it read its layout — and must re-read
     /// rather than retry. An <c>application/problem+json</c> document (the
     /// form of lot F3's refusals, <c>FormulaRefusals</c>) with the code
     /// <c>formula.stale</c> and the account's formula; its message is the one
-    /// of before. Red on <c>f4e6057</c>: <c>application/json</c>, no code.</para>
+    /// of before.</para>
     ///
-    /// <para>SMA-457, PR #319, fix round 1 — [P11]: <b>409</b>, not 400. The
+    /// <para>SMA-457: <b>409</b>, not 400. The
     /// request is valid and the account's STATE blocks it — the taxonomy of
     /// <c>FormulaRefusals</c>, where the switch's <c>formula.tooSmall</c> is a
-    /// 409 too. Red on <c>e0c346a</c>: 400.</para>
+    /// 409 too.</para>
     /// </summary>
     [Fact]
     public async Task PutPreferences_AGardenerSendingAnExpertLayout_Returns409_FormulaStale_AndStoresNothing()
@@ -973,13 +971,13 @@ public class DashboardPreferencesControllerTests : IntegrationTestBase
     }
 
     /// <summary>
-    /// SMA-448, lot F5-b — PR #300, fix round 1, P1 (Alexandre, 29/09:
+    /// SMA-448, lot F5-b (Alexandre, 29/09:
     /// « personnellement je préfère que de base, en Expert, le widget Jardins
     /// soit en large comme ça »): the preset an Expert who never saved a layout
     /// reads puts the Gardens widget in the Full width — and the preset the
     /// capabilities carry, which « Réinitialiser » brings back, is the same.
-    /// SMA-437, lot V3-08, step S5 (A-15): WITHOUT A HOLE. PR #301, fix round
-    /// 1, R1 (Alexandre, 29/09 — the alternative B): the band, the Gardens and
+    /// SMA-437, lot V3-08, step S5 (A-15): WITHOUT A HOLE
+    /// (Alexandre, 29/09 — the alternative B): the band, the Gardens and
     /// the Weather in the Full width, Tips in Large beside To-do and Harvest in
     /// Medium, then This month, Counts and Statistics in the Full width.
     /// Literals on purpose: this is the decision, not a copy of the constant.
@@ -1008,9 +1006,9 @@ public class DashboardPreferencesControllerTests : IntegrationTestBase
     /// SMA-437, lot V3-08, step S5 — and a layout an Expert STORED does not
     /// change, as in lot F5-b: stored as a previous preset, it reads back block
     /// for block, in its own order and at its own sizes, although the preset
-    /// moved. Two previous presets (PR #301, fix round 1, R1): PR #300's — the
-    /// Weather in Large, before the Gardens — and the one this PR carried until
-    /// its fix round 1 — the six in Large, two by two. Literals on purpose: the
+    /// moved. Two previous presets: the first with the Weather in Large, before
+    /// the Gardens, the second with the six after the Weather all in Large, two
+    /// by two. Literals on purpose: the
     /// previous presets, written out (<see cref="PreviousExpertPresets"/>).
     /// </summary>
     [Theory]
@@ -1037,7 +1035,7 @@ public class DashboardPreferencesControllerTests : IntegrationTestBase
     }
 
     /// <summary>
-    /// PR #300, fix round 1, P1 — and a layout an Expert STORED does not change
+    /// And a layout an Expert STORED does not change
     /// (the decision's scope): stored with the Gardens widget in Large, it reads
     /// back in Large, block for block, although the preset moved to the Full
     /// width.
@@ -1194,11 +1192,10 @@ public class DashboardPreferencesControllerTests : IntegrationTestBase
     /// visibility, in order: what <c>isAdjusted</c> compares). It used to arrive
     /// at the END: a band at the foot of the page, and the chip adjusted.
     ///
-    /// <para>Until PR #300 (fix round 1, P1) that read-back WAS the Expert preset,
-    /// so the chip did not turn « · ajustée ». Since the preset puts the Gardens
+    /// <para>That read-back is not the Expert preset: the preset puts the Gardens
     /// widget in the Full width (Alexandre, 29/09) and a stored layout does not
-    /// change — the decision's scope —, this one keeps its Gardens in Large: it
-    /// no longer reads as the preset, and « Réinitialiser » brings the preset.</para>
+    /// change — the decision's scope —, so this one keeps its Gardens in Large,
+    /// and « Réinitialiser » brings the preset.</para>
     /// </summary>
     [Fact]
     public async Task GetPreferences_ExpertLayoutSavedBeforeTheBand_ReceivesItFirst_AndKeepsItsEightAsStored()
@@ -1476,11 +1473,11 @@ public class DashboardPreferencesControllerTests : IntegrationTestBase
     }
 
     // ── « Réinitialiser » keeps the widgets' settings (SMA-437, lot V3-07) ───
-    // PR #303, fix round 1, R2. Alexandre, on « Réinitialiser » (30/09): « Revient
+    // Alexandre, on « Réinitialiser » (30/09): « Revient
     // au réglage d'origine, pas au réglage précédent, mais c'est très bien comme
     // ça ». The layout coming back to the preset is the button's point; a
     // widget's settings coming back to their defaults would be a defect. The
-    // client composes the reset (PR #303, 153da1a) and writes it as any layout:
+    // client composes the reset and writes it as any layout:
     // this guards the server's half — the preset's blocks are stored with the
     // settings they carry, and read back with them.
 
@@ -1557,7 +1554,7 @@ public class DashboardPreferencesControllerTests : IntegrationTestBase
             Block(body, widget.Key).Options!.Keys.Order(StringComparer.Ordinal)));
     }
 
-    // ── Bounded options (round 1, E1 / G2) ───────────────────────────────────
+    // ── Bounded options ──────────────────────────────────────────────────────
 
     [Fact]
     public async Task PutPreferences_TooManyOptionKeys_Returns400()
@@ -1574,7 +1571,7 @@ public class DashboardPreferencesControllerTests : IntegrationTestBase
         var response = await Client.PutAsJsonAsync(Url, RequestWithOptions(options));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        // WHICH ceiling rejected it (round 2, E'2): the status code alone cannot
+        // WHICH ceiling rejected it: the status code alone cannot
         // tell the count ceiling from the byte ceiling, so this test and the next
         // one would both stay green if the two bounds silently collapsed into one.
         Assert.Contains("too many options", await response.Content.ReadAsStringAsync());
@@ -1625,7 +1622,7 @@ public class DashboardPreferencesControllerTests : IntegrationTestBase
         Assert.Equal(2, stored.Count);
     }
 
-    // ── Concurrent first save (round 1, E2 / G1) ─────────────────────────────
+    // ── Concurrent first save ────────────────────────────────────────────────
 
     [Fact]
     public async Task PutPreferences_ConcurrentFirstSaves_AllSucceed_AndLeaveOneRow()
@@ -1674,9 +1671,9 @@ public class DashboardPreferencesControllerTests : IntegrationTestBase
     /// <summary>
     /// The Expert presets that came before today's, as an Expert may have
     /// stored them: literals, not derived from today's preset, which is the
-    /// thing that moved. PR #300's put the Weather in Large before the Gardens
-    /// (the 566 × 566 px hole, SMA-448); the one this PR carried until its fix
-    /// round 1 (SMA-437, lot V3-08, step S5) put the six after the Weather in
+    /// thing that moved. The first puts the Weather in Large before the Gardens
+    /// (the 566 × 566 px hole, SMA-448); the second (SMA-437, lot V3-08, step
+    /// S5) puts the six after the Weather in
     /// Large, two by two.
     /// </summary>
     private static readonly Dictionary<string, (string Key, string Size)[]> PreviousExpertPresets = new()

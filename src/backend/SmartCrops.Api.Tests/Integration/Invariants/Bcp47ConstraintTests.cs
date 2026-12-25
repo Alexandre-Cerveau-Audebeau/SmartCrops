@@ -6,8 +6,8 @@ using SmartCrops.Infrastructure.Data;
 namespace SmartCrops.Api.Tests.Integration.Invariants;
 
 /// <summary>
-/// Validates the BCP 47 CHECK constraint on <c>PlantCommonNames.LanguageCode</c>
-/// introduced in PR #41. Pattern (lowercase, stored via value converter):
+/// Validates the BCP 47 CHECK constraint on <c>PlantCommonNames.LanguageCode</c>.
+/// Pattern (lowercase, stored via value converter):
 /// <c>^[a-z]{2,3}(-[a-z]{4})?(-([a-z]{2}|[0-9]{3}))?$</c>.
 /// Previously only covered by a source-text smoke test (see ADR-0002 and
 /// Bcp47CheckConstraintMigrationTests); these tests exercise the actual PG enforcement.

@@ -311,7 +311,7 @@ public class DashboardAggregateControllerTests : IntegrationTestBase
         // LightScheduleJson is an unconstrained text column: the two write paths
         // validate what they store, but exports preserve legacy raw values and
         // nothing stops a hand-edit. One malformed garden must not take the
-        // whole dashboard down with it (round 1, E4 / G1).
+        // whole dashboard down with it.
         var response = await Client.GetAsync(Url);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
@@ -320,7 +320,7 @@ public class DashboardAggregateControllerTests : IntegrationTestBase
         Assert.Equal(1, garden.PlacementCount);
     }
 
-    // ROUND 7 (S06 — Extension #7-6): the degradation is no longer silent.
+    // The degradation is no longer silent.
     [Theory]
     [InlineData("not json", "not a JSON schedule")]
     [InlineData("[{\"start\":\"8:00\",\"end\":\"20:00\"}]", "24h HH:mm")]
@@ -409,10 +409,10 @@ public class DashboardAggregateControllerTests : IntegrationTestBase
         await SetLightScheduleJsonAsync(gardenId, storedJson);
         AuthAs(userId);
 
-        // Round 3 (E″3). Every document here is VALID JSON of the right shape,
-        // so `JsonException` never fires and the round 1 guard let it through —
-        // the boundary handed back a schedule the write path answers 400 for.
-        // The reader now holds the document to the same slot rules, and a value
+        // Every document here is VALID JSON of the right shape, so
+        // `JsonException` never fires: on the `catch` alone, the boundary
+        // would hand back a schedule the write path answers 400 for.
+        // The reader holds the document to the same slot rules, and a value
         // that fails them reads as no schedule at all.
         var garden = Assert.Single((await GetDashboardAsync()).Gardens);
         Assert.Null(garden.Config.LightSchedule);
@@ -437,7 +437,7 @@ public class DashboardAggregateControllerTests : IntegrationTestBase
         await SetLightScheduleJsonAsync(gardenId, storedJson);
         AuthAs(userId);
 
-        // The other half of E″3: a stricter reader that refuses a legitimate
+        // The other half of the rule: a stricter reader that refuses a legitimate
         // document would be a worse defect than the one it fixes.
         var garden = Assert.Single((await GetDashboardAsync()).Gardens);
         Assert.NotNull(garden.Config.LightSchedule);
@@ -547,7 +547,7 @@ public class DashboardAggregateControllerTests : IntegrationTestBase
         await SeedUserAsync(userId);
         AuthAs(userId);
 
-        // Own the window (round 6, Extension #5-1): the cache is a
+        // Own the window: the cache is a
         // collection-wide singleton the Respawn reset does not touch, so an
         // entry written by an earlier test could expire between the two reads
         // below and the second would recount — a flake with no relation to the
@@ -561,7 +561,7 @@ public class DashboardAggregateControllerTests : IntegrationTestBase
         var first = (await GetDashboardAsync()).Totals.CatalogPlantCount;
 
         // A plant lands between the two reads. The caption is ALLOWED to be
-        // stale inside the window (round 1, E2): the catalog is reference data
+        // stale inside the window: the catalog is reference data
         // an admin import writes, and re-scanning the table on every dashboard
         // load to keep a « … of N in the catalog » caption to the second is a
         // cost with no reader. Staleness is the contract, so it is what is
@@ -576,8 +576,8 @@ public class DashboardAggregateControllerTests : IntegrationTestBase
     [Fact]
     public async Task GetDashboard_GardensAreNewestFirst()
     {
-        // The wire contract `DashboardResponse` documents, pinned (round 6,
-        // Extension #4-1): the caller's gardens arrive newest first. Seeded
+        // The wire contract `DashboardResponse` documents, pinned:
+        // the caller's gardens arrive newest first. Seeded
         // OLDER first so a test that read insertion order would fail.
         var userId = Guid.NewGuid().ToString();
         await SeedUserAsync(userId);
@@ -595,7 +595,7 @@ public class DashboardAggregateControllerTests : IntegrationTestBase
     // ── The R4 edible rule ───────────────────────────────────────────────────
 
     /// <remarks>
-    /// Round 1, E1 — the cases are stated with the NAMES the rule reads.
+    /// The cases are stated with the NAMES the rule reads.
     /// <c>EdiblePlantTypes</c> in <c>DashboardController</c> matches on
     /// <c>PlantType.Name</c>; writing the theory as the integers 1 to 4 made it
     /// depend, invisibly at the assertion site, on both the existence of those
@@ -634,7 +634,7 @@ public class DashboardAggregateControllerTests : IntegrationTestBase
         await SeedPlacementAsync(gardenId, plantId, 0, 0);
         AuthAs(userId);
 
-        // ONE aggregate for both assertions (round 3, G″1): the endpoint was
+        // ONE aggregate for both assertions: the endpoint was
         // called twice per theory case, seven times over, for a body that does
         // not change between the two reads.
         var body = await GetDashboardAsync();
@@ -646,7 +646,7 @@ public class DashboardAggregateControllerTests : IntegrationTestBase
         Assert.Equal(plantTypeName, Assert.Single(body.Varieties).PlantType);
     }
 
-    // ── One snapshot, not two reads (E3) ─────────────────────────────────────
+    // ── One snapshot, not two reads ──────────────────────────────────────────
 
     [Fact]
     public async Task GetDashboard_VarietyCountsAndGardenIdsComeFromTheSameSnapshot()
@@ -990,7 +990,7 @@ public class DashboardAggregateControllerTests : IntegrationTestBase
             Name = name,
             Description = description,
             UserId = userId,
-            // DISTINCT by default (round 6, Extension #4-1): the response orders
+            // DISTINCT by default: the response orders
             // on CreatedAt, so every seeded garden carrying default(DateTime) tied
             // on the primary key and handed the order to a random Guid — the
             // documented « newest first » contract had no way to be tested.
@@ -1043,7 +1043,7 @@ public class DashboardAggregateControllerTests : IntegrationTestBase
         using var scope = CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<SmartCropsDbContext>();
         var row = await db.PlantTypes.AsNoTracking().SingleOrDefaultAsync(t => t.Name == name);
-        // Round 3 (G″2): the diagnostic list is built ON THE FAILURE PATH only.
+        // The diagnostic list is built ON THE FAILURE PATH only.
         // C# evaluates every argument before calling `Assert.True`, so the
         // `string.Join` used to run a second `PlantTypes` query on every call —
         // about twenty per class — to compose a message nobody would read.

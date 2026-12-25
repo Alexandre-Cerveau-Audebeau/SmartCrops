@@ -124,7 +124,7 @@ public class PlantTranslationsControllerTests : IntegrationTestBase
         Assert.False(await db.PlantTranslations.AnyAsync(t => t.Language == "fr" && t.Description != null));
     }
 
-    /// <summary>Regression (CR Ⓐ): an existing EN row whose plant has NO EN name source
+    /// <summary>Regression: an existing EN row whose plant has NO EN name source
     /// this run (no <c>PlantCommonNames.en</c>, cache <c>common_name</c> empty) must STILL
     /// have its EN description overwritten from the cache — description overwrite is
     /// decoupled from name presence.</summary>
@@ -157,7 +157,7 @@ public class PlantTranslationsControllerTests : IntegrationTestBase
         Assert.Equal("Gamma cache description.", enRow.Description); // description overwritten despite null name source
     }
 
-    /// <summary>Regression (CR Ⓔ): source common names are normalized (trimmed) before the
+    /// <summary>Regression: source common names are normalized (trimmed) before the
     /// insert-only path so a padded name is not persisted with surrounding whitespace.
     /// Note: an ALL-whitespace <c>PlantCommonNames.Name</c> can't occur (DB CHECK
     /// <c>CK_PlantCommonName_Name_NotBlank</c> = <c>btrim("Name") &lt;&gt; ''</c>) and the cache
@@ -201,7 +201,7 @@ public class PlantTranslationsControllerTests : IntegrationTestBase
         Assert.False(await vdb.PlantTranslations.AnyAsync(t => t.CommonName != null && t.CommonName.Trim() == ""));
     }
 
-    /// <summary>Regression (CR Ⓗ): the unique constraint on <c>PlantPerenualData.PerenualId</c>
+    /// <summary>Regression: the unique constraint on <c>PlantPerenualData.PerenualId</c>
     /// was dropped (migration <c>DropPerenualIdUniqueConstraint</c>), so several plants may
     /// share the same <c>(RequestedPerenualId ?? PerenualId)</c>. The backfill must NOT crash
     /// (a plain ToDictionary would throw on the duplicate key) and must fan the shared cache

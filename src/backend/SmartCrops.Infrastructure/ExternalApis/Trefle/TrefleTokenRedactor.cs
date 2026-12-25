@@ -10,7 +10,7 @@ namespace SmartCrops.Infrastructure.ExternalApis.Trefle;
 /// parameter. The <c>/species/{id}</c> response body does NOT echo it today
 /// (verified: top-level <c>data</c>/<c>meta</c>, no <c>links</c>), so this is a
 /// defence-in-depth net for a credential-bearing API — belt-and-braces consistent
-/// with <c>PerenualKeyRedactor</c> (#102): if Trefle ever starts echoing the token
+/// with <c>PerenualKeyRedactor</c>: if Trefle ever starts echoing the token
 /// in a self-link, the verbatim capture can never make it durable at rest.</para>
 /// </summary>
 public static partial class TrefleTokenRedactor

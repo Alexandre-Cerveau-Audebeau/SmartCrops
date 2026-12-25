@@ -90,7 +90,7 @@ public class BulkImportService : IBulkImportService
         // already in the DB BEFORE staging an insert — the previous
         // case-sensitive '=' lookup missed them, letting the row slip past the
         // unique index as a distinct byte sequence and silently creating a
-        // duplicate. CR bulk-create follow-up #2.
+        // duplicate.
         var loweredCandidates = candidateNames
             .Select(n => n.ToLowerInvariant())
             .ToList();

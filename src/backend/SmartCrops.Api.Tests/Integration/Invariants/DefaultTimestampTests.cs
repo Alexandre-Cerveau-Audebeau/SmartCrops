@@ -7,8 +7,7 @@ namespace SmartCrops.Api.Tests.Integration.Invariants;
 /// <summary>
 /// Validates the <c>DEFAULT CURRENT_TIMESTAMP</c> defaults on Plant-aggregate
 /// timestamp columns. The interceptor unit tests cover the UPDATE path; this class
-/// covers the INSERT-time DB-default path that the in-memory provider cannot exercise
-/// (documented gap from PR #37, addressed for the new entities in PR #55).
+/// covers the INSERT-time DB-default path that the in-memory provider cannot exercise.
 /// </summary>
 public class DefaultTimestampTests : IntegrationTestBase
 {

@@ -14,7 +14,7 @@ namespace SmartCrops.Api.Controllers;
 /// authentication 401. The switch of formula keeps its own 409
 /// <c>formula.tooSmall</c> (<see cref="FormulasController"/>): there the
 /// STATE blocks, not the right — and so does the layout write of a stale tab,
-/// <see cref="Stale"/> (SMA-437, review of the v3, M11): a <b>409</b> too
+/// <see cref="Stale"/> (SMA-437): a <b>409</b> too
 /// (SMA-457), its title the sentence that names the level and the
 /// formula, in the form of the others.
 /// </summary>
@@ -30,7 +30,7 @@ public static class FormulaRefusals
     public const string GardenOrderCode = "formula.gardenOrder";
 
     /// <summary>
-    /// SMA-437, review of the v3, M11 — the level of a layout is not the
+    /// SMA-437 — the level of a layout is not the
     /// account's formula: the tab that wrote it is STALE, its formula changed
     /// on another device since it read its layout.
     /// </summary>
