@@ -17,7 +17,7 @@ interface ErrorBoundaryState {
  * malformed/partial API payload dereferenced without a guard — is caught here
  * and shown as a sober fallback instead of unmounting the entire React tree to
  * a blank page. Added after SMA-73, where a missing `translations` array on the
- * neutral list DTO (PR #100) crashed the Library with no boundary to contain it.
+ * neutral list DTO crashed the Library with no boundary to contain it.
  */
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   state: ErrorBoundaryState = { hasError: false };

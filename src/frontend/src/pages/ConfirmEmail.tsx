@@ -61,7 +61,7 @@ export default function ConfirmEmail() {
       inflight.current = entry;
     }
 
-    // Effect-scoped subscription (R3): only the CURRENT effect's completion may
+    // Effect-scoped subscription: only the CURRENT effect's completion may
     // touch state. A key-in-ref comparison is not enough — navigating to a
     // truncated link bails out before ever writing the ref, so a late settle
     // from the previous link would still pass that guard and overwrite the

@@ -40,7 +40,7 @@ interface FeatureItem {
   descKey: string;
   /**
    * Amber "Coming Soon" chip — Home's badge style. ComingSoonChip's terracotta
-   * belongs to About and Contact (R2: two shades of the same word read as
+   * belongs to About and Contact (two shades of the same word read as
    * inconsistency, not as meaning — nobody decodes badge colour without a
    * legend).
    */
@@ -48,8 +48,8 @@ interface FeatureItem {
   /** SMA-359: route to the page that explains this card in full. */
   explainedAt?: string;
   /**
-   * Label for the `explainedAt` link. Belongs to the card, not to the renderer
-   * (R3): pinning the assistant's key in the JSX made the next card to adopt
+   * Label for the `explainedAt` link. Belongs to the card, not to the renderer:
+   * pinning the assistant's key in the JSX made the next card to adopt
    * `explainedAt` speak for the assistant.
    */
   explainedAtLabelKey?: string;
@@ -235,7 +235,7 @@ export default function Home() {
     const controller = new AbortController();
     // The effect re-runs on `language`. Clear any sticky error on a successful
     // (re)fetch, and guard every state flip on `!aborted` so a superseded request
-    // never overwrites the newer one or leaves loading stale (CodeRabbit).
+    // never overwrites the newer one or leaves loading stale.
     fetchPlants(controller.signal, language)
       .then((data) => {
         if (controller.signal.aborted) return;
@@ -436,7 +436,7 @@ export default function Home() {
                     // names its subject. The ACCESSIBLE name must not: the
                     // cookie banner offers its own "Learn more" to /privacy on
                     // the same first visit, and two links answering to one name
-                    // are indistinguishable in a screen reader's link list (R3).
+                    // are indistinguishable in a screen reader's link list.
                     aria-label={t('home.features.explainedAtAriaLabel', {
                       label: t(feature.explainedAtLabelKey),
                       feature: t(feature.titleKey),

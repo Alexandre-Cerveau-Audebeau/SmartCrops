@@ -38,14 +38,13 @@ const ROUNDING = 1;
  * no glyph is dropped on a guess. Inert when `enabled` is false.
  *
  * The measured node arrives through the returned CALLBACK `ref`, never read
- * off a ref object (PR #287, fix round 1, S1): the node is state, so the
- * observer attaches each time it mounts and detaches when it unmounts. A card
- * that shows its loading or error view has no rows to measure; when they
- * arrive with the same content — the same gardens, the same language —
- * nothing else the measure depends on changes, and an effect that read
- * `ref.current` never ran again: no observer, and the glyphs stayed where
- * they did not fit. The node's own mounting is now what starts the measure,
- * whatever state kept it off the page.
+ * off a ref object: the node is state, so the observer attaches each time it
+ * mounts and detaches when it unmounts. A card that shows its loading or error
+ * view has no rows to measure; when they arrive with the same content — the
+ * same gardens, the same language — nothing else the measure depends on
+ * changes, and an effect that read `ref.current` never ran again: no observer,
+ * and the glyphs stayed where they did not fit. The node's own mounting is now
+ * what starts the measure, whatever state kept it off the page.
  */
 export function useGlyphsFit(
   /** The rows inside the node given to `ref`: one-line flex rows whose children sit side by side. */

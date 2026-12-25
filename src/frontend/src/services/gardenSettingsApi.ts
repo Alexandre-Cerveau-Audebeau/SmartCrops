@@ -34,7 +34,7 @@ export async function openGarden(id: string): Promise<void> {
  * without the custom order (the server refuses what the panel does not draw —
  * R8). `signal`, when a caller gives one, cancels the request on the wire —
  * not a transaction the server already accepted: the order hook gives none
- * and writes one list at a time (PR #299, fix round 1, C).
+ * and writes one list at a time.
  */
 export async function saveGardenOrder(ids: readonly string[], signal?: AbortSignal): Promise<void> {
   return fetchJson<void>(`${API_BASE}/gardens/order`, {

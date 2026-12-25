@@ -35,12 +35,12 @@ import {
 
 // What each size lists, and over how many columns, is `COUNTERS_LIST` — and
 // `COUNTERS_WIDE_LIST` for the Full width (SMA-437, lot V3-08) — in
-// `countersOptions.ts`, beside the density lock it has to satisfy (round 7,
-// S29 — Extension #7-10). Two owners of one contract, nothing forcing them to
-// agree, was the shape `resolveCountersGarden` was extracted to end.
+// `countersOptions.ts`, beside the density lock it has to satisfy. Two owners
+// of one contract, nothing forcing them to agree, was the shape
+// `resolveCountersGarden` was extracted to end.
 
 /**
- * The two marks a Counters row can open on (round 6, partie E1).
+ * The two marks a Counters row can open on.
  *
  * By DEFAULT the artboards draw a plain coloured DOT with no letter in it —
  * `Main.dc.html` l. 158: `.dot { width: 14px; height: 14px; border-radius:
@@ -65,14 +65,14 @@ interface Props {
   loadError: boolean;
   /**
    * A replacement is in flight while the error (or the figures) is still on
-   * screen (round 7, S33 — Extension #7-17): the Retry button says so by
-   * disabling itself, instead of taking a click that changed nothing visible.
+   * screen: the Retry button says so by disabling itself, instead of taking a
+   * click that changed nothing visible.
    */
   refreshing?: boolean;
   onRetry: () => void;
   /**
    * Writes the block's own `options` document — the SAME one
-   * `CountersOptionsPanel` writes (round 1, E7).
+   * `CountersOptionsPanel` writes.
    *
    * Optional so the widget still renders where nobody can persist a layout;
    * without it the filter chips are not drawn as a selection at all, because a
@@ -133,16 +133,16 @@ export default function CountersBlock({
   /** Ties the fold to the lists it opens, for `aria-controls`. */
   const listId = useId();
   // The PARSED document, whole: a writer below spreads it so a key another
-  // build stored survives this build's write (round 6, Extension #4-11).
+  // build stored survives this build's write.
   const parsed = countersOptions(options);
   const { photos } = parsed;
 
-  // EVERY figure this widget states comes from here (round 6, partie A): the
-  // filter that applies — with the deleted-garden fallback of round 1 (E8), the
-  // rows it keeps with their counts re-stated for that garden, and the two
-  // totals the chip, the Small card and the catalog line print. The list was
-  // filtered and the numbers were not; now nothing is a number unless it came
-  // through this call. See `resolveCountersFigures` for what each figure is.
+  // EVERY figure this widget states comes from here: the filter that applies —
+  // with the deleted-garden fallback, the rows it keeps with their counts
+  // re-stated for that garden, and the two totals the chip, the Small card and
+  // the catalog line print. The list was filtered and the numbers were not; now
+  // nothing is a number unless it came through this call. See
+  // `resolveCountersFigures` for what each figure is.
   //
   // NOT memoized, deliberately: the resolver is an imported function, and the
   // React Compiler rules refuse to preserve a `useMemo` whose dependency they
@@ -153,15 +153,14 @@ export default function CountersBlock({
   const activeGarden = figures.garden;
   const filtered = figures.varieties;
 
-  // Collapsed again whenever the list this « +N » was opened against changes
-  // (round 6, Extension #5-6 — the V9 class): a bare boolean survived a filter
-  // change and a resize, so an expanded Medium card resized to Large bypassed
-  // the ten-line lock and rendered the whole list. The key is the list's
-  // identity — the size and the garden it was opened on — AND the data it was
-  // opened on (round 7 — the 🟡 Minor inline of `556f0d0`, L142): a delete or
-  // an aggregate refresh replaces `varieties` under the same size and garden,
-  // and the refreshed list stayed expanded past its cap. A new fetch builds
-  // new arrays, so the reference is the data's identity.
+  // Collapsed again whenever the list this « +N » was opened against changes: a
+  // bare boolean survived a filter change and a resize, so an expanded Medium
+  // card resized to Large bypassed the ten-line lock and rendered the whole
+  // list. The key is the list's identity — the size and the garden it was
+  // opened on — AND the data it was opened on: a delete or an aggregate refresh
+  // replaces `varieties` under the same size and garden, and the refreshed list
+  // stayed expanded past its cap. A new fetch builds new arrays, so the
+  // reference is the data's identity.
   const listIdentity = `${size}:${activeGarden}`;
   const [expandedFor, setExpandedFor] = useState<{
     identity: string;
@@ -175,18 +174,18 @@ export default function CountersBlock({
     expandedFor.identity === listIdentity &&
     expandedFor.source === varieties;
 
-  // The invitation glyph is the widget's own, from the ONE table (round 6,
-  // Extension #5-7): a hardcoded `GrassOutlined` here drew grass in the empty
-  // state under a header that draws `BLOCK_ICONS.counters`.
+  // The invitation glyph is the widget's own, from the ONE table: a hardcoded
+  // `GrassOutlined` here drew grass in the empty state under a header that
+  // draws `BLOCK_ICONS.counters`.
   const CounterIcon = BLOCK_ICONS.counters;
 
   /**
-   * Round 2, V29 — sentence case at DISPLAY, never in the database: the
-   * catalog keeps the string as its source wrote it (`DATA_PROVENANCE`), and
-   * « langue de cerf » is stored lower-case because Perenual stores it so.
-   * {@link capitalizeFirst} is the product's rule for this (SMA-120); the
-   * title-casing `text-transform: capitalize` would do — « Langue De Cerf » —
-   * is wrong in French and appears nowhere.
+   * Sentence case at DISPLAY, never in the database: the catalog keeps the
+   * string as its source wrote it (`DATA_PROVENANCE`), and « langue de cerf »
+   * is stored lower-case because Perenual stores it so. {@link capitalizeFirst}
+   * is the product's rule for this (SMA-120); the title-casing
+   * `text-transform: capitalize` would do — « Langue De Cerf » — is wrong in
+   * French and appears nowhere.
    */
   const displayName = (variety: DashboardVarietyData) => {
     const raw = variety.commonName ?? variety.scientificName;
@@ -196,9 +195,9 @@ export default function CountersBlock({
   const avatar = (variety: DashboardVarietyData) => {
     const colour = getPlantColor(variety.plantId);
     if (!photos) {
-      // `.dot` — a plain coloured circle, no letter (partie E1). The name
-      // beside it carries the meaning; the dot is the row's colour key to the
-      // plan, and decorative.
+      // `.dot` — a plain coloured circle, no letter. The name beside it carries
+      // the meaning; the dot is the row's colour key to the plan, and
+      // decorative.
       return (
         <Box
           aria-hidden
@@ -241,7 +240,7 @@ export default function CountersBlock({
   };
 
   // The row as `Main.dc.html` draws it: `gap: 10px`, the name at 15 px / 600,
-  // the count as `.val` — 15 px / 700 (partie E1, taken with the dot).
+  // the count as `.val` — 15 px / 700.
   const row = (variety: DashboardVarietyData) => (
     <Box
       key={variety.plantId}
@@ -265,15 +264,15 @@ export default function CountersBlock({
       <Typography
         sx={{ fontSize: DASHBOARD_TYPE.body, fontWeight: 700 }}
       >
-        {/* Locale-formatted (round 1, G5): a four-digit count concatenated
-            into a template literal reads « 1440 » in a French widget that
-            groups it « 1 440 » two lines above.
+        {/* Locale-formatted: a four-digit count concatenated into a template
+            literal reads « 1440 » in a French widget that groups it « 1 440 »
+            two lines above.
 
-            And the GARDEN's count, not the page's (round 6, partie A — GitHub,
-            hors diff, `CountersBlock.tsx:195`): the aggregate groups placements
-            by plant across every garden, so a variety planted once here and
-            twice elsewhere read « × 3 » on a widget filtered to here. The row
-            reads `figures.varieties`, whose `count` is re-stated per garden. */}
+            And the GARDEN's count, not the page's: the aggregate groups
+            placements by plant across every garden, so a variety planted once
+            here and twice elsewhere read « × 3 » on a widget filtered to here.
+            The row reads `figures.varieties`, whose `count` is re-stated per
+            garden. */}
         {`× ${formatCount(variety.count, i18n.language)}`}
       </Typography>
     </Box>
@@ -290,12 +289,11 @@ export default function CountersBlock({
     </Button>
   );
 
-  // A TWO-WAY control (round 7, S28 — Extension #7-9). `setExpandedFor` was
-  // the only writer and the button vanished with `hidden`, so an expanded
-  // Large card scrolled inside the widget for the rest of the session: the
-  // only ways back were a resize or a filter change, which worked by accident
-  // because they change the identity. The inverse gesture takes the same
-  // place the « +N » held.
+  // A TWO-WAY control. `setExpandedFor` was the only writer and the button
+  // vanished with `hidden`, so an expanded Large card scrolled inside the
+  // widget for the rest of the session: the only ways back were a resize or a
+  // filter change, which worked by accident because they change the identity.
+  // The inverse gesture takes the same place the « +N » held.
   //
   // ONE button since SMA-437, lot V3-08, whose label turns from « +N
   // variétés » to « Voir moins » and back while `aria-expanded` says which —
@@ -329,26 +327,25 @@ export default function CountersBlock({
    * The per-garden filter, as the frozen design draws it on the LARGE card
    * (artboard A3): « Tous les jardins » filled, one outlined chip per garden.
    *
-   * Round 1, E7 — the chips now DO what their filled-and-outlined styling says.
-   * A `Chip` with no `onClick` is not focusable and not clickable, so the row
-   * drew the standard MUI single-select affordance over nothing: a user with a
-   * stored filter on a deleted-then-recreated garden met the empty state, read
-   * « the filter above is the way back », clicked « All gardens » and watched
-   * nothing happen. The only writer was the options panel, which lives in Edit
-   * mode. They write the same document that panel writes, so the two stay in
+   * The chips now DO what their filled-and-outlined styling says. A `Chip` with
+   * no `onClick` is not focusable and not clickable, so the row drew the
+   * standard MUI single-select affordance over nothing: a user with a stored
+   * filter on a deleted-then-recreated garden met the empty state, read « the
+   * filter above is the way back », clicked « All gardens » and watched nothing
+   * happen. The only writer was the options panel, which lives in Edit mode.
+   * They write the same document that panel writes, so the two stay in
    * agreement by construction rather than by copy.
    *
    * Not on Medium: the frozen design puts the row on the Large card only, and
-   * the Medium card has no room for it under the density lock (V9).
+   * the Medium card has no room for it under the density lock.
    *
-   * Round 3, E″4 / G″3 — the selection state is shown ONLY while the row can
-   * change it. Without `onOptionsChange` a `Chip` has no click handler, is not
-   * focusable, and MUI renders it as a roleless `div`; the filled variant and
+   * The selection state is shown ONLY while the row can change it. Without
+   * `onOptionsChange` a `Chip` has no click handler, is not focusable, and MUI
+   * renders it as a roleless `div`; the filled variant and
    * `aria-pressed="true"` then drew a single-select control nobody could
-   * operate — the round 1 defect over again, in the one configuration round 1
-   * did not close. Removing the state rather than forcing the chips active is
-   * the honest half: with no handler there is nothing to write the choice to,
-   * and a control that cannot record an answer should not ask a question.
+   * operate. Removing the state rather than forcing the chips active is the
+   * honest half: with no handler there is nothing to write the choice to, and a
+   * control that cannot record an answer should not ask a question.
    */
   const interactive = Boolean(onOptionsChange);
   const chipState = (selected: boolean) => ({
@@ -356,14 +353,14 @@ export default function CountersBlock({
     // to a literal, and `tsc -b` refuses it on a conditional expression.
     variant: interactive && selected ? ('filled' as const) : ('outlined' as const),
     // The selected chip is the artboard's `background: var(--prim); color:
-    // var(--on-prim)` (round 6, N6-1) — MUI's default filled chip is grey.
+    // var(--on-prim)` — MUI's default filled chip is grey.
     color: interactive && selected ? ('primary' as const) : ('default' as const),
     'aria-pressed': interactive ? selected : undefined,
   });
 
   // `A3Expert.dc.html`: `<span class="pill" style="height: 30px; padding: 0
   // 13px">` for every filter chip, the unselected ones `.pill.type` with the
-  // `--chip-bd` border (round 6, N6-1). They were 26 px with MUI's border.
+  // `--chip-bd` border. They were 26 px with MUI's border.
   const filterChipSx = {
     height: 30,
     fontSize: DASHBOARD_TYPE.chip,
@@ -404,11 +401,11 @@ export default function CountersBlock({
       }}
     >
       <Box>
-        {/* THROUGH THE FILTER (round 6, partie A — Extension #4-7). The card
-            printed `totals.placementCount` and `totals.varietyCount`, which are
-            page-wide by construction: a user who narrowed Counters to one
-            garden on the Large card and then resized it to Small read every
-            garden's figure on a filtered widget. */}
+        {/* THROUGH THE FILTER. The card printed `totals.placementCount` and
+            `totals.varietyCount`, which are page-wide by construction: a user
+            who narrowed Counters to one garden on the Large card and then
+            resized it to Small read every garden's figure on a filtered
+            widget. */}
         <Typography
           sx={{ fontSize: DASHBOARD_TYPE.big, fontWeight: 800, lineHeight: 1.1 }}
         >
@@ -434,19 +431,19 @@ export default function CountersBlock({
   );
 
   const listBody = (limit: number, columns: number, withFilter: boolean, wide = false) => {
-    // EDIBLE FIRST, then the cut (round 1, E6). Slicing `filtered` — whose
-    // order is the aggregate's, by placement count — let ornamental varieties
-    // take the first `limit` slots: five ferns ahead of the basil on a Medium
-    // card meant three edible rows and « +N » over the rest. The headings stayed
-    // in the right order while the wrong rows survived, so the widget's own
-    // stated rule (« a gardener counting what they will eat should not have to
-    // read past the ferns ») was contradicted by its arithmetic. The count
-    // beyond the cap is unchanged: the same varieties are hidden, they are just
-    // not the same ones shown.
+    // EDIBLE FIRST, then the cut. Slicing `filtered` — whose order is the
+    // aggregate's, by placement count — let ornamental varieties take the first
+    // `limit` slots: five ferns ahead of the basil on a Medium card meant three
+    // edible rows and « +N » over the rest. The headings stayed in the right
+    // order while the wrong rows survived, so the widget's own stated rule (« a
+    // gardener counting what they will eat should not have to read past the
+    // ferns ») was contradicted by its arithmetic. The count beyond the cap is
+    // unchanged: the same varieties are hidden, they are just not the same ones
+    // shown.
     //
-    // ONE pass (round 7, S44 — Extension #8-4): the partition was computed
-    // twice over the list and twice again over `shown`. It is known before the
-    // cut — the edible rows come first — so the cut's two halves are slices.
+    // ONE pass: the partition was computed twice over the list and twice again
+    // over `shown`. It is known before the cut — the edible rows come first —
+    // so the cut's two halves are slices.
     const edible: DashboardVarietyData[] = [];
     const ornamental: DashboardVarietyData[] = [];
     for (const v of filtered) (isEdibleVariety(v) ? edible : ornamental).push(v);
@@ -478,8 +475,7 @@ export default function CountersBlock({
         }
       >
         {withFilter && gardenFilter}
-        {/* `column-gap: 24px` on both artboards' grids (round 6, N6-3); the
-            widget had 16. */}
+        {/* `column-gap: 24px` on both artboards' grids; the widget had 16. */}
         <Box
           id={edibleId}
           sx={{
@@ -494,13 +490,13 @@ export default function CountersBlock({
           <>
             {/* Its own heading, never mixed in: a gardener counting what they
                 will eat should not have to read past the ferns. */}
-            {/* A HEADING (round 1, E13), like the Statistics section labels:
-                it introduces its own list of rows, and the widget card's title
-                is the h2 above it. Styling unchanged. */}
+            {/* A HEADING, like the Statistics section labels: it introduces its
+                own list of rows, and the widget card's title is the h2 above
+                it. Styling unchanged. */}
             <Typography
               component="h3"
               sx={{
-                // `.sec-t` verbatim (round 6, N5-3): 800 / 0.06em.
+                // `.sec-t` verbatim: 800 / 0.06em.
                 fontSize: 13,
                 fontWeight: 800,
                 letterSpacing: '0.06em',
@@ -612,17 +608,16 @@ export default function CountersBlock({
       <Chip
         // DISTINCT varieties (decision D11), which is what the aggregate's
         // totals already count: a variety planted in two gardens is one variety.
-        // And THROUGH THE FILTER (round 6, partie A): the chip printed the page
-        // total over a filtered list, so the header said « 3 variétés » above
-        // one row.
+        // And THROUGH THE FILTER: the chip printed the page total over a
+        // filtered list, so the header said « 3 variétés » above one row.
         label={t('dashboard.blocks.counters.varieties', {
           count: figures.varietyCount,
         })}
         size="small"
-        // FILLED, and green (round 5, A10-5). `Main.dc.html` l. 145 gives this
-        // one header chip `.pill.ok` — `--chip-ok-bg` / `--chip-ok-tx` — where
-        // Gardens and Statistics take the neutral `.pill.n`. It was an MUI
-        // outline like the others.
+        // FILLED, and green. `Main.dc.html` l. 145 gives this one header chip
+        // `.pill.ok` — `--chip-ok-bg` / `--chip-ok-tx` — where Gardens and
+        // Statistics take the neutral `.pill.n`. It was an MUI outline like the
+        // others.
         sx={{
           height: DASHBOARD_TYPE.chipHeight,
           fontSize: DASHBOARD_TYPE.chip,

@@ -19,7 +19,7 @@ interface CompassRoseProps {
   /** Accessible name; when omitted the rose is decorative (aria-hidden). */
   ariaLabel?: string;
   /**
-   * The garden's facing (SMA-17 R4, option b): the garden is fixed on screen
+   * The garden's facing (SMA-17, option b): the garden is fixed on screen
    * (top-of-screen = top-of-garden), so the WHOLE rose rotates to bring the
    * chosen direction to the TOP — N→N at top, E→E at top, etc. Null/omitted
    * leaves the rose at rest (N up).
@@ -68,7 +68,7 @@ export const CompassRose = memo(function CompassRose({
       aria-hidden={ariaLabel ? undefined : true}
     >
       {/* The ring stays fixed; everything else turns as one group so the chosen
-          facing lands at the top (SMA-17 R4, option b). Animated via a CSS
+          facing lands at the top (SMA-17, option b). Animated via a CSS
           transition on the transform. */}
       <circle
         cx="20"

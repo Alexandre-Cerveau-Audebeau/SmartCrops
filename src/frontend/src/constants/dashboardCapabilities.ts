@@ -10,11 +10,10 @@ import type {
  * capabilities the API serves with the layout (pre-flight § C.2 a, decided by
  * Alexandre on 26/09). This module used to hold the client's own copy of the
  * size table and of the presets, twins of the server's kept equal by a shared
- * reference file (PR #287, S2); the server is now the one source, and the
- * twins survive only as test fixtures read from that file
- * (`src/test/fixtures/formulas.ts`). R8 — a right is checked on the server —
- * becomes the rule of display too: the page draws what it is told is
- * permitted.
+ * reference file; the server is now the one source, and the twins survive only
+ * as test fixtures read from that file (`src/test/fixtures/formulas.ts`). R8 —
+ * a right is checked on the server — becomes the rule of display too: the page
+ * draws what it is told is permitted.
  */
 
 /**

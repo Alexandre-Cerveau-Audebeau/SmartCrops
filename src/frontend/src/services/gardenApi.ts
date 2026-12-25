@@ -38,9 +38,10 @@ export async function createGarden(name: string, description?: string): Promise<
 }
 
 // `config` is OPTIONAL (SMA-17): omitted -> the server PRESERVES the stored
-// config (a plain rename from MyGardens never sends it); present -> the backend
-// validates it and overwrites the five fields as a block. Config lives on the
-// GARDEN resource, so the config dialog persists here (not via the layout PUT).
+// config (a plain rename, from `RenameGardenDialog`, never sends it); present
+// -> the backend validates it and overwrites the five fields as a block. Config
+// lives on the GARDEN resource, so the config dialog persists here (not via the
+// layout PUT).
 export async function updateGarden(
   id: string,
   name: string,

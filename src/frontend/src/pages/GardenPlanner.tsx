@@ -127,17 +127,17 @@ const EMPTY_PLANTS: Plant[] = [];
 // defeat the exposure memo's deps.
 const EMPTY_BLOCKERS: Blocker[] = [];
 
-// Help-banner dismissal (R4): persisted under a VERSIONED key — bumping the
-// version when the copy changes re-shows the banner once. SMA-302 tracks the
+// Help-banner dismissal: persisted under a VERSIONED key — bumping the version
+// when the copy changes re-shows the banner once. SMA-302 tracks the
 // rotating-tips + account-preference successor.
 const HELP_BANNER_DISMISSED_KEY = 'smartcrops.planner.helpBanner.dismissed.v1';
 
 /**
  * The planner's one toast — what `message` holds and what the Snackbar shows.
- * SMA-448, lot F3, step L4 (R3-E1): `action`, the action a failed save calls
- * for beside its words — the choice of formula, for a plan the formula
- * refuses; signing in again, for a session that expired. None otherwise:
- * the retry is the Save button, still there.
+ * SMA-448, lot F3, step L4: `action`, the action a failed save calls for beside
+ * its words — the choice of formula, for a plan the formula refuses; signing in
+ * again, for a session that expired. None otherwise: the retry is the Save
+ * button, still there.
  */
 interface PlannerMessage {
   type: 'success' | 'error' | 'info';
@@ -178,8 +178,8 @@ const removeBtnSx = {
 };
 
 // §11 header buttons: h 44 (40 mobile) · px 17 (13) · fs 14.5 (13) — SMA-18;
-// extracted R3 (CR ff1ec2b1) per this file's addBtnSx/removeBtnSx precedent,
-// so a future size change lands once instead of three times.
+// extracted per this file's addBtnSx/removeBtnSx precedent, so a future size
+// change lands once instead of three times.
 const headerBtnSx = {
   height: { xs: 40, sm: 44 },
   px: { xs: '13px', sm: '17px' },
@@ -188,8 +188,8 @@ const headerBtnSx = {
 } as const;
 
 /**
- * What the garden-deletion dialog says, frozen when it opens (SMA-18 lot 1,
- * round 1 F3'): the name to type and the draft counts at that moment.
+ * What the garden-deletion dialog says, frozen when it opens (SMA-18 lot 1):
+ * the name to type and the draft counts at that moment.
  */
 type DeleteGardenTarget = { name: string; summary: DeleteGardenSummary };
 // Before the first opening the dialog is closed and renders nothing; the
@@ -291,22 +291,21 @@ export default function GardenPlanner() {
   // in the same render (adjust-during-render, the page's gate pattern) so it
   // can never re-surface for the next selection.
   const [removeDialogOpen, setRemoveDialogOpen] = useState(false);
-  // Garden deletion (round 1, F3'): the dialog's copy is a SNAPSHOT taken
-  // once at opening — the draft's placements and infrastructure BLOCKS
-  // (groupInfrastructureRegions: "one fence", never painted cells). The
-  // target OUTLIVES the open flag (the MyGardens deleteTarget idiom): the
-  // fading dialog keeps its counts instead of collapsing to 0, and nothing
-  // is grouped outside the opening gesture — the next opening replaces it.
+  // Garden deletion: the dialog's copy is a SNAPSHOT taken once at opening —
+  // the draft's placements and infrastructure BLOCKS
+  // (groupInfrastructureRegions: "one fence", never painted cells). The target
+  // OUTLIVES the open flag (the deleteTarget idiom of the Gardens widget): the
+  // fading dialog keeps its counts instead of collapsing to 0, and nothing is
+  // grouped outside the opening gesture — the next opening replaces it.
   const [deleteGardenTarget, setDeleteGardenTarget] =
     useState<DeleteGardenTarget | null>(null);
   const [deleteGardenOpen, setDeleteGardenOpen] = useState(false);
-  // SMA-437, review of the v3, M9 — the question asked before « Voir les
-  // formules » leaves a plan with UNSAVED changes (`isDirty`, the bar's own
-  // state — the one source of truth of « modifié », SMA-309): the toast's
-  // door is the only one the page itself offers OUT of a draft it knows
-  // unsaved, and it threw the draft away without a word. Nothing else is
-  // guarded here (« Retour à mes jardins », the navbar, a refresh stay the
-  // browser's business, as before) [P].
+  // SMA-437 — the question asked before « Voir les formules » leaves a plan
+  // with UNSAVED changes (`isDirty`, the bar's own state — the one source of
+  // truth of « modifié », SMA-309): the toast's door is the only one the page
+  // itself offers OUT of a draft it knows unsaved, and it threw the draft away
+  // without a word. Nothing else is guarded here (« Retour à mes jardins », the
+  // navbar, a refresh stay the browser's business, as before) [P].
   const [leaveUnsavedOpen, setLeaveUnsavedOpen] = useState(false);
   if (removeDialogOpen && selectedPlacement === null) {
     setRemoveDialogOpen(false);
@@ -327,16 +326,15 @@ export default function GardenPlanner() {
     format: PlanExportRequest['format'];
     includeLayer: boolean;
     printedAt: Date;
-    /** Frozen at job start (round 1): the stage effects key on these two
-     * strings and must not restart when the locale — hence `t` — changes
-     * mid-export. */
+    /** Frozen at job start: the stage effects key on these two strings and must
+     * not restart when the locale — hence `t` — changes mid-export. */
     fileName: string;
     documentTitle: string;
   } | null>(null);
   // A draft that vanishes mid-export (discarded) ends the job in the same
   // render — the stages are gated on the grid (adjust-during-render, the
-  // page's gate pattern). The panel closes with it (round 1): its anchor is
-  // the header button, which unmounts with the grid.
+  // page's gate pattern). The panel closes with it: its anchor is the header
+  // button, which unmounts with the grid.
   if (exportJob !== null && grid === null) {
     setExportJob(null);
     setExportAnchor(null);
@@ -345,16 +343,16 @@ export default function GardenPlanner() {
   const exportSlug =
     slugify(garden?.name ?? '') || t('planner.export.fileNameFallback');
   // Latest translator + slug for the export callbacks (the dndLatestRef
-  // idiom — round 1, CodeRabbit #266): `t` changes identity on every locale
-  // switch, and a completion callback that followed it would restart the
-  // stage effects mid-export (a second toPng, a second window.print).
+  // idiom): `t` changes identity on every locale switch, and a completion
+  // callback that followed it would restart the stage effects mid-export (a
+  // second toPng, a second window.print).
   const exportLatestRef = useRef({ t, exportSlug });
   useLayoutEffect(() => {
     exportLatestRef.current = { t, exportSlug };
   });
-  // Config-save pending + error state (SMA-17 R2): the config dialog is kept
-  // open until its updateGarden succeeds, Save is disabled while pending, and
-  // a failure surfaces inline without discarding the entered values.
+  // Config-save pending + error state (SMA-17): the config dialog is kept open
+  // until its updateGarden succeeds, Save is disabled while pending, and a
+  // failure surfaces inline without discarding the entered values.
   const [configSaving, setConfigSaving] = useState(false);
   const [configError, setConfigError] = useState<string | null>(null);
   const [showHelp, setShowHelp] = useState(
@@ -365,11 +363,11 @@ export default function GardenPlanner() {
     setShowHelp(false);
   }, []);
   const [message, setMessage] = useState<PlannerMessage | null>(null);
-  // What the Snackbar SHOWS outlives `message` (SMA-309 R3). Clearing the
-  // state in the same render that flips `open` to false would hand the exit
-  // transition an undefined child mid-close — Grow clones its child to inject
-  // ref and style, and EVERY feedback path in the planner funnels through this
-  // one Snackbar. The displayed copy follows `message` while it is non-null
+  // What the Snackbar SHOWS outlives `message` (SMA-309). Clearing the state in
+  // the same render that flips `open` to false would hand the exit transition
+  // an undefined child mid-close — Grow clones its child to inject ref and
+  // style, and EVERY feedback path in the planner funnels through this one
+  // Snackbar. The displayed copy follows `message` while it is non-null
   // (adjust-during-render, the panel's gate pattern) and is dropped only in
   // onExited. `seq` bumps once per message object so the Snackbar key remounts
   // and each toast gets a FULL auto-hide window — MUI restarts the timer on
@@ -382,11 +380,11 @@ export default function GardenPlanner() {
   if (message !== null && displayedToast?.src !== message) {
     setDisplayedToast({ src: message, seq: (displayedToast?.seq ?? 0) + 1 });
   }
-  // The page reserves the floating bar's REAL height (SMA-309 R3): the bar is
-  // a filled Alert whose height moves with locale (the FR copy is ~40% longer
-  // than the English), with the sm breakpoint where the action row wraps
-  // under the message, and with any future copy change — a literal reservation
-  // drifts silently the moment any of those move.
+  // The page reserves the floating bar's REAL height (SMA-309): the bar is a
+  // filled Alert whose height moves with locale (the FR copy is ~40% longer
+  // than the English), with the sm breakpoint where the action row wraps under
+  // the message, and with any future copy change — a literal reservation drifts
+  // silently the moment any of those move.
   const dirtyBarRef = useRef<HTMLDivElement | null>(null);
   const [dirtyBarHeight, setDirtyBarHeight] = useState(0);
   useLayoutEffect(() => {
@@ -401,13 +399,13 @@ export default function GardenPlanner() {
     return () => ro.disconnect();
   }, [isDirty]);
   // The catalog CARRIES its language, and readiness is DERIVED at render
-  // (5.2 R4, CR Major): `catalogReady` is true only when the loaded data's
-  // locale matches the active one, so the one-render stale-name window
-  // between a locale switch and the fetch effect's flush no longer exists —
-  // no render can ever observe another locale's names. Explicit object (not
-  // array length) so a legitimately empty catalog in the ACTIVE language
-  // still reads as loaded and shows the unknown-plant fallback (R2), and a
-  // failed request (catalog stays null) can never pin stale data (R3).
+  // (5.2): `catalogReady` is true only when the loaded data's locale matches
+  // the active one, so the one-render stale-name window between a locale switch
+  // and the fetch effect's flush no longer exists — no render can ever observe
+  // another locale's names. Explicit object (not array length) so a
+  // legitimately empty catalog in the ACTIVE language still reads as loaded and
+  // shows the unknown-plant fallback, and a failed request (catalog stays null)
+  // can never pin stale data.
   const [catalog, setCatalog] = useState<{
     plants: Plant[];
     lang: string;
@@ -429,7 +427,7 @@ export default function GardenPlanner() {
   // synchronous setState there trips react-hooks/set-state-in-effect. Pure
   // derivation cannot express it: a failed FR → EN → FR round trip lands on
   // the SAME (id, lang, attempt) as the recorded failure, yet must read as
-  // neutral pending until the fresh request settles (SMA-288 R2).
+  // neutral pending until the fresh request settles (SMA-288).
   const catalogCycleKey = `${id ?? ''}\n${language}\n${catalogAttempt}`;
   const [prevCatalogCycleKey, setPrevCatalogCycleKey] =
     useState(catalogCycleKey);
@@ -459,17 +457,18 @@ export default function GardenPlanner() {
   const plannerMode = theme.palette.mode === 'dark' ? 'dark' : 'light';
   const tk = usePlannerTokens();
   // The mobile breakpoint drives the §8 compass (56/40 container, 42/30 SVG)
-  // AND the §4 base cell size: 58 px desktop / 30 px mobile at zoom 100% (R3).
+  // AND the §4 base cell size: 58 px desktop / 30 px mobile at zoom 100%.
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const cellSizePx = Math.round((isMobile ? CELL_PX.xs : CELL_PX.sm) * zoom);
   // DnD (lot 2): the §4 gap at the same breakpoint — the pointer→cell math
   // inverts the exact track formula the overlays use.
   const dndGapPx = isMobile ? GAP_PX.xs : GAP_PX.sm;
-  // SMA-18: below lg — the SAME breakpoint that stacks the rails, on purpose
-  // (the app already runs three breakpoints: sm sizes, lg layout, md navbar;
-  // a fourth would be a maintenance trap) — the sidebar leaves the flow and
-  // becomes a bottom sheet. Conditional MOUNTING (rail vs Drawer portal), so
-  // sx cannot carry it: this is the file's existing useMediaQuery case.
+  // SMA-18: below lg — the SAME breakpoint that lays the main row in a column,
+  // on purpose (sm sets the sizes, lg the layout, md the navbar: a width of its
+  // own here would be a maintenance trap) — neither rail is mounted: the
+  // sidebar and the placement panel open in bottom sheets. Conditional MOUNTING
+  // (rail vs Drawer portal), so sx cannot carry it: this is the file's existing
+  // useMediaQuery case.
   const isNarrow = useMediaQuery(theme.breakpoints.down('lg'));
   const [sheetOpen, setSheetOpen] = useState(false);
   // SMA-345 item 3 (lot 2, FIX D): the sidebar's active tab is PAGE state.
@@ -480,11 +479,10 @@ export default function GardenPlanner() {
   // alternative would keep the whole catalogue list mounted behind a closed
   // sheet — now behind TWO sheets — on the most constrained devices.
   const [sidebarTab, setSidebarTab] = useState<PlantSidebarTab>('plants');
-  // R3 (GitHub cf65425f — the one substantive finding of the lot): above lg
-  // the Drawer unmounts but its state survived, so narrowing the viewport
-  // again (a resized window, a rotated tablet) reopened the sheet on its
-  // own while the trigger stayed hidden. Leaving the phone layout closes it.
-  // SMA-421: adjusted during render on the breakpoint transition (the
+  // Above lg the Drawer unmounts but its state survived, so narrowing the
+  // viewport again (a resized window, a rotated tablet) reopened the sheet on
+  // its own while the trigger stayed hidden. Leaving the phone layout closes
+  // it. SMA-421: adjusted during render on the breakpoint transition (the
   // ConfirmEmail pattern) — the effect variant trips
   // react-hooks/set-state-in-effect.
   const [prevIsNarrow, setPrevIsNarrow] = useState(isNarrow);
@@ -518,21 +516,20 @@ export default function GardenPlanner() {
   // nothing casts, and the legend must not promise a hatch that cannot render.
   const castsShadow = blockers.length > 0 && garden?.gardenType !== 'indoor';
 
-  // Derived exposure grid (5.3-D, the #171 derived-at-render pattern): NOT
-  // stored — recomputed from the draft grid + garden config when a dep
-  // changes. Two engine calls since 5.4: the AGGREGATE categories (the §3
-  // tints + overrides, unchanged), plus the MOMENT view whose shadowed set
-  // becomes the §9 "Ombre portée" hatch overlay — that is what the moment
-  // preset visibly moves now that blockers are real. Indoor gardens skip the
-  // moment call: their light is schedule-driven, nothing casts.
+  // Derived exposure grid (5.3-D, the derived-at-render pattern): NOT stored —
+  // recomputed from the draft grid + garden config when a dep changes. Two
+  // engine calls since 5.4: the AGGREGATE categories (the §3 tints + overrides,
+  // unchanged), plus the MOMENT view whose shadowed set becomes the §9 "Ombre
+  // portée" hatch overlay — that is what the moment preset visibly moves now
+  // that blockers are real. Indoor gardens skip the moment call: their light is
+  // schedule-driven, nothing casts.
   //
-  // SMA-309 R3 (cost note, CR outside-diff + orchestrator ruling): computed
-  // ONLY when someone reads it — the layer is visible (it paints), or a
-  // placement is selected (the panel states the anchor cell's exposure with
-  // the layer off, the R1 decoupling). With the layer hidden and nothing
-  // selected — the common paint-drag state — every PAINT_ENTER used to
-  // recompute the whole grid once per traversed cell; the guard now skips
-  // that work entirely. What runs when it IS needed: one aggregate pass over
+  // SMA-309 (cost note): computed ONLY when someone reads it — the layer is
+  // visible (it paints), or a placement is selected (the panel states the
+  // anchor cell's exposure with the layer off). With the layer hidden and
+  // nothing selected — the common paint-drag state — every PAINT_ENTER used to
+  // recompute the whole grid once per traversed cell; the guard now skips that
+  // work entirely. What runs when it IS needed: one aggregate pass over
   // rows×cols cells (plus one moment pass when something casts shadow). If
   // grids ever grow an order of magnitude, the narrowing point is the panel's
   // anchor-cell lookup — it reads ONE cell, not the whole grid.
@@ -542,10 +539,9 @@ export default function GardenPlanner() {
   // the plan export, which forces the SAME computation past this gate when
   // its "include the layer" box is ticked. Output unchanged.
   //
-  // ONE input shape for both readers (round 1, CodeRabbit #266): the screen
-  // memo and the export memo below consume this same object, so a future
-  // engine field lands here once instead of at two call sites — each memo
-  // keeps its own gate.
+  // ONE input shape for both readers: the screen memo and the export memo below
+  // consume this same object, so a future engine field lands here once instead
+  // of at two call sites — each memo keeps its own gate.
   const exposureParams = useMemo(
     () =>
       grid
@@ -706,9 +702,9 @@ export default function GardenPlanner() {
     }
   }
 
-  // Config is GARDEN-resource state (not reducer grid geometry, #170): the
-  // dialog hydrates from the GardenResponse the planner already loaded, and
-  // persists back through updateGarden — separate from the layout Save flow.
+  // Config is GARDEN-resource state (not reducer grid geometry): the dialog
+  // hydrates from the GardenResponse the planner already loaded, and persists
+  // back through updateGarden — separate from the layout Save flow.
   const configFromGarden: GardenConfig = {
     orientation: garden?.orientation ?? null,
     gardenType: garden?.gardenType ?? null,
@@ -717,17 +713,15 @@ export default function GardenPlanner() {
     latitudeBand: garden?.latitudeBand ?? null,
   };
 
-  // SMA-454 — a city set from « Réglages » or the first setup (fix round 1,
-  // R2) goes through its own write (`PUT /api/gardens/{id}/location`, or the
-  // `DELETE` of « Revenir à la ville du profil »), and the server writes the
-  // hemisphere and the latitude band from the city's latitude — always: the
-  // city is authoritative (fix round 1; GardensController.PutLocation /
-  // DeleteLocation). The planner re-reads the
-  // garden, so its exposure reads what is stored, and bumps `locatedSeq` as
-  // the re-read lands: the open dialog then shows the re-read hemisphere and
-  // band over whatever it showed. A re-read still out is dropped by the next
-  // one, by the answer of a config save — the newer garden — and by the
-  // unmount.
+  // SMA-454 — a city set from « Réglages » or the first setup goes through its
+  // own write (`PUT /api/gardens/{id}/location`, or the `DELETE` of « Revenir à
+  // la ville du profil »), and the server writes the hemisphere and the
+  // latitude band from the city's latitude — always: the city is authoritative
+  // (GardensController.PutLocation / DeleteLocation). The planner re-reads the
+  // garden, so its exposure reads what is stored, and bumps `locatedSeq` as the
+  // re-read lands: the open dialog then shows the re-read hemisphere and band
+  // over whatever it showed. A re-read still out is dropped by the next one, by
+  // the answer of a config save — the newer garden — and by the unmount.
   const gardenRereadRef = useRef<AbortController | null>(null);
   const [locatedSeq, setLocatedSeq] = useState(0);
   const handleLocated = useCallback(() => {
@@ -768,7 +762,7 @@ export default function GardenPlanner() {
       return true;
     } catch {
       // A config-specific message (NOT the layout saveError): the dialog stays
-      // open with its values so the user can retry (SMA-17 R2, CR 5bd4c5e9).
+      // open with its values so the user can retry (SMA-17).
       setConfigError(t('planner.config.saveError'));
       return false;
     }
@@ -780,7 +774,7 @@ export default function GardenPlanner() {
   // only apply AFTER persistence succeeds.
   //
   // First setup (no layout yet): on success, SETUP_CONFIRMED establishes a
-  // fresh layout (F5/F8).
+  // fresh layout.
   const handleSetupConfigConfirm = async (
     dims: DialogDimensions,
     config: GardenConfig
@@ -833,21 +827,20 @@ export default function GardenPlanner() {
   };
 
   // Drag-to-paint handlers (state guards live in the reducer; POINTER
-  // IDENTITY lives here — R4, GitHub Major 2955d067). A paint stroke
-  // belongs to the pointer that started it: on a phone held in one hand, a
-  // thumb resting on the screen while the index paints is ordinary, and
-  // before this ref the thumb's touch fired a real PAINT_START (re-locking
-  // the polarity from its cell) and its release ended the index's stroke
-  // through the unfiltered end handlers. pointerId — not isPrimary — on
-  // purpose: (a) the end handlers fire for ANY pointer's release, so only
-  // identity can tell the owner's up from an intruder's; (b) pen and touch
-  // each have their own primary, so two concurrent "primary" pointers
-  // exist in mixed input; (c) a finger that lands while NO stroke is live
-  // may legitimately start one even if another pointer rests elsewhere
-  // (isPrimary would refuse it). The DnD sources' isPrimary guards serve
-  // their own single-drag engine and stay as they are.
-  // The KEYBOARD path (GridCell's detail-0 click) paints start-then-end
-  // with no pointer at all — an undefined event passes every guard.
+  // IDENTITY lives here). A paint stroke belongs to the pointer that started
+  // it: on a phone held in one hand, a thumb resting on the screen while the
+  // index paints is ordinary, and before this ref the thumb's touch fired a
+  // real PAINT_START (re-locking the polarity from its cell) and its release
+  // ended the index's stroke through the unfiltered end handlers. pointerId —
+  // not isPrimary — on purpose: (a) the end handlers fire for ANY pointer's
+  // release, so only identity can tell the owner's up from an intruder's; (b)
+  // pen and touch each have their own primary, so two concurrent "primary"
+  // pointers exist in mixed input; (c) a finger that lands while NO stroke is
+  // live may legitimately start one even if another pointer rests elsewhere
+  // (isPrimary would refuse it). The DnD sources' isPrimary guards serve their
+  // own single-drag engine and stay as they are. The KEYBOARD path (GridCell's
+  // detail-0 click) paints start-then-end with no pointer at all — an undefined
+  // event passes every guard.
   const paintPointerIdRef = useRef<number | null>(null);
   const handleCellDragStart = useCallback<CellPaintHandler>(
     (row, col, e) => {
@@ -906,8 +899,8 @@ export default function GardenPlanner() {
   const handleCloseTemplates = useCallback(() => setShowTemplates(false), []);
   // SMA-18 lot 3 — export panel + job lifecycle. Success closes the panel;
   // failure keeps it open and toasts (the page's one error surface). Every
-  // callback here is STABLE for the page's lifetime (round 1): the translator
-  // is read through exportLatestRef, never captured from `t`.
+  // callback here is STABLE for the page's lifetime: the translator is read
+  // through exportLatestRef, never captured from `t`.
   const handleOpenExport = useCallback(
     (e: React.MouseEvent<HTMLElement>) => setExportAnchor(e.currentTarget),
     []
@@ -954,7 +947,7 @@ export default function GardenPlanner() {
   // the click-swallow ref, which must be declared before the callback that
   // captures it (SMA-421, react-hooks/immutability under 7.1.x).
   const handleSelectionMode = useCallback(
-    // R3: one action through the single reset gate (armed values remembered).
+    // One action through the single reset gate (armed values remembered).
     () => dispatch({ type: 'ENTER_SELECTION_MODE' }),
     []
   );
@@ -964,7 +957,7 @@ export default function GardenPlanner() {
   );
   // SMA-14: the soil mirror of the infra pair — arming from the SOLS tab
   // enters the mode; the toolbar button re-enters with the remembered type.
-  // R3: the armed value admits the eraser sentinel too.
+  // The armed value admits the eraser sentinel too.
   const handleSoilSelect = useCallback(
     (type: ArmedSoil | null) =>
       dispatch({ type: 'SET_SOIL_TYPE', soilType: type }),
@@ -1041,11 +1034,11 @@ export default function GardenPlanner() {
   );
   const teardownDragListenersRef = useRef<(() => void) | null>(null);
 
-  // Shared rejection toast (R2's local helper hoisted for the drag engine —
-  // ADD, REPLACE and DnD drops all speak through the same copy).
+  // Shared rejection toast (hoisted for the drag engine — ADD, REPLACE and DnD
+  // drops all speak through the same copy).
   const toastFitRejection = useCallback(
-    // CR R3: both dimensions — the pose-time clamp is per-axis, so the
-    // rejected candidate can be RECTANGULAR (never assume R = C).
+    // Both dimensions — the pose-time clamp is per-axis, so the rejected
+    // candidate can be RECTANGULAR (never assume R = C).
     (fit: FootprintFitResult, spanRows: number, spanCols: number) => {
       if (fit.ok) return;
       if (fit.reason === 'overlap') {
@@ -1236,8 +1229,8 @@ export default function GardenPlanner() {
     [handlePlantSelect]
   );
   // SMA-423: the grid's ref-callback with ONE identity — the inline arrow it
-  // replaces defeated GardenGrid's memo on every page render (pre-flight §3.3,
-  // G1: the grid shell re-rendered for nothing on each click).
+  // replaces defeated GardenGrid's memo on every page render (pre-flight §3.3:
+  // the grid shell re-rendered for nothing on each click).
   const setDndGridEl = useCallback((el: HTMLDivElement | null) => {
     dndGridElRef.current = el;
   }, []);
@@ -1246,7 +1239,7 @@ export default function GardenPlanner() {
    * Document-level pointermove: arms the drag once the 6px threshold is
    * crossed, then follows the cursor — the ghost moves via direct style
    * mutation on EVERY event, React state changes only when the snapped CELL
-   * changes (cell-granular re-renders, the perf-round contract).
+   * changes (cell-granular re-renders).
    */
   const onDragPointerMove = useCallback((e: PointerEvent) => {
     lastPointerRef.current = { x: e.clientX, y: e.clientY };
@@ -1338,7 +1331,7 @@ export default function GardenPlanner() {
   );
 
   // Strict teardown: neither the document listeners nor the click-swallow
-  // timer outlive the page (Extension R1).
+  // timer outlive the page.
   useEffect(
     () => () => {
       teardownDragListenersRef.current?.();
@@ -1439,34 +1432,31 @@ export default function GardenPlanner() {
   // mechanism (and instead of releasing the implicit capture, whose
   // sibling-boundary-event behaviour is the least-conformant corner of
   // pointer events on mobile WebKit). Mouse strokes keep the cells' own
-  // pointerenter path EXCLUSIVELY (the R3 pointer-type gate below); the
-  // reducer's PAINT_ENTER no-op guards absorb the one overlap that
-  // remains — the start cell, painted at pointerdown and revisited by the
-  // first moves. Cell-granular like the DnD move handler: same-cell moves
-  // dispatch nothing.
+  // pointerenter path EXCLUSIVELY (the pointer-type gate below); the reducer's
+  // PAINT_ENTER no-op guards absorb the one overlap that remains — the start
+  // cell, painted at pointerdown and revisited by the first moves.
+  // Cell-granular like the DnD move handler: same-cell moves dispatch nothing.
   const lastPaintCellRef = useRef<{ row: number; col: number } | null>(null);
   useEffect(() => {
     if (!isPainting) {
-      // R4: ownership is released on EVERY path that ends painting — the
-      // gesture handlers clear it synchronously, and this covers the
-      // reducer-side exits (mode switch mid-stroke) so a stale owner can
-      // never lock painting out.
+      // Ownership is released on EVERY path that ends painting — the gesture
+      // handlers clear it synchronously, and this covers the reducer-side exits
+      // (mode switch mid-stroke) so a stale owner can never lock painting out.
       paintPointerIdRef.current = null;
       return;
     }
     lastPaintCellRef.current = null;
     const onPaintPointerMove = (e: PointerEvent) => {
-      // R3 (both surfaces convergent): mouse strokes already propagate
-      // through the cells' own pointerenter — this listener exists for the
-      // pointer types whose implicit capture starves those events: touch,
-      // and pen, which captures the same way (the Extension's wording,
-      // deliberately wider than touch-only). Returning early spares the
-      // per-pixel coordinate inversion for mouse moves; the reducer's
-      // no-op guards were already absorbing the duplicates state-side.
+      // Mouse strokes already propagate through the cells' own pointerenter —
+      // this listener exists for the pointer types whose implicit capture
+      // starves those events: touch, and pen, which captures the same way
+      // (deliberately wider than touch-only). Returning early spares the
+      // per-pixel coordinate inversion for mouse moves; the reducer's no-op
+      // guards were already absorbing the duplicates state-side.
       if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
-      // R4: the type filter discriminates the KIND of pointer, this one its
-      // IDENTITY — a second finger is also 'touch', but only the stroke's
-      // owner feeds it.
+      // The type filter discriminates the KIND of pointer, this one its
+      // IDENTITY — a second finger is also 'touch', but only the stroke's owner
+      // feeds it.
       if (
         paintPointerIdRef.current !== null &&
         e.pointerId !== paintPointerIdRef.current
@@ -1570,10 +1560,10 @@ export default function GardenPlanner() {
       if (!grid[row][col].active && !existing) return;
 
       if (placeMode && !placePlantId) {
-        // Lot 3 R2 (product ruling 2026-07-22): armless Place mode is
-        // MOVE-ONLY — a cell click never places (no dispatch, no toast).
-        // Selection still works so the detail panel stays reachable, and the
-        // early return keeps the 5.3-D override popover selection-only.
+        // Lot 3 (product ruling 2026-07-22): armless Place mode is MOVE-ONLY —
+        // a cell click never places (no dispatch, no toast). Selection still
+        // works so the detail panel stays reachable, and the early return keeps
+        // the 5.3-D override popover selection-only.
         selectPlacement(existing ? existing.id : null);
         return;
       }
@@ -1582,9 +1572,8 @@ export default function GardenPlanner() {
         // Placement is INERT while the active-language catalog is unavailable
         // (pending or failed): the armed selection raw id could otherwise act
         // invisibly — the sidebar shows no rows, so the user cannot see what
-        // is armed (SMA-288 R3, Extension 3223e82b). The stored selection is
-        // intentionally KEPT and re-materializes visibly once the catalog
-        // recovers.
+        // is armed (SMA-288). The stored selection is intentionally KEPT and
+        // re-materializes visibly once the catalog recovers.
         if (!catalogReady) return;
         // Footprint from the armed plant's Perenual spacing (SMA-193): the
         // same spacing→cells rule the sidebar badge shows, checked by the
@@ -1604,9 +1593,9 @@ export default function GardenPlanner() {
         const toastRejection = (fit: FootprintFitResult) =>
           toastFitRejection(fit, spans.spanRows, spans.spanCols);
         if (existing) {
-          // R2 (GitHub Major + Extension convergence): replacing re-derives
-          // the footprint at the target's anchor and pre-checks it with the
-          // target excluded — the exact ADD mirror, incl. the toast.
+          // Replacing re-derives the footprint at the target's anchor and
+          // pre-checks it with the target excluded — the exact ADD mirror,
+          // incl. the toast.
           const candidate = {
             startRow: existing.startRow,
             startCol: existing.startCol,
@@ -1690,12 +1679,12 @@ export default function GardenPlanner() {
   // which shows the "garden deleted" toast from the router state it receives.
   const handleDeleteGardenRequest = useCallback(() => {
     setShowConfig(false);
-    // Snapshot the consequences ONCE, here (F3'): the DRAFT as the user sees
-    // it — placements, and infrastructure BLOCKS (what reads as "one fence"),
-    // not painted cells. This is the only place the grid is grouped for the
-    // dialog: PAINT_ENTER rebuilds the grid per traversed cell, and the
-    // full-grid scan (up to 50×50) must not ride every paint stroke. No grid
-    // loaded yet → the count-free body.
+    // Snapshot the consequences ONCE, here: the DRAFT as the user sees it —
+    // placements, and infrastructure BLOCKS (what reads as "one fence"), not
+    // painted cells. This is the only place the grid is grouped for the dialog:
+    // PAINT_ENTER rebuilds the grid per traversed cell, and the full-grid scan
+    // (up to 100×100) must not ride every paint stroke. No grid loaded yet →
+    // the count-free body.
     setDeleteGardenTarget({
       name: garden?.name ?? '',
       summary: grid
@@ -1716,9 +1705,9 @@ export default function GardenPlanner() {
     navigate('/gardens', { replace: true, state: { toast: 'gardenDeleted' } });
   }, [navigate]);
 
-  // « Voir les formules » (R3-E1, L4): Mes Jardins with the choice of formula
-  // open — at once on a plan with nothing unsaved, after the question above
-  // on a modified one (M9). « Quitter sans enregistrer » takes the same way.
+  // « Voir les formules » (L4): Mes Jardins with the choice of formula open —
+  // at once on a plan with nothing unsaved, after the question above on a
+  // modified one. « Quitter sans enregistrer » takes the same way.
   const seeFormulas = useCallback(
     () => navigate('/gardens', { state: { formulas: true } }),
     [navigate]
@@ -1822,17 +1811,16 @@ export default function GardenPlanner() {
     dispatch({ type: 'SET_PLACE_PLANT', plantId: selectedPlacement.plantId });
   }, [selectedPlacement]);
 
-  // The selection-exit grammar Escape follows outside a drag (R3 ruling,
-  // extracted lot 2 R3): clear the selection; in Place mode ALSO exit to
-  // selection while the armed plant stays REMEMBERED (exact infra-grammar
-  // mirror: the toolbar Placer button stays enabled to re-enter). Gated on
-  // placeMode so Escape in shape-edit/infra keeps that mode untouched. The
-  // sidebar re-click toggle remains the explicit DISARM (SET_PLACE_PLANT
-  // null) — a different intent. ONE definition shared by the window keydown
-  // handler and the placement sheet's Escape close (Extension fa53c9b5,
-  // lot 2 R3): MUI consumes Escape for its top modal, so the sheet path
-  // must carry the SAME grammar itself or the mobile gesture only runs
-  // half of it.
+  // The selection-exit grammar Escape follows outside a drag: clear the
+  // selection; in Place mode ALSO exit to selection while the armed plant stays
+  // REMEMBERED (exact infra-grammar mirror: the toolbar Placer button stays
+  // enabled to re-enter). Gated on placeMode so Escape in shape-edit/infra
+  // keeps that mode untouched. The sidebar re-click toggle remains the explicit
+  // DISARM (SET_PLACE_PLANT null) — a different intent. ONE definition shared
+  // by the window keydown handler and the placement sheet's Escape close
+  // (SMA-18 lot 2): MUI consumes Escape for its top modal, so the sheet path
+  // must carry the SAME grammar itself or the mobile gesture only runs half of
+  // it.
   const escapeSelectionExit = useCallback(() => {
     clearSelection();
     if (placeMode) {
@@ -1883,7 +1871,7 @@ export default function GardenPlanner() {
     // of flashing the initial of the unknown-plant fallback (a placement can
     // hydrate before the catalog lands). The fallback is reserved for plants
     // genuinely absent from a READY catalog — including a legitimately empty
-    // one (5.2 R2: explicit readiness, not length).
+    // one (5.2: explicit readiness, not length).
     const catalogPending = !catalogReady;
     return placements.map((p) => {
       const plant = plantMap.get(p.plantId);
@@ -2039,9 +2027,9 @@ export default function GardenPlanner() {
     };
   });
 
-  // SMA-18 R2: the indicator's X — the same explicit disarm the sidebar
-  // chip dispatches through handlePlantSelect(null), minus that handler's
-  // post-drag click-swallow guard (no drags start from the toolbar).
+  // SMA-18: the indicator's X — the same explicit disarm the sidebar chip
+  // dispatches through handlePlantSelect(null), minus that handler's post-drag
+  // click-swallow guard (no drags start from the toolbar).
   const handleDisarmPlant = useCallback(
     () => dispatch({ type: 'SET_PLACE_PLANT', plantId: null }),
     []
@@ -2055,10 +2043,10 @@ export default function GardenPlanner() {
     if (!placePlantId) return null;
     const armed = allPlants.find((p) => p.id === placePlantId);
     if (!armed) {
-      // SMA-288 three-state grammar (CR R1, ruling 22 Jul): while the
-      // catalog is PENDING the indicator stays hidden (a blank-name toolbar
-      // chip would be odd); a READY catalog that lacks the armed id keeps
-      // the armed state visible via the unknown-plant placeholder.
+      // SMA-288 three-state grammar (ruling 22 Jul): while the catalog is
+      // PENDING the indicator stays hidden (a blank-name toolbar chip would be
+      // odd); a READY catalog that lacks the armed id keeps the armed state
+      // visible via the unknown-plant placeholder.
       return catalogReady
         ? {
             name: t('planner.unknownPlant'),
@@ -2127,11 +2115,11 @@ export default function GardenPlanner() {
       setStoredSize({ width, height });
       setMessage({ type: 'success', text: t('planner.toolbar.saveSuccess') });
     } catch (error) {
-      // R3-E1 (L4): a plan the formula refuses says the limit and the size
-      // asked, with the door to the choice of formula; a session that
-      // expired says so and how to sign in again; a right the account lacks
-      // says the right; a failure says the plan could not be saved — the
-      // Save button is the retry.
+      // L4: a plan the formula refuses says the limit and the size asked, with
+      // the door to the choice of formula; a session that expired says so and
+      // how to sign in again; a right the account lacks says the right; a
+      // failure says the plan could not be saved — the Save button is the
+      // retry.
       const problem = problemOf(error);
       const limit = problem?.limit as { width?: unknown; height?: unknown } | undefined;
       const requested = problem?.requested as { width?: unknown; height?: unknown } | undefined;
@@ -2173,15 +2161,15 @@ export default function GardenPlanner() {
   }, [t]);
 
   const handleCancel = useCallback(() => {
-    // Never cancel while a save is in flight (develop-store review F3 on
-    // ef076f0): saveLayout will still persist the submitted snapshot, so a
-    // local restore/discard here would toast "changes discarded" while the
-    // server keeps those changes. Both Cancel buttons are also disabled on
-    // `saving`; this guard covers any race between click and state flip.
+    // Never cancel while a save is in flight: saveLayout will still persist the
+    // submitted snapshot, so a local restore/discard here would toast "changes
+    // discarded" while the server keeps those changes. Both Cancel buttons are
+    // also disabled on `saving`; this guard covers any race between click and
+    // state flip.
     if (saving) return;
     // Pre-5.5 equivalence: clearSelection used to disarm the armed plant too
     // — gated on placeMode so cancelling from shape-edit/infra keeps that
-    // mode, exactly as before (5.5 review).
+    // mode, exactly as before.
     if (!hasLastSaved) {
       // No save yet — discard the setup draft and re-show the setup dialog
       dispatch({ type: 'DISCARD_DRAFT' });
@@ -2235,10 +2223,10 @@ export default function GardenPlanner() {
       })
     : '';
 
-  // Meta line (R3 item C, restyled R4): the figures keep one line of text;
-  // gardenType/orientation render as soft cnt-chip pills appended to it
-  // (owner decoration beyond the mockup) — still ONLY when set; the dialog's
-  // i18n labels are reused (planner.config.type.*, planner.config.west).
+  // Meta line: the figures keep one line of text; gardenType/orientation render
+  // as soft cnt-chip pills appended to it (owner decoration beyond the mockup)
+  // — still ONLY when set; the dialog's i18n labels are reused
+  // (planner.config.type.*, planner.config.west).
   const metaFigures = grid
     ? `${dimensionsText} — ${t('planner.toolbar.activeCells', {
         active: activeCells,
@@ -2271,7 +2259,7 @@ export default function GardenPlanner() {
   const selectedPlant = selectedPlacement
     ? (allPlants.find((p) => p.id === selectedPlacement.plantId) ?? null)
     : null;
-  // The anchor resolved ONCE (R4): the old boolean bought correctness but no
+  // The anchor resolved ONCE: the old boolean bought correctness but no
   // TypeScript narrowing, so every derivation repeated the index expression
   // plus a non-null assertion. Resolving row/col/cell here removes every `!`
   // and makes "all of these read the SAME cell" true by construction. `cell`
@@ -2312,13 +2300,12 @@ export default function GardenPlanner() {
     );
   }
 
-  // SMA-18 R3 (CR 07a87095): the rail and sheet mounts of PlantSidebar
-  // share FOURTEEN byte-identical props — one object, spread at both call
-  // sites, so a future prop addition cannot silently land in only one of
-  // the two mounts (it would land in the one tested least). The props that legitimately
-  // DIFFER — variant, the drag source, the three sheet-flavored arming
-  // handlers — stay explicit at each site so the divergence remains
-  // visible.
+  // SMA-18: the rail and sheet mounts of PlantSidebar share FOURTEEN byte-identical
+  // props — one object, spread at both call sites, so a future prop addition cannot
+  // silently land in only one of the two mounts (it would land in the one tested
+  // least). The props that legitimately DIFFER — variant, the drag source, the three
+  // sheet-flavored arming handlers — stay explicit at each site so the divergence
+  // remains visible.
   const sharedSidebarProps = {
     plants: allPlants,
     searchQuery,
@@ -2371,9 +2358,9 @@ export default function GardenPlanner() {
 
   // SMA-454 — the garden's city: the door to the dashboard's location dialog,
   // on this garden — the sharedSidebarProps rule, one value for the two
-  // dialogs that carry it: the first setup (fix round 1, R2: the city offered
-  // at the creation of a garden too) and « Réglages ». Each mounts it only
-  // while it is open, so the aggregate is read only then.
+  // dialogs that carry it: the first setup (the city offered at the creation of
+  // a garden too) and « Réglages ». Each mounts it only while it is open, so
+  // the aggregate is read only then.
   const locationSection =
     id && garden ? (
       <GardenLocationSection
@@ -2383,13 +2370,12 @@ export default function GardenPlanner() {
     ) : undefined;
 
   return (
-    // Full-width page (R3 item F): the lg Container is replaced by a
-    // full-width wrapper with 24px lateral padding — settled #177 layout
-    // (24px laterals + the always-reserved 330px detail lane; v32 §0.3.26).
-    // While the floating unsaved-changes bar is up, the page reserves its
-    // MEASURED height (+ the bar's 16px offset and a 16px gap) in bottom
-    // padding so the bar never covers the last row of content (SMA-309 R2,
-    // measured rather than guessed in R3).
+    // Full-width page: the lg Container is replaced by a full-width wrapper
+    // with 24px lateral padding — settled layout (24px laterals + the
+    // always-reserved 330px detail lane; v32 §0.3.26). While the floating
+    // unsaved-changes bar is up, the page reserves its MEASURED height (+ the
+    // bar's 16px offset and a 16px gap) in bottom padding so the bar never
+    // covers the last row of content (SMA-309, measured rather than guessed).
     <Box
       sx={{
         px: '24px',
@@ -2473,7 +2459,7 @@ export default function GardenPlanner() {
           onConfirm={handleRemoveSelectedPlacement}
         />
       )}
-      {/* Before « Voir les formules » leaves a modified plan (SMA-437, M9) */}
+      {/* Before « Voir les formules » leaves a modified plan (SMA-437) */}
       <LeaveUnsavedDialog
         open={leaveUnsavedOpen}
         onStay={handleStay}
@@ -2490,9 +2476,9 @@ export default function GardenPlanner() {
         {t('planner.toolbar.backToGardens')}
       </Button>
 
-      {/* Page header (R2, spec'd R3 item E): H1 32/800, meta 7px below, and
-          the Réglages/Annuler/Enregistrer actions at 44px with 19px icons.
-          Exporter arrives with chantier F. */}
+      {/* Page header: H1 32/800, meta 7px below, and the
+          Modèles/Exporter/Réglages/Annuler/Enregistrer actions at 44px with
+          19px icons. */}
       <Box
         sx={{
           display: 'flex',
@@ -2527,7 +2513,7 @@ export default function GardenPlanner() {
               }}
             >
               {metaFigures && (
-                // R4 (item C): the numbers-bearing text is semi-bold.
+                // The numbers-bearing text is semi-bold.
                 <Typography
                   // §11: méta fs 14.5 (12.5 mobile) — SMA-18.
                   sx={{
@@ -2642,9 +2628,9 @@ export default function GardenPlanner() {
         </Button>
       </Box>
 
-      {/* Unsaved-changes bar (SMA-309 R2) — OUT of the document flow, anchored
-          to the viewport bottom: its appearance shifts nothing, and it stays
-          in sight while scrolling a tall garden. The Alert itself (severity,
+      {/* Unsaved-changes bar (SMA-309) — OUT of the document flow, anchored to
+          the viewport bottom: its appearance shifts nothing, and it stays in
+          sight while scrolling a tall garden. The Alert itself (severity,
           actions, handlers, disabled logic) is unchanged, so the role="alert"
           announcement survives the move. */}
       {isDirty && (
@@ -2693,26 +2679,25 @@ export default function GardenPlanner() {
         </Box>
       )}
 
-      {/* Save / removal / collision feedback (SMA-309 R2) — the transient
-          `message` moves onto the app's snackbar mechanism (PlantDetail's
-          admin toast, reproduced prop for prop): fixed-position, so it no
-          longer pushes the page down when it appears. Every caller funnels
-          through `setMessage`, so the collision and removal toasts ride the
-          same migration. */}
+      {/* Save / removal / collision feedback (SMA-309) — the transient
+          `message` moves onto the app's snackbar mechanism (PlantDetail's admin
+          toast, reproduced prop for prop): fixed-position, so it no longer
+          pushes the page down when it appears. Every caller funnels through
+          `setMessage`, so the collision and removal toasts ride the same
+          migration. */}
       <Snackbar
         key={displayedToast?.seq}
         open={message !== null}
-        // Errors never auto-hide (R3 ruling): a save failure that vanishes
-        // unread leaves the user believing the save succeeded.
+        // Errors never auto-hide: a save failure that vanishes unread leaves
+        // the user believing the save succeeded.
         autoHideDuration={displayedToast?.src.type === 'error' ? null : 6000}
         onClose={(_, reason) => {
-          // All THREE MUI close reasons, accounted for explicitly (R6):
+          // All THREE MUI close reasons, accounted for explicitly:
           //  - 'timeout' cannot fire for errors — autoHideDuration is null
           //    above;
-          //  - 'clickaway' (adversarial pass) and 'escapeKeyDown' (R6) are
-          //    swallowed for errors here: an unread save failure dismisses
-          //    ONLY through its own X. A future MUI reason slots into the
-          //    array on its own line.
+          //  - 'clickaway' and 'escapeKeyDown' are swallowed for errors here:
+          //    an unread save failure dismisses ONLY through its own X. A
+          //    future MUI reason slots into the array on its own line.
           // Success/info keep every dismissal path they have today.
           // Coexistence, NOT a conflict: the same Escape press also reaches
           // the planner's own window keydown handler (clearSelection /
@@ -2732,19 +2717,17 @@ export default function GardenPlanner() {
           setMessage(null);
         }}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-        // R5: while the unsaved-changes bar is up, the toast rides ABOVE it —
-        // the same measured height (+ the bar's 16px offset and a 16px gap)
-        // the page padding reserves, so the two can't drift apart. Round 2
-        // accepted the overlap while toasts were transient; round 3 made
-        // errors persist until dismissed, and a failed save then buried the
-        // very Save/Cancel buttons the toast asks you to retry with.
-        // SMA-457, PR #319, fix round 3 (E9): while the M9 confirmation
-        // (« Quitter sans enregistrer ? ») is open, the toast steps UNDER the
-        // modal — MUI paints snackbars at 1400, modals at 1300 — or, on a
-        // short viewport, it covers « Rester » / « Quitter sans enregistrer »
-        // and takes their clicks. Still above the dirty bar (appBar), dimmed
-        // by the backdrop; back to its own tier the moment the question
-        // closes — « Rester » finds the toast and its door again.
+        // While the unsaved-changes bar is up, the toast rides ABOVE it — the
+        // same measured height (+ the bar's 16px offset and a 16px gap) the page
+        // padding reserves, so the two can't drift apart. An error stays until
+        // it is dismissed: without the lift, a failed save would bury the very
+        // Save/Cancel buttons the toast asks you to retry with. SMA-457: while
+        // the leave confirmation (« Quitter sans enregistrer ? ») is open, the
+        // toast steps UNDER the modal — MUI paints snackbars at 1400, modals at
+        // 1300 — or, on a short viewport, it covers « Rester » / « Quitter sans
+        // enregistrer » and takes their clicks. Still above the dirty bar
+        // (appBar), dimmed by the backdrop; back to its own tier the moment the
+        // question closes — « Rester » finds the toast and its door again.
         // SMA-477: `plannerToastSx` writes the lift again under MUI's `sm` rule.
         sx={(theme) =>
           plannerToastSx({
@@ -2765,8 +2748,8 @@ export default function GardenPlanner() {
             sx={{ width: '100%' }}
           >
             {displayedToast.src.text}
-            {/* The action beside the words (R3-E1, L4) — in the body, not in
-                the Alert's `action` slot, which would replace the X an error
+            {/* The action beside the words (L4) — in the body, not in the
+                Alert's `action` slot, which would replace the X an error
                 dismisses through. */}
             {displayedToast.src.action === 'formulas' && (
               <Button
@@ -2787,9 +2770,9 @@ export default function GardenPlanner() {
         ) : undefined}
       </Snackbar>
 
-      {/* Help banner (R3 item D — §11 --banner-*, radius 10, padding 13×16,
-          close 19px). R4: dismissal persists via the versioned localStorage
-          key above (SMA-302 = rotating-tips successor). */}
+      {/* Help banner (§11 --banner-*, radius 10, padding 13×16, close 19px).
+          Dismissal persists via the versioned localStorage key above (SMA-302 =
+          rotating-tips successor). */}
       {grid && showHelp && (
         <Box
           sx={{
@@ -2817,22 +2800,23 @@ export default function GardenPlanner() {
         </Box>
       )}
 
-      {/* Main row: sidebar | grid | detail lane. R5 (CR accept): below lg the
-          rails stack full-width around the grid — no horizontal overflow. */}
+      {/* Main row: sidebar | grid | detail lane. Below lg the grid column
+          stands alone: neither rail is mounted, and what they hold opens in the
+          bottom sheets. */}
       {grid && (
         <Box
           sx={{
             display: 'flex',
             flexDirection: { xs: 'column', lg: 'row' },
             gap: 2,
-            // SMA-18 R2 (measured at 390px): in the COLUMN direction,
-            // alignItems governs the HORIZONTAL axis — flex-start sized each
-            // child to its own content, so the grid column took the grid's
-            // intrinsic width (651px against a 342px row) and carried the
-            // toolbar off-viewport; the grid's own overflowX:auto one level
-            // down never saw any overflow (626/626/626). stretch (the flex
-            // default) makes the stacked children fill the row; flex-start
-            // stays ≥lg where it top-aligns the sticky rails.
+            // SMA-18 (measured at 390px): in the COLUMN direction, alignItems
+            // governs the HORIZONTAL axis — flex-start sized each child to its
+            // own content, so the grid column took the grid's intrinsic width
+            // (651px against a 342px row) and carried the toolbar off-viewport;
+            // the grid's own overflowX:auto one level down never saw any
+            // overflow (626/626/626). stretch (the flex default) makes the
+            // stacked children fill the row; flex-start stays ≥lg where it
+            // top-aligns the sticky rails.
             alignItems: { xs: 'stretch', lg: 'flex-start' },
             pb: 2,
             minHeight: 0,
@@ -2852,11 +2836,11 @@ export default function GardenPlanner() {
           )}
 
           <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-            {/* Toolbar card (R2, §10) — grid column only, above the grid card */}
+            {/* Toolbar card (§10) — grid column only, above the grid card */}
             <GridControls
               hasGrid={grid !== null}
-              // R3 (GitHub Major): the page's own below-sm value — computed
-              // once, threaded down; GridControls no longer re-derives it.
+              // The page's own below-sm value — computed once, threaded down;
+              // GridControls no longer re-derives it.
               isMobile={isMobile}
               shapeEditMode={shapeEditMode}
               onShapeEditToggle={handleShapeEditToggle}
@@ -2901,11 +2885,11 @@ export default function GardenPlanner() {
               borderRadius: '12px',
               boxShadow: tk.shadow,
               p: { xs: '12px', sm: '20px' },
-              // SMA-18 lot 2 R2: below sm the anchored undo/zoom row occupies
-              // the card's top band (y −10..30, the compass's own line) — the
-              // top padding clears it so no axis letter is hidden and no
-              // tappable cell ever sits under the INTERACTIVE pill (the
-              // decorative compass never needed this: pointerEvents none).
+              // SMA-18 lot 2: below sm the anchored undo/zoom row occupies the
+              // card's top band (y −10..30, the compass's own line) — the top
+              // padding clears it so no axis letter is hidden and no tappable
+              // cell ever sits under the INTERACTIVE pill (the decorative
+              // compass never needed this: pointerEvents none).
               pt: { xs: '38px', sm: '20px' },
             }}
           >
@@ -2919,8 +2903,8 @@ export default function GardenPlanner() {
                 right: -6,
                 top: -10,
                 zIndex: 10,
-                // R3 (CR accept): the overlay is non-interactive — clicks
-                // must reach the top-right cells underneath it.
+                // The overlay is non-interactive — clicks must reach the
+                // top-right cells underneath it.
                 pointerEvents: 'none',
                 width: { xs: 40, sm: 56 },
                 height: { xs: 40, sm: 56 },
@@ -2933,9 +2917,9 @@ export default function GardenPlanner() {
                 justifyContent: 'center',
               }}
             >
-              {/* R3 (CR accept): a null orientation is NOT announced as south
-                  — the rose rests (N up) with an "orientation not set" label
-                  until the user actually configures a facing. */}
+              {/* A null orientation is NOT announced as south — the rose rests
+                  (N up) with an "orientation not set" label until the user
+                  actually configures a facing. */}
               <CompassRose
                 size={isMobile ? 30 : 42}
                 mode={plannerMode}
@@ -2954,19 +2938,19 @@ export default function GardenPlanner() {
               />
             </Box>
 
-            {/* SMA-18 lot 2 R2 (Alexandre, phone pass over the LAN): below
-                sm, undo, redo and zoom join the grid CARD — reaching them
-                meant scrolling up to a toolbar the user is no longer looking
-                at. The order: undo · redo · percentage · zoom out · zoom in ·
-                compass (the compass keeps its corner; this row sits to its
-                left). SAME anchoring mechanism as the compass — absolute
-                against the card (position:relative context), NOT the scroll
-                area — so the row stays put while the grid scrolls under it;
-                same top offset (-10) and 40px height as the compass disc so
-                the six read as ONE line. Chrome = the compass disc's own
-                (card/cardBd/shadow), pill-rounded like every chip. The
-                toolbar's cluster is UNMOUNTED below sm (GridControls), so
-                each accessible name exists exactly once per viewport. */}
+            {/* SMA-18 lot 2 (Alexandre): below sm, undo, redo and zoom join the
+                grid CARD — reaching them meant scrolling up to a toolbar the
+                user is no longer looking at. The order: undo · redo ·
+                percentage · zoom out · zoom in · compass (the compass keeps its
+                corner; this row sits to its left). SAME anchoring mechanism as
+                the compass — absolute against the card (position:relative
+                context), NOT the scroll area — so the row stays put while the
+                grid scrolls under it; same top offset (-10) and 40px height as
+                the compass disc so the six read as ONE line. Chrome = the
+                compass disc's own (card/cardBd/shadow), pill-rounded like every
+                chip. The toolbar's cluster is UNMOUNTED below sm
+                (GridControls), so each accessible name exists exactly once per
+                viewport. */}
             {isMobile && (
               <Box
                 data-testid="grid-zoom-row"
@@ -3067,7 +3051,7 @@ export default function GardenPlanner() {
 
             {/* Scroll viewport wrapper — the arrows anchor HERE (the wrapper,
                 not the scrolling content) at the viewport's vertical center,
-                so they stay visible while the user scrolls (R2). */}
+                so they stay visible while the user scrolls. */}
             <Box
               sx={{
                 position: 'relative',
@@ -3366,15 +3350,14 @@ export default function GardenPlanner() {
             )}
           </Box>
 
-          {/* Right detail LANE (R4, owner reversal of R3's on-demand lane):
-              the 330px column is ALWAYS reserved — an empty spacer when
-              nothing is selected. Sticky rail below the navbar
-              (STICKY_OFFSET = NAVBAR_HEIGHT 64 + 16), viewport-capped and
-              self-scrolling so its content stays on screen.
-              SMA-18 lot 2 (FIX C): ≥lg ONLY — below lg the lane used to
-              stack LAST, pushing the panel off-viewport exactly where the
-              screen is smallest; the panel's below-lg home is the second
-              bottom sheet instead. */}
+          {/* Right detail LANE (owner decision, against an on-demand lane): the
+              330px column is ALWAYS reserved — an empty spacer when nothing is
+              selected. Sticky rail below the navbar (STICKY_OFFSET =
+              NAVBAR_HEIGHT 64 + 16), viewport-capped and self-scrolling so its
+              content stays on screen. SMA-18 lot 2 (FIX C): ≥lg ONLY — below lg
+              the lane used to stack LAST, pushing the panel off-viewport
+              exactly where the screen is smallest; the panel's below-lg home is
+              the second bottom sheet instead. */}
           {!isNarrow && (
             <Box
               sx={{
@@ -3435,19 +3418,17 @@ export default function GardenPlanner() {
           Its open state IS the selection: selecting a placement opens it,
           clearing the selection closes it — so every existing exit
           (removal, Cancel) closes the sheet for free.
-          Escape (corrected lot 2 R3, Extension fa53c9b5): MUI's Modal
-          consumes the press (stopPropagation) BEFORE the planner's window
-          keydown handler, so this onClose must carry the FULL Escape
-          grammar itself — the earlier claim that the two paths "converge"
-          held only for clearSelection and silently dropped the Place-mode
-          exit: on desktop Escape left Place mode, through the sheet it did
-          not. Reason-differentiated on purpose: escapeKeyDown runs the
-          shared escapeSelectionExit (the whole gesture); a backdrop tap
-          stays a plain dismissal (clearSelection), like clicking elsewhere
-          on desktop, which never exits the mode, and the title row's X
-          ('closeButton') runs clearSelection too. During the exit slide the
-          Paper empties (the selection is already gone) — accepted, the
-          scrim is mid-fade and the catalogue sheet arms the same way. */}
+          Escape: MUI's Modal consumes the press (stopPropagation) BEFORE the
+          planner's window keydown handler, so this onClose must carry the FULL
+          Escape grammar itself — clearSelection alone would drop the Place-mode
+          exit, and Escape would leave Place mode on desktop but not through the
+          sheet. Reason-differentiated on purpose: escapeKeyDown runs the shared
+          escapeSelectionExit (the whole gesture); a backdrop tap stays a plain
+          dismissal (clearSelection), like clicking elsewhere on desktop, which
+          never exits the mode, and the title row's X ('closeButton') runs
+          clearSelection too. During the exit slide the Paper empties (the
+          selection is already gone) — accepted, the scrim is mid-fade and the
+          catalogue sheet arms the same way. */}
       {isNarrow && (
         <PlannerBottomSheet
           id="planner-placement-sheet"

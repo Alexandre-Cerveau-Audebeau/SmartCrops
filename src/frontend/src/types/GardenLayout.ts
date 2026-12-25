@@ -26,9 +26,9 @@ export interface CellData {
   exposureOverride?: ExposureCategory;
 }
 
-// Runtime guard at the JSON boundary (SMA-17 5.3-C R2): the TypeScript
-// annotation alone does not validate persisted JSON — a malformed override
-// must be dropped here, never enter CellData as a fake ExposureCategory.
+// Runtime guard at the JSON boundary (SMA-17 5.3-C): the TypeScript annotation
+// alone does not validate persisted JSON — a malformed override must be dropped
+// here, never enter CellData as a fake ExposureCategory.
 function isExposureCategory(value: unknown): value is ExposureCategory {
   return value === 'full' || value === 'morning' || value === 'afternoon' || value === 'shade';
 }

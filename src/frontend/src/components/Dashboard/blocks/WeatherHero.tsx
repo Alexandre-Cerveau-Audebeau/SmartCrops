@@ -20,7 +20,7 @@ interface Props {
   trailing?: ReactNode;
   /** Extra blocks under the condition, spread on the same column — the Small card's « Aujourd'hui » line and bar. */
   footer?: ReactNode;
-  /** Makes the place name a button that opens the location dialog (V21 b) — see `WeatherPlace`. */
+  /** Makes the place name a button that opens the location dialog — see `WeatherPlace`. */
   onEditPlace?: () => void;
   editPlaceLabel?: string;
   /**

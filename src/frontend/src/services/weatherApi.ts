@@ -32,10 +32,10 @@ const API_BASE = '/api';
 
 /**
  * SMA-336 PR 3b/5 — the weather service boundary, on the patron PR 2/5 fixed
- * over eight rounds (pre-flight § D.5): one validator per wire record, each a
- * `Checks<T>` map the compiler holds EXHAUSTIVE over the type and typed field
- * by field, so a field added to a weather type without its check — or with a
- * check of the wrong type — is a build error, not a runtime surprise.
+ * (pre-flight § D.5): one validator per wire record, each a `Checks<T>` map the
+ * compiler holds EXHAUSTIVE over the type and typed field by field, so a field
+ * added to a weather type without its check — or with a check of the wrong type
+ * — is a build error, not a runtime surprise.
  *
  * The numbers are the point of this file. A temperature is negative and
  * decimal, a wind or a rainfall decimal: every one of them goes through
@@ -43,10 +43,9 @@ const API_BASE = '/api';
  * Percentages are whole and bounded (`isPercent`); condition codes are whole
  * (the icon table degrades an unknown code, it never throws).
  *
- * Five fields ACCEPT `null` (PR 3a round 1, K3): `current.isDay`,
- * `day.chanceOfRain`, `day.chanceOfSnow`, `hour.isDay`, `hour.chanceOfRain` —
- * the provider did not say, and the server relays that rather than guessing
- * « night » or « 0 % ».
+ * Five fields ACCEPT `null`: `current.isDay`, `day.chanceOfRain`,
+ * `day.chanceOfSnow`, `hour.isDay`, `hour.chanceOfRain` — the provider did not
+ * say, and the server relays that rather than guessing « night » or « 0 % ».
  *
  * Bodies are READ, never rebuilt: an unknown property a newer server adds
  * travels through untouched.
@@ -137,10 +136,10 @@ const isGardenLink = matches<WeatherGardenLink>({
 /**
  * Is this body the weather aggregate?
  *
- * A 204 or an empty body makes `fetchJson` resolve `undefined` (round 1, E19):
- * `isRecord` inside `matches` refuses it, so the page draws its error state
- * instead of dereferencing `weather.locations` during render. Every level is
- * checked: a malformed hour inside a day inside a place rejects the body.
+ * A 204 or an empty body makes `fetchJson` resolve `undefined`: `isRecord`
+ * inside `matches` refuses it, so the page draws its error state instead of
+ * dereferencing `weather.locations` during render. Every level is checked: a
+ * malformed hour inside a day inside a place rejects the body.
  */
 const isWeatherData = matches<DashboardWeatherData>({
   locations: arrayOf(isLocationRecord),
@@ -149,11 +148,11 @@ const isWeatherData = matches<DashboardWeatherData>({
 });
 
 /**
- * Decimal degrees within the globe (round 1, G10 — GitHub 4008082556):
- * `isFiniteNumber` let a latitude of 120 or a longitude of 250 through, and
- * `searchLocations` handed back a pick the location endpoints would refuse
- * (`SaveLocationRequest` holds ±90 / ±180). Rejected HERE, as a malformed
- * answer, the way every other out-of-domain value of the aggregate is.
+ * Decimal degrees within the globe: `isFiniteNumber` let a latitude of 120 or a
+ * longitude of 250 through, and `searchLocations` handed back a pick the
+ * location endpoints would refuse (`SaveLocationRequest` holds ±90 / ±180).
+ * Rejected HERE, as a malformed answer, the way every other out-of-domain value
+ * of the aggregate is.
  */
 const isLatitude: Check<number> = (value): value is number =>
   isFiniteNumber(value) && value >= -90 && value <= 90;

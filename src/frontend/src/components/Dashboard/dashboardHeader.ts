@@ -7,8 +7,8 @@ import type { SxProps, Theme } from '@mui/material/styles';
  *
  * One constant, read by the page and by the layout harness: the harness
  * mounts the actions zone UNDER THIS LAYOUT, beside a title, so what it
- * measures is where the header really puts the zone — finding E3 of #291's
- * round 1, which measured the zone alone, in a frame of its own.
+ * measures is where the header really puts the zone, not the zone alone in a
+ * frame of its own.
  */
 export const DASHBOARD_HEADER_SX: SxProps<Theme> = {
   display: 'flex',

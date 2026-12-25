@@ -49,10 +49,10 @@ interface Props {
   initialCellSize: string;
   initialConfig: GardenConfig;
   /** True while the parent persists the config — disables Save and blocks a
-   * second submission until the request settles (SMA-17 R2). */
+   * second submission until the request settles (SMA-17). */
   busy?: boolean;
   /** Config-save error to surface inline; the parent keeps the dialog OPEN on
-   * failure so the entered values survive for a retry (SMA-17 R2). */
+   * failure so the entered values survive for a retry (SMA-17). */
   errorText?: string | null;
   onConfirm: (dimensions: DialogDimensions, config: GardenConfig) => void;
   onCancel: () => void;
@@ -76,20 +76,19 @@ interface Props {
    * room for. The planner hands its content in — the place, and the door to
    * the dashboard's location dialog —, so this dialog knows nothing of the
    * network (pre-flight of SMA-336 PR ③, § F.6). On both instances, the first
-   * setup and « Réglages » (fix round 1, R2: Alexandre's decision, the city
-   * offered at the creation of a garden too); the danger zone stays
-   * « Réglages »' alone.
+   * setup and « Réglages » (Alexandre's decision, the city offered at the
+   * creation of a garden too); the danger zone stays « Réglages »' alone.
    */
   locationSection?: ReactNode;
   /**
-   * SMA-454, fix round 1 — the city is authoritative (Alexandre's decision of
-   * 01/10/2026): the planner bumps this count each time the garden, re-read
-   * after a city written from the LOCATION section, lands. The dialog then
-   * shows the hemisphere and the latitude band the re-read brings
-   * (`initialConfig`) over whatever it showed, a value chosen here included.
-   * The count, not a change of value, says a city was written: a city whose
-   * values are those already stored (Lyon on a « N » / « mid » garden) still
-   * puts them back over a choice made here.
+   * SMA-454 — the city is authoritative (Alexandre's decision of 01/10/2026):
+   * the planner bumps this count each time the garden, re-read after a city
+   * written from the LOCATION section, lands. The dialog then shows the
+   * hemisphere and the latitude band the re-read brings (`initialConfig`) over
+   * whatever it showed, a value chosen here included. The count, not a change
+   * of value, says a city was written: a city whose values are those already
+   * stored (Lyon on a « N » / « mid » garden) still puts them back over a
+   * choice made here.
    */
   locatedSeq?: number;
 }
@@ -116,7 +115,7 @@ function cellSizeToMeters(cellSize: string): number {
 const DEFAULT_MAX_GRID = 50;
 
 // Grid dimensions are whole cells: truncate any decimal the number input lets
-// through before clamping to the 2–max bounds (SMA-17 R6) — the max being the
+// through before clamping to the 2–max bounds (SMA-17) — the max being the
 // formula's, or the stored size of a garden kept beyond it (SMA-448, F3 L3).
 function clampGridDimension(value: string, max: number): number {
   return Math.max(2, Math.min(max, Math.trunc(Number(value)) || 2));
@@ -238,7 +237,7 @@ function GardenConfigDialogInner({
   const tk = getPlannerTokens(theme.palette.mode);
 
   // Inputs/steppers use the token surface (searchBg) + border (inputBd) so
-  // they read dark at night (#0F2038) instead of the default paper (SMA-17 R3).
+  // they read dark at night (#0F2038) instead of the default paper (SMA-17).
   const inputSx = {
     '& .MuiOutlinedInput-root': {
       backgroundColor: tk.searchBg,
@@ -247,9 +246,9 @@ function GardenConfigDialogInner({
     },
   } as const;
 
-  // Compact NATIVE time input (SMA-17 R5): a full MUI TextField is too tall/wide
-  // to keep a slot on one line; a styled `<input type="time">` stays editable
-  // (same HH:mm value + onChange) while fitting the single-row mockup. The
+  // Compact NATIVE time input (SMA-17): a full MUI TextField is too tall/wide to
+  // keep a slot on one line; a styled `<input type="time">` stays editable (same
+  // HH:mm value + onChange) while fitting the single-row mockup. The
   // color-scheme keeps the native picker/spinners readable in dark mode.
   const timeInputSx = {
     fontFamily: 'inherit',
@@ -263,7 +262,7 @@ function GardenConfigDialogInner({
     py: '4px',
     colorScheme: theme.palette.mode,
     // Keyboard focus stays visible (forced-colors/low-contrast safe); mouse
-    // focus is unchanged (SMA-17 R6, a11y).
+    // focus is unchanged (SMA-17, a11y).
     '&:focus-visible': {
       outline: `2px solid ${tk.prim}`,
       outlineOffset: '2px',
@@ -282,9 +281,9 @@ function GardenConfigDialogInner({
   );
   const [lightSlots, setLightSlots] = useState<LightSlot[]>(() =>
     // Legacy stored JSON can deserialize to [null] or entries missing a time —
-    // dereferencing slot.start would crash the dialog on open (SMA-17 R6, the
-    // frontend leg of the backend null-slot guard b62dbb77). Keep only
-    // well-shaped slots; validation of their VALUES stays with isInvalidSlot.
+    // dereferencing slot.start would crash the dialog on open (SMA-17, the
+    // frontend leg of the backend null-slot guard). Keep only well-shaped
+    // slots; validation of their VALUES stays with isInvalidSlot.
     (initialConfig.lightSchedule ?? []).filter(
       (slot): slot is LightSlot =>
         !!slot &&
@@ -298,15 +297,14 @@ function GardenConfigDialogInner({
   const [latitudeBand, setLatitudeBand] = useState<string>(
     initialConfig.latitudeBand ?? 'mid'
   );
-  // SMA-454, fix round 1 — the city is authoritative: a city set from the
-  // LOCATION section is written at once, by its own dialog, and the server
-  // writes the hemisphere and the band from its latitude, always
-  // (GardensController.PutLocation / DeleteLocation); the planner re-reads
-  // the garden and bumps `locatedSeq` as the re-read lands. What it brings
-  // then replaces what this dialog shows — a value chosen here included —,
-  // the same seeding as at the opening. Adjusted during render on the count
-  // (react-hooks/set-state-in-effect forbids the effect variant); a stored
-  // value that moves without it is never adopted.
+  // SMA-454 — the city is authoritative: a city set from the LOCATION section
+  // is written at once, by its own dialog, and the server writes the hemisphere
+  // and the band from its latitude, always (GardensController.PutLocation /
+  // DeleteLocation); the planner re-reads the garden and bumps `locatedSeq` as
+  // the re-read lands. What it brings then replaces what this dialog shows — a
+  // value chosen here included —, the same seeding as at the opening. Adjusted
+  // during render on the count (react-hooks/set-state-in-effect forbids the
+  // effect variant); a stored value that moves without it is never adopted.
   const [seenLocatedSeq, setSeenLocatedSeq] = useState(locatedSeq);
   if (locatedSeq !== seenLocatedSeq) {
     setSeenLocatedSeq(locatedSeq);
@@ -333,12 +331,12 @@ function GardenConfigDialogInner({
     label: o === 'W' ? westLabel : o,
   }));
 
-  // Block Save when any indoor slot is empty or has end <= start (CR b16df5ac):
-  // the backend would only reject such a payload on submit.
+  // Block Save when any indoor slot is empty or has end <= start: the backend
+  // would only reject such a payload on submit.
   const hasInvalidLightSlot = isIndoor && lightSlots.some(isInvalidSlot);
 
-  // The compass announces the current orientation for its accessible name
-  // (CR a1b3c8f2); '—' when no orientation is chosen yet.
+  // The compass announces the current orientation for its accessible name; '—'
+  // when no orientation is chosen yet.
   const orientationDisplay = orientation
     ? orientation === 'W'
       ? westLabel
@@ -520,12 +518,11 @@ function GardenConfigDialogInner({
       </Box>
 
       {/* Full-width divider — separates the mockup ORIENTATION section from the
-          code-only hemisphere/latitude controls (SMA-17 R3 layout). */}
+          code-only hemisphere/latitude controls (SMA-17 layout). */}
       <Box sx={{ height: '1px', bgcolor: tk.divider, mb: 3 }} />
 
       {/* LOCALISATION (SMA-454) — the garden's city, right before the
-          hemisphere and the band it writes (the city is authoritative, fix
-          round 1). */}
+          hemisphere and the band it writes (the city is authoritative). */}
       {locationSection && (
         <Box data-config-location sx={{ mb: 3 }}>
           <SectionLabel tk={tk}>{t('planner.config.sectionLocation')}</SectionLabel>
@@ -536,12 +533,11 @@ function GardenConfigDialogInner({
       {/* Hemisphere + latitude band (engraved SMA-17 amendment, not in the
           mockup): its OWN section below the divider, so it never pushes the
           compass down. A garden's city WRITES both from its latitude, always
-          — the city is authoritative (SMA-336 PR 3a/5, PutLocation; SMA-454,
-          fix round 1) —, without changing the stored contract or the
-          downstream engine; set from the LOCATION section above, they
-          replace what this open dialog shows (the adjustment beside the
-          state). Still a MANUAL, OVERRIDABLE choice — the estimate of a
-          garden without a city. */}
+          — the city is authoritative (SMA-336 PR 3a/5, PutLocation; SMA-454) —,
+          without changing the stored contract or the downstream engine; set
+          from the LOCATION section above, they replace what this open dialog
+          shows (the adjustment beside the state). Still a MANUAL, OVERRIDABLE
+          choice — the estimate of a garden without a city. */}
       <Box sx={{ mb: 3 }}>
         <Box sx={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
           <Box>
@@ -587,9 +583,9 @@ function GardenConfigDialogInner({
           role="radiogroup"
           aria-label={t('planner.config.sectionGardenType')}
           // Mockup: the 5 cards stay on ONE row at any width — no wrap (a prior
-          // flex-wrap + fixed 104px width broke this, SMA-17 R4). R6: cards keep
-          // a 96px readable floor; below 5×96px the ROW scrolls horizontally
-          // instead of letting the labels overlap.
+          // flex-wrap + fixed 104px width broke this, SMA-17). Cards keep a 96px
+          // readable floor; below 5×96px the ROW scrolls horizontally instead of
+          // letting the labels overlap.
           sx={{ display: 'flex', gap: '9px', overflowX: 'auto', pb: '4px' }}
         >
           {GARDEN_TYPES.map(({ value, Icon }) => {
@@ -825,7 +821,7 @@ function GardenConfigDialogInner({
  * "Configurer le jardin" dialog (SMA-17, tokens §12). 620px, both themes,
  * carrying dimensions AND the exposure config in one save. The inner component
  * remounts on every open so its local state re-seeds from the loaded garden —
- * config is garden-resource state, not reducer grid geometry (#170).
+ * config is garden-resource state, not reducer grid geometry.
  */
 export default function GardenConfigDialog({ open, ...rest }: Props) {
   const theme = useTheme();
@@ -848,7 +844,7 @@ export default function GardenConfigDialog({ open, ...rest }: Props) {
             bgcolor: tk.card,
             // Kill MUI's dark-mode elevation overlay (a lightening gradient on
             // Paper) so the box is EXACTLY tk.card (#16294A at night) instead of
-            // washed-out (SMA-17 R3 fidelity).
+            // washed-out (SMA-17).
             backgroundImage: 'none',
           },
         },

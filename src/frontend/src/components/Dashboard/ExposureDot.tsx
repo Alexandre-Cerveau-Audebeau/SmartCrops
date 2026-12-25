@@ -17,8 +17,8 @@ interface Props {
  * the same garden disagreeing with itself. Decorative — the label beside it
  * carries the meaning, so the colour is never the only signal.
  *
- * ROUND 5 (A10-9) — a ROUNDED SQUARE, not a circle, and the shade one is
- * hatched. `Main.dc.html` l. 202-206:
+ * A ROUNDED SQUARE, not a circle, and the shade one is hatched. `Main.dc.html`
+ * l. 202-206:
  *
  *   .sw-ex { width: 13px; height: 13px; border-radius: 4px; border: 1px solid }
  *   .ex-shade { background: var(--expo-shade); border-color: var(--expo-shade-bd);

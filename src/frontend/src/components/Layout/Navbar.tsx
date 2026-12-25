@@ -73,7 +73,7 @@ const navLinks: NavLink[] = [
   },
 ];
 
-// SMA-152 (W2): a clearer-than-default hover for the plain profile-menu rows
+// SMA-152: a clearer-than-default hover for the plain profile-menu rows
 // (Notifications/Settings/Logout) — a translucent brand green ~2.5x the MUI
 // default. The header row keeps its own (darker) green hover.
 const menuRowHoverSx = {
@@ -344,8 +344,8 @@ export default function Navbar() {
             <LanguageMenu size="small" />
           </Box>
         </Box>
-        {/* SMA-352 R2 — the unit switch's ONLY home: always in the drawer,
-            below the language row, never in any top bar. */}
+        {/* SMA-352 — the unit switch's ONLY home: always in the drawer, below
+            the language row, never in any top bar. */}
         <Box
           sx={{
             display: 'flex',
@@ -417,8 +417,8 @@ export default function Navbar() {
           </Box>
 
           {isMobile ? (
-            // SMA-352 R2 — the bar carries NO unit control on any page; the
-            // switch lives in the drawer below the language row.
+            // SMA-352 — the bar carries NO unit control on any page; the switch
+            // lives in the drawer below the language row.
             <IconButton
               onClick={toggleDrawer(true)}
               sx={{ color: '#fff' }}
@@ -474,12 +474,12 @@ export default function Navbar() {
                 })}
               </Box>
 
-              {/* Right: language + auth (original order, SMA-352 R2 — auth is
-                  the rightmost element). SMA-56 immobility with this order:
-                  the logged-out auth slot reserves the width of its widest
-                  label and the profile label is bounded below, so a language
-                  switch never changes the auth width — LanguageMenu, sitting
-                  left of it in a right-anchored cluster, cannot shift. */}
+              {/* Right: language + auth (original order, SMA-352 — auth is the
+                  rightmost element). SMA-56 immobility with this order: the
+                  logged-out auth slot reserves the width of its widest label
+                  and the profile label is bounded below, so a language switch
+                  never changes the auth width — LanguageMenu, sitting left of
+                  it in a right-anchored cluster, cannot shift. */}
               <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
                 <LanguageMenu />
                 {isAuthenticated ? (

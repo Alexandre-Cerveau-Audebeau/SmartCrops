@@ -6,12 +6,12 @@ import { useLayoutEffect, useState, type RefObject } from 'react';
  *
  * The To-do card at rest lists four tasks; on a desktop card of 273 px, four
  * sentences of two lines are 198 px for 193 of list, and the fourth used to be
- * printed under « +N tâches → » (V34). The Large weather card's five days used
- * to run under the partial invitation (pre-flight, constat 12). No
- * declaration can say how many rows fit: a row is as tall as its text wraps,
- * and the text wraps by the width the card has. So the list and its rows are
- * observed, and the budget is the count of whole rows whose heights and gaps
- * add up to the list's own height — never a row cut in the middle of a line.
+ * printed under « +N tâches → ». The Large weather card's five days used to run
+ * under the partial invitation. No declaration can say how many rows fit: a row
+ * is as tall as its text wraps, and the text wraps by the width the card has.
+ * So the list and its rows are observed, and the budget is the count of whole
+ * rows whose heights and gaps add up to the list's own height — never a row cut
+ * in the middle of a line.
  *
  * `Infinity` while nothing has been measured — jsdom, whose every rect is
  * zero, and the first paint before the observer fires — which reads as « show
@@ -23,13 +23,13 @@ import { useLayoutEffect, useState, type RefObject } from 'react';
  * « +N » line appear and shorten the list, which can hide one more row; that
  * chain only ever hides, never reveals, so it settles in at most one step.
  *
- * The rows observed are the rows IN the list, by identity (fix round 1, #6 —
- * ledger `74b0ff36`): a row keyed on its content — a task whose id is a
- * digest of its sentence — is a NEW element after a refresh that changed it,
- * at the same count. The list's own box does not move, the count does not
- * change, and a set of rows fixed at mount would never see the new one. A
- * MutationObserver on the list's children keeps the observed set equal to
- * what the DOM holds, and recomputes on every change of it.
+ * The rows observed are the rows IN the list, by identity: a row keyed on its
+ * content — a task whose id is a digest of its sentence — is a NEW element
+ * after a refresh that changed it, at the same count. The list's own box does
+ * not move, the count does not change, and a set of rows fixed at mount would
+ * never see the new one. A MutationObserver on the list's children keeps the
+ * observed set equal to what the DOM holds, and recomputes on every change of
+ * it.
  */
 export function useRowBudget(
   list: RefObject<HTMLElement | null>,

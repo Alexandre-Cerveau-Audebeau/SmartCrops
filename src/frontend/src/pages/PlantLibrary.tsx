@@ -211,8 +211,7 @@ export default function PlantLibrary() {
     // a real query). A 0↔1-char edit keeps the displayed set identical
     // (match-all on both sides), and resetting page 1 there desyncs the page
     // state from the hook's fetched context — the next Load more became a
-    // silent no-op (advance 1→2 = a page already fetched). Pre-existing T4
-    // bug surfaced in review; not a refactor drift.
+    // silent no-op (advance 1→2 = a page already fetched).
     // SMA-394: `eggQuery(searchQuery)` reverts to `searchQuery`, `eggQuery(value)` to `value`
     const effectiveQueryChanged =
       eggQuery(searchQuery).length >= MIN_QUERY_LENGTH ||

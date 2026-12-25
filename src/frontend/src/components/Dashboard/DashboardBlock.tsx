@@ -48,12 +48,13 @@ interface Props {
  * The title row is the artboards' `.hd` transcribed: `display: flex;
  * align-items: center; gap: 8px`, the glyph in the primary colour, the label in
  * muted capitals, and anything else pushed to the right by `.hd-r`. Two
- * amendments apply to it (round 4) — the label is 15 px rather than 13 (A1) and
- * the glyph 20 px rather than 18 (A2) — and both live in `DASHBOARD_TYPE`, so
- * the eight widgets move together.
+ * amendments apply to it — the label is 15 px rather than 13 (A1) and the glyph
+ * 20 px rather than 18 (A2) — and both live in `DASHBOARD_TYPE`, so every
+ * titled widget moves together.
  *
  * `data-widget` mirrors the frozen artboards' own attribute — the same eight
- * keys — which keeps a widget identifiable from a test and from the design.
+ * keys, and `keyfigures` for the Key figures band — which keeps a widget
+ * identifiable from a test and from the design.
  *
  * The card radius is the product's `MuiCard` default (12 px), which is also the
  * radius the frozen artboards use.

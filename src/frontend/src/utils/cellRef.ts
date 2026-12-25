@@ -1,8 +1,8 @@
 // Spreadsheet cell grammar for the garden grid — moved here from
-// pages/gardenPlanner/placementGeometry.ts in review round 1 of SMA-18 lot 1:
-// pure coordinate formatting with no planner state, shared by the placement
-// panel (footprint line), the collision toasts and the components-layer
-// RemovePlacementDialog, which must not reach into the page tree.
+// pages/gardenPlanner/placementGeometry.ts in SMA-18 lot 1: pure coordinate
+// formatting with no planner state, shared by the placement panel (footprint
+// line), the collision toasts and the components-layer RemovePlacementDialog,
+// which must not reach into the page tree.
 
 /** Column index → spreadsheet letter (0 → A, 25 → Z, 26 → AA). */
 export function colToLetter(col: number): string {

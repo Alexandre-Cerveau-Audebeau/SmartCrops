@@ -49,19 +49,19 @@ interface Props {
   // for painting (and enters the Infrastructures mode); re-clicking disarms.
   selectedInfraType?: InfrastructureType | null;
   onInfraSelect?: (type: InfrastructureType | null) => void;
-  // SMA-14: the armed soil type OR the eraser (R3) — same arming grammar
-  // as infrastructure.
+  // SMA-14: the armed soil type OR the eraser — same arming grammar as
+  // infrastructure.
   selectedSoilType?: ArmedSoil | null;
   onSoilSelect?: (type: ArmedSoil | null) => void;
-  /** R3: fill every active cell with the armed soil (eraser = clear all). */
+  /** Fill every active cell with the armed soil (eraser = clear all). */
   onSoilFillAll?: () => void;
   language: string;
   // SMA-288: active-language catalog failure — the plants area swaps to a
   // compact error + Retry instead of an empty (pending-looking) list.
   catalogFailed: boolean;
   onCatalogRetry: () => void;
-  // SMA-288 R3: pending ≠ empty — while the active-language catalog resolves,
-  // the results area shows a neutral loading state; the localized no-results
+  // SMA-288: pending ≠ empty — while the active-language catalog resolves, the
+  // results area shows a neutral loading state; the localized no-results
   // message is reserved for a READY catalog.
   catalogReady: boolean;
   /**
@@ -89,14 +89,13 @@ interface Props {
 export type PlantSidebarTab = 'plants' | 'soils' | 'infrastructure';
 
 /**
- * SMA-18 armed identity chip (owner ruling 22 Jul; extracted R3 per the CR
- * shape): the bare deselect text button became this chip — familiar row
- * anatomy (avatar, name, badge) but a deliberately DISTINCT treatment
- * (tinted cntChipBg + 2px solid prim vs the rows' borderLeft marker) so it
- * can never be confused with a list row. SMA-288 grammar preserved: while
- * the catalog is pending the name slot stays empty (never the unknown
- * fallback); the danger X keeps the explicit disarm available in every
- * catalog state.
+ * SMA-18 armed identity chip (owner ruling 22 Jul): the bare deselect text
+ * button became this chip — familiar row anatomy (avatar, name, badge) but a
+ * deliberately DISTINCT treatment (tinted cntChipBg + 2px solid prim vs the
+ * rows' borderLeft marker) so it can never be confused with a list row. SMA-288
+ * grammar preserved: while the catalog is pending the name slot stays empty
+ * (never the unknown fallback); the danger X keeps the explicit disarm
+ * available in every catalog state.
  */
 function ArmedPlantChip({
   armedId,
@@ -159,10 +158,10 @@ function ArmedPlantChip({
       >
         {armedName}
       </Typography>
-      {/* CR R3 (5f2ffa16): the badge mirrors the toolbar indicator in the
-          ready-but-missing state — the 1×1? fallback keeps chip and
-          indicator in lockstep across all four armed states. Pending still
-          renders NO badge (the blank-name grammar). */}
+      {/* The badge mirrors the toolbar indicator in the ready-but-missing state
+          — the 1×1? fallback keeps chip and indicator in lockstep across all
+          four armed states. Pending still renders NO badge (the blank-name
+          grammar). */}
       {(armed || catalogReady) && (
         <FootprintBadge
           fp={
@@ -241,8 +240,8 @@ const PlantRow = memo(function PlantRow({
   return (
     <ListItemButton
       selected={selected}
-      // R2 (CR committable): the armed toggle state reaches
-      // AT — same as the infrastructure rows' aria-pressed.
+      // The armed toggle state reaches AT — same as the infrastructure rows'
+      // aria-pressed.
       aria-pressed={selected}
       // Re-clicking the armed plant disarms it (SMA-193) —
       // same toggle grammar as the infrastructure rows.
@@ -250,24 +249,23 @@ const PlantRow = memo(function PlantRow({
       // DnD (lot 2): the drag engine sees the pointerdown
       // first; a plain click still lands on onClick above.
       onPointerDown={onPlantPointerDown ? (e: React.PointerEvent) => onPlantPointerDown(plant.id, e) : undefined}
-      // R4 (mockup metrics): row padding 10×14.
+      // Mockup metrics: row padding 10×14.
       sx={{
         px: '14px',
         py: '10px',
-        // Extension (lot 2 R1): a touch drag must feed the
-        // pointer engine, not scroll the list. SMA-18: the
-        // clamp follows the drag wiring (GardenGrid's own
-        // pattern) — the sheet passes no onPlantPointerDown,
-        // and its list MUST scroll under a finger.
+        // Lot 2: a touch drag must feed the pointer engine, not scroll the
+        // list. SMA-18: the clamp follows the drag wiring (GardenGrid's own
+        // pattern) — the sheet passes no onPlantPointerDown, and its list MUST
+        // scroll under a finger.
         ...(onPlantPointerDown && { touchAction: 'none' }),
-        // R5 (CR accept): the selected marker uses the planner
-        // token, not the generic theme primary.
+        // The selected marker uses the planner token, not the generic theme
+        // primary.
         borderLeft: selected
           ? `3px solid ${tk.prim}`
           : '3px solid transparent',
       }}
     >
-      {/* R3/R4 (mockup metrics): avatar 34px round, w800 fs 14.5. */}
+      {/* Mockup metrics: avatar 34px round, w800 fs 14.5. */}
       <ListItemAvatar sx={{ minWidth: 42 }}>
         <Avatar sx={{ width: 34, height: 34, fontSize: 14.5, fontWeight: 800, bgcolor: color }}>{name.charAt(0).toUpperCase()}</Avatar>
       </ListItemAvatar>
@@ -275,15 +273,14 @@ const PlantRow = memo(function PlantRow({
         disableTypography
         primary={
           <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {/* R4: name 13.5 w700 tTitle · sci 11.5 italic
-                tSci — the sidebar leg of the day-contrast
-                pass (disableTypography keeps both intact
+            {/* Name 13.5 w700 tTitle · sci 11.5 italic tSci — the sidebar leg
+                of the day-contrast pass (disableTypography keeps both intact
                 around the badge). */}
             <Typography component="span" noWrap sx={{ fontSize: 13.5, fontWeight: 700, color: tk.tTitle, minWidth: 0 }}>
               {name}
             </Typography>
             {/* Shared badge (SMA-18): same component as the
-                armed chip — R2/R3 aria semantics inside. */}
+                armed chip — its aria semantics are inside. */}
             <FootprintBadge fp={fp} />
           </Box>
         }
@@ -455,15 +452,15 @@ function PlantSidebar({ plants, searchQuery, onSearchChange, selectedPlantId, on
   };
 
   return (
-    // R3 (item G): the mockup sidebar CARD — card tokens, radius 12, shadow.
-    // R4: 320px (OWNER DEVIATION vs the mockup's 288 — readability at full
-    // width; tagged in the tokens doc §11) and a sticky rail: pinned below
-    // the navbar, capped to the viewport — the INNER list is the scroll
-    // surface (root overflowY:auto would double-scroll against it).
-    // R5 (CR accept): below lg the rails STACK — full width, no sticky.
-    // SMA-18: in the SHEET the card chrome goes away (the Drawer Paper owns
-    // radius/elevation) and flex:1/minHeight:0 hands the Paper's bounded
-    // height to the internal splits.
+    // The mockup sidebar CARD — card tokens, radius 12, shadow. 320px (OWNER
+    // DEVIATION vs the mockup's 288 — readability at full width; tagged in the
+    // tokens doc §11) and a sticky rail: pinned below the navbar, capped to the
+    // viewport — the INNER list is the scroll surface (root overflowY:auto
+    // would double-scroll against it). The page mounts this rail from lg up
+    // only; below lg it mounts the SHEET variant, in the bottom Drawer. SMA-18:
+    // in the SHEET the card chrome goes away (the Drawer Paper owns
+    // radius/elevation) and flex:1/minHeight:0 hands the Paper's bounded height
+    // to the internal splits.
     <Box
       sx={
         variant === 'sheet'
@@ -487,8 +484,8 @@ function PlantSidebar({ plants, searchQuery, onSearchChange, selectedPlantId, on
         variant="scrollable"
         scrollButtons="auto"
         allowScrollButtonsMobile
-        // R4 (mockup metrics): tab labels 12.5 w800 — active prim with the
-        // 2px prim underline, inactive muted.
+        // Mockup metrics: tab labels 12.5 w800 — active prim with the 2px prim
+        // underline, inactive muted.
         sx={{
           borderBottom: `1px solid ${tk.divider}`,
           minHeight: 40,
@@ -505,10 +502,10 @@ function PlantSidebar({ plants, searchQuery, onSearchChange, selectedPlantId, on
       {activeTab === 'soils' && (
         <>
           {/* The INFRAS. panel anatomy mirrored (SMA-14): hint line, then the
-              eight §15 rows. R4 (GitHub): hint and fill button are FIXED
-              chrome — the plants tab's own split (search box fixed, list
-              scrolls) — so the one action that operates on the WHOLE garden
-              never scrolls out of reach; only the type list scrolls. */}
+              eight §15 rows. Hint and fill button are FIXED chrome — the plants
+              tab's own split (search box fixed, list scrolls) — so the one
+              action that operates on the WHOLE garden never scrolls out of
+              reach; only the type list scrolls. */}
           <Typography
             sx={{
               p: '12px 16px',
@@ -582,14 +579,13 @@ function PlantSidebar({ plants, searchQuery, onSearchChange, selectedPlantId, on
                 </ListItemButton>
               );
             })}
-            {/* R3 eraser row — BOTTOM of the list, deliberately: the eight
-                types keep the §15 catalog order and primacy (painting is
-                the common case) and the eraser sits next to the fill
-                action below, forming the panel's utility zone. Armable
-                exactly like a type; the avatar reads as ABSENCE, not a
-                ninth soil: the inactive-cell fill (cellOff) with the
-                anomaly-marker dashed muted ring and the ink_eraser glyph —
-                existing tokens only, no trame preview. */}
+            {/* Eraser row — BOTTOM of the list, deliberately: the eight types
+                keep the §15 catalog order and primacy (painting is the common
+                case) and the eraser sits next to the fill action below, forming
+                the panel's utility zone. Armable exactly like a type; the
+                avatar reads as ABSENCE, not a ninth soil: the inactive-cell
+                fill (cellOff) with the anomaly-marker dashed muted ring and the
+                ink_eraser glyph — existing tokens only, no trame preview. */}
             <ListItemButton
               key="eraser"
               selected={selectedSoilType === SOIL_ERASER}
@@ -634,13 +630,11 @@ function PlantSidebar({ plants, searchQuery, onSearchChange, selectedPlantId, on
             </ListItemButton>
           </List>
           </Box>
-          {/* R3 fill-the-garden action (R4: OUTSIDE the scroll — fixed
-              chrome, always reachable) — enabled only when something is
-              armed; the label says what it DOES for the armed value (fill
-              vs clear). NO confirmation dialog, deliberately: the action
-              is fully undoable in ONE step and the planner has no
-              confirmation anywhere yet — introducing the first one here
-              would pre-empt SMA-18, which owns that concern. */}
+          {/* Fill-the-garden action (OUTSIDE the scroll — fixed chrome, always
+              reachable) — enabled only when something is armed; the label says
+              what it DOES for the armed value (fill vs clear). NO confirmation
+              dialog, deliberately: the action is fully undoable in ONE
+              step. */}
           <Box sx={{ p: '12px 16px', borderTop: `1px solid ${tk.divider}` }}>
             <Button
               size="small"
@@ -682,7 +676,7 @@ function PlantSidebar({ plants, searchQuery, onSearchChange, selectedPlantId, on
                 <ListItemButton
                   key={type}
                   selected={selected}
-                  // R5 (CR accept): the armed toggle state reaches AT.
+                  // The armed toggle state reaches AT.
                   aria-pressed={selected}
                   onClick={() => onInfraSelect?.(selected ? null : type)}
                   // The PLANTS row pattern: 10×14 padding, 3px prim marker.
@@ -783,7 +777,7 @@ function PlantSidebar({ plants, searchQuery, onSearchChange, selectedPlantId, on
               inputProps={{ 'aria-label': t('planner.sidebar.search') }}
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              // R4 (mockup metrics): fs 13.5 on searchBg with inputBd.
+              // Mockup metrics: fs 13.5 on searchBg with inputBd.
               sx={{
                 '& .MuiOutlinedInput-root': {
                   fontSize: 13.5,
@@ -838,9 +832,9 @@ function PlantSidebar({ plants, searchQuery, onSearchChange, selectedPlantId, on
           </Box>
           {/* SMA-18: the États foot CTA — the tap-to-place hint, SHEET only
               and PLANTS tab only. Coexistence with the SOLS foot (the SMA-14
-              R4 fill button) is BY TAB: each tab owns its own fixed foot
-              slot, so the two never render together and neither is dropped.
-              INFRAS keeps no foot (nothing to say there). */}
+              fill button) is BY TAB: each tab owns its own fixed foot slot, so
+              the two never render together and neither is dropped. INFRAS keeps
+              no foot (nothing to say there). */}
           {variant === 'sheet' && (
             <Box
               sx={{
@@ -867,6 +861,6 @@ function PlantSidebar({ plants, searchQuery, onSearchChange, selectedPlantId, on
   );
 }
 
-// Memoized export (perf round, lot 2 R2): every prop is stable during a
-// drag, so the 500-plant list contributes zero renders to a drag frame.
+// Memoized export (lot 2): every prop is stable during a drag, so the 500-plant
+// list contributes zero renders to a drag frame.
 export default memo(PlantSidebar);

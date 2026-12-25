@@ -41,20 +41,18 @@ interface Props {
   /** The GARDENS aggregate failed — no plan, hence no task of any kind. */
   loadError: boolean;
   /**
-   * The weather aggregate is loading or failed (round 1, C2 — Extension
-   * `a0894658`, GitHub outside-diff). NOT blocking: `todoTasks` derives
-   * « Tailler » and « Semer » from the plans and the catalog alone, so they
-   * are shown and the block says, in one line, that the watering half is not
-   * planned — the ③b « indisponible » pattern rather than an empty card.
+   * The weather aggregate is loading or failed. NOT blocking: `todoTasks`
+   * derives « Tailler » and « Semer » from the plans and the catalog alone, so
+   * they are shown and the block says, in one line, that the watering half is
+   * not planned — the ③b « indisponible » pattern rather than an empty card.
    */
   weatherUnavailable?: boolean;
-  /** Either aggregate has a request out — the union the « Réessayer » button waits on (round 7 of ③b, S33). */
+  /** Either aggregate has a request out — the union the « Réessayer » button waits on. */
   refreshing?: boolean;
   /**
-   * The WEATHER aggregate alone has a request out (round 5, S-8 — GitHub
-   * `4055087124`): what the note's announcement follows — a refresh of the
-   * gardens has no sentence here. Defaults to `refreshing` for a caller that
-   * does not tell the aggregates apart.
+   * The WEATHER aggregate alone has a request out: what the note's announcement
+   * follows — a refresh of the gardens has no sentence here. Defaults to
+   * `refreshing` for a caller that does not tell the aggregates apart.
    */
   weatherRefreshing?: boolean;
   onRetry: () => void;
@@ -135,14 +133,14 @@ export default function TodoBlock({
    * The Medium list's MEASURED cap (SMA-336 mobile lot, step 5 — arbitrage
    * 3). The spec caps the rows at four (two with the invitation); on a
    * desktop card four sentences of two lines are 198 px for the 193 the list
-   * has, and the fourth was printed under « +N tâches → » (V34: the list,
+   * has, and the fourth was printed under « +N tâches → » (the list,
    * `flex: 1; min-height: 0` without `overflow`, shrank below its rows, which
-   * spilled under the button — pre-flight cause C4). The rows are now
-   * observed (`useRowBudget`): only whole rows that fit are shown, the rest
-   * are hidden whole and counted in « +N ». Unmeasured — jsdom, the first
-   * paint — the budget is infinite and the spec's cap stands alone. The row
-   * count is zero outside Medium so the observer is re-armed on a resize of
-   * the widget, and the ref is only attached in Medium.
+   * spilled under the button). The rows are now observed (`useRowBudget`): only
+   * whole rows that fit are shown, the rest are hidden whole and counted in
+   * « +N ». Unmeasured — jsdom, the first paint — the budget is infinite and
+   * the spec's cap stands alone. The row count is zero outside Medium so the
+   * observer is re-armed on a resize of the widget, and the ref is only
+   * attached in Medium.
    */
   const mediumCap = missing.length > 0 ? MEDIUM_ROWS_WITH_INVITE : MEDIUM_ROWS;
   const mediumShown = size === 'medium' ? tasks.slice(0, mediumCap) : [];
@@ -243,10 +241,10 @@ export default function TodoBlock({
       <IconDisc>
         <LocationOnOutlinedIcon />
       </IconDisc>
-      {/* A `div`, not Typography's default `<p>` (round 1, E2): the « Ajouter
-          une ville → » link below is a `<button>`, which HTML forbids inside a
-          paragraph — the parser would close the `<p>` before it and the two
-          halves of one sentence would come apart. */}
+      {/* A `div`, not Typography's default `<p>`: the « Ajouter une ville → »
+          link below is a `<button>`, which HTML forbids inside a paragraph —
+          the parser would close the `<p>` before it and the two halves of one
+          sentence would come apart. */}
       <Typography
         component="div"
         sx={{ flex: 1, minWidth: 0, fontSize: DASHBOARD_TYPE.secondary, lineHeight: 1.5, color: 'text.secondary' }}
@@ -284,10 +282,10 @@ export default function TodoBlock({
   );
 
   /**
-   * « Météo indisponible — les arrosages ne sont pas planifiés » (round 1,
-   * C2): the ③b « indisponible » sentence, said ONCE, beside the tasks the
-   * calendar could still derive. It replaces the A4 invitation while the
-   * weather is out, since there is nothing for the gardener to add.
+   * « Météo indisponible — les arrosages ne sont pas planifiés »: the ③b
+   * « indisponible » sentence, said ONCE, beside the tasks the calendar could
+   * still derive. It replaces the A4 invitation while the weather is out, since
+   * there is nothing for the gardener to add.
    */
   const weatherNote = weatherUnavailable && (
     <Typography
@@ -301,8 +299,8 @@ export default function TodoBlock({
   /**
    * Nothing derived. « Rien à faire aujourd'hui » is a STATEMENT, and it may
    * only be made when the block knows: with the watering half unknown — no
-   * forecast, or gardens with no city — it says so instead (round 1, C4 —
-   * GitHub `4016156990`). An unknown is not a zero.
+   * forecast, or gardens with no city — it says so instead. An unknown is not a
+   * zero.
    */
   const emptyMessage = wateringUnknown
     ? t('dashboard.blocks.todo.unknownYet')
@@ -337,9 +335,9 @@ export default function TodoBlock({
         /* The 1×1 card has no room for the tinted panel, and PR 4a/5 left it
            with nothing to say once « Tailler et Semer arrivent bientôt »
            went: the honest sentence, plain — and the honest sentence is
-           « nous ne savons pas encore » whenever the watering half is unknown
-           (round 1, C4). No room here for the note the other two sizes carry,
-           so the wording is where the whole distinction is made. */
+           « nous ne savons pas encore » whenever the watering half is unknown.
+           No room here for the note the other two sizes carry, so the wording
+           is where the whole distinction is made. */
         <Typography
           data-todo-nothing
           sx={{ fontSize: DASHBOARD_TYPE.body, color: 'text.secondary' }}
@@ -384,10 +382,10 @@ export default function TodoBlock({
             overflow: 'hidden',
             display: 'flex',
             flexDirection: 'column',
-            // `space-evenly` falls back to CENTER when the rows overflow —
-            // the V26 trap: the first row would be pushed above the list's
-            // edge. Packed from the top while a row is hidden; spread as the
-            // artboard draws it when everything fits.
+            // `space-evenly` falls back to CENTER when the rows overflow: the
+            // first row would be pushed above the list's edge. Packed from the
+            // top while a row is hidden; spread as the artboard draws it when
+            // everything fits.
             justifyContent: overflowing ? 'flex-start' : 'space-evenly',
             gap: `${MEDIUM_ROW_GAP}px`,
             listStyle: 'none',
@@ -430,14 +428,14 @@ export default function TodoBlock({
       .filter((group) => group.tasks.length > 0);
     return (
       <>
-        {/* COMPACT, at the top, never stretched (round 1, O2 — the V3 rule):
-            with `flex: 1` this list took the leftover height of a Large card
-            and pushed the three notes to the foot, leaving a void under three
-            tasks. It now takes the height of what it lists and shrinks — with
-            its own scroll — only when the card is too short for it; whatever
-            is left over stays at the bottom, under the notes. The invitation
-            is its LAST child, stuck to its bottom (A-22); the weather note and
-            the session line are not invitations, and stay under it. */}
+        {/* COMPACT, at the top, never stretched: with `flex: 1` this list took
+            the leftover height of a Large card and pushed the three notes to
+            the foot, leaving a void under three tasks. It now takes the height
+            of what it lists and shrinks — with its own scroll — only when the
+            card is too short for it; whatever is left over stays at the bottom,
+            under the notes. The invitation is its LAST child, stuck to its
+            bottom (A-22); the weather note and the session line are not
+            invitations, and stay under it. */}
         <Box
           data-todo-groups
           sx={{ flex: '0 1 auto', minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px' }}
@@ -515,35 +513,32 @@ export default function TodoBlock({
   );
 
   /**
-   * What the card ANNOUNCES to assistive technology (round 2 of ④b, S-4's
-   * family — the same absence as the Tips block's note): « Météo
-   * indisponible — les arrosages ne sont pas planifiés pour l'instant. »
-   * when it is put on screen, through a live region that exists from the
-   * FIRST render, empty — the `WeatherInvite` recipe (round 1 of ③b, E7),
-   * `role="status"`, `aria-live="polite"`, off-screen through
-   * `visuallyHidden`. A region inserted together with its text is read
-   * unreliably; one already there whose text changes is read once,
-   * politely, and an empty first render announces nothing. The text is the
-   * sentence the reader sees, where it is drawn: Medium and Large, not while
-   * the plans load or fail, not on a Small card, which does not draw it.
+   * What the card ANNOUNCES to assistive technology (as the Tips block does of
+   * its own note): « Météo indisponible — les arrosages ne sont pas planifiés
+   * pour l'instant. » when it is put on screen, through a live region that
+   * exists from the FIRST render, empty — the `WeatherInvite` recipe,
+   * `role="status"`, `aria-live="polite"`, off-screen through `visuallyHidden`.
+   * A region inserted together with its text is read unreliably; one already
+   * there whose text changes is read once, politely, and an empty first render
+   * announces nothing. The text is the sentence the reader sees, where it is
+   * drawn: Medium and Large, not while the plans load or fail, not on a Small
+   * card, which does not draw it.
    *
-   * Round 3, S-5 (GitHub `4052436616`): the text is written by an EFFECT,
-   * into the DOM, never by the render that creates the region. Rendered as
-   * a child, it was born WITH the region when the card mounted with the
-   * weather already out — the page's grid mounts once the preferences land,
-   * a widget shown again is remounted — the very case the recipe calls
-   * unreliable. Here the region is inserted with NO text node, by
-   * construction; the effect below writes the sentence after the commit
-   * that inserted it, empties it while a WEATHER request is out
-   * (`weatherRefreshing` — round 5, S-8: not the gardens', whose refresh has
-   * no sentence here — a removal, which is not announced) and writes it
-   * again when that request fails — one DOM write per change, guarded by
-   * `textContent !== next`, so nothing is said twice for one change. An
-   * ASSUMED departure from the `WeatherInvite` recipe,
-   * where React renders the text: the same through a local state —
-   * `setState` in the effect, the form G-3 proposed — is an ERROR under this
-   * project's `react-hooks/set-state-in-effect`, and writing the DOM is the
-   * use that rule names as the effect's own. One effect, two dependencies.
+   * The text is written by an EFFECT, into the DOM, never by the render that
+   * creates the region. Rendered as a child, it was born WITH the region when
+   * the card mounted with the weather already out — the page's grid mounts once
+   * the preferences land, a widget shown again is remounted — the very case the
+   * recipe calls unreliable. Here the region is inserted with NO text node, by
+   * construction; the effect below writes the sentence after the commit that
+   * inserted it, empties it while a WEATHER request is out
+   * (`weatherRefreshing`: not the gardens', whose refresh has no sentence here
+   * — a removal, which is not announced) and writes it again when that request
+   * fails — one DOM write per change, guarded by `textContent !== next`, so
+   * nothing is said twice for one change. An ASSUMED departure from the
+   * `WeatherInvite` recipe, where React renders the text: the same through a
+   * local state — `setState` in the effect — is an ERROR under this project's
+   * `react-hooks/set-state-in-effect`, and writing the DOM is the use that rule
+   * names as the effect's own. One effect, two dependencies.
    *
    * SMA-437, lot V3-07, P3 (contract A-6, A-20): the region and its write are
    * `useLiveRegion()`'s — born empty, written by its ref, the same guard (the
@@ -551,16 +546,16 @@ export default function TodoBlock({
    * WHEN. The hook empties the region 5 s after the sentence (the contract of
    * the mockups' report), a removal no one hears; the note on the card stays.
    * An INVISIBLE region (`visible: false`): the one kind the hook still
-   * empties since Alexandre's decision of 30/09 (PR #303, fix round 1, R1) —
-   * off screen, emptying it moves nothing.
+   * empties since Alexandre's decision of 30/09 — off screen, emptying it moves
+   * nothing.
    */
   const announced =
     !loading && !loadError && weatherUnavailable && size !== 'small'
       ? t('dashboard.blocks.todo.weatherUnavailable')
       : '';
-  // Round 5, S-8 (GitHub `4055087124`): the note follows the ONE flag of its
-  // own aggregate, the weather's — a refresh of the gardens alone neither
-  // empties nor re-announces it; `refreshing`, the union, keeps the button.
+  // The note follows the ONE flag of its own aggregate, the weather's — a
+  // refresh of the gardens alone neither empties nor re-announces it;
+  // `refreshing`, the union, keeps the button.
   const { announce, regionProps } = useLiveRegion<HTMLElement>({ visible: false });
   useEffect(() => {
     announce(weatherRefreshing ? '' : announced);

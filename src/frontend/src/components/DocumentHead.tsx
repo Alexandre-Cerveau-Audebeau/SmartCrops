@@ -52,10 +52,10 @@ const CANONICAL_PATHS = new Set([
 /** Headless per-route document-title + canonical manager, mounted once in Layout. */
 export default function DocumentHead() {
   const { pathname: rawPathname } = useLocation();
-  // PR #211 round 2: trailing slashes are stripped once here so /about/ and
-  // /library/<id>/ resolve exactly like their canonical forms in every lookup
-  // below (titles, regexes, canonical set + href, override comparison — the
-  // overrides are published without a trailing slash). Root stays '/'.
+  // Trailing slashes are stripped once here so /about/ and /library/<id>/
+  // resolve exactly like their canonical forms in every lookup below (titles,
+  // regexes, canonical set + href, override comparison — the overrides are
+  // published without a trailing slash). Root stays '/'.
   const pathname = rawPathname.replace(/\/+$/, '') || '/';
   // useTranslation re-renders this component on languageChanged, so the title
   // recomposes in render scope and the effect below only touches the DOM when
@@ -68,12 +68,12 @@ export default function DocumentHead() {
 
   let title: string;
   if (override && override.pathname === pathname) {
-    // Scoped override (PR #211 round 1): applied only on the exact route it
-    // was published for, so a stale plant name never leaks onto the next page.
+    // Scoped override: applied only on the exact route it was published for, so
+    // a stale plant name never leaks onto the next page.
     title = `${override.name} · ${SITE_NAME}`;
   } else if (pathname === '/') {
-    // PR #211 round 2: the brand title follows the active language (the FR
-    // value mirrors the static <title> of index.html; EN copy owner-validated).
+    // The brand title follows the active language (the FR value mirrors the
+    // static <title> of index.html; EN copy owner-validated).
     title = t('common.brandTitle');
   } else if (PLANT_DETAIL_RE.test(pathname)) {
     title = `${t('library.title')} · ${SITE_NAME}`;

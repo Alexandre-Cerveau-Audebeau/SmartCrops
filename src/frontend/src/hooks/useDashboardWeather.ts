@@ -16,19 +16,19 @@ import {
  * the new one lands: the widget never blinks back to its skeleton for a
  * refresh.
  *
- * TWO refreshes, told apart since round 4 (F1 — Extension adeab24a / 6e4d5a7c),
- * because what a FAILED replacement may leave on screen differs:
+ * TWO refreshes, told apart because what a FAILED replacement may leave on
+ * screen differs:
  *
  * - `refetch()` is PASSIVE — a language switch, Retry, a garden created or
  *   deleted: the server's STORED PLACES did not change. A failed replacement
- *   KEEPS the last known aggregate and raises `loadError` (round 3, E2 b —
- *   GitHub 4009816076), the way the server cache serves a place as « stale »:
- *   the places it names are still the stored ones, only the figures are old.
- *   The surfaces that draw FIGURES — the widget, the MÉTÉO cells, the To-do
- *   block — branch on `loadError` before they read `data`, so no figure from a
- *   load ago sits behind the error; the location dialog and the gear panel,
- *   live on the aggregate since round 2, go on naming the stored place instead
- *   of saying « no place saved » over a place the page read a minute earlier.
+ *   KEEPS the last known aggregate and raises `loadError`, the way the server
+ *   cache serves a place as « stale »: the places it names are still the stored
+ *   ones, only the figures are old. The surfaces that draw FIGURES — the
+ *   widget, the MÉTÉO cells, the To-do block — branch on `loadError` before
+ *   they read `data`, so no figure from a load ago sits behind the error; the
+ *   location dialog and the gear panel, live on the aggregate, go on naming the
+ *   stored place instead of saying « no place saved » over a place the page
+ *   read a minute earlier.
  *
  * - `refetchAfterMutation()` follows a location WRITE the server has already
  *   accepted — « Utiliser », « Retirer », « Revenir à la ville du profil », the
@@ -54,12 +54,11 @@ export function useDashboardWeather(language: string) {
   );
   const latestRequestRef = useRef(0);
   const inFlightRef = useRef<AbortController | null>(null);
-  // The aggregate on screen predates a write the server has accepted (F1). A
-  // ref rather than a per-request flag: a language switch that supersedes the
+  // The aggregate on screen predates a write the server has accepted. A ref
+  // rather than a per-request flag: a language switch that supersedes the
   // post-write request in flight inherits the mark, since the aggregate it
-  // would otherwise keep is still the pre-write one. Lifted by the first
-  // answer that settles as current — an aggregate read after the write, or
-  // nothing.
+  // would otherwise keep is still the pre-write one. Lifted by the first answer
+  // that settles as current — an aggregate read after the write, or nothing.
   const staleAfterMutationRef = useRef(false);
 
   // The generation moves synchronously in the handler: the callers run after
@@ -104,12 +103,12 @@ export function useDashboardWeather(language: string) {
       .catch(() => {
         if (!isCurrent()) return;
         if (staleAfterMutationRef.current) {
-          // The aggregate predates a write the server accepted (F1): dropped,
-          // and `loadError` tells the surfaces that nothing is known.
+          // The aggregate predates a write the server accepted: dropped, and
+          // `loadError` tells the surfaces that nothing is known.
           staleAfterMutationRef.current = false;
           setData(EMPTY_WEATHER_DATA);
         }
-        // Otherwise the last known aggregate stays (E2 b): see the note above.
+        // Otherwise the last known aggregate stays: see the note above.
         setLoadError(true);
       })
       .finally(() => {

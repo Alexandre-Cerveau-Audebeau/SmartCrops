@@ -37,11 +37,11 @@ function statusForError(err: unknown): Status {
 /**
  * SMA-414 — Admin Dashboard v1, read-only: four counters and the paged user
  * listing. Loading (A2) → skeletons; load error (A3) → retry card re-running
- * BOTH calls; API 403 (A4) → the forbidden state in place. D5 + round 1 (F2):
- * the listing is asked for one page of up to 100 accounts; if ITS OWN total
- * exceeds the threshold, page 1 is refetched at 25 per page before anything
- * renders, and the pagination mode follows that total — never the counters,
- * which the stats endpoint computes independently.
+ * BOTH calls; API 403 (A4) → the forbidden state in place. D5: the listing is
+ * asked for one page of up to 100 accounts; if ITS OWN total exceeds the
+ * threshold, page 1 is refetched at 25 per page before anything renders, and
+ * the pagination mode follows that total — never the counters, which the stats
+ * endpoint computes independently.
  */
 export default function Admin() {
   const { t } = useTranslation();
@@ -58,13 +58,13 @@ export default function Admin() {
   const [attempt, setAttempt] = useState(0);
   const pageRequest = useRef<AbortController | null>(null);
 
-  // F2: the listing response decides the mode, not stats.totalUsers.
+  // The listing response decides the mode, not stats.totalUsers.
   const paginated = (users?.total ?? 0) > ADMIN_USERS_PAGINATION_THRESHOLD;
 
-  // Initial load and every retry: stats, then the listing sized by D5 / F2.
-  // The 'loading' status is the initial state and is re-armed by `retry`,
-  // the only place `attempt` moves (SMA-421) — not here: a synchronous
-  // setState in the effect body trips react-hooks/set-state-in-effect.
+  // Initial load and every retry: stats, then the listing sized by D5. The
+  // 'loading' status is the initial state and is re-armed by `retry`, the only
+  // place `attempt` moves (SMA-421) — not here: a synchronous setState in the
+  // effect body trips react-hooks/set-state-in-effect.
   useEffect(() => {
     const controller = new AbortController();
     pageRequest.current?.abort();

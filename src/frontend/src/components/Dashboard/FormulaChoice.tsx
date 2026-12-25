@@ -34,20 +34,20 @@ interface Props {
   titleId: string;
   /** The choice is mandatory (first visit, N18): the welcome, no way out. */
   mandatory: boolean;
-  /** A switch is on the wire (S5): every button inert. */
+  /** A switch is on the wire: every button inert. */
   switching: boolean;
-  /** The last switch that did not go through, said under the offers (A1, R3-E1). */
+  /** The last switch that did not go through, said under the offers. */
   refusal: FormulaRefusal | null;
   /** The choice: « Choisir X », or « Garder X » for the formula the account is on. */
   onChoose: (level: DashboardLevel) => void;
 }
 
 /**
- * The tone of a cell of the comparison (SMA-448, PR #297, fix round 1, S3 —
- * GitHub G2): « Oui » in green, « Non » muted, a figure or a name as it is —
- * decided by the cell's MEANING, never by its text. Read from the text, the
- * English « No limit » took the tone of a « No »: the best value of its row
- * drawn as the worst, and the two languages apart.
+ * The tone of a cell of the comparison (SMA-448): « Oui » in green, « Non »
+ * muted, a figure or a name as it is — decided by the cell's MEANING, never by
+ * its text. Read from the text, the English « No limit » took the tone of a
+ * « No »: the best value of its row drawn as the worst, and the two languages
+ * apart.
  */
 type Tone = 'yes' | 'no' | 'neutral';
 
@@ -111,13 +111,12 @@ export default function FormulaChoice({ titleId, mandatory, switching, refusal, 
     titleRef.current?.focus({ preventScroll: true });
   }, []);
 
-  // SMA-437, the complete review of the v3, M5 — the screen's loading
-  // region is `useLiveRegion()`'s: mounted with the screen, born EMPTY, its
-  // sentence written by its ref once it is there. The one before was
-  // inserted with its text — a region born filled is not announced — and
-  // taken away with the skeletons. On screen while the offers load
-  // (`visible`); emptied when they land or fail — a removal, not announced
-  // —; said again on « Réessayer ». The effect writes the DOM, never a state.
+  // SMA-437 — the screen's loading region is `useLiveRegion()`'s: mounted with
+  // the screen, born EMPTY, its sentence written by its ref once it is there.
+  // Inserted with its text, it would not be announced. On screen while the
+  // offers load (`visible`); emptied when they land or fail — a removal, not
+  // announced —; said again on « Réessayer ». The effect writes the DOM, never
+  // a state.
   const { announce, regionProps } = useLiveRegion<HTMLElement>({ visible: true });
   useEffect(() => {
     announce(loading ? t('dashboard.choice.loading') : '');
@@ -145,9 +144,9 @@ export default function FormulaChoice({ titleId, mandatory, switching, refusal, 
             § 4.1): in the header, so it is read while the offers load and
             on an error too; « les lire » opens the Terms in a new tab, the
             mandatory choice — no close, no Escape — left in view. In the
-            lead's colour, no longer the secondary grey (PR #306, fix round
-            1, L1 — Alexandre, 01/10: « Oui on peut la rendre plus visible,
-            ça me va bien »); the link as it was. */}
+            lead's colour, no longer the secondary grey (Alexandre, 01/10: « Oui
+            on peut la rendre plus visible, ça me va bien »); the link as it
+            was. */}
         {mandatory && (
           <Typography
             data-formula-choice-terms
@@ -163,10 +162,10 @@ export default function FormulaChoice({ titleId, mandatory, switching, refusal, 
             </Link>
           </Typography>
         )}
-        {/* The loading region (M5), in the header: kept mounted, it adds no
-            gap to the column — the three « Choisir » keep their place above
-            the fold (A2). No children: React never renders its text, so a
-            re-render never rewrites what `announce` wrote. */}
+        {/* The loading region, in the header: kept mounted, it adds no gap to
+            the column — the three « Choisir » keep their place above the fold.
+            No children: React never renders its text, so a re-render never
+            rewrites what `announce` wrote. */}
         <Typography
           {...regionProps}
           data-formula-choice-status
@@ -196,10 +195,10 @@ export default function FormulaChoice({ titleId, mandatory, switching, refusal, 
 
       {!loading && catalog && <Offers catalog={catalog} mandatory={mandatory} switching={switching} onChoose={onChoose} nameOf={nameOf} />}
 
-      {/* The last switch that did not go through (A1, R3-E1), in a live region
-          born EMPTY and kept mounted: a region inserted already filled is not
-          announced. `polite`, never `assertive`. The way back, when the
-          session expired, outside the region — words only in it. */}
+      {/* The last switch that did not go through, in a live region born EMPTY
+          and kept mounted: a region inserted already filled is not announced.
+          `polite`, never `assertive`. The way back, when the session expired,
+          outside the region — words only in it. */}
       <Typography
         role="status"
         aria-live="polite"
@@ -319,9 +318,8 @@ interface OfferCardProps {
 function OfferCard({ formula, previous, availability, isCurrent, isRecommended, switching, onChoose, nameOf }: OfferCardProps) {
   const { t } = useTranslation();
   const tk = useDashboardTokens();
-  // SMA-437, the complete review of the v3, M10: `primary.dark` at night
-  // read 3.41:1 on a card and 2.96:1 on an unavailable one — `primary.light`
-  // there, as `CompactActionBar` does.
+  // SMA-437: `primary.dark` at night read 3.41:1 on a card and 2.96:1 on an
+  // unavailable one — `primary.light` there, as `CompactActionBar` does.
   const night = useTheme().palette.mode === 'dark';
   const name = nameOf(formula.key);
   const blocked = !availability.available;
@@ -342,18 +340,17 @@ function OfferCard({ formula, previous, availability, isCurrent, isRecommended, 
 
   const tagSx = { height: 24, fontSize: DASHBOARD_TYPE.chip, fontWeight: 800, borderRadius: '999px' } as const;
 
-  // SMA-448, PR #297, fix round 1 (A2) — Alexandre, 27/09: the three
-  // « Choisir » « visibles dès le début dans la vue desktop ». Measured in
-  // Chrome, the card's button stood 1 199 px down in a 1 280-wide window —
-  // 479 px under the fold of a common laptop (720), 299 under a larger one
-  // (900): no raise of the panel, no tightening of the spacing reaches
-  // either. From 900 px, where the three cards stand side by side, the card
-  // is DRAWN in another order — its head (tags, name, who, price), then the
-  // button, then the reason of an unavailable or kept formula (under the
-  // button it explains, so the three buttons stand on one line), then the
-  // preview, the limits and what it contains — by CSS order alone: the DOM
-  // keeps the mock-up's order, so a screen reader hears the card as V3-01
-  // wrote it, and under 900 px nothing changes. Nothing is removed.
+  // SMA-448 — Alexandre, 27/09: the three « Choisir » « visibles dès le début
+  // dans la vue desktop ». Measured in Chrome, the card's button stood 1 199 px
+  // down in a 1 280-wide window — 479 px under the fold of a common laptop
+  // (720), 299 under a larger one (900): no raise of the panel, no tightening
+  // of the spacing reaches either. From 900 px, where the three cards stand
+  // side by side, the card is DRAWN in another order — its head (tags, name,
+  // who, price), then the button, then the reason of an unavailable or kept
+  // formula (under the button it explains, so the three buttons stand on one
+  // line), then the preview, the limits and what it contains — by CSS order
+  // alone: the DOM keeps the mock-up's order, so a screen reader hears the card
+  // as V3-01 wrote it, and under 900 px nothing changes. Nothing is removed.
   const head = { order: { xs: 0, md: -3 } } as const;
   const choice = { order: { xs: 0, md: -2 } } as const;
   const decision = { order: { xs: 0, md: -1 } } as const;
@@ -509,7 +506,7 @@ function OfferCard({ formula, previous, availability, isCurrent, isRecommended, 
         disabled={blocked || switching}
         onClick={() => onChoose(formula.key)}
         // At the foot of the card under 900 px (`mt: auto` takes the free
-        // space of a stretched card); under the price from 900 px (A2).
+        // space of a stretched card); under the price from 900 px.
         sx={{ ...choice, mt: { xs: 'auto', md: 0 }, height: 46, borderRadius: '10px', fontSize: 15, fontWeight: 800, textTransform: 'none' }}
       >
         {t(isCurrent ? 'dashboard.choice.keep' : 'dashboard.choice.choose', { formula: name })}
@@ -596,8 +593,8 @@ interface ComparisonProps {
 
 function Comparison({ catalog, nameOf }: ComparisonProps) {
   const { t } = useTranslation();
-  // M10 (the complete review): a « Oui » in `primary.dark` read 3.41:1 on the
-  // table and 2.96:1 on its even rows at night — `primary.light` there.
+  // A « Oui » in `primary.dark` read 3.41:1 on the table and 2.96:1 on its even
+  // rows at night — `primary.light` there.
   const night = useTheme().palette.mode === 'dark';
 
   /** The rows: the two limits from the catalogue, then the ten of V3-01, as the language says them — each cell with its meaning. */
@@ -627,7 +624,7 @@ function Comparison({ catalog, nameOf }: ComparisonProps) {
     })),
   ];
 
-  /** « Oui » in green, « Non » muted, a figure as it is — as V3-01 colours them, by the cell's MEANING (S3). */
+  /** « Oui » in green, « Non » muted, a figure as it is — as V3-01 colours them, by the cell's MEANING. */
   const cellSx = (tone: Tone) => ({
     fontSize: `${DASHBOARD_TYPE.secondary}px`,
     lineHeight: 1.45,

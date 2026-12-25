@@ -37,15 +37,15 @@ export default function DeleteAccountDialog({ open, email, onClose, onDeleted }:
   const [deleting, setDeleting] = useState(false);
   // null = no error; '' = failed without a usable detail (generic copy shown);
   // non-empty = the backend's own reason, surfaced verbatim (the changePassword
-  // precedent — the API layer marks everything else with sentinels, R3).
+  // precedent — the API layer marks everything else with sentinels).
   const [error, setError] = useState<string | null>(null);
-  // R3: the request's 10 s bound aborted — an INDETERMINATE outcome, not a
-  // failure. The dialog switches to an assume-completion state whose every
-  // exit signs the user out (see completeSignOut and the timedOut rendering).
+  // The request's 10 s bound aborted — an INDETERMINATE outcome, not a failure.
+  // The dialog switches to an assume-completion state whose every exit signs
+  // the user out (see completeSignOut and the timedOut rendering).
   const [timedOut, setTimedOut] = useState(false);
-  // R4: single-fire guard for the timedOut exits — deleting is false in that
-  // state, so without it a second Escape, backdrop click or button press
-  // would fire another logout()+navigate() before the first completes.
+  // Single-fire guard for the timedOut exits — deleting is false in that state,
+  // so without it a second Escape, backdrop click or button press would fire
+  // another logout()+navigate() before the first completes.
   const [signingOut, setSigningOut] = useState(false);
 
   const matches = typed.trim().toLowerCase() === email.trim().toLowerCase();
@@ -86,11 +86,10 @@ export default function DeleteAccountDialog({ open, email, onClose, onDeleted }:
       onDeleted();
     } catch (err) {
       const message = err instanceof Error ? err.message : '';
-      // Abort recognized FIRST (R3): an abort cannot tell "never received"
-      // from "committed, response lost" — a retry against a committed deletion
-      // would meet a 404 on an account that no longer exists. Assume
-      // completion: the state below tells the user honestly and its only exit
-      // signs them out.
+      // Abort recognized FIRST: an abort cannot tell "never received" from
+      // "committed, response lost" — a retry against a committed deletion would
+      // meet a 404 on an account that no longer exists. Assume completion: the
+      // state below tells the user honestly and its only exit signs them out.
       if (message === DELETE_TIMEOUT) {
         setTimedOut(true);
         setDeleting(false);
@@ -119,7 +118,7 @@ export default function DeleteAccountDialog({ open, email, onClose, onDeleted }:
       {timedOut ? (
         <>
           <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            {/* Honest copy (R3): the deletion MAY have completed — never "it
+            {/* Honest copy: the deletion MAY have completed — never "it
                 failed". The single action signs the user out either way. */}
             <Alert severity="info">{t('profile.deleteTimeoutWarning')}</Alert>
           </DialogContent>

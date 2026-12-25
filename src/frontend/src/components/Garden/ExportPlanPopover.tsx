@@ -162,10 +162,9 @@ function ExportPlanForm({
                   bgcolor: selected ? tk.typeSelBg : 'transparent',
                 }}
               />
-              {/* Round 1 (orchestrator): the PDF is saved from the browser's
-                print dialog — a discreet reminder under the selected option,
-                outside the radio's label so its accessible name stays the
-                mockup's. */}
+              {/* The PDF is saved from the browser's print dialog — a discreet
+                reminder under the selected option, outside the radio's label so
+                its accessible name stays the mockup's. */}
               {value === 'pdf' && selected && (
                 <Typography
                   sx={{ fontSize: 12, color: tk.tMeta, px: '12px', mt: '-2px' }}
@@ -191,8 +190,8 @@ function ExportPlanForm({
             }}
           />
         }
-        // Format-aware (CodeRabbit #266 round 1): the PNG stage renders the
-        // grid alone, so its label must not promise the legend the PDF adds.
+        // Format-aware: the PNG stage renders the grid alone, so its label must
+        // not promise the legend the PDF adds.
         label={t(
           format === 'pdf'
             ? 'planner.export.includeLayerPdf'

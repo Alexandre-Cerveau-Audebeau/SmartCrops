@@ -33,11 +33,11 @@ export async function updateProfile(data: UpdateProfileData): Promise<UserProfil
 
 /**
  * Sentinel thrown by deleteAccount when its 10 s bound aborts the request
- * (SMA-341 R3). An abort is INDETERMINATE, not a failure: it cannot tell "the
+ * (SMA-341). An abort is INDETERMINATE, not a failure: it cannot tell "the
  * server never got it" from "the server committed and the response was lost".
  * The dialog must treat it as its own case, never as a plain error — a retry
- * against a committed deletion meets a 404 on an account that no longer
- * exists. Same sentinel pattern as authApi's RESET_FAILED / RESET_RATE_LIMITED.
+ * against a committed deletion meets a 404 on an account that no longer exists.
+ * Same sentinel pattern as authApi's RESET_FAILED / RESET_RATE_LIMITED.
  */
 export const DELETE_TIMEOUT = 'DELETE_TIMEOUT';
 
@@ -46,7 +46,7 @@ export const DELETE_TIMEOUT = 'DELETE_TIMEOUT';
  * explanation (network error, or a non-OK response whose body carried no
  * usable detail). The dialog maps it to its localized generic copy; only
  * messages that are NOT this sentinel are genuine backend explanations, safe
- * to render verbatim (SMA-341 R3).
+ * to render verbatim (SMA-341).
  */
 export const DELETE_FAILED = 'DELETE_FAILED';
 
@@ -57,11 +57,11 @@ export const DELETE_FAILED = 'DELETE_FAILED';
  * dialog blocks EVERY exit while deleting, so an unbounded hung request would
  * trap the user in the modal with no way out.
  *
- * Error contract (R3): the ABORT case is recognized FIRST and thrown as
+ * Error contract: the ABORT case is recognized FIRST and thrown as
  * DELETE_TIMEOUT (indeterminate — see the sentinel). Every other failure is
  * either a genuine backend explanation (the `{ error }` mismatch message, or
- * Identity's error descriptions — thrown verbatim, mirroring the
- * changePassword parser below) or DELETE_FAILED when no such detail exists.
+ * Identity's error descriptions — thrown verbatim, mirroring the changePassword
+ * parser below) or DELETE_FAILED when no such detail exists.
  */
 export async function deleteAccount(confirmation: string): Promise<void> {
   let res: Response;

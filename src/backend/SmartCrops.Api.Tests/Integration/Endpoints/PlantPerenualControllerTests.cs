@@ -178,8 +178,9 @@ public class PlantPerenualControllerTests : IntegrationTestBase
                 cgDoc.RootElement.GetProperty("data")[0].GetProperty("section")[0].GetProperty("type").GetString());
         }
 
-        // Point 6: never surfaced in the public detail DTO. Drop the admin auth
-        // so this asserts the genuinely-anonymous public surface.
+        // The two literals are internal: never surfaced in the public detail
+        // DTO. Drop the admin auth so this asserts the genuinely-anonymous
+        // public surface.
         Client.DefaultRequestHeaders.Authorization = null;
         var detailJson = await Client.GetStringAsync($"/api/plants/{plantId}");
         Assert.DoesNotContain("literalResponseJson", detailJson, StringComparison.OrdinalIgnoreCase);
@@ -930,8 +931,8 @@ public class PlantPerenualControllerTests : IntegrationTestBase
     public async Task BackfillQueryableColumns_ReparsesLiteral_PopulatesColumns_AndIsIdempotent()
     {
         // A row whose stored literal carries the four arrays but whose columns
-        // are still null (the state of all 534 rows before this PR). No API stub
-        // is enqueued — the endpoint must reprocess the LITERAL, not fetch.
+        // are still null: what the backfill is for. No API stub is enqueued —
+        // the endpoint must reprocess the LITERAL, not fetch.
         const string literal = """
             {"id":42,"plant_anatomy":[{"part":"leaves","color":["green"]}],"attracts":["Butterflies"],"soil":["Loamy Humus"],"other_name":["Wild Ginger","Snakeroot"]}
             """;

@@ -122,14 +122,14 @@ export interface DashboardData {
 /**
  * What the page hands a widget while the aggregate is in flight or has failed.
  *
- * FROZEN, and frozen deep (round 1, E20). Every widget mounted during a load
- * holds these same three references, and the arrays are exactly what a widget
- * would `sort` or `push` into: one in-place write anywhere downstream poisons
- * the empty state for the whole application, and the corruption survives until
- * a reload because nothing recreates the constant. `gardenStats.ts` already
- * treats this hazard as a rule worth writing down — `emptyExposureTally()` is a
- * factory precisely because callers would mutate a shared tally — and this is
- * the same rule applied at the module boundary the widgets actually read.
+ * FROZEN, and frozen deep. Every widget mounted during a load holds these same
+ * three references, and the arrays are exactly what a widget would `sort` or
+ * `push` into: one in-place write anywhere downstream poisons the empty state
+ * for the whole application, and the corruption survives until a reload because
+ * nothing recreates the constant. `gardenStats.ts` already treats this hazard
+ * as a rule worth writing down — `emptyExposureTally()` is a factory precisely
+ * because callers would mutate a shared tally — and this is the same rule
+ * applied at the module boundary the widgets actually read.
  *
  * Runtime freezing rather than a `readonly` interface: the guarantee is wanted
  * for this ONE value, and `readonly` on `DashboardData` would widen to every
@@ -157,11 +157,10 @@ export const EMPTY_DASHBOARD_DATA: DashboardData = freezeDeep({
  * the interface has to absorb.
  */
 function freezeDeep(data: DashboardData): DashboardData {
-  // Derived from the VALUE, not from the field list (round 6, Extension
-  // #4-19): a container added to `DashboardData` is covered the day it
-  // arrives, where a hard-coded trio would keep compiling and silently stop
-  // covering it — the exact shared-mutable-empty-state the constant exists to
-  // prevent.
+  // Derived from the VALUE, not from the field list: a container added to
+  // `DashboardData` is covered the day it arrives, where a hard-coded trio
+  // would keep compiling and silently stop covering it — the exact
+  // shared-mutable-empty-state the constant exists to prevent.
   for (const value of Object.values(data)) {
     if (typeof value === 'object' && value !== null) Object.freeze(value);
   }

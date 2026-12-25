@@ -214,7 +214,7 @@ function CataloguePlantDetail({ id }: { id: string | undefined }) {
   // (same resolution as `displayName` below, which lives after the early
   // returns) — cleared on unmount so the route title is restored. Scoped to
   // the PLANT's own route (not the current URL, which may already point to the
-  // next plant while this state lingers — PR #211 round 1).
+  // next plant while this state lingers).
   useEffect(() => {
     if (!plant) return;
     setDocumentTitleOverride(
@@ -1420,7 +1420,7 @@ function PhotoLightbox({
               transition: 'transform 0.2s ease',
             }}
           />
-          {/* Screen-reader-only zoom announcement (E4) — visual is unchanged. */}
+          {/* Screen-reader-only zoom announcement — visual is unchanged. */}
           <Box
             role="status"
             aria-live="polite"

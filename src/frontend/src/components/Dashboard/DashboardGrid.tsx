@@ -81,10 +81,10 @@ export default function DashboardGrid({
   const { t } = useTranslation();
   const theme = useTheme();
 
-  // The column count the CSS below resolves to, in JavaScript (round 3, V6):
-  // the sorting strategy has to lay the grid out to know where a widget lands,
-  // and CSS Grid cannot tell it. Same two breakpoints as `gridTemplateColumns`,
-  // so the model and the browser cannot disagree.
+  // The column count the CSS below resolves to, in JavaScript: the sorting
+  // strategy has to lay the grid out to know where a widget lands, and CSS Grid
+  // cannot tell it. Same two breakpoints as `gridTemplateColumns`, so the model
+  // and the browser cannot disagree.
   const atLeastFourColumns = useMediaQuery(theme.breakpoints.up('lg'));
   const atLeastTwoColumns = useMediaQuery(theme.breakpoints.up('sm'));
   const columns = atLeastFourColumns ? 4 : atLeastTwoColumns ? 2 : 1;
@@ -213,15 +213,14 @@ export default function DashboardGrid({
             },
             // SMA-336 mobile lot, step 1 (pre-flight D1): on a phone the rows
             // are `minmax(200px, auto)` — never shorter than the 200 px the
-            // design freezes (`_spec.md` § 1, the « verrou 13 » of the visual
-            // pass), as tall as their content needs. In four or two columns a
-            // fixed track protects the tiling: a Medium beside a Small must
-            // share one row height. In ONE column every card is alone on its
-            // row, so the fixed 200 px protected nothing and clipped everything
-            // — measured on `5282852`: four two-line tasks in a 120 px body
-            // (V34), the invitation printed over the first tip (V37), the
-            // band over the min / max (V36), three calendar rows visible out
-            // of ten (V38).
+            // design freezes (`_spec.md` § 1, verrou 13), as tall as their
+            // content needs. In four or two columns a fixed track protects the
+            // tiling: a Medium beside a Small must share one row height. In ONE
+            // column every card is alone on its row, so the fixed 200 px
+            // protected nothing and clipped everything — measured: four
+            // two-line tasks in a 120 px body, the invitation printed over the
+            // first tip, the band over the min / max, three calendar rows
+            // visible out of ten.
             //
             // SMA-437 (A-N10, pre-flight D5): from `sm` up the tracks are
             // `auto` too, and the 273 px moved onto the cards — `SortableWidget`
@@ -267,9 +266,9 @@ export default function DashboardGrid({
         </Box>
       </SortableContext>
 
-      {/* The widget under the pointer, lifted out of the grid (round 1, G6):
-          the overlay follows the cursor one-to-one while the neighbours reflow
-          into the hole its slot leaves behind. */}
+      {/* The widget under the pointer, lifted out of the grid: the overlay
+          follows the cursor one-to-one while the neighbours reflow into the
+          hole its slot leaves behind. */}
       <DragOverlay>
         {activeBlock ? (
           <Box data-drag-overlay sx={{ height: '100%', cursor: 'grabbing' }}>

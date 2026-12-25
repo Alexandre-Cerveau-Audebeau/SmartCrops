@@ -37,8 +37,7 @@ interface Props {
  * the app — the safe default for a destructive confirm). Enter confirms from
  * the dialog BODY only: a focused button keeps its own native Enter
  * activation (Cancel cancels, Remove removes) — the DeleteGardenDialog rule,
- * aligned in review round 1 so the two confirmations teach ONE keyboard
- * grammar.
+ * so the two confirmations teach ONE keyboard grammar.
  */
 export default function RemovePlacementDialog({
   open,
@@ -110,7 +109,7 @@ export default function RemovePlacementDialog({
           {t('planner.removePlacementDialog.body', {
             plant: plantName,
             // rows × cols — the panel's footprint-line order
-            // (planner.place.footprintLine), product decision round 1.
+            // (planner.place.footprintLine), a product decision.
             r: spanRows,
             c: spanCols,
             cells,

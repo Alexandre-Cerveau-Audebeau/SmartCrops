@@ -22,7 +22,7 @@ export type InfrastructureType = (typeof INFRASTRUCTURE_TYPES)[number];
 
 /**
  * Runtime guard at the JSON boundary (same contract as isExposureCategory,
- * 5.3-C R2): persisted CellsJson may carry anything — an unknown value must be
+ * 5.3-C): persisted CellsJson may carry anything — an unknown value must be
  * dropped, never enter CellData as a fake InfrastructureType.
  */
 export function isInfrastructureType(
@@ -32,10 +32,9 @@ export function isInfrastructureType(
 }
 
 /**
- * One infrastructure's metadata — a union DISCRIMINATED on blocksLight (R5,
- * CR accept): a blocking type REQUIRES its heightCategory at compile time
- * (no more non-null assertion downstream), a non-blocking type cannot carry
- * one.
+ * One infrastructure's metadata — a union DISCRIMINATED on blocksLight: a
+ * blocking type REQUIRES its heightCategory at compile time (no more non-null
+ * assertion downstream), a non-blocking type cannot carry one.
  */
 export type InfraMeta =
   | { icon: string; blocksLight: true; heightCategory: HeightCategory }
@@ -146,8 +145,8 @@ export function groupInfrastructureRegions(
 export function infrastructureBlockers(grid: InfraCell[][]): Blocker[] {
   return groupInfrastructureRegions(grid).flatMap((region) => {
     const meta = INFRA_META[region.type];
-    // The union narrows here (R5): inside this branch heightCategory is
-    // REQUIRED — no assertion needed.
+    // The union narrows here: inside this branch heightCategory is REQUIRED —
+    // no assertion needed.
     if (!meta.blocksLight) return [];
     return [
       {

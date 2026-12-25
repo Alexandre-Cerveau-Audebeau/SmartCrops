@@ -31,9 +31,9 @@ const wobble = keyframes`
 `;
 
 /**
- * The chip every Edit-mode control of the card's top edge stands on (round 5,
- * A10-10) - `A6Modifier.dc.html`'s `.hb` and `.mv`, which differ only by their
- * width and their radius.
+ * The chip every Edit-mode control of the card's top edge stands on -
+ * `A6Modifier.dc.html`'s `.hb` and `.mv`, which differ only by their width and
+ * their radius.
  *
  * `surfaceSubtle` is `--surface` and `borderSubtle` is `--card-bd`, the two
  * tokens the dashboard already uses wherever the artboards ask for a surface one
@@ -106,11 +106,11 @@ interface SizeSegmentProps {
  * its click does nothing — the idiom of the reorderable list's ▲ ▼.
  *
  * Its inert ink is the theme's `text.disabled` by day and `mutedText` at
- * night (Alexandre's visual pass of 26/11: « pas très visible quand c'est
- * grisé en mode nuit »). At night MUI's disabled ink is 50 % of white: on the
- * chip it stood at 2.46:1 from the live glyph, against 5.67:1 by day — a
- * segment at the end of its scale did not read as greyed. `mutedText` puts it
- * at 3.76:1 from the live glyph and keeps it visible on the chip, 2.86:1.
+ * night (Alexandre, 26/11: « pas très visible quand c'est grisé en mode
+ * nuit »). At night MUI's disabled ink is 50 % of white: on the chip it stood
+ * at 2.46:1 from the live glyph, against 5.67:1 by day — a segment at the end
+ * of its scale did not read as greyed. `mutedText` puts it at 3.76:1 from the
+ * live glyph and keeps it visible on the chip, 2.86:1.
  */
 function SizeSegment({ step, to, widget, onStep }: SizeSegmentProps) {
   const { t } = useTranslation();
@@ -166,9 +166,8 @@ interface Props {
   /**
    * The widget's own settings, rendered inside the gear menu (SMA-336 PR 2/5).
    *
-   * Absent for a widget that has none, and the menu then says so rather than
-   * drawing an empty panel — PR 1/5 shipped every widget that way, and five of
-   * the eight still are.
+   * Absent for a widget that has none — five of the nine — and the menu then
+   * says so rather than drawing an empty panel.
    */
   options?: ReactNode;
   children: ReactNode;
@@ -209,13 +208,12 @@ export default function SortableWidget({
   // a catalogue to leave (SMA-437 lot 1, PR B, step B5; `optionsPanelEscape`).
   const [escapeHeld, setEscapeHeld] = useState(false);
 
-  // The options panel's NAME comes from its own two title lines (round 6,
-  // Extension #5-5): the paper carried an `aria-label` built from the same
-  // widget name the `h3` inside it renders, so a screen reader announced the
-  // name twice on entry. `aria-labelledby` on the heading and its subtitle
-  // gives the dialog one source of truth — « Compteurs par variété Options du
-  // widget » — and nothing to keep in step. Per widget, so the ids never
-  // collide across eight panels.
+  // The options panel's NAME comes from its own two title lines: the paper
+  // carried an `aria-label` built from the same widget name the `h3` inside it
+  // renders, so a screen reader announced the name twice on entry.
+  // `aria-labelledby` on the heading and its subtitle gives the dialog one
+  // source of truth — « Compteurs par variété Options du widget » — and nothing
+  // to keep in step. Per widget, so the ids never collide across the panels.
   const optionsHeadingId = `dashboard-options-title-${block.key}`;
   const optionsSubtitleId = `dashboard-options-subtitle-${block.key}`;
 
@@ -229,15 +227,14 @@ export default function SortableWidget({
     isDragging,
   } = useSortable({ id: block.key, disabled: !editing });
 
-  // The footprint comes from the SAME table the sorting strategy packs with
-  // (round 3, V6): a span declared here and modelled there would drift, and a
-  // drag preview computed from a stale span lands on the wrong cell. CSS
-  // clamps a span to the column count and `spanFor` says so explicitly, so
-  // ONE call per breakpoint DashboardGrid declares — one column on a phone,
-  // two on a tablet, four from `lg` up (round 4, E'''1). Small, Medium and
-  // Large cap at two columns, so for them the `lg` value equals the `sm` one;
-  // the Full width takes four there (SMA-437, D2), which is the day this third
-  // declaration was kept for.
+  // The footprint comes from the SAME table the sorting strategy packs with: a
+  // span declared here and modelled there would drift, and a drag preview
+  // computed from a stale span lands on the wrong cell. CSS clamps a span to
+  // the column count and `spanFor` says so explicitly, so ONE call per
+  // breakpoint DashboardGrid declares — one column on a phone, two on a tablet,
+  // four from `lg` up. Small, Medium and Large cap at two columns, so for them
+  // the `lg` value equals the `sm` one; the Full width takes four there
+  // (SMA-437, D2), which is the day this third declaration was kept for.
   const phone = spanFor(block.size, 1);
   const tablet = spanFor(block.size, 2);
   const desktop = spanFor(block.size, 4);
@@ -254,7 +251,7 @@ export default function SortableWidget({
   return (
     <Box
       ref={setNodeRef}
-      // TRANSLATION ONLY (round 2, V4). `rectSortingStrategy` returns
+      // TRANSLATION ONLY. `rectSortingStrategy` returns
       // `scaleX: newRect.width / oldRect.width` and the same for the height, and
       // `CSS.Transform.toString` appends both to the translation. On a uniform
       // list those ratios are 1; this grid mixes 1x1, 2x1 and 2x2 footprints, so
@@ -264,7 +261,7 @@ export default function SortableWidget({
       style={{ transform: CSS.Translate.toString(transform), transition }}
       sx={{
         minWidth: 0,
-        // V7 — the widget's content STAYS in its card, at every size.
+        // The widget's content STAYS in its card, at every size.
         //
         // A grid item's automatic minimum size in the block axis is
         // `min-height: auto`, which resolves to its content's min-content
@@ -281,7 +278,7 @@ export default function SortableWidget({
         // `minHeight: 0` is the block-axis twin of the `minWidth: 0` above it,
         // and it is what lets `DashboardBlock`'s `overflow: hidden` and each
         // body's own bounded scroll actually apply. Fixing it here fixes it for
-        // all eight widgets at once, which is why it is not in a widget.
+        // every widget at once, which is why it is not in a widget.
         minHeight: 0,
         ...(pinned !== null && { height: { sm: `${pinned}px` } }),
         gridColumn: {
@@ -292,15 +289,15 @@ export default function SortableWidget({
         gridRow: `span ${desktop.rows}`,
         zIndex: isDragging ? 2 : 'auto',
         // The dragged widget is carried by the DragOverlay; its slot stays in
-        // the grid, and since round 3 (V6) the sorting strategy translates it
-        // to the cell the drop will give it — so this outline is the DROP
-        // PREVIEW, on an area the packing leaves free, not a hole left behind.
+        // the grid, and the sorting strategy translates it to the cell the drop
+        // will give it — so this outline is the DROP PREVIEW, on an area the
+        // packing leaves free, not a hole left behind.
         //
-        // The CARD goes transparent, not the slot (round 2, N3): dnd-kit keeps
-        // DOM focus on the drag handle inside it for the whole of a keyboard
-        // move, and `opacity: 0` on the slot took the focus indicator with it —
-        // a keyboard user had nothing on screen telling them what they held.
-        // The slot itself keeps a dashed outline where that focus is.
+        // The CARD goes transparent, not the slot: dnd-kit keeps DOM focus on
+        // the drag handle inside it for the whole of a keyboard move, and
+        // `opacity: 0` on the slot took the focus indicator with it — a
+        // keyboard user had nothing on screen telling them what they held. The
+        // slot itself keeps a dashed outline where that focus is.
         ...(isDragging && {
           '& > *': { opacity: 0 },
           borderRadius: '12px',
@@ -309,11 +306,11 @@ export default function SortableWidget({
         }),
       }}
     >
-      {/* The wobble lives on an INNER wrapper (round 1, G6): keyframes outrank
-          a normal inline style in the cascade, so animating the sortable node
-          itself replaced the `transform` dnd-kit writes there and the widget
-          stopped following the drag. The outer node keeps the transform, this
-          one carries the animation. */}
+      {/* The wobble lives on an INNER wrapper: keyframes outrank a normal
+          inline style in the cascade, so animating the sortable node itself
+          replaced the `transform` dnd-kit writes there and the widget stopped
+          following the drag. The outer node keeps the transform, this one
+          carries the animation. */}
       <Box
         sx={{
           position: 'relative',
@@ -328,11 +325,11 @@ export default function SortableWidget({
 
         {editing && (
           <>
-            {/* THREE separate controls, each at its own absolute place (round 5,
-                A10-10). They were one flex row spanning the whole card width
-                with three bare `IconButton`s in it, so each glyph floated on
-                the widget background with nothing under it. The artboard gives
-                every one of them a chip of its own:
+            {/* THREE separate controls, each at its own absolute place. They
+                were one flex row spanning the whole card width with three bare
+                `IconButton`s in it, so each glyph floated on the widget
+                background with nothing under it. The artboard gives every one of
+                them a chip of its own:
 
                   .hb { position: absolute; top: 6px; width: 26px; height: 26px;
                         border-radius: 50%; background: var(--surface);
@@ -354,8 +351,8 @@ export default function SortableWidget({
             {locked ? (
               // A generic div forbids an author-supplied name, so assistive
               // technology may ignore the aria-label; role="img" makes it a
-              // graphic WITH a text alternative (round 1, E6 / G7). The lock is
-              // the only signal that this widget cannot be hidden.
+              // graphic WITH a text alternative. The lock is the only signal
+              // that this widget cannot be hidden.
               <Box
                 role="img"
                 aria-label={t('dashboard.editMode.locked', { widget: label })}
@@ -370,10 +367,10 @@ export default function SortableWidget({
                 aria-label={t('dashboard.editMode.hide', { widget: label })}
                 sx={{ ...editChipSx, ...leftChipSx }}
               >
-                {/* A cross, not the artboard's « − » (Alexandre's visual pass
-                    of 26/11): since the size pill, « − » makes a widget one
-                    size smaller, and a cross is what removes a thing in the
-                    interfaces people know. */}
+                {/* A cross, not the artboard's « − » (Alexandre, 26/11): since
+                    the size pill, « − » makes a widget one size smaller, and a
+                    cross is what removes a thing in the interfaces people
+                    know. */}
                 <CloseRoundedIcon sx={{ fontSize: 16 }} />
               </IconButton>
             )}
@@ -446,15 +443,15 @@ export default function SortableWidget({
                 with no settings still says so rather than opening on a blank
                 panel.
 
-                A POPOVER, not a Menu (round 1, G6). What this surface holds is
-                a switch and a select — form controls, not `MenuItem`s — and
-                `Menu` wraps its children in a `MenuList`, which owns the arrow
-                keys and adds character typeahead. Inside it, Up and Down moved
-                the menu's own focus instead of opening the garden select, and
-                typing in a field could jump focus to whatever child started
-                with that letter. `Popover` is the same anchored, focus-trapping,
-                Escape-closing surface with none of the list behaviour, so the
-                controls behave the way they do everywhere else in the product.
+                A POPOVER, not a Menu. What this surface holds is a switch and a
+                select — form controls, not `MenuItem`s — and `Menu` wraps its
+                children in a `MenuList`, which owns the arrow keys and adds
+                character typeahead. Inside it, Up and Down moved the menu's own
+                focus instead of opening the garden select, and typing in a field
+                could jump focus to whatever child started with that letter.
+                `Popover` is the same anchored, focus-trapping, Escape-closing
+                surface with none of the list behaviour, so the controls behave
+                the way they do everywhere else in the product.
 
                 What is preserved: the gear still opens it with Enter or Space
                 (it is an `IconButton`), the popover still moves focus into
@@ -490,8 +487,8 @@ export default function SortableWidget({
                 },
               }}
             >
-              {/* TWO lines, and a rule under them (round 4, A7) —
-                  `A8Options.dc.html`'s `.pop-h`:
+              {/* TWO lines, and a rule under them — `A8Options.dc.html`'s
+                  `.pop-h`:
 
                     <div class="pop-h">
                       <div style="font-size:15px; font-weight:700; …">Compteurs

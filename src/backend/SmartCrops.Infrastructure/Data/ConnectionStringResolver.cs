@@ -19,6 +19,13 @@ namespace SmartCrops.Infrastructure.Data;
 /// </summary>
 public static class ConnectionStringResolver
 {
+    // Single reader for the two configuration sources, consumed by BOTH
+    // IsConfigured and Resolve: the boot-time gate and the DbContext
+    // registration structurally cannot diverge anymore.
+    // Validation stays in Resolve.
+    private static (string? Host, string? Fallback) ReadSources(IConfiguration configuration) =>
+        (configuration["Database:Host"], configuration.GetConnectionString("DefaultConnection"));
+
     /// <summary>
     /// PRESENCE-only mirror of <see cref="Resolve"/>'s source selection: true
     /// iff Resolve will pick a source (discrete <c>Database:Host</c> or a
@@ -27,13 +34,6 @@ public static class ConnectionStringResolver
     /// only answers "is a database configured at all", so the boot-time
     /// DB-init gate and the resolver can never disagree about the source.
     /// </summary>
-    // Single reader for the two configuration sources, consumed by BOTH
-    // IsConfigured and Resolve: the boot-time gate and the DbContext
-    // registration structurally cannot diverge anymore.
-    // Validation stays in Resolve.
-    private static (string? Host, string? Fallback) ReadSources(IConfiguration configuration) =>
-        (configuration["Database:Host"], configuration.GetConnectionString("DefaultConnection"));
-
     public static bool IsConfigured(IConfiguration configuration)
     {
         var (host, fallback) = ReadSources(configuration);

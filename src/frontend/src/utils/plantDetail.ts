@@ -357,7 +357,7 @@ export function hasAnyXData(pd: PlantPerenualData): boolean {
     pd.xTemperatureToleranceMinC !== null ||
     pd.xTemperatureToleranceMaxC !== null ||
     // Spacing needs BOTH value + unit to render a row (mirror hasSpacing),
-    // else the gate would pass with no renderable spacing row (CR #76 r1).
+    // else the gate would pass with no renderable spacing row.
     hasSpacing(pd.xPlantSpacingValue, pd.xPlantSpacingUnit) ||
     parseStringArrayJson(pd.xWateringQualityJson) !== null ||
     parseStringArrayJson(pd.xWateringPeriodJson) !== null

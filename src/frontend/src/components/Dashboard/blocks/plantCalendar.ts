@@ -135,13 +135,12 @@ export function yearMonthOf(date: Date): YearMonth {
 const ZONE_LOCALE = 'en-CA';
 
 /**
- * One zone formatter per (locale, zone), built on first use (round 2, F3 —
- * Extension E2), the rule `formatNumber.formatterFor` already keeps for the
- * figures. Constructing an `Intl.DateTimeFormat` is one of the costlier calls
- * of the `Intl` surface, and round 1's C1 moved the month onto one: the block
- * builds one per garden, `monthCalendar` runs on every render of `MonthBlock`,
- * and the Customize gallery renders a thumbnail besides — for a value that
- * changes once a month.
+ * One zone formatter per (locale, zone), built on first use, the rule
+ * `formatNumber.formatterFor` already keeps for the figures. Constructing an
+ * `Intl.DateTimeFormat` is one of the costlier calls of the `Intl` surface, and
+ * the month is read through one: uncached, that is one per garden on every
+ * render of `MonthBlock`, and again for the thumbnail of the Customize gallery
+ * — for a value that changes once a month.
  *
  * The FAILURE is memoised with the success. A zone the runtime does not know
  * throws at construction, and a place whose stored zone is unusable must read
@@ -205,14 +204,13 @@ export function zonedYearMonthOf(instant: Date, timeZone: string): YearMonth | n
  * carries no usable zone; {@link monthOfGarden} and {@link blockMonth} then
  * fall back to the same injected clock, read locally.
  *
- * Round 1, C1 (Extension `febfc5be` / `137bdf1b`): this used to read
- * `location.localTime`, which is the provider's clock AT FETCH TIME and does
- * not advance. A weather aggregate fetched on 31 August and still held on
- * 1 September answered « August », and the whole widget followed it — header,
- * counters, tinted column — as did the Tailler and Semer tasks. The zone is
- * the durable fact of a place; the timestamp beside it is a photograph. We
- * keep reading the photograph for the WEATHER (a forecast belongs to the hour
- * it was taken, `weatherTime.ts`), never for the calendar.
+ * NOT read from `location.localTime`, which is the provider's clock AT FETCH
+ * TIME and does not advance: a weather aggregate fetched on 31 August and still
+ * held on 1 September would answer « August », and the whole widget would
+ * follow it — header, counters, tinted column — as would the Tailler and Semer
+ * tasks. The zone is the durable fact of a place; the timestamp beside it is a
+ * photograph. We keep reading the photograph for the WEATHER (a forecast
+ * belongs to the hour it was taken, `weatherTime.ts`), never for the calendar.
  */
 export function placeMonthOf(
   gardenId: string,
@@ -248,14 +246,13 @@ export function monthOfGarden(
  * counts and the grid: a calendar with two current months would be two
  * calendars.
  *
- * Round 2, C6 (Extension E2 / GitHub `4019229413`) — ONE instant for the whole
- * calculation. The clock used to be passed on and READ once per garden, plus
- * once more at the fallback: N+1 readings for one answer. Two gardens of the
- * SAME zone, read either side of midnight on the last of the month, then
- * answered two different months, the map held two keys, and this concluded
- * that the places disagreed — falling back to the browser for a state that was
- * in truth unanimous. The instant is taken here, once, and handed down frozen;
- * the injected clock keeps its job of pinning that instant in a test.
+ * ONE instant for the whole calculation. Were the clock READ once per garden,
+ * two gardens of the SAME zone, read either side of midnight on the last of the
+ * month, would answer two different months, the map would hold two keys, and
+ * this would conclude that the places disagree — falling back to the browser
+ * for a state that is in truth unanimous. The instant is taken here, once, and
+ * handed down frozen; the injected clock keeps its job of pinning that instant
+ * in a test.
  */
 export function blockMonth(
   gardens: readonly DashboardGardenData[],
@@ -286,7 +283,7 @@ export interface VarietyCalendar {
 /** What `monthCalendar` derives — the ONE source of the chip, the three counters, the names, the grid and the gallery thumbnail. */
 export interface MonthCalendar {
   month: YearMonth;
-  /** EVERY placed variety with a calendar, in the V28 order: the name, alphabetically, blind to case and to accents. */
+  /** EVERY placed variety with a calendar, ordered by name, alphabetically, blind to case and to accents. */
   known: VarietyCalendar[];
   /** The placed varieties no lane knows anything about — « Pas de calendrier connu pour N variétés » (D2: counted, never assumed). */
   unknown: DashboardVarietyData[];
@@ -300,8 +297,8 @@ export function varietyName(variety: DashboardVarietyData): string {
 }
 
 /**
- * The DEFAULT order of the grid (round 2, V28): the name, alphabetically,
- * blind to case and to accents.
+ * The DEFAULT order of the grid: the name, alphabetically, blind to case and to
+ * accents.
  *
  * « je ne comprends pas l'ordre dans lequel les plantes sont listées » — and
  * that is the whole argument. {@link byActivity} orders by what each variety
@@ -325,11 +322,10 @@ export const byName =
 
 /**
  * Q13 — active this month first (in legend order), then the busiest, then the
- * name. KEPT, and no longer the default (round 2, V28): SMA-432 will offer it
- * as a value of a sort option, where it is the right answer to « what needs me
- * this month » and the wrong one to « where is my thyme ». It is exported and
- * covered, so the option has a function to bind to rather than a rule to
- * rebuild.
+ * name. KEPT, and no longer the default: SMA-432 will offer it as a value of a
+ * sort option, where it is the right answer to « what needs me this month » and
+ * the wrong one to « where is my thyme ». It is exported and covered, so the
+ * option has a function to bind to rather than a rule to rebuild.
  */
 export const byActivity =
   (language?: string) =>
@@ -354,7 +350,7 @@ export function monthCalendar(
   varieties: readonly DashboardVarietyData[],
   weather: DashboardWeatherData,
   clock: BrowserClock = browserClock,
-  /** The page's language, for the alphabet the rows are ordered by (V28). */
+  /** The page's language, for the alphabet the rows are ordered by. */
   language?: string
 ): MonthCalendar {
   const month = blockMonth(gardens, weather, clock);
@@ -388,8 +384,8 @@ export function monthCalendar(
     }
   }
 
-  // V28 — alphabetical, blind to case and to accents. {@link byActivity} holds
-  // the Q13 rule this replaced, for the option SMA-432 will add.
+  // Alphabetical, blind to case and to accents. {@link byActivity} holds the
+  // Q13 rule this replaced, for the option SMA-432 will add.
   known.sort(byName(language));
 
   return { month, known, unknown, active };

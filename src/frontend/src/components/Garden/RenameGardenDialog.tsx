@@ -29,13 +29,12 @@ interface Props {
 /**
  * SMA-448, lot F2 — the rename dialog of a garden, shared by the Gardens
  * widget and the Novice page. It was the widget's own (SMA-336 PR 2/5, moved
- * there from « Mes Jardins » with its aria-labels and its four review rounds);
- * a second surface drawing the same dialog is what makes it a component of
- * its own — the same dialog by construction, like `DeleteGardenDialog`
- * beside it. It owns the API call, so the pending and error states live in
- * one place: a failure keeps it open with the typed values intact for a retry
- * — and is named for what it is (SMA-437, review of the v3, M3 — R3-E1, as
- * the creation of a garden does): a session that expired, with the way to
+ * there from « Mes Jardins » with its aria-labels); a second surface drawing
+ * the same dialog is what makes it a component of its own — the same dialog by
+ * construction, like `DeleteGardenDialog` beside it. It owns the API call, so
+ * the pending and error states live in one place: a failure keeps it open with
+ * the typed values intact for a retry — and is named for what it is (SMA-437,
+ * as the creation of a garden does): a session that expired, with the way to
  * sign in again; a right the account lacks; a failure and its retry.
  */
 export default function RenameGardenDialog({ garden, onClose, onRenamed }: Props) {
@@ -61,13 +60,13 @@ export default function RenameGardenDialog({ garden, onClose, onRenamed }: Props
   }
 
   /**
-   * EVERY way the dialog closes (SMA-336 round 1, E9 / G4). Clearing the
-   * error here is the point: it is raised inside a modal, so leaving it
-   * behind put a failure message on the widget frame with no subject left to
-   * explain it. Not while the rename is in flight (round 2, E'5 / N2): the
-   * Save button is disabled, but the backdrop and Escape still reach this
-   * handler, and closing there would unmount the Dialog the error Alert lives
-   * in, so a rename that then fails is reported nowhere at all.
+   * EVERY way the dialog closes (SMA-336). Clearing the error here is the
+   * point: it is raised inside a modal, so leaving it behind put a failure
+   * message on the widget frame with no subject left to explain it. Not while
+   * the rename is in flight: the Save button is disabled, but the backdrop and
+   * Escape still reach this handler, and closing there would unmount the Dialog
+   * the error Alert lives in, so a rename that then fails is reported nowhere
+   * at all.
    */
   const handleClose = () => {
     if (saving) return;
@@ -117,18 +116,18 @@ export default function RenameGardenDialog({ garden, onClose, onRenamed }: Props
         />
       </DialogContent>
       <DialogActions>
-        {/* Round 3 (N'1): while `handleClose` refuses to close, the dialog
-            has to SAY that it is working. Cancel disabled, the fields
-            disabled and a spinner on Save — the same pending shape as
-            DeleteGardenDialog, so the two dialogs read alike.
+        {/* While `handleClose` refuses to close, the dialog has to SAY that it
+            is working. Cancel disabled, the fields disabled and a spinner on
+            Save — the same pending shape as DeleteGardenDialog, so the two
+            dialogs read alike.
 
-            Round 4 (E'''2): all of that is SILENT. The spinner is
-            `aria-hidden` and `aria-busy` sits on a disabled button, which
-            assistive technology does not announce — so a screen-reader user
-            met a dialog that refused to close and said nothing. This region
-            is what speaks. It stays MOUNTED and empty when idle: a live
-            region inserted at the same moment as its text is announced
-            unreliably, one that is already there is not. */}
+            All of that is SILENT. The spinner is `aria-hidden` and `aria-busy`
+            sits on a disabled button, which assistive technology does not
+            announce — so a screen-reader user met a dialog that refused to
+            close and said nothing. This region is what speaks. It stays MOUNTED
+            and empty when idle: a live region inserted at the same moment as
+            its text is announced unreliably, one that is already there is
+            not. */}
         <Typography
           role="status"
           aria-live="polite"

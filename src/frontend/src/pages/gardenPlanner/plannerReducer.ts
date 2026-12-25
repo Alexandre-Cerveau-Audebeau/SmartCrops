@@ -87,11 +87,11 @@ export interface PlannerState {
   /**
    * Place mode (SMA-193 5.5) — the fourth mutually exclusive editing mode.
    * Arming a plant from the sidebar ENTERS the mode (and leaves shape-edit +
-   * infrastructure). Since lot 3 R2 (product ruling 22 Jul) the mode may
-   * ALSO be entered WITHOUT an armed plant — the move-only entry, a
-   * deliberate divergence from the infra mirror; an armed plant remains
-   * required for placing NEW plants. The armed plant stays remembered on
-   * every mode exit so the toolbar button can re-enter.
+   * infrastructure). Since lot 3 (product ruling 22 Jul) the mode may ALSO be
+   * entered WITHOUT an armed plant — the move-only entry, a deliberate
+   * divergence from the infra mirror; an armed plant remains required for
+   * placing NEW plants. The armed plant stays remembered on every mode exit so
+   * the toolbar button can re-enter.
    */
   placeMode: boolean;
   placePlantId: string | null;
@@ -102,8 +102,8 @@ export interface PlannerState {
    * cannot be entered without an armed type; `soilPaintValue` is the drag
    * polarity — the type being applied, or null while a drag is CLEARING
    * (started on a cell already carrying the armed type, or with the ERASER
-   * armed — R3: the sentinel is armable but never storable, so the polarity
-   * stays SoilType | null and nothing 'erase'-shaped can reach the grid).
+   * armed — the sentinel is armable but never storable, so the polarity stays
+   * SoilType | null and nothing 'erase'-shaped can reach the grid).
    */
   soilMode: boolean;
   soilType: ArmedSoil | null;
@@ -270,8 +270,8 @@ export type PlannerAction =
   | { type: 'SET_SOIL_TYPE'; soilType: ArmedSoil | null }
   /** Enter (requires an armed type) or leave soil paint mode. */
   | { type: 'SET_SOIL_MODE'; enabled: boolean }
-  /** R3: write the armed soil to EVERY active cell (the eraser clears them)
-   * in one history entry — a real garden has one dominant soil. */
+  /** Write the armed soil to EVERY active cell (the eraser clears them) in one
+   * history entry — a real garden has one dominant soil. */
   | { type: 'SET_ALL_SOIL' }
   | { type: 'SET_PLACE_PLANT'; plantId: string | null }
   | { type: 'SET_PLACE_MODE'; enabled: boolean }
@@ -308,8 +308,8 @@ const isInsideGrid = (
 const copyPlacements = (placements: PlannerPlacement[]): PlannerPlacement[] =>
   placements.map((p) => ({ ...p }));
 
-/** Does the placement's span cover the given cell? (F7 — painting a cell
- * inactive must evict whatever occupies it, like RESIZED already does.) */
+/** Does the placement's span cover the given cell? (painting a cell inactive
+ * must evict whatever occupies it, like RESIZED already does.) */
 const occupiesCell = (
   p: PlannerPlacement,
   row: number,
@@ -320,7 +320,7 @@ const occupiesCell = (
   col >= p.startCol &&
   col < p.startCol + p.spanCols;
 
-/** Painting state must not survive an editing-context change (F6): hydration,
+/** Painting state must not survive an editing-context change: hydration,
  * restore, draft discard and every mode switch all reset through this. The
  * infra polarity disarms with the shared drag flag (5.4). */
 const disarmedPainting = {
@@ -338,9 +338,9 @@ const disarmedPainting = {
  * resets so the entry points can never diverge. Every SET_*_MODE case spreads
  * this FIRST and then flips its own flag on (5.5): mutual exclusion between
  * the four modes is structural, not per-case bookkeeping. The dedicated
- * ENTER_SELECTION_MODE action (R3) is this constant made visible: the
- * toolbar's Sélection button and Escape-in-Place both dispatch it, so
- * "return to selection" is one action, not a per-mode dispatch fan. */
+ * ENTER_SELECTION_MODE action is this constant made visible: the toolbar's
+ * Sélection button and Escape-in-Place both dispatch it, so "return to
+ * selection" is one action, not a per-mode dispatch fan. */
 const enterSelectionMode = {
   ...disarmedPainting,
   shapeEditMode: false,
@@ -357,8 +357,8 @@ const snapshotOf = (state: PlannerState): DraftSnapshot => ({
   grid: copyGrid(state.grid),
   placements: copyPlacements(state.placements),
   cellSize: state.cellSize,
-  // Save context (R6): lastSaved is immutable once created (MARK_SAVED /
-  // HYDRATE build fresh objects), so the reference is safe to share.
+  // Save context: lastSaved is immutable once created (MARK_SAVED / HYDRATE
+  // build fresh objects), so the reference is safe to share.
   lastSaved: state.lastSaved,
   isDirty: state.isDirty,
 });
@@ -409,9 +409,9 @@ const restoredFrom = (
   // cellSize restored WITH the cells (SMA-18 lot 2): undoing a RESIZED or
   // an APPLY_TEMPLATE gives the previous cell size back.
   cellSize: entry.cellSize,
-  // Save-state restored WITH the content (R6, CR accept): undoing the only
-  // post-save edit lands clean, and a lastSaved cleared later
-  // (SETUP_CONFIRMED) comes back so Cancel can still reach the saved garden.
+  // Save-state restored WITH the content: undoing the only post-save edit lands
+  // clean, and a lastSaved cleared later (SETUP_CONFIRMED) comes back so Cancel
+  // can still reach the saved garden.
   lastSaved: entry.lastSaved,
   isDirty: entry.isDirty,
 });
@@ -506,21 +506,21 @@ export function plannerReducer(
     }
 
     case 'SETUP_CONFIRMED':
-      // F5/F8 (SMA-17): a first setup establishes a FRESH layout — placements
-      // and the saved snapshot RESET, so the reducer contract no longer leans on
-      // UI reachability (setup only opens on a garden with no layout). Editing an
+      // SMA-17: a first setup establishes a FRESH layout — placements and the
+      // saved snapshot RESET, so the reducer contract no longer leans on UI
+      // reachability (setup only opens on a garden with no layout). Editing an
       // existing garden's dimensions goes through RESIZED, which preserves cells
       // and filters out-of-bounds placements — never a wipe. The transient
-      // editing fields reset too (CR 496d6f2a): any in-flight paint is disarmed
-      // and shape-edit mode is left, so the fresh grid starts in a clean state.
+      // editing fields reset too: any in-flight paint is disarmed and shape-edit
+      // mode is left, so the fresh grid starts in a clean state.
       return {
         ...state,
         ...enterSelectionMode,
-        // Undoable content change (5.3-D R2) — but NEVER push the pre-setup
-        // null-grid snapshot (R3, CR accept): undoing the very FIRST setup
-        // would restore grid:null with lastSaved:null and strand the user on
-        // a blank planner (the whole layout is gated on `grid &&`). Without
-        // a grid, `past` is handed to afterEdit as it is.
+        // Undoable content change (5.3-D) — but NEVER push the pre-setup
+        // null-grid snapshot: undoing the very FIRST setup would restore
+        // grid:null with lastSaved:null and strand the user on a blank planner
+        // (the whole layout is gated on `grid &&`). Without a grid, `past` is
+        // handed to afterEdit as it is.
         ...(state.grid ? pushHistory(state) : afterEdit(state.past)),
         grid: parseCellsJson(null, action.cols, action.rows),
         layoutWidth: action.cols,
@@ -622,8 +622,8 @@ export function plannerReducer(
           ...copy[action.row][action.col],
           active: !currentActive,
         };
-        // Painting a cell INACTIVE evicts whatever occupied it (F7) — same
-        // semantics (filter + removal toast) as the RESIZED out-of-bounds drop.
+        // Painting a cell INACTIVE evicts whatever occupied it — same semantics
+        // (filter + removal toast) as the RESIZED out-of-bounds drop.
         const filtered = currentActive
           ? state.placements.filter(
               (p) => !occupiesCell(p, action.row, action.col)
@@ -673,8 +673,8 @@ export function plannerReducer(
       // invisible), placements do NOT block painting (the trame under a
       // plant is the documented §15 layering), and starting on a cell that
       // already carries the armed type locks a CLEARING drag. With the
-      // ERASER armed (R3) the drag ALWAYS clears, whatever the cell
-      // carries — the discoverable path the same-type toggle never was.
+      // ERASER armed the drag ALWAYS clears, whatever the cell carries — the
+      // discoverable path the same-type toggle never was.
       if (state.soilMode && state.soilType) {
         const cell = state.grid[action.row][action.col];
         if (!cell.active) return state;
@@ -711,12 +711,12 @@ export function plannerReducer(
     case 'PAINT_ENTER': {
       if (!state.isPainting || !state.grid) return state;
       if (!isInsideGrid(state.grid, action.row, action.col)) return state;
-      // shapeEditMode is re-checked (F6): leaving shape-edit mid-drag must not
-      // let a queued pointer-enter keep mutating the grid.
+      // shapeEditMode is re-checked: leaving shape-edit mid-drag must not let a
+      // queued pointer-enter keep mutating the grid.
       if (state.shapeEditMode && state.paintAction !== null) {
-        // No-op guard (R3, CR accept): entering a cell that ALREADY matches the
-        // paint polarity — with no placement to evict — must not copy the grid,
-        // dirty the draft, or push an undo snapshot.
+        // No-op guard: entering a cell that ALREADY matches the paint polarity
+        // — with no placement to evict — must not copy the grid, dirty the
+        // draft, or push an undo snapshot.
         const alreadyApplied =
           state.grid[action.row][action.col].active === state.paintAction;
         const placementWouldBeEvicted =
@@ -743,10 +743,11 @@ export function plannerReducer(
           ...withRemoval(state, state.placements.length - filtered.length),
         };
       }
-      // Infrastructure drag (5.4): the mode + armed type are re-checked (same
-      // F6 contract), the polarity comes from PAINT_START's lock. The no-op
-      // guard mirrors R3's: a cell already matching the polarity must not
-      // copy the grid, dirty the draft, or spend an undo entry.
+      // Infrastructure drag (5.4): the mode + armed type are re-checked
+      // (leaving the mode mid-drag stops the painting), the polarity comes from
+      // PAINT_START's lock. The no-op guard mirrors shape-edit's: a cell
+      // already matching the polarity must not copy the grid, dirty the draft,
+      // or spend an undo entry.
       if (state.infraMode && state.infraType) {
         const cell = state.grid[action.row][action.col];
         if (!cell.active) return state;
@@ -766,9 +767,9 @@ export function plannerReducer(
           isDirty: true,
         };
       }
-      // Soil drag (SMA-14): mode + armed type re-checked (the same F6
-      // contract), polarity from PAINT_START's lock, and the same no-op
-      // guard — a cell already matching the locked polarity must not copy
+      // Soil drag (SMA-14): mode + armed type re-checked (the same rule as the
+      // infrastructure drag), polarity from PAINT_START's lock, and the same
+      // no-op guard — a cell already matching the locked polarity must not copy
       // the grid, dirty the draft, or spend an undo entry.
       if (state.soilMode && state.soilType) {
         const cell = state.grid[action.row][action.col];
@@ -798,7 +799,7 @@ export function plannerReducer(
     case 'SET_ALL_CELLS': {
       if (!state.grid) return state;
       // Deactivating EVERY cell leaves no garden space — placements cannot
-      // survive it (F7); activating all never drops anything.
+      // survive it; activating all never drops anything.
       const filtered = action.active ? state.placements : [];
       // The same state object comes back when every cell already has the
       // asked flag and no placement is dropped.
@@ -984,12 +985,12 @@ export function plannerReducer(
     }
 
     case 'REPLACE_PLACEMENT': {
-      // R2 (GitHub Major, converging Extension finding): swapping the plant
-      // re-derives the footprint — the candidate keeps the target's anchor
-      // with the NEW spacing-derived spans and revalidates via footprintFits
-      // with the target itself excluded, so a replacement can neither keep a
-      // stale shape nor bypass the collision/inactive/bounds guards. Failure
-      // is a silent no-op, mirroring ADD_PLACEMENT (the toast is UI's job).
+      // Swapping the plant re-derives the footprint — the candidate keeps the
+      // target's anchor with the NEW spacing-derived spans and revalidates via
+      // footprintFits with the target itself excluded, so a replacement can
+      // neither keep a stale shape nor bypass the collision/inactive/bounds
+      // guards. Failure is a silent no-op, mirroring ADD_PLACEMENT (the toast
+      // is UI's job).
       const target = state.placements.find((p) => p.id === action.placementId);
       if (!target || !state.grid) return state;
       // The same plant on the same spans changes nothing: the SAME state
@@ -1032,8 +1033,8 @@ export function plannerReducer(
       // ADD/REPLACE (the toast is the UI's job).
       const target = state.placements.find((p) => p.id === action.placementId);
       if (!target || !state.grid) return state;
-      // CR (lot 2 R1): a drop on the placement's own anchor is a pure no-op —
-      // the SAME state object comes back, so no undo entry and no dirty flag.
+      // A drop on the placement's own anchor is a pure no-op — the SAME state
+      // object comes back, so no undo entry and no dirty flag.
       if (
         action.startRow === target.startRow &&
         action.startCol === target.startCol
@@ -1067,13 +1068,13 @@ export function plannerReducer(
       // one cell). Same grammar as MOVE: revalidate at the placement's own
       // anchor with itself excluded; failure is a silent no-op (the panel
       // warn is the UI's job). footprintFits enforces the ≥1 span invariant
-      // itself (lot 1 R4).
+      // itself (lot 1).
       const target = state.placements.find((p) => p.id === action.placementId);
       if (!target || !state.grid) return state;
-      // CR R2 (Major, data integrity): this action is a PUBLIC reducer
-      // boundary — reject non-integer or non-positive spans outright.
-      // footprintFits' comparisons all evaluate false on NaN, which would
-      // otherwise let a corrupted footprint persist into the layout.
+      // Data integrity: this action is a PUBLIC reducer boundary — reject
+      // non-integer or non-positive spans outright. footprintFits' comparisons
+      // all evaluate false on NaN, which would otherwise let a corrupted
+      // footprint persist into the layout.
       if (
         !Number.isInteger(action.spanRows) ||
         !Number.isInteger(action.spanCols) ||
@@ -1124,12 +1125,12 @@ export function plannerReducer(
       if (!target) return state;
       // Idempotence (the MOVE / SET_PLACEMENT_FOOTPRINT invariant): an
       // unchanged value returns the SAME state object — no undo entry, no
-      // dirty churn. Boundary discipline (R3, the SET_PLACEMENT_FOOTPRINT
+      // dirty churn. Boundary discipline (the SET_PLACEMENT_FOOTPRINT
       // precedent): this is the ONLY write path for a field the server
       // constrains, so the 500 ceiling is enforced HERE, not only in a
-      // presentational input attribute. Trimmed; whitespace-only collapses
-      // into the same null "" already maps to (wire and DB store the absence
-      // as null).
+      // presentational input attribute. Trimmed; whitespace-only collapses into
+      // the same null "" already maps to (wire and DB store the absence as
+      // null).
       const trimmed = (action.notes ?? '').trim();
       const next = trimmed === '' ? null : trimmed.slice(0, NOTES_MAX_LENGTH);
       if ((target.notes ?? null) === next) return state;
@@ -1156,8 +1157,8 @@ export function plannerReducer(
       };
 
     case 'SET_SHAPE_EDIT_MODE':
-      // Disabling shape-edit disarms any in-flight paint drag (F6). Enabling
-      // it LEAVES the other modes (mutual exclusion via enterSelectionMode) —
+      // Disabling shape-edit disarms any in-flight paint drag. Enabling it
+      // LEAVES the other modes (mutual exclusion via enterSelectionMode) —
       // armed type/plant stay remembered so their buttons can re-enter.
       return action.enabled
         ? { ...state, ...enterSelectionMode, shapeEditMode: true }
@@ -1169,8 +1170,7 @@ export function plannerReducer(
       // enterSelectionMode). Disarming (null) exits ONLY infra mode: unlike
       // mode entries, a null-disarm can fire while ANOTHER mode is active
       // (armed values are remembered across mode exits), so it must not
-      // eject the user from shape-edit/place (5.5 review). Both disarm any
-      // in-flight drag (F6 contract).
+      // eject the user from shape-edit/place. Both disarm any in-flight drag.
       return action.infraType === null
         ? { ...state, ...disarmedPainting, infraType: null, infraMode: false }
         : {
@@ -1196,7 +1196,7 @@ export function plannerReducer(
       // (null) exits ONLY soil mode — the same own-mode exit rule as
       // SET_INFRA_TYPE's null branch (a null-disarm can fire while another
       // mode is active and must not eject the user from it). Both disarm
-      // any in-flight drag (F6 contract).
+      // any in-flight drag.
       return action.soilType === null
         ? { ...state, ...disarmedPainting, soilType: null, soilMode: false }
         : {
@@ -1218,13 +1218,13 @@ export function plannerReducer(
       return { ...state, ...enterSelectionMode };
 
     case 'SET_ALL_SOIL': {
-      // R3: fill the whole garden with the armed soil — ACTIVE cells only
-      // (the paint branch's own eligibility), placements do not block
-      // (consistent with painting), and infrastructure cells are WRITTEN
-      // like the paint branch writes under them today: masking is a RENDER
-      // rule, so the soil survives if the infrastructure is later removed.
-      // With the ERASER armed the same action clears every cell's soil —
-      // that falls out of the shared polarity, deliberately.
+      // Fill the whole garden with the armed soil — ACTIVE cells only (the
+      // paint branch's own eligibility), placements do not block (consistent
+      // with painting), and infrastructure cells are WRITTEN like the paint
+      // branch writes under them today: masking is a RENDER rule, so the soil
+      // survives if the infrastructure is later removed. With the ERASER armed
+      // the same action clears every cell's soil — that falls out of the shared
+      // polarity, deliberately.
       if (!state.grid) return state;
       // Armed type ONLY — deliberately NOT gated on soilMode: the panel's
       // button enables on the armed value (which every mode exit remembers),
@@ -1278,23 +1278,23 @@ export function plannerReducer(
           };
 
     case 'SET_PLACE_MODE':
-      // Lot 3 R2 (product ruling 2026-07-22): entering NO LONGER requires an
-      // armed plant — a DELIBERATE divergence from the infra mirror. Place
-      // has TWO functions: placing (needs an armed plant) and moving
-      // existing placements (needs none — move-drags check only placeMode
-      // since lot 2). An unarmed entry is the move-only mode. Leaving keeps
-      // the plant armed for a later re-entry.
+      // Lot 3 (product ruling 2026-07-22): entering NO LONGER requires an armed
+      // plant — a DELIBERATE divergence from the infra mirror. Place has TWO
+      // functions: placing (needs an armed plant) and moving existing
+      // placements (needs none — move-drags check only placeMode since lot 2).
+      // An unarmed entry is the move-only mode. Leaving keeps the plant armed
+      // for a later re-entry.
       if (action.enabled) {
         return { ...state, ...enterSelectionMode, placeMode: true };
       }
       return { ...state, ...enterSelectionMode };
 
     case 'ENTER_SELECTION_MODE':
-      // R3 (both surfaces converging): the single visible return-to-selection
-      // gate — every mode exits, painting disarms, and BOTH armed values
-      // (infraType, placePlantId) stay remembered so their toolbar buttons
-      // can re-enter. Escape-in-Place and the toolbar's Sélection button
-      // route through here; explicit DISARMS stay on the SET_*(null) actions.
+      // The single visible return-to-selection gate — every mode exits,
+      // painting disarms, and BOTH armed values (infraType, placePlantId) stay
+      // remembered so their toolbar buttons can re-enter. Escape-in-Place and
+      // the toolbar's Sélection button route through here; explicit DISARMS
+      // stay on the SET_*(null) actions.
       return { ...state, ...enterSelectionMode };
 
     case 'ZOOM_IN':
@@ -1340,14 +1340,12 @@ export function plannerReducer(
       const snap = state.lastSaved;
       return {
         ...state,
-        // SMA-14 R3 (GitHub Major, PRE-EXISTING across all four modes): the
-        // SMA-303 "always lands in SELECTION mode" contract that HYDRATE and
-        // SETUP_CONFIRMED honour was never adopted by the two lifecycle
-        // actions — spreading only disarmedPainting left shapeEdit/infra/
-        // place (since their birth) and then soil in whatever mode was
-        // active, so the pointer action after a Cancel could mutate the
-        // freshly restored layout. Armed values stay remembered, as on
-        // every mode exit.
+        // SMA-14: the SMA-303 "always lands in SELECTION mode" contract that
+        // HYDRATE and SETUP_CONFIRMED honour holds for RESTORE_LAST_SAVED and
+        // DISCARD_DRAFT too — spreading only disarmedPainting would leave the
+        // mode that was active, so the pointer action after a Cancel could
+        // mutate the freshly restored layout. Armed values stay remembered, as
+        // on every mode exit.
         ...enterSelectionMode,
         // Draft-lifecycle reset (like HYDRATE): the abandoned draft's history
         // must not resurface through UNDO or REDO after a wholesale restore.
@@ -1388,9 +1386,9 @@ export function plannerReducer(
     case 'SET_CELL_EXPOSURE_OVERRIDE': {
       if (!state.grid) return state;
       if (!isInsideGrid(state.grid, action.row, action.col)) return state;
-      // Idempotence (R5, CR accept): re-selecting the current category — or
-      // Auto on an already-auto cell — must not dirty the draft or spend an
-      // undo entry (nothing would change in the serialized layout).
+      // Idempotence: re-selecting the current category — or Auto on an
+      // already-auto cell — must not dirty the draft or spend an undo entry
+      // (nothing would change in the serialized layout).
       const target = state.grid[action.row][action.col];
       if ((target.exposureOverride ?? null) === action.value) return state;
       // Eligibility: a NON-NULL override only applies to an ACTIVE cell — an
@@ -1398,12 +1396,12 @@ export function plannerReducer(
       // works, including on an inactive cell carrying a stale persisted
       // override.
       //
-      // SMA-309 lifts the "not under a placement" half of this guard (R5 had
-      // it mirror the popover's cell-click opening rule). The detail panel now
+      // SMA-309 lifts the "not under a placement" half of this guard (it used
+      // to mirror the popover's cell-click opening rule). The detail panel now
       // offers the override for the SELECTED placement's anchor cell, which is
-      // occupied BY DEFINITION — keeping the check would have made that
-      // control a silent no-op. The cell-click path keeps its own opening rule
-      // (it never fires on an occupied cell), so nothing regressed there.
+      // occupied BY DEFINITION — keeping the check would have made that control
+      // a silent no-op. The cell-click path keeps its own opening rule (it
+      // never fires on an occupied cell), so nothing regressed there.
       if (action.value !== null && !target.active) return state;
       const copy = copyGrid(state.grid)!;
       if (action.value === null) {

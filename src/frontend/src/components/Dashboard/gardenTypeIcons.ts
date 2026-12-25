@@ -5,9 +5,8 @@ import GrassIcon from '@mui/icons-material/Grass';
 import YardOutlinedIcon from '@mui/icons-material/YardOutlined';
 
 /**
- * The glyph of a garden TYPE (round 6, N5-1 — moved here from `GardensBlock`
- * in SMA-336 PR 4b/5, decision T12, when the Tips widget drew it a second
- * time).
+ * The glyph of a garden TYPE (moved here from `GardensBlock` in SMA-336 PR
+ * 4b/5, decision T12, when the Tips widget drew it a second time).
  *
  * `A2Novice.dc.html` draws `<span class="pill type"><svg class="ic" width="14">…
  * </svg>Terrasse</span>` with `.pill.type .ic { color: var(--prim) }`, and

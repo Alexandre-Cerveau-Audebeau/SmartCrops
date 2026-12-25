@@ -38,8 +38,8 @@ interface Props {
   loadError: boolean;
   /**
    * A replacement is in flight while the error (or the figures) is still on
-   * screen (round 7, S33 — Extension #7-17): the Retry button says so by
-   * disabling itself, instead of taking a click that changed nothing visible.
+   * screen: the Retry button says so by disabling itself, instead of taking a
+   * click that changed nothing visible.
    */
   refreshing?: boolean;
   onRetry: () => void;
@@ -85,15 +85,15 @@ const ONE_LINE_COLUMNS =
  * appears — with a marker where its figures would be, rather than a zero. Zero
  * is a measurement; « not drawn yet » is not.
  *
- * ROUND 4 (A6) redraws the Large card on `A3Expert.dc.html`: the three sections
- * share one grid, the dominant exposure is a single segmented bar with a
- * pastille legend instead of four stacked rows, and each per-garden row carries
- * its own bar and figure. The section that shrinks is the middle one — about
- * 168 px of rows for about 64 — and with three gardens the card now fits its
- * 566 px footprint instead of scrolling inside itself (V7). `overflowY: 'auto'`
- * stays: each further garden costs another 84 px (one occupancy row and one
- * exposure row), so a long list still has to scroll — inside the card, which is
- * what the design asks for, and never over the widget below it.
+ * The Large card follows `A3Expert.dc.html`: the three sections share one grid,
+ * the dominant exposure is a single segmented bar with a pastille legend
+ * instead of four stacked rows, and each per-garden row carries its own bar and
+ * figure. The middle section takes about 64 px where those rows would take 168,
+ * and with three gardens the card fits its 566 px footprint instead of
+ * scrolling inside itself. `overflowY: 'auto'` stays: each further garden costs
+ * another 84 px (one occupancy row and one exposure row), so a long list still
+ * has to scroll — inside the card, which is what the design asks for, and never
+ * over the widget below it.
  *
  * SMA-437, lot V3-08 (A-14, decided by Alexandre on 28/09) — THE FULL WIDTH,
  * the Expert's, where the Large's two lists become ONE line per garden from
@@ -132,9 +132,9 @@ export default function StatsBlock({
   /** Ties the fold button to the lists it opens, for `aria-controls`. */
   const listsId = useId();
 
-  // The SAME views the Gardens widget reads (round 1, E22): both are on an
-  // Expert page at once, and the exposure engine used to run twice per garden
-  // per load because each widget derived its own copy.
+  // The SAME views the Gardens widget reads: both are on an Expert page at
+  // once, and the exposure engine used to run twice per garden per load because
+  // each widget derived its own copy.
   const byId = useGardenViews(gardens);
   const views = gardens.map((garden) => ({
     garden,
@@ -159,29 +159,28 @@ export default function StatsBlock({
   const freeDistribution = sumExposureTallies(
     planned.map((e) => e.view.freeExposure)
   );
-  // ONE denominator for every share (round 6, Extension #4-10): the page
-  // distribution, each garden's spoken label and its printed share divide by
-  // the same helper, so what a screen reader hears and what the eye reads
-  // cannot drift apart.
+  // ONE denominator for every share: the page distribution, each garden's
+  // spoken label and its printed share divide by the same helper, so what a
+  // screen reader hears and what the eye reads cannot drift apart.
   const totalRated = ratedCells(distribution);
 
   /**
    * One section label of a Large card.
    *
-   * A HEADING, not styled text (round 1, E13). A Large card carries three of
-   * these, each introducing its own list of rows; as bare `Typography` a screen
-   * reader met three unlabelled groups with no way to jump between them. The
-   * widget card's own title is the `h2` that `DashboardBlock` renders, so these
-   * sit one level below it. `h3` changes nothing on screen — the styling is
-   * unchanged and the existing tests select them by text.
+   * A HEADING, not styled text. A Large card carries three of these, each
+   * introducing its own list of rows; as bare `Typography` a screen reader met
+   * three unlabelled groups with no way to jump between them. The widget card's
+   * own title is the `h2` that `DashboardBlock` renders, so these sit one level
+   * below it. `h3` changes nothing on screen — the styling is unchanged and the
+   * existing tests select them by text.
    */
   const sectionTitle = (label: string) => (
     <Typography
       component="h3"
       sx={{
-        // `.sec-t` verbatim (round 6, N5-3): `font-size: 13px; font-weight:
-        // 800; letter-spacing: 0.06em; text-transform: uppercase`. The widget
-        // wrote 700 / 0.04em.
+        // `.sec-t` verbatim: `font-size: 13px; font-weight: 800;
+        // letter-spacing: 0.06em; text-transform: uppercase`. The widget wrote
+        // 700 / 0.04em.
         fontSize: 13,
         fontWeight: 800,
         letterSpacing: '0.06em',
@@ -194,28 +193,28 @@ export default function StatsBlock({
     </Typography>
   );
 
-  // Locale-formatted, never `toFixed` (round 1, G5): `toFixed` always writes a
-  // point, so the French widget printed « 1.8 m² » where the language uses a
-  // comma. One fractional digit, as the frozen design has it — and, since
-  // SMA-437 (A-N16, arbitrage 5), hectares beyond 10 000 m² (« 2,66 ha »)
-  // with a no-break space before the unit, the very format of the page's
-  // header: a page never states « 2,66 ha » above and « 26 642,0 m² » here.
-  // A garden's own row follows the same rule, should one ever pass 10 000 m².
+  // Locale-formatted, never `toFixed`: `toFixed` always writes a point, so the
+  // French widget printed « 1.8 m² » where the language uses a comma. One
+  // fractional digit, as the frozen design has it — and, since SMA-437 (A-N16,
+  // arbitrage 5), hectares beyond 10 000 m² (« 2,66 ha ») with a no-break space
+  // before the unit, the very format of the page's header: a page never states
+  // « 2,66 ha » above and « 26 642,0 m² » here. A garden's own row follows the
+  // same rule, should one ever pass 10 000 m².
   const surfaceText = (value: number) => {
     const surface = formatSurface(value, i18n.language);
     return t(`dashboard.surface.${surface.unit}`, { value: surface.value });
   };
 
-  // Through `Intl` (round 7, S46 — Extension #8-8): « 17 % » in French with
-  // its non-breaking space, « 17% » in English — not a figure, an ordinary
-  // space and a sign, which was neither language's rule.
+  // Through `Intl`: « 17 % » in French with its non-breaking space, « 17% » in
+  // English — not a figure, an ordinary space and a sign, which was neither
+  // language's rule.
   const percentText = (value: number) => formatPercent(value, i18n.language);
 
   const share = (part: number, whole: number) =>
     whole > 0 ? percentText((part / whole) * 100) : '—';
 
   /**
-   * One garden's WHOLE exposure distribution, in words (round 5, C1).
+   * One garden's WHOLE exposure distribution, in words.
    *
    * The per-garden rows state the dominant category and its share and nothing
    * else; the legend above them describes the page, not a garden. So the other
@@ -246,7 +245,7 @@ export default function StatsBlock({
   };
 
   /**
-   * One row of a Large section (round 4, A6).
+   * One row of a Large section.
    *
    * `A3Expert.dc.html` gives both list sections the SAME three-track grid —
    * `grid-template-columns: 120px minmax(0, 1fr) 120px; gap: 14px;
@@ -255,13 +254,13 @@ export default function StatsBlock({
    * with the bar squeezed between them, so the figures of the two sections did
    * not line up with each other.
    *
-   * ROUND 5 (B2) RE-PROPORTIONS IT. The artboard's own gardens are « Terrasse »,
+   * The PROPORTIONS are not the artboard's. Its own gardens are « Terrasse »,
    * « Balcon sud » and « Potager du fond », and 120 px holds them; real ones do
    * not fit — « Test Template… », « Another anoth… » — while the bar beside them
-   * took a whole 248 px to say one percentage. The label track goes to 160 px,
+   * takes a whole 248 px to say one percentage. The label track goes to 160 px,
    * which is about nineteen characters at 15 px semibold instead of about
-   * fourteen, and the bar keeps 212 px of the 516 a Large card offers:
-   * 160 + 14 + 212 + 14 + 116.
+   * fourteen, and the bar keeps 212 px of the 516 a Large card offers: 160 + 14 +
+   * 212 + 14 + 116.
    *
    * The last track becomes 116 px rather than `auto`, and that is the second
    * half of the fix. Each row is its own grid, so an `auto` track sized itself
@@ -347,7 +346,7 @@ export default function StatsBlock({
   type Entry = (typeof views)[number];
 
   /**
-   * OCCUPATION PAR JARDIN — « Terrasse · [bar] · 20 m² · 68 % » (round 4, A6).
+   * OCCUPATION PAR JARDIN — « Terrasse · [bar] · 20 m² · 68 % ».
    *
    * The surface was nowhere on these rows; the artboard prints it beside the
    * percentage, which is what turns a share into a quantity — 68 % of a 20 m²
@@ -362,10 +361,10 @@ export default function StatsBlock({
         statRow(
           garden.id,
           garden.name,
-          // B3 — the marker sits where the VALUE goes, and the bar track is
-          // left empty. It used to be the middle child, and a `MissingDataMark`
-          // is a grid item like any other: stretched across a whole `1fr` track
-          // it drew a 212 px dashed lozenge that read as an empty bar, which is
+          // The marker sits where the VALUE goes, and the bar track is left
+          // empty. It used to be the middle child, and a `MissingDataMark` is a
+          // grid item like any other: stretched across a whole `1fr` track it
+          // drew a 212 px dashed lozenge that read as an empty bar, which is
           // the one thing rule 4 of the design contract forbids a missing
           // figure from looking like. In the value column it keeps its natural
           // width, right-aligned where `A3Expert` puts « 20 m² · 68 % » — and
@@ -391,7 +390,7 @@ export default function StatsBlock({
   );
 
   /**
-   * EXPOSITION DOMINANTE — ONE segmented bar, then a legend (round 4, A6).
+   * EXPOSITION DOMINANTE — ONE segmented bar, then a legend.
    *
    * It was a vertical list of four 42 px rows, one per category. `A3Expert`
    * draws a single 16 px strip and puts the four figures under it as pastilles:
@@ -401,8 +400,8 @@ export default function StatsBlock({
    *       <span class="num">54 %</span></span>…
    *
    * 168 px of rows become about 64, which is the single biggest reason the
-   * Large card stopped scrolling inside itself (V7) — see the widget docstring.
-   * A bar is also the right shape for four shares of one whole, which four
+   * Large card stopped scrolling inside itself — see the widget docstring. A
+   * bar is also the right shape for four shares of one whole, which four
    * separate lines never state.
    */
   const distributionRows = (
@@ -425,9 +424,9 @@ export default function StatsBlock({
               gap: '7px',
               fontSize: DASHBOARD_TYPE.secondary,
               fontWeight: 600,
-              // `<span class="lg" style="color: var(--t-meta)">` (round 6,
-              // N5-9): the artboard paints this legend in the meta colour by
-              // an inline style, over the `.lg` rule's `--t-sci`.
+              // `<span class="lg" style="color: var(--t-meta)">`: the artboard
+              // paints this legend in the meta colour by an inline style, over
+              // the `.lg` rule's `--t-sci`.
               color: 'text.primary',
             }}
           >
@@ -476,7 +475,7 @@ export default function StatsBlock({
 
   /**
    * EXPOSITION PAR JARDIN — a segmented bar per garden, the dominant share on
-   * the right (round 4, A6).
+   * the right.
    *
    * `A3Expert` gives each garden its own 12 px strip and closes the row with the
    * dominant category's swatch and its percentage — « ▨ 62 % ». The rows named
@@ -496,16 +495,16 @@ export default function StatsBlock({
           garden.id,
           garden.name,
           view.dominantExposure ? (
-            // NAMED, where the aggregate bar above is decorative (round 5, C1):
-            // this is the only place a garden's four shares are stated at all.
+            // NAMED, where the aggregate bar above is decorative: this is the
+            // only place a garden's four shares are stated at all.
             <ExposureBar
               tally={view.exposure}
               height={12}
               label={exposureSummary(garden.name, view.exposure)}
             />
           ) : (
-            // B3, again: the marker belongs in the value column, not stretched
-            // across the bar's track.
+            // The marker belongs in the value column, not stretched across the
+            // bar's track.
             <Box />
           ),
           view.dominantExposure
@@ -531,13 +530,13 @@ export default function StatsBlock({
    * SMA-437, lot V3-08 (A-14, form A) — ONE line per garden, the Full width's
    * from 900 px: the name, which wraps in its 200 px; the occupancy bar and
    * « 20 m² · 68 % »; the exposure bar — named with the garden's whole
-   * distribution, as on the Large (round 5, C1) — and the dominant share.
+   * distribution, as on the Large — and the dominant share.
    *
    * A garden with NO plan has no figure to state on the line: ONE « Sans
    * plan » mark stands where the figures begin and runs across them, where
-   * the Large's two lists each carry one (B3) — one line, one mark, and a
-   * mark no wider than its words. A plan that rates no exposure keeps its
-   * occupancy, and the mark takes the exposure's two columns.
+   * the Large's two lists each carry one — one line, one mark, and a mark no
+   * wider than its words. A plan that rates no exposure keeps its occupancy,
+   * and the mark takes the exposure's two columns.
    */
   const oneLineRow = ({ garden, view }: Entry) => (
     <Box
@@ -587,7 +586,7 @@ export default function StatsBlock({
 
   /**
    * « N cases libres, dont M en plein soleil » — two counts, each with its own
-   * cardinality (round 1, E15 / E16 / G7).
+   * cardinality.
    *
    * i18next selects a plural form from ONE variable, `count`, so a sentence
    * carrying two numbers could only ever agree with the first: « 1 cases libres,
@@ -611,11 +610,11 @@ export default function StatsBlock({
    * The card's own two figures, and where each size states them.
    *
    * Small and Medium open on the big surface, as they always have. LARGE states
-   * it in the HEADER CHIP instead (round 5, A10-7) — `A3Expert.dc.html` writes
+   * it in the HEADER CHIP instead — `A3Expert.dc.html` writes
    * `<span class="pill n num">42,5 m² · occupation moyenne 67 %</span>` in the
-   * `.hd-r` of this widget and then goes straight to `<div class="sec-t">
-   * Occupation par jardin</div>`, with no headline at all. Printing both would
-   * state « 42,5 m² » twice in one card, 60 px apart.
+   * `.hd-r` of this widget and then goes straight to
+   * `<div class="sec-t"> Occupation par jardin</div>`, with no headline at all.
+   * Printing both would state « 42,5 m² » twice in one card, 60 px apart.
    *
    * The second line — « 68 cases actives · 40 plantées » — STAYS at every size,
    * chip or no chip. The artboard drops it on the Large card, and rule 3 of the
@@ -654,11 +653,11 @@ export default function StatsBlock({
   );
 
   /**
-   * « 42,5 m² · occupation moyenne 67 % » — the header chip of the Large card
-   * (round 5, A10-7), with our own figures.
+   * « 42,5 m² · occupation moyenne 67 % » — the header chip of the Large card,
+   * with our own figures.
    *
    * `A3Expert.dc.html` gives it `.pill.n`, the same neutral fill as the Gardens
-   * and Conseils chips, so it is drawn from the same two tokens (A10-5).
+   * and Conseils chips, so it is drawn from the same two tokens.
    *
    * The occupancy is the card's own OVERALL share — planted cells over plantable
    * cells across every drawn garden — and not the mean of the per-garden
@@ -746,10 +745,9 @@ export default function StatsBlock({
   /**
    * SMA-437, lot V3-08 (A-14) — the Full width's fold: « Afficher les 2
    * autres jardins » past the ten, « Réduire » once unfolded — the idiom of
-   * Ce mois-ci's rows (V26) and of the Gardens widget's « + N » (A-N23): in
-   * place, the card growing with it, nothing written. The count is the
-   * cap's, the same folded and unfolded, so the label does not change under
-   * the reader's hand.
+   * Ce mois-ci's rows and of the Gardens widget's « + N » (A-N23): in place,
+   * the card growing with it, nothing written. The count is the cap's, the same
+   * folded and unfolded, so the label does not change under the reader's hand.
    */
   const foldButton = (hidden: number, controls: string) =>
     hidden > 0 ? (

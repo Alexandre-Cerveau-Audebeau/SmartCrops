@@ -76,13 +76,13 @@ export interface TemplatePlacement extends PlacementBox {
 /**
  * One plant of any DRAWABLE plan — a real garden's, in practice.
  *
- * Round 1, E21: the two natures are two types now, not one field carrying
- * either. `TemplatePlacement.scientificName` used to hold a plant ID whenever
- * `gardenToPreview` produced it, and `TemplatePreview` fed that field to a
- * name → id resolver. Today the resolver receives no resolver-shaped value at
- * all: a `PreviewPlacement` has no `scientificName` to hand it, so « resolve an
- * ID as if it were a name and silently repaint the plant » stopped being
- * expressible rather than merely being documented as a hazard.
+ * The two natures are two types, not one field carrying either.
+ * `TemplatePlacement.scientificName` used to hold a plant ID whenever
+ * `gardenToPreview` produced it, and `TemplatePreview` fed that field to a name
+ * → id resolver. Today the resolver receives no resolver-shaped value at all: a
+ * `PreviewPlacement` has no `scientificName` to hand it, so « resolve an ID as
+ * if it were a name and silently repaint the plant » stopped being expressible
+ * rather than merely being documented as a hazard.
  *
  * `plantKey` is FINAL — whatever string `getPlantColor` should hash. For a real
  * garden that is the placement's plant ID: it is always present, while the
@@ -119,7 +119,7 @@ export interface PreviewCanvas {
  * It deliberately omits `key` and `cellSize`: TemplatePreview reads neither, and
  * a real garden has no template key to offer. Its placements are
  * {@link PreviewPlacement} — colour keys already final — which is what keeps a
- * template's name resolver from ever meeting one (round 1, E21).
+ * template's name resolver from ever meeting one.
  */
 export interface PreviewPlan extends PreviewCanvas {
   placements: readonly PreviewPlacement[];
@@ -334,8 +334,8 @@ export function templatePlacementCount(template: GardenTemplate): number {
  * it only ever read `rows`, `cols` and `cells`, and widening the parameter lets
  * the dashboard thumbnail derive the same grid from a real garden. Every
  * existing caller still type-checks — a template and a `PreviewPlan` are both
- * canvases. It reads no placement, which is why the parameter says none
- * (round 1, E21): the two placement kinds never have to meet here.
+ * canvases. It reads no placement, which is why the parameter says none: the two
+ * placement kinds never have to meet here.
  */
 export function templateGrid(template: PreviewCanvas): CellData[][] {
   const grid: CellData[][] = Array.from({ length: template.rows }, () =>

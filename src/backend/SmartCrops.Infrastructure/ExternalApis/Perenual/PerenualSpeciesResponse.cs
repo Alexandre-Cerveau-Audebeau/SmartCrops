@@ -7,16 +7,17 @@ namespace SmartCrops.Infrastructure.ExternalApis.Perenual;
 /// Partial binding for <c>GET /species/details/{id}</c>. Only the fields
 /// SmartCrops writes somewhere are mapped — Perenual returns many more
 /// (care_guides URLs, hardiness_location URLs, etc.) which we deliberately
-/// ignore. The raw response is still retained verbatim
-/// on <c>PlantPerenualData.RawResponseJson</c> for re-derivation.
+/// ignore. The response body is still retained verbatim, its API key redacted,
+/// on <c>PlantPerenualData.LiteralResponseJson</c> for re-derivation.
 ///
 /// <para><b>Note on premium xData fields</b>: Supreme-tier subscribers receive
 /// additional <c>x*</c> properties (xWateringQuality, xTemperatureTolence, etc.)
-/// inline on the same response. These are mapped here only to detect their
-/// presence (<c>HasSupremeData</c>); their values are persisted in the raw
-/// JSON without per-field denormalisation in this PR (deferred to a later
-/// cross-source enrichment PR to avoid stomping on Trefle precedence already
-/// established for temperature, pH, etc.).</para>
+/// inline on the same response. The nine mapped here count for
+/// <c>HasSupremeData</c>, and the resolver parses seven of them into columns
+/// of <c>PlantPerenualData</c> — never onto <c>Plant</c>, to avoid stomping on
+/// the Trefle precedence established for temperature, pH, etc. The average
+/// volume and the depth of a watering have no column: their values stay in
+/// <c>RawResponseJson</c>.</para>
 /// </summary>
 public class PerenualSpeciesResponse
 {
@@ -130,9 +131,10 @@ public class PerenualSpeciesResponse
 
     [JsonPropertyName("soil")] public JsonElement Soil { get; set; }
 
-    // ── xData premium (Supreme tier) — presence-only mapping ───────────────
-    // Values are retained in RawResponseJson; not denormalised onto Plant in
-    // this PR to avoid stomping on Trefle-set scalars (temp, pH, etc.).
+    // ── xData premium (Supreme tier) ───────────────────────────────────────
+    // The resolver parses them into columns of PlantPerenualData, the average
+    // volume and the depth of a watering aside (RawResponseJson keeps those);
+    // never onto Plant, to avoid stomping on Trefle-set scalars (temp, pH, etc.).
 
     [JsonPropertyName("xWateringQuality")] public JsonElement XWateringQuality { get; set; }
 

@@ -16,7 +16,7 @@ namespace SmartCrops.Api.Tests.Integration.Endpoints;
 
 /// <summary>
 /// SMA-448, lot F3, step L1 — the formula's garden limit is applied WITHOUT
-/// a race (pre-flight § C.4.1; constat 8: the creation had neither account
+/// a race (pre-flight § C.4.1: the creation had neither account
 /// nor transaction), proved by losing the race on purpose — the
 /// <see cref="DashboardSnapshotRaceTests"/> pattern.
 ///

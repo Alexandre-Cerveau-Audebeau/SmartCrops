@@ -9,7 +9,7 @@ import {
 interface Props {
   /** The provider's `condition:code`; an unknown code draws the cloudy glyph. */
   code: number;
-  /** `false` draws the night variant; `true` or `null` (unknown, K3) the day one. */
+  /** `false` draws the night variant; `true` or `null` (unknown) the day one. */
   isDay: boolean | null;
   /** The glyph size in px — 44 / 36 hero, 28 slot, 24 day row, 14 table cell. */
   px: number;

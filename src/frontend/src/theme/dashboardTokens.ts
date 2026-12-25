@@ -62,7 +62,7 @@ export interface DashboardTokens {
    *
    * The artboards draw every header chip FILLED; the widgets drew them as MUI
    * outlines, which is a different object — a bordered ghost where the design
-   * has a tinted lozenge (round 5, A10-5).
+   * has a tinted lozenge.
    */
   pillBg: string;
   pillText: string;
@@ -78,17 +78,17 @@ export interface DashboardTokens {
   /** Fill of a variety avatar standing in for a photo (`--ph-fill`). */
   avatarFill: string;
   /**
-   * The 1 px ring of a Counters colour pastille (round 6, partie E1) —
-   * `Main.dc.html` l. 158-159: `.dot { border: 1px solid rgba(0,0,0,0.12) }`
-   * and `.night .dot { border-color: rgba(255,255,255,0.18) }`. It is what keeps
-   * a pale plant hue from dissolving into the card.
+   * The 1 px ring of a Counters colour pastille — `Main.dc.html` l. 158-159:
+   * `.dot { border: 1px solid rgba(0,0,0,0.12) }` and
+   * `.night .dot { border-color: rgba(255,255,255,0.18) }`. It is what keeps a
+   * pale plant hue from dissolving into the card.
    */
   dotRing: string;
   /**
    * The 1 px border of every OUTLINED chip of the page (`--chip-bd`) — the type
-   * chips, the level chip, the unselected garden filters (round 6, N6-4).
-   * MUI's outlined chip draws `grey[400]` by day and `grey[700]` by night; the
-   * artboards draw `#B4C1B4` and `#2C3F63`, and at night the two are not close.
+   * chips, the level chip, the unselected garden filters. MUI's outlined chip
+   * draws `grey[400]` by day and `grey[700]` by night; the artboards draw
+   * `#B4C1B4` and `#2C3F63`, and at night the two are not close.
    */
   chipBorder: string;
   /**
@@ -102,12 +102,12 @@ export interface DashboardTokens {
   rain: string;
   /**
    * `--rain` as TEXT (the « 80 % » of a day row, 14 px / 700). NOT the
-   * artboards' `#4A7FB5` by day (same rule as `ornText`, round 7 S40): on the
-   * white card it measures 4,20:1, under the 4,5:1 floor WCAG AA sets for 14 px
-   * text, and § 7 of the design contract makes « contraste conforme » an
-   * invariant. One step darker on the same hue: 4,68:1. The glyphs and the
-   * bars keep `rain` itself — graphics need 3:1, which `#4A7FB5` clears. The
-   * night value (8,28:1 over the card) needed nothing.
+   * artboards' `#4A7FB5` by day (same rule as `ornText`): on the white card it
+   * measures 4,20:1, under the 4,5:1 floor WCAG AA sets for 14 px text, and § 7
+   * of the design contract makes « contraste conforme » an invariant. One step
+   * darker on the same hue: 4,68:1. The glyphs and the bars keep `rain` itself
+   * — graphics need 3:1, which `#4A7FB5` clears. The night value (8,28:1 over
+   * the card) needed nothing.
    */
   rainText: string;
   /** The two ends of the min–max bar's gradient (`--temp-cold` → `--temp-warm`, l. 51 / 82). */
@@ -125,14 +125,14 @@ export interface DashboardTokens {
   /** `--track` (l. 30 / 62): the mask over the gradient outside a day's min–max, and every bar's empty track. */
   track: string;
   /**
-   * `--tint` (l. 30 / 62): the fill of the ACTIVE place tab (`.wx-tab.on`) and,
-   * since PR 4a/5, of the CURRENT MONTH's column in the calendar grid
-   * (`.cal .mh.now`, `.nowcol` — `A3Expert.dc.html` l. 211, 215).
+   * `--tint` (l. 30 / 62): the fill of the ACTIVE place tab (`.wx-tab.on`) and
+   * of the CURRENT MONTH's column in the calendar grid (`.cal .mh.now`,
+   * `.nowcol` — `A3Expert.dc.html` l. 211, 215).
    */
   tint: string;
   /**
-   * The band of every OTHER row of the calendar grid (SMA-336 PR 4a/5, round 2
-   * V33) — « un bleu plus clair en mode nuit », « gris ou bleu clair » by day.
+   * The band of every OTHER row of the calendar grid (SMA-336 PR 4a/5) — « un
+   * bleu plus clair en mode nuit », « gris ou bleu clair » by day.
    *
    * DERIVED, not invented: it is the palette's own `surfaceSubtle` in each
    * mode (`theme.ts` — `#F2F6F0` by day, `#1E3358` at night), the surface the
@@ -189,12 +189,11 @@ const LIGHT: DashboardTokens = {
   thumbCellOn: '#F1F7EE',
   thumbCellFrame: '#BCCBB6',
   ornBg: '#F8E3EC',
-  // NOT the artboards' `--orn-tx` `#A34D74` (round 7, S40 — Extension #7-25):
-  // on `--orn-bg` it measures 4,44:1, under the 4,5:1 floor WCAG AA sets for
-  // 13 px text, and § 7 of the design contract makes « contraste conforme » an
-  // invariant the artboards' own point 31 already amended a colour for. One
-  // step darker on the same hue: 5,29:1. The night pair (5,84:1 over the card)
-  // needed nothing.
+  // NOT the artboards' `--orn-tx` `#A34D74`: on `--orn-bg` it measures 4,44:1,
+  // under the 4,5:1 floor WCAG AA sets for 13 px text, and § 7 of the design
+  // contract makes « contraste conforme » an invariant the artboards' own point
+  // 31 already amended a colour for. One step darker on the same hue: 5,29:1.
+  // The night pair (5,84:1 over the card) needed nothing.
   ornText: '#93436A',
   okBg: '#E4F3E9',
   okText: '#20713F',
@@ -273,15 +272,14 @@ export function getDashboardTokens(mode: DashboardThemeMode): DashboardTokens {
 
 /**
  * T1 — the widget type scale (`_spec.md` § 2), in px. Fixed sizes, not MUI
- * variants: the round-2 design pass exists precisely because the widgets had
- * inherited the page's variants and read too small. Every widget surface takes
- * its font-size from here so the scale stays in one place.
+ * variants: a widget that inherits the page's variants reads too small. Every
+ * widget surface takes its font-size from here so the scale stays in one place.
  */
 export const DASHBOARD_TYPE = {
   /**
    * Widget title: 800, uppercase, letter-spacing .06em, muted.
    *
-   * 15px, not the artboards' 13 (amendment A1, round 4). The frozen design has
+   * 15px, not the artboards' 13 (amendment A1). The frozen design has
    * `.hd-t { font-size: 13px }`, and Alexandre asked for the titles to read
    * bigger: « les titres en haut des widgets doivent être un peu plus gros,
    * avec une plus grande police ». Everything else about the rule — the weight,
@@ -290,9 +288,9 @@ export const DASHBOARD_TYPE = {
   title: 15,
   titleLetterSpacing: '0.06em',
   /**
-   * The icon that precedes a widget title (amendment A2, round 4). The artboards
-   * draw it at 18 (`<svg class="ic" width="18">` before `<span class="hd-t">`);
-   * 20 is the amendment, taken with the 13 → 15 of the title so the two stay in
+   * The icon that precedes a widget title (amendment A2). The artboards draw it
+   * at 18 (`<svg class="ic" width="18">` before `<span class="hd-t">`); 20 is
+   * the amendment, taken with the 13 → 15 of the title so the two stay in
    * proportion.
    */
   titleIcon: 20,
@@ -306,10 +304,10 @@ export const DASHBOARD_TYPE = {
   chip: 13,
   chipHeight: 26,
   /**
-   * Chips INSIDE the comparison table are 24 px (round 6, N5-2):
-   * `Main.dc.html` l. 200, `.tbl .pill { height: 24px; font-size: 13px;
-   * padding: 0 8px; gap: 4px }` — two pixels shorter than the 26 px `.pill`
-   * everywhere else, so a 44 px row keeps its air.
+   * Chips INSIDE the comparison table are 24 px: `Main.dc.html` l. 200,
+   * `.tbl .pill { height: 24px; font-size: 13px; padding: 0 8px; gap: 4px }` —
+   * two pixels shorter than the 26 px `.pill` everywhere else, so a 44 px row
+   * keeps its air.
    */
   tableChipHeight: 24,
   /** Key numbers (counters, m², %): 28–32; 30 is the default. */

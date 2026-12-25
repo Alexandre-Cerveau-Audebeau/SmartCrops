@@ -18,9 +18,9 @@ const LANGS = [
 
 interface LanguageMenuProps {
   /**
-   * Trigger sizing (SMA-352 R2): 'small' shrinks the short-code font and the
-   * flag for tight rows (the drawer pill); 'medium' — the default — is the
-   * original rendering used by the desktop bar and the footer, unchanged.
+   * Trigger sizing (SMA-352): 'small' shrinks the short-code font and the flag
+   * for tight rows (the drawer pill); 'medium' — the default — is the original
+   * rendering used by the desktop bar and the footer, unchanged.
    */
   size?: 'small' | 'medium';
 }

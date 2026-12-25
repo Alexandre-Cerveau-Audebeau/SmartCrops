@@ -70,14 +70,14 @@ interface Props {
   /** The anchor element makes the cell-exposure popover attachable (5.3-D). */
   onCellClick?: (row: number, col: number, anchorEl?: HTMLElement) => void;
   /**
-   * Paint wiring (R4, GitHub Major 2955d067): every paint callback CARRIES
-   * its pointer event so the page can bind the stroke to the pointer that
-   * started it — before this, the end handlers did not even receive the
-   * event, so any release anywhere in the window closed the stroke and a
-   * second touch could re-lock the polarity mid-trace. The event is OPTIONAL
-   * because the keyboard path (GridCell's detail-0 click) paints with no
-   * pointer at all. Structural `{ pointerId }` — the page reads nothing
-   * else, and both React and native pointer events satisfy it.
+   * Paint wiring: every paint callback CARRIES its pointer event so the page
+   * can bind the stroke to the pointer that started it — before this, the end
+   * handlers did not even receive the event, so any release anywhere in the
+   * window closed the stroke and a second touch could re-lock the polarity
+   * mid-trace. The event is OPTIONAL because the keyboard path (GridCell's
+   * detail-0 click) paints with no pointer at all. Structural `{ pointerId }` —
+   * the page reads nothing else, and both React and native pointer events
+   * satisfy it.
    */
   onCellDragStart?: CellPaintHandler;
   onCellDragEnter?: CellPaintHandler;
@@ -142,10 +142,9 @@ const axisLabelSx = {
   fontSize: { xs: 8.5, sm: 10.5 },
   fontWeight: 700,
 } as const;
-// §4: inter-cell gap 3 px desktop / 2 px mobile — ONE numeric source (R5,
-// CR accept): the overlays compute absolute geometry from these numbers and
-// the flex grid + axis rails consume the DERIVED sx strings below, so the
-// two can never drift.
+// §4: inter-cell gap 3 px desktop / 2 px mobile — ONE numeric source: the
+// overlays compute absolute geometry from these numbers and the flex grid +
+// axis rails consume the DERIVED sx strings below, so the two can never drift.
 // §4 gap now lives in plannerTokens (lot 2 — react-refresh forbids
 // non-component exports here); the CELL_GAP css strings stay derived.
 const CELL_GAP = { xs: `${GAP_PX.xs}px`, sm: `${GAP_PX.sm}px` } as const;
@@ -233,17 +232,16 @@ function InfraRegionBlock({
 }
 
 /**
- * One PLANT block (SMA-15 R4, mockup §5): every plant renders as an
- * absolutely-positioned rounded block over its footprint, slightly INSET so
- * the cell's own type (base / infra / exposure) shows around it — never a
- * full-cell fill, never a circle. Same shape everywhere; the only contextual
- * difference is the FILL: solid plantColor on bare cells, the R3 translucent
- * alpha over an infrastructure (the pattern shows through), with the R3
- * letter halo in that case. Ring + shadow reuse the R2/R3 token values
- * (tk.card ring, shared switch-thumb shadow). Geometry mirrors
- * InfraRegionBlock but with RESOLVED numbers (the page's own breakpoint),
- * radius 7px per the mockup. Decorative overlay — cells keep the accessible
- * names and all pointer behavior.
+ * One PLANT block (SMA-15, mockup §5): every plant renders as an
+ * absolutely-positioned rounded block over its footprint, slightly INSET so the
+ * cell's own type (base / infra / exposure) shows around it — never a full-cell
+ * fill, never a circle. Same shape everywhere; the only contextual difference
+ * is the FILL: solid plantColor on bare cells, the translucent alpha over an
+ * infrastructure (the pattern shows through), with the letter halo in that
+ * case. Ring + shadow reuse the token values (tk.card ring, shared switch-thumb
+ * shadow). Geometry mirrors InfraRegionBlock but with RESOLVED numbers (the
+ * page's own breakpoint), radius 7px per the mockup. Decorative overlay — cells
+ * keep the accessible names and all pointer behavior.
  */
 function PlantBlock({
   placement,
@@ -292,8 +290,8 @@ function PlantBlock({
         ...(translucent && {
           textShadow: '0 0 3px rgba(255,255,255,0.85)',
         }),
-        // The placement-on-inactive anomaly keeps reading as dimmed (R4:
-        // block-level — any footprint cell inactive).
+        // The placement-on-inactive anomaly keeps reading as dimmed
+        // (block-level — any footprint cell inactive).
         ...(dimmed && { opacity: 0.4 }),
         zIndex: 2,
         pointerEvents: 'none',
@@ -306,12 +304,12 @@ function PlantBlock({
 }
 
 /**
- * One grid cell, MEMOIZED (perf round, lot 2 R2): during a drag the page
- * re-renders once per traversed cell, but every prop here is a stable
- * primitive/reference EXCEPT `targetState` on the cells entering/leaving the
- * candidate rect — so of the ~500 cells only that handful re-renders (the
- * measured lag was all ~500 cells rebuilding their sx per traversed cell).
- * The DOM/aria output is byte-identical to the pre-extraction inline cells.
+ * One grid cell, MEMOIZED (lot 2): during a drag the page re-renders once per
+ * traversed cell, but every prop here is a stable primitive/reference EXCEPT
+ * `targetState` on the cells entering/leaving the candidate rect — so of the
+ * ~500 cells only that handful re-renders (the measured lag was all ~500 cells
+ * rebuilding their sx per traversed cell). The DOM/aria output is
+ * byte-identical to the pre-extraction inline cells.
  */
 const GridCell = memo(function GridCell({
   cell,
@@ -359,10 +357,9 @@ const GridCell = memo(function GridCell({
   const baseBg = tint ? tk.expo[tint].fill : getCellBg(cell, tk);
   const placementOnInactive = !cell.active && hasPlacement;
   const opacity = placementOnInactive ? 0.4 : (cell.active ? 1 : 0.5);
-  // Cell borders mapped to tokens (R2): the anomaly marker (placement on an
-  // inactive cell) keeps the strong `muted` dashed; every other cell takes
-  // the generic token border — the plant is an OVERLAY since R4 and never
-  // restyles its cells.
+  // Cell borders mapped to tokens: the anomaly marker (placement on an inactive
+  // cell) keeps the strong `muted` dashed; every other cell takes the generic
+  // token border — the plant is an OVERLAY and never restyles its cells.
   const border = placementOnInactive
     ? `1px dashed ${tk.muted}`
     : `1px solid ${
@@ -444,10 +441,10 @@ const GridCell = memo(function GridCell({
       <Box
         component="button"
         type="button"
-        // R6 (CR accept): shape-edit buttons stay GRID CELLS for assistive
-        // tech — the row's children are gridcells in both modes; button
-        // behavior and label are unchanged. The infra paint mode (5.4)
-        // reuses the same surface with its own label.
+        // Shape-edit buttons stay GRID CELLS for assistive tech — the row's
+        // children are gridcells in both modes; button behavior and label are
+        // unchanged. The infra paint mode (5.4) reuses the same surface with
+        // its own label.
         role="gridcell"
         aria-colindex={c + 1}
         data-exposure={tint ?? undefined}
@@ -490,8 +487,8 @@ const GridCell = memo(function GridCell({
       role="gridcell"
       data-exposure={tint ?? undefined}
       data-cast-shadow={cast || undefined}
-      // R3 (CR accept): screen-reader coordinates match the VISIBLE axes —
-      // one-based rows, letter columns, plus explicit indices.
+      // Screen-reader coordinates match the VISIBLE axes — one-based rows,
+      // letter columns, plus explicit indices.
       aria-rowindex={r + 1}
       aria-colindex={c + 1}
       tabIndex={interactive ? 0 : -1}
@@ -508,18 +505,18 @@ const GridCell = memo(function GridCell({
       aria-label={
         cell.active
           ? placementName && cell.infrastructure
-            // R5 (CR accept): a plant OVER an infrastructure announces BOTH.
+            // A plant OVER an infrastructure announces BOTH.
             ? t('planner.cell.plantedInfraCell', {
                 plant: placementName,
                 type: t(`planner.infra.types.${cell.infrastructure}`),
                 row: r + 1,
                 col: columnLabel(c),
               })
-            // R3 (triply convergent Minor): the pastille renders ABOVE the
-            // plant block precisely so a planted cell keeps its soil
-            // identifiable — the label says what the pastille shows. The
-            // infra combination cannot reach here (the branch above wins),
-            // so soil is never announced under a masking infrastructure.
+            // The pastille renders ABOVE the plant block precisely so a planted
+            // cell keeps its soil identifiable — the label says what the
+            // pastille shows. The infra combination cannot reach here (the
+            // branch above wins), so soil is never announced under a masking
+            // infrastructure.
             : placementName && cell.soil
               ? t('planner.cell.plantedSoilCell', {
                   plant: placementName,
@@ -530,14 +527,13 @@ const GridCell = memo(function GridCell({
               : placementName
                 ? t('planner.cell.plantedCell', { plant: placementName, row: r + 1, col: columnLabel(c) })
               : cell.infrastructure
-                // R2 (the GitHub Minor's test applied to every combination):
-                // the TRELLIS is the one §6 type whose fill is translucent in
-                // BOTH palettes (0.08/0.10) — the tint genuinely shows
-                // through the lattice, so it is announced too. Wall, fence
-                // and path are opaque hexes in both modes (occluded → type
-                // only); water and pot are opaque by day and translucent by
-                // night, and an aria label must not vary with the palette,
-                // so they keep the type-only label (declared).
+                // The TRELLIS is the one §6 type whose fill is translucent in
+                // BOTH palettes (0.08/0.10) — the tint genuinely shows through
+                // the lattice, so it is announced too. Wall, fence and path are
+                // opaque hexes in both modes (occluded → type only); water and
+                // pot are opaque by day and translucent by night, and an aria
+                // label must not vary with the palette, so they keep the
+                // type-only label (declared).
                 ? cell.infrastructure === 'trellis' && tint
                   ? t('planner.cell.infraExposureCell', {
                       type: t(`planner.infra.types.${cell.infrastructure}`),
@@ -550,11 +546,11 @@ const GridCell = memo(function GridCell({
                       row: r + 1,
                       col: columnLabel(c),
                     })
-                // SMA-14 R2 (GitHub Minor): soil and a tint are visible AT
-                // THE SAME TIME — the tint is the cell background, the trame
-                // sits on top — unlike a plant or an opaque infrastructure
-                // whose block covers the cell. Both signals are announced;
-                // soil-only and tint-only keep their existing labels.
+                // SMA-14: soil and a tint are visible AT THE SAME TIME — the
+                // tint is the cell background, the trame sits on top — unlike a
+                // plant or an opaque infrastructure whose block covers the
+                // cell. Both signals are announced; soil-only and tint-only
+                // keep their existing labels.
                 : cell.soil
                   ? tint
                     ? t('planner.cell.soilExposureCell', {
@@ -580,14 +576,14 @@ const GridCell = memo(function GridCell({
       sx={{
         ...commonSx,
         ...(interactive && { cursor: 'pointer' }),
-        // Extension (lot 2 R1): a touch move-drag must feed the pointer engine, not scroll the page.
+        // Lot 2: a touch move-drag must feed the pointer engine, not scroll the page.
         ...(hasPlacement && onCellPointerDown && { touchAction: 'none' }),
         '&:focus-visible': interactive ? {
           outline: '2px solid',
           outlineColor: 'primary.main',
           outlineOffset: -2,
-          // R5 (CR accept): same elevation as the paint branch — the inset
-          // ring must stay visible above an opaque §6 region.
+          // Same elevation as the paint branch — the inset ring must stay
+          // visible above an opaque §6 region.
           position: 'relative' as const,
           zIndex: 3,
         } : undefined,
@@ -611,8 +607,8 @@ function GardenGrid({ grid, shapeEditMode, infraPaintMode = false, soilPaintMode
   // §6: icons fs 18 (14 mobile) — same breakpoint as the §4 cell metrics.
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const infraIconSize = isMobile ? 14 : 18;
-  // Plant-overlay geometry (R4): the §4 gap and the mockup's ~5px block
-  // inset, resolved at the same breakpoint (3px inset mobile — scaled).
+  // Plant-overlay geometry: the §4 gap and the mockup's ~5px block inset,
+  // resolved at the same breakpoint (3px inset mobile — scaled).
   const overlayGapPx = isMobile ? GAP_PX.xs : GAP_PX.sm;
   const plantInsetPx = isMobile ? 3 : 5;
   /** §15 pastille edge (SMA-14) — PROPORTIONAL, not fixed: the design
@@ -640,10 +636,10 @@ function GardenGrid({ grid, shapeEditMode, infraPaintMode = false, soilPaintMode
     );
     return out;
   }, [grid]);
-  // Per-placement fill context (R4): translucent when ANY footprint cell
-  // carries an infrastructure (the pattern must show through wherever the
-  // block overlaps it); dimmed when ANY footprint cell is inactive (the
-  // pre-existing anomaly semantics, block-level).
+  // Per-placement fill context: translucent when ANY footprint cell carries an
+  // infrastructure (the pattern must show through wherever the block overlaps
+  // it); dimmed when ANY footprint cell is inactive (the pre-existing anomaly
+  // semantics, block-level).
   const placementContext = (p: PlacementOverlay) => {
     let onInfra = false;
     let onInactive = false;
@@ -660,9 +656,9 @@ function GardenGrid({ grid, shapeEditMode, infraPaintMode = false, soilPaintMode
 
   useEffect(() => {
     if (!hasDrag || !onCellDragEnd) return;
-    // R4: the event is FORWARDED — the page ends the stroke only on its
-    // OWNER's release. The old zero-argument form meant any pointer's
-    // release anywhere in the window closed any live stroke.
+    // The event is FORWARDED — the page ends the stroke only on its OWNER's
+    // release. The old zero-argument form meant any pointer's release anywhere
+    // in the window closed any live stroke.
     const handlePointerUp = (e: PointerEvent) => onCellDragEnd(e);
     window.addEventListener('pointerup', handlePointerUp);
     window.addEventListener('pointercancel', handlePointerUp);
@@ -734,10 +730,10 @@ function GardenGrid({ grid, shapeEditMode, infraPaintMode = false, soilPaintMode
           ))}
         </Box>
 
-    {/* §4: no hardcoded outer frame — the grid CARD provides it (R2).
-        R5 (CR accept): valid ARIA hierarchy — role="grid" contains ONLY
-        role="row" wrappers; every cell sits inside its row. Geometry is
-        identical: a column of flex rows sharing CELL_GAP. */}
+    {/* §4: no hardcoded outer frame — the grid CARD provides it. Valid ARIA
+        hierarchy — role="grid" contains ONLY role="row" wrappers; every cell
+        sits inside its row. Geometry is identical: a column of flex rows
+        sharing CELL_GAP. */}
     {/* Relative wrapper (SMA-15 5.4): anchors the §6 infrastructure region
         overlay to the cell grid's origin. */}
     <Box sx={{ position: 'relative' }}>
@@ -771,15 +767,15 @@ function GardenGrid({ grid, shapeEditMode, infraPaintMode = false, soilPaintMode
         >
         {row.map((cell, c) => {
           const placement = placementMap.get(`${r}-${c}`);
-          // Exposure tint (5.3-D, revised R4) + cast shadow (5.4): derived
-          // here (stable primitives) and passed as scalar props so the
-          // memoized cell only re-renders when ITS inputs change.
+          // Exposure tint (5.3-D) + cast shadow (5.4): derived here (stable
+          // primitives) and passed as scalar props so the memoized cell only
+          // re-renders when ITS inputs change.
           const tint =
             exposure && cell.active ? (exposure[r]?.[c] ?? null) : null;
           const cast = !!(exposure && castShadow?.[r]?.[c] && cell.active);
           // DnD target rect (lot 2, §7) → per-cell scalar: only cells
-          // entering/leaving the rect see a prop change during a drag —
-          // the perf-round fix (R2): the other ~500 cells bail out in memo.
+          // entering/leaving the rect see a prop change during a drag: the
+          // other ~500 cells bail out in memo.
           const targetState =
             dragTarget &&
             r >= dragTarget.startRow &&
@@ -847,9 +843,9 @@ function GardenGrid({ grid, shapeEditMode, infraPaintMode = false, soilPaintMode
         ))}
       </Box>
     )}
-    {/* Plant blocks (SMA-15 R4, mockup §5) — the unified inset rounded
-        overlay, ONE block per placement footprint, above the infra layer.
-        Decorative: cells keep the accessible names and pointer behavior. */}
+    {/* Plant blocks (SMA-15, mockup §5) — the unified inset rounded overlay,
+        ONE block per placement footprint, above the infra layer. Decorative:
+        cells keep the accessible names and pointer behavior. */}
     {placements && placements.length > 0 && (
       <Box
         aria-hidden
@@ -898,15 +894,14 @@ function GardenGrid({ grid, shapeEditMode, infraPaintMode = false, soilPaintMode
         }}
       >
         {soilPastilles.map(({ r, c, soil }) => {
-          // R4 (GitHub outside-diff): drag-target feedback wins OUTRIGHT —
-          // the R1 ruling GridCell already applies to the trame, applied to
-          // its twin. Deliberately RENDER-TIME rather than a dragTarget dep
-          // on the memo: dragTarget changes once per traversed cell, so a
-          // dep would re-walk the whole grid per traversal — the exact
-          // per-drag O(grid) pattern the DnD perf round measured and
-          // removed. This per-pastille bounds check rides a render that
-          // happens anyway (the overlay re-renders with the page), like the
-          // trame's own targetState check in commonSx.
+          // Drag-target feedback wins OUTRIGHT — the rule GridCell already
+          // applies to the trame, applied to its twin. Deliberately RENDER-TIME
+          // rather than a dragTarget dep on the memo: dragTarget changes once
+          // per traversed cell, so a dep would re-walk the whole grid per
+          // traversal — the exact per-drag O(grid) pattern the DnD work (lot 2)
+          // measured and removed. This per-pastille bounds check rides a render
+          // that happens anyway (the overlay re-renders with the page), like
+          // the trame's own targetState check in commonSx.
           if (
             dragTarget &&
             r >= dragTarget.startRow &&
@@ -944,6 +939,6 @@ function GardenGrid({ grid, shapeEditMode, infraPaintMode = false, soilPaintMode
   );
 }
 
-// Memoized export (perf round): during a drag only `dragTarget` changes —
-// the grid re-render is cheap once the cells bail out via GridCell's memo.
+// Memoized export: during a drag only `dragTarget` changes — the grid re-render
+// is cheap once the cells bail out via GridCell's memo.
 export default memo(GardenGrid);

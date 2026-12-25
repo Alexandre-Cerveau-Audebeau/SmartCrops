@@ -485,7 +485,7 @@ public class PerenualResolverTests
     public void PickBestMatch_NoMatchReturnsNull_DoesNotFallbackToFirst()
     {
         // Decision: no fallback to first match when neither exact nor cultivar
-        // matches. Matches PR design intent (Option B simple).
+        // matches. The enrichment service answers NoMatch on that null.
         var response = new PerenualSpeciesListResponse
         {
             Data =

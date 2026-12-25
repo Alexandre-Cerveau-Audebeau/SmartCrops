@@ -12,9 +12,9 @@ export const DIRTY_BAR_CLEARANCE_PX = 16 + 16;
 
 /**
  * The `sx` of the planner's toast — a `Snackbar` anchored bottom-centre: the
- * lift above the unsaved-changes bar while the plan is modified (R5), one
- * tier under the modal while the M9 confirmation is open (E9, SMA-457).
- * Neither met, the object is empty: the toast keeps MUI's own place and tier.
+ * lift above the unsaved-changes bar while the plan is modified, one tier under
+ * the modal while the leave confirmation is open (SMA-457). Neither met, the
+ * object is empty: the toast keeps MUI's own place and tier.
  */
 export function plannerToastSx(args: {
   dirtyBarHeight: number;
@@ -25,11 +25,12 @@ export function plannerToastSx(args: {
   const { dirtyBarHeight, isDirty, underVeil, theme } = args;
   const lifted = `${dirtyBarHeight + DIRTY_BAR_CLEARANCE_PX}px`;
   return {
-    // R5 lifts the toast above the unsaved-changes bar. MUI's own root rule
-    // re-sets `bottom` under @media (min-width:600px) and emotion serializes
-    // it AFTER the plain declaration, so the lift is written again under the
-    // same breakpoint (SMA-477, form B): the plain declaration stays (jsdom
-    // and the R5 test read it), the media rule wins in a browser at `sm`+.
+    // The lift puts the toast above the unsaved-changes bar. MUI's own root
+    // rule re-sets `bottom` under @media (min-width:600px) and emotion
+    // serializes it AFTER the plain declaration, so the lift is written again
+    // under the same breakpoint (SMA-477, form B): the plain declaration stays
+    // (jsdom and the page's test read it), the media rule wins in a browser at
+    // `sm`+.
     ...(isDirty && {
       bottom: lifted,
       [theme.breakpoints.up('sm')]: { bottom: lifted },

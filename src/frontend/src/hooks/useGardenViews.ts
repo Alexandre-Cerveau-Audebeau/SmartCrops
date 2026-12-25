@@ -6,8 +6,7 @@ import { gardenViewOf, type GardenView } from '../utils/gardenStats';
 export type GardenViews = ReadonlyMap<string, GardenView>;
 
 /**
- * SMA-336 PR 2/5, round 1 (E22 / E10 / G4) — the derived view of every garden,
- * computed once and shared.
+ * SMA-336 PR 2/5 — the derived view of every garden, computed once and shared.
  *
  * Two things were repeating the same O(width × height) work. Within a widget:
  * `GardensBlock` derived a row's view inline during render, and it owns the

@@ -20,9 +20,9 @@ namespace SmartCrops.Api.Tests.Integration.Migrations;
 /// refuses a negative place and accepts zero and NULL; <b>the image before
 /// still reads and creates a garden on the migrated schema</b> — a SELECT and
 /// an INSERT naming its twenty-one columns and no other, the statements EF Core
-/// 8 emits for the entity of <c>develop</c> at <c>e640de7</c> — so the
-/// rollback of the image is safe; and <c>Down</c> gives the twenty-one columns
-/// back, the CHECK gone.</para>
+/// 8 emits for the entity on the schema of <c>AddFormulas</c>, the migration
+/// before this one — so the rollback of the image is safe; and <c>Down</c>
+/// gives the twenty-one columns back, the CHECK gone.</para>
 /// </summary>
 public sealed class GardenOrderAndLastOpenedMigrationTests : IClassFixture<GardenOrderAndLastOpenedMigrationTests.Container>
 {
@@ -51,8 +51,8 @@ public sealed class GardenOrderAndLastOpenedMigrationTests : IClassFixture<Garde
 
     /// <summary>
     /// The twenty-one columns of <c>Gardens</c> as the image before maps them
-    /// (<c>Garden.cs</c> at <c>e640de7</c>), in the snapshot's order — what its
-    /// SELECT reads and its INSERT names.
+    /// (the schema of <c>AddFormulas</c>, the migration before this one), in the
+    /// snapshot's order — what its SELECT reads and its INSERT names.
     /// </summary>
     private static readonly string[] ColumnsBefore =
     [
@@ -211,7 +211,8 @@ public sealed class GardenOrderAndLastOpenedMigrationTests : IClassFixture<Garde
     /// <summary>
     /// A garden CREATED AS THE IMAGE BEFORE CREATES ONE: an INSERT naming its
     /// twenty-one columns and no other — <see cref="ColumnsBefore"/> — the
-    /// statement EF Core 8 emits for the entity of <c>e640de7</c>.
+    /// statement EF Core 8 emits for the entity on the schema of
+    /// <c>AddFormulas</c>.
     /// </summary>
     private static async Task<Guid> SeedGardenBeforeAsync(SmartCropsDbContext db, string userId, string name)
     {
@@ -230,7 +231,8 @@ public sealed class GardenOrderAndLastOpenedMigrationTests : IClassFixture<Garde
     /// <summary>
     /// The gardens of an account READ AS THE IMAGE BEFORE READS THEM: a SELECT
     /// naming its twenty-one columns and no other, newest first then by id —
-    /// the statement of <c>GET /api/gardens</c> at <c>e640de7</c>. Their names.
+    /// the statement of <c>GET /api/gardens</c> on the schema of
+    /// <c>AddFormulas</c>. Their names.
     /// </summary>
     private static async Task<List<string>> SelectBeforeAsync(SmartCropsDbContext db, string userId)
     {

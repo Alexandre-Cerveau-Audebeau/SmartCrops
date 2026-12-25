@@ -9,9 +9,9 @@ interface Props {
   /** Pushed to the right of the line — the « 1/3 localisé » chip (A4, `margin-left: auto`). */
   trailing?: ReactNode;
   /**
-   * Makes the name a BUTTON that opens the location dialog (round 1, V21 b):
-   * a discreet link — the name in its own type, a dotted underline — and a
-   * keyboard target. Without it the name is plain text.
+   * Makes the name a BUTTON that opens the location dialog: a discreet link —
+   * the name in its own type, a dotted underline — and a keyboard target.
+   * Without it the name is plain text.
    */
   onEdit?: () => void;
   /** The button's accessible name: the place AND the gesture, « Écully — modifier la localisation ». */
@@ -20,11 +20,10 @@ interface Props {
 
 /** The name's type, shared by the text and the button forms. */
 const nameSx = {
-  // A flex item's automatic minimum is its content width (round 1, G6):
-  // without this the name never shrank, the ellipsis never engaged, and a
-  // long stored name pushed the « 1/3 localisé » chip — a button — past the
-  // 160 / 200 px hero column, where the card's `overflow: hidden` clipped it
-  // out of reach.
+  // A flex item's automatic minimum is its content width: without this the name
+  // never shrank, the ellipsis never engaged, and a long stored name pushed the
+  // « 1/3 localisé » chip — a button — past the 160 / 200 px hero column, where
+  // the card's `overflow: hidden` clipped it out of reach.
   minWidth: 0,
   fontSize: DASHBOARD_WEATHER.place,
   fontWeight: 700,

@@ -33,7 +33,7 @@ export const AiAssistantFab = memo(function AiAssistantFab() {
     <Box
       role="note"
       // aria-labelledby (referencing real DOM text) is announced more reliably on
-      // role="note" than aria-label across JAWS/NVDA (SMA-247 CR round 2).
+      // role="note" than aria-label across JAWS/NVDA (SMA-247).
       aria-labelledby={labelId}
       sx={{
         position: 'fixed',

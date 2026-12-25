@@ -39,9 +39,9 @@ const BAR_SHADOW = '0 2px 8px rgba(0,0,0,0.08)';
  * of the keyboard (A-10.6: Shift+Tab from the first widget reaches it) — and
  * `position: fixed` from there: a fixed bar inside `<main>`, whose
  * `overflow-x: clip` the Layout warns about, was measured to paint and take
- * clicks normally in Chrome 153 (pre-flight, constat 15). Hidden, it is
- * `visibility: hidden`, `inert` and `aria-hidden`, slid up behind the site
- * navbar (`z-index` 1099, the navbar's 1100 less one — A-10.2).
+ * clicks normally in Chrome 153. Hidden, it is `visibility: hidden`, `inert`
+ * and `aria-hidden`, slid up behind the site navbar (`z-index` 1099, the
+ * navbar's 1100 less one — A-10.2).
  *
  * `.cb` and `.cb-in` of V3-05: a card-coloured bar the whole width of the
  * window, a 1 px rule and a soft shadow under it; inside, the page's 1 200 px

@@ -2,11 +2,10 @@
  * SMA-336 PR 3b/5 — the wire-check primitives every service boundary of the
  * dashboard reads a body through.
  *
- * MOVED here from `dashboardApi.ts`, not copied: eight review rounds hardened
- * that file's validators, and the weather aggregate (`weatherApi.ts`) needs the
- * same primitives for a second wire shape. One owner, two readers — a check
- * fixed here is fixed for both, and `dashboardApi.ts` keeps its own validators
- * unchanged (its tests stay green without a touch).
+ * Several wire shapes need the same primitives: the dashboard's aggregate
+ * (`dashboardApi.ts`), the weather's (`weatherApi.ts`), the formulas
+ * (`formulasApi.ts`, `formulaWire.ts`). One owner, several readers — a check
+ * fixed here is fixed for all of them.
  *
  * Nothing here knows a dashboard field: these are the bricks, the record
  * validators that assemble them live beside the type they narrow to.
@@ -18,13 +17,12 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * A predicate that NARROWS to `V` — a type guard, not a boolean (round 8 —
- * Extension #9-18). `(value: unknown) => boolean` says nothing about what a
- * passing value is, so a map of such checks can be exhaustive over the KEYS of
- * a type and still pair a field with the wrong test: `count: isString` was a
- * well-typed entry of `Record<keyof T, Check>`. With the guard in the type, an
- * entry for a field of type `T[K]` must be a `Check<T[K]>`, and that pairing
- * no longer compiles.
+ * A predicate that NARROWS to `V` — a type guard, not a boolean.
+ * `(value: unknown) => boolean` says nothing about what a passing value is, so
+ * a map of such checks can be exhaustive over the KEYS of a type and still pair
+ * a field with the wrong test: `count: isString` was a well-typed entry of
+ * `Record<keyof T, Check>`. With the guard in the type, an entry for a field of
+ * type `T[K]` must be a `Check<T[K]>`, and that pairing no longer compiles.
  */
 export type Check<V = unknown> = (value: unknown) => value is V;
 
@@ -32,8 +30,7 @@ export type Check<V = unknown> = (value: unknown) => value is V;
 export type Checks<T> = { [K in keyof T]-?: Check<T[K]> };
 
 /**
- * A record validator keyed by `keyof T` (round 7, S39 — Extension #7-24), and
- * typed by `T[K]` (round 8 — Extension #9-18).
+ * A record validator keyed by `keyof T`, and typed by `T[K]`.
  *
  * The predicates below narrow to the wire types, and the compiler cannot tell
  * a hand-listed run of `typeof` checks from a complete one: a field added to
@@ -41,9 +38,9 @@ export type Checks<T> = { [K in keyof T]-?: Check<T[K]> };
  * unverified — the drift the doc comments of `dashboardApi.ts` argue against.
  * A map typed `Checks<T>` is checked EXHAUSTIVELY by TypeScript: a field of `T`
  * with no entry is a build error, and so is an entry `T` has no field for — and
- * so, since round 8, is an entry whose check narrows to something other than
- * the field's own type. « Verified » and « narrowed » are the same list, by
- * construction, field by field.
+ * so is an entry whose check narrows to something other than the field's own
+ * type. « Verified » and « narrowed » are the same list, by construction, field
+ * by field.
  *
  * Fields are READ, never rebuilt: an unknown property a newer server adds
  * travels through untouched, as before.
@@ -74,20 +71,19 @@ export const arrayOf =
  * A whole, non-negative number — what every count and every grid coordinate or
  * dimension of the aggregate is.
  *
- * Grid numbers first (round 7, S43 — Extension #7-28). `typeof` let
- * `height: 2.5` through, and the readers disagree on what that means:
- * `parseCellsJson` builds three rows for it, `placementCoverage` builds two,
- * and `freeExposureFrom` then dereferences `taken[2]![c]` and throws — after
- * the load succeeded, where no error state is left to draw it. The same
- * arithmetic indexes the grid by every placement's four numbers, so they are
- * held to the same rule.
+ * Grid numbers first. `typeof` let `height: 2.5` through, and the readers
+ * disagree on what that means: `parseCellsJson` builds three rows for it,
+ * `placementCoverage` builds two, and `freeExposureFrom` then dereferences
+ * `taken[2]![c]` and throws — after the load succeeded, where no error state is
+ * left to draw it. The same arithmetic indexes the grid by every placement's
+ * four numbers, so they are held to the same rule.
  *
- * Then the counts (round 8 — GitHub 3994206417): `placementCount`,
- * `varietyCount`, `occupiedCells`, a variety's `count` and `cells`, and the
- * four totals stayed at `typeof`, so `-1` and `1.5` walked through to the
- * count, occupancy and catalog displays — a « −1 plant » nothing on the server
- * can produce, drawn as if it could. A count is the same kind of number a grid
- * index is, and the same rule holds both.
+ * Then the counts: `placementCount`, `varietyCount`, `occupiedCells`, a
+ * variety's `count` and `cells`, and the four totals stayed at `typeof`, so
+ * `-1` and `1.5` walked through to the count, occupancy and catalog displays —
+ * a « −1 plant » nothing on the server can produce, drawn as if it could. A
+ * count is the same kind of number a grid index is, and the same rule holds
+ * both.
  *
  * No finiteness check besides: JSON carries neither `NaN` nor `Infinity`, so
  * a guard against them would be untestable code standing for a value that

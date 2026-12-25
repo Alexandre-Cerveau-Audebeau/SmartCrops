@@ -18,11 +18,11 @@ interface Props {
    */
   mandatory: boolean;
   /**
-   * A switch of formula is in flight (SMA-448, PR #293, S5): the choice takes
-   * no gesture — not even a closing — until the page stands at one formula.
+   * A switch of formula is in flight (SMA-448): the choice takes no gesture —
+   * not even a closing — until the page stands at one formula.
    */
   switching: boolean;
-  /** A switch that did not go through, with what the server said (A1, R3-E1): said here, under the offers. */
+  /** A switch that did not go through, with what the server said: said here, under the offers. */
   refusal: FormulaRefusal | null;
   /** « Fermer sans changer de formule », Escape, the backdrop — never when mandatory. */
   onClose: () => void;
@@ -30,7 +30,7 @@ interface Props {
   onChoose: (level: DashboardLevel) => void;
 }
 
-/** The two axes the screen locks on <html> — each given back as it stood (PR #306, fix round 1, D2). */
+/** The two axes the screen locks on <html> — each given back as it stood. */
 const PAGE_AXES = ['overflow-x', 'overflow-y'] as const;
 
 /**
@@ -54,23 +54,22 @@ export default function FormulaChooserDialog({ open, mandatory, switching, refus
   // The site's navbar stands over the page: the panel descends from under
   // it, so the header's title stays in view above the veil.
   const navbar = useSiteNavbarHeight();
-  // No way out while mandatory, and none while a switch is on the wire (S5).
+  // No way out while mandatory, and none while a switch is on the wire.
   const locked = mandatory || switching;
 
-  // PR #306, fix round 1, D2 (Alexandre's visual pass, 01/10: « il y a 2
-  // scrollbars sur le côté de l'écran quand ce dialog container s'ouvre »)
-  // — the screen LOCKS THE PAGE under it itself. `scroll="body"` makes its
-  // container scroll; `disableScrollLock` (the overlays' rule,
-  // `docs/coding-guidelines.md`: nothing shifts on open) left the page
-  // scrolling under it, its bar kept by `html { overflow-y: scroll }` — two
-  // bars, and the wheel past the screen's end scrolled the page. MUI's lock
-  // is decided by the first overlay of the page (`ModalManager.mount`): the
-  // Customize panel and the creation dialog take it, the chip and the
+  // Alexandre, 01/10: « il y a 2 scrollbars sur le côté de l'écran quand ce
+  // dialog container s'ouvre » — the screen LOCKS THE PAGE under it itself.
+  // `scroll="body"` makes its container scroll; `disableScrollLock` (the
+  // overlays' rule, `docs/coding-guidelines.md`: nothing shifts on open) left
+  // the page scrolling under it, its bar kept by `html { overflow-y: scroll }`
+  // — two bars, and the wheel past the screen's end scrolled the page. MUI's
+  // lock is decided by the first overlay of the page (`ModalManager.mount`):
+  // the Customize panel and the creation dialog take it, the chip and the
   // mandatory screen never did. So a style written on <html> as the screen
   // opens, given back EXACTLY as it closes or unmounts — over the panel left
   // open under it, or the creation dialog « Voir les formules » closes, what
-  // stood before stands after. The reserved gutter (`scrollbar-gutter:
-  // stable`) keeps the width: nothing moves behind. A style, no state.
+  // stood before stands after. The reserved gutter (`scrollbar-gutter: stable`)
+  // keeps the width: nothing moves behind. A style, no state.
   useEffect(() => {
     if (!open) return;
     const style = document.documentElement.style;
@@ -106,8 +105,8 @@ export default function FormulaChooserDialog({ open, mandatory, switching, refus
             ? { bgcolor: 'background.default' }
             : { bgcolor: tk.scrim, backdropFilter: 'blur(2.5px)', WebkitBackdropFilter: 'blur(2.5px)' },
         },
-        // D2 — the one scroll of the screen keeps the wheel at its ends:
-        // never passed on to the page under it.
+        // The one scroll of the screen keeps the wheel at its ends: never
+        // passed on to the page under it.
         container: { sx: { overscrollBehavior: 'contain' } },
         paper: {
           sx: {
@@ -117,11 +116,10 @@ export default function FormulaChooserDialog({ open, mandatory, switching, refus
             // 80 rather than 58: measured in Chrome (L7), the title's line
             // box runs from 88 to 130 px under the real navbar, and 58 put
             // the panel's top inside it. From 600 px, 80 rather than 104
-            // (PR #297, fix round 1, A2 — Alexandre: « un poil plus haut
-            // d'un cran »): one notch up, the same 80 as on a phone — the
-            // title's line box ends 138 px down at 600 px and beyond
-            // (measured), so 72 put the panel 2 px inside it; 80 leaves it
-            // clear above the veil.
+            // (Alexandre: « un poil plus haut d'un cran »): one notch up, the
+            // same 80 as on a phone — the title's line box ends 138 px down at
+            // 600 px and beyond (measured), so 72 put the panel 2 px inside it;
+            // 80 leaves it clear above the veil.
             m: { xs: `${navbar + 80}px 12px 24px`, sm: `${navbar + 80}px 24px 40px` },
             width: { xs: 'calc(100% - 24px)', sm: 'calc(100% - 48px)' },
             maxWidth: 1200,

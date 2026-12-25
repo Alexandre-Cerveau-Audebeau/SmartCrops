@@ -33,10 +33,10 @@ interface AdminUsersCardProps {
   /** Marks the signed-in admin's own row with « vous ». */
   currentUserId: string | null;
   /**
-   * Round 1 (V1): the earliest recorded `createdAt` across accounts (ISO), or
-   * null when no account carries one. Accounts with a null `createdAt` predate
-   * that instant — « Inscrit avant le … » — and read « date non enregistrée »
-   * while nothing has been recorded yet.
+   * The earliest recorded `createdAt` across accounts (ISO), or null when no
+   * account carries one. Accounts with a null `createdAt` predate that instant
+   * — « Inscrit avant le … » — and read « date non enregistrée » while nothing
+   * has been recorded yet.
    */
   trackedSince: string | null;
   /** D5 — true above the pagination threshold: the bar is shown. */
@@ -89,7 +89,7 @@ export const AdminUsersCard = memo(function AdminUsersCard({
   const total = page?.total ?? 0;
   const items = page?.items ?? [];
 
-  // V1: the label for an account without a recorded creation instant.
+  // The label for an account without a recorded creation instant.
   const untrackedLabel = (short: boolean) => {
     if (!trackedSince) return t('admin.users.registrationUnknown');
     const since = new Date(trackedSince);

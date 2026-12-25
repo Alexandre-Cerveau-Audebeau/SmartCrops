@@ -150,7 +150,7 @@ export const WEATHER_NIGHT_ICONS: Readonly<Partial<Record<WeatherIconKind, SvgIc
 
 /**
  * The glyph for a code. `isDay` is `false` for the night variant; `true` OR
- * `null` draw the day one — a `null` means the provider did not say (K3), and
+ * `null` draw the day one — a `null` means the provider did not say, and
  * « unknown » is not « night ».
  *
  * Components render through `WeatherGlyph`, which reads the two tables by key

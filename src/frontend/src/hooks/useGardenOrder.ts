@@ -11,12 +11,12 @@ import { SAVE_DEBOUNCE_MS } from './useDashboardPreferences';
 export type GardenOrderState = 'idle' | 'pending' | 'saved' | 'error';
 
 /**
- * SMA-437, review of the v3, M3 — WHY the last write failed (R3-E1, the rule
- * of `requestFailure`), read as the creation of a garden reads its refusal:
- * the formula without the custom order the server names (403
- * `formula.gardenOrder`, with the formula), or a failure named for what it is
- * — the session expired, a right the account lacks, a failure a retry may
- * cure. Only the last one is a failure « the next move retries » is true of.
+ * SMA-437 — WHY the last write failed (the rule of `requestFailure`), read as
+ * the creation of a garden reads its refusal: the formula without the custom
+ * order the server names (403 `formula.gardenOrder`, with the formula), or a
+ * failure named for what it is — the session expired, a right the account
+ * lacks, a failure a retry may cure. Only the last one is a failure « the next
+ * move retries » is true of.
  */
 export type GardenOrderFailure = { kind: 'refused'; formula: DashboardLevel } | { kind: RequestFailureKind };
 
@@ -61,17 +61,17 @@ function orderFailureOf(error: unknown): GardenOrderFailure {
  * a 403 from a formula without the order, a server before this lot, a network
  * that dropped — does not roll the local order back: the user keeps what they
  * arranged, the region says it, and the next move retries. And it says WHY
- * (SMA-437, review of the v3, M3 — `failure`), so the region never promises
- * that retry to a session that is gone, nor to a formula without the order.
+ * (SMA-437 — `failure`), so the region never promises that retry to a session
+ * that is gone, nor to a formula without the order.
  *
- * ONE write on the wire at a time, and always the LATEST list (PR #299, fix
- * round 1, C): a move made while a write is out waits its turn and goes
- * after it — never beside it. Aborting the older fetch, as before, stopped a
- * request, not a transaction the server had already accepted: two writes on
- * the wire could land in either order, and the older list could overwrite
- * the newer. Written one after the other, the last list written is the last
- * one moved; « saved » is said for the write that finished last, and a
- * failure is said when no newer list is left to retry it.
+ * ONE write on the wire at a time, and always the LATEST list: a move made
+ * while a write is out waits its turn and goes after it — never beside it.
+ * Aborting the older fetch, as before, stopped a request, not a transaction the
+ * server had already accepted: two writes on the wire could land in either
+ * order, and the older list could overwrite the newer. Written one after the
+ * other, the last list written is the last one moved; « saved » is said for the
+ * write that finished last, and a failure is said when no newer list is left to
+ * retry it.
  *
  * The local order is KEPT for the session once the user moved something: it
  * is the user's order, and reading the server's places back through

@@ -887,8 +887,9 @@ public class DashboardPreferencesControllerTests : IntegrationTestBase
     /// R8: the level of a layout is the account's FORMULA — a right on the
     /// account, not a field the client writes. A Gardener sending an Expert
     /// layout is refused, and nothing is stored; only the formula switch
-    /// (<c>PUT /api/formulas/current</c>) changes the level. On develop any
-    /// known level was accepted (<c>Validate</c>, l. 805): 204.
+    /// (<c>PUT /api/formulas/current</c>) changes the level. A known level is
+    /// not enough: <c>PutPreferences</c> compares it with the account's formula
+    /// before <c>Validate</c> runs.
     ///
     /// <para>SMA-437 — and the refusal is one the
     /// CLIENT can read: the tab that sends it is STALE — its formula changed

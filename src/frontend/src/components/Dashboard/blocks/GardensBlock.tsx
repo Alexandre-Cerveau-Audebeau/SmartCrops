@@ -61,9 +61,9 @@ export type GardensWeather =
 const MEDIUM_ROWS = 3;
 
 /**
- * The glyph a MEDIUM row's type chip carries (round 6, N5-1) — the shared
- * table of `gardenTypeIcons.ts` since PR 4b/5 (T12), where the Tips widget
- * reads the same drawings for its per-garden groups.
+ * The glyph a MEDIUM row's type chip carries — the shared table of
+ * `gardenTypeIcons.ts`: the Tips widget reads the same table for its per-garden
+ * groups.
  *
  * MEDIUM only: `Main.dc.html`'s table writes the same chips WITHOUT a glyph
  * (`<span class="pill type">Terrasse</span>`), and so does the Large row here.
@@ -90,7 +90,7 @@ const MEDIUM_THUMB_W_PHONE = 40;
 const MEDIUM_THUMB_H_PHONE = 34;
 
 /**
- * The table's own box (round 5, A10-4): `Main.dc.html` writes
+ * The table's own box: `Main.dc.html` writes
  * `<span class="tbox" style="width: 40px; height: 30px;">` in the identity
  * cell, and the widget drew 34 x 26.
  *
@@ -110,8 +110,7 @@ const TABLE_THUMB_W = 40;
 const TABLE_THUMB_H = 30;
 
 /**
- * How wide the DESCRIPTION line of the identity cell may ever ask to be
- * (round 5, V18).
+ * How wide the DESCRIPTION line of the identity cell may ever ask to be.
  *
  * The identity column of the design contract § 2, measured in the artboards:
  * 130 px on the MODIFIÉ layout — the one layout of the Large table since its
@@ -130,16 +129,15 @@ const TABLE_THUMB_H = 30;
 const DESCRIPTION_MAX_PX = 130;
 
 /**
- * The fade, and NOT a rule (round 4, part B).
+ * The fade, and NOT a rule.
  *
  * 28 px of `transparent → card` immediately left of the frozen column, inside
- * the 24–32 px § 4 asks for. What it replaces is the 1 px vertical border round
- * 3 put there: a continuous vertical rule is the first thing § 4 rejects — « aucun
- * autre séparateur du produit n'est vertical ; il découpe le widget en deux » —
- * and the hard edge it drew was also what cut a word in half (« Plein so| »),
- * the second rejection. A gradient does the one job the rule was doing, which is
- * to say « the row continues under here », and does it by dimming the text
- * instead of severing it.
+ * the 24–32 px § 4 asks for. It stands where a 1 px vertical border would: a
+ * continuous vertical rule is the first thing § 4 rejects — « aucun autre
+ * séparateur du produit n'est vertical ; il découpe le widget en deux » — and its
+ * hard edge would also cut a word in half (« Plein so| »), the second rejection. A
+ * gradient does the one job such a rule would do, which is to say « the row
+ * continues under here », and does it by dimming the text instead of severing it.
  *
  * It is painted by the sticky cell's own `::before` at `right: 100%`, so it
  * travels with the column at every scroll position and needs no second sticky
@@ -149,8 +147,7 @@ const DESCRIPTION_MAX_PX = 130;
 const ACTIONS_FADE_PX = 28;
 
 /**
- * Width the actions column RESERVES in the Large table (round 2, V8; tightened
- * round 3, V14; redrawn round 4, part B).
+ * Width the actions column RESERVES in the Large table.
  *
  * Measured, not chosen: 2 px of left inset, the 52 px zone, 2 px, and the
  * chevron's own 24 px column — the width the artboards give their last column
@@ -182,8 +179,8 @@ const ACTIONS_COL_PX = 80;
 const ACTIONS_GROUP_PX = ACTIONS_COL_PX - 2;
 
 /**
- * The frozen actions column (round 2, V8) — the header cell and every body cell
- * carry it, so the column stays put while the rest of the table scrolls.
+ * The frozen actions column — the header cell and every body cell carry it, so
+ * the column stays put while the rest of the table scrolls.
  *
  * `position: sticky` and NOT an overlay, which is the whole point: a sticky
  * cell is still laid out as a cell, so its width is subtracted from the row
@@ -199,15 +196,15 @@ const ACTIONS_GROUP_PX = ACTIONS_COL_PX - 2;
  * dark.
  *
  * What says « the row continues behind here » is now the FADE and no longer a
- * border (round 4, part B): see {@link ACTIONS_FADE_PX}. Only the horizontal
- * row rule is left, which every other cell of the table draws too.
+ * border: see {@link ACTIONS_FADE_PX}. Only the horizontal row rule is left,
+ * which every other cell of the table draws too.
  *
  * Both colours are resolved by the CALLER and written into the shorthand, which
- * is the only form that survives MUI's system here (round 3, V16). Two others
- * were measured and do not: `borderBottomColor: 'borderSubtle'` reaches CSS
- * unresolved, because the system maps `borderColor` through the palette and
- * passes the longhands straight through; and a `(theme) => ...` callback on such
- * a longhand is dropped outright, leaving no declaration at all.
+ * is the only form that survives MUI's system here. Two others were measured and
+ * do not: `borderBottomColor: 'borderSubtle'` reaches CSS unresolved, because
+ * the system maps `borderColor` through the palette and passes the longhands
+ * straight through; and a `(theme) => ...` callback on such a longhand is
+ * dropped outright, leaving no declaration at all.
  */
 const stickyActionsSx = (rule: string, paper: string) => ({
   position: 'sticky' as const,
@@ -340,10 +337,9 @@ const WIDE_SEARCH_PX = 230;
  * A cell of the comparison table — the Large's and the Full width's alike.
  *
  * >= 44px rows (_spec.md 3): the line is a touch target as much as a row.
- * `height`, not `min-height` (round 7, S45 — Extension #8-7): CSS leaves
- * `min-height` on a table cell undefined and browsers ignore it, so the 44 px
- * were declared and never enforced. On a table cell `height` IS the minimum —
- * a taller content still grows the row.
+ * `height`, not `min-height`: CSS leaves `min-height` on a table cell undefined
+ * and browsers ignore it, so the 44 px were declared and never enforced. On a
+ * table cell `height` IS the minimum — a taller content still grows the row.
  *
  * Every cell is a DATA ZONE of its row (SMA-432, {@link ROW_ZONE_SX}); the
  * actions cell alone is not — `stickyActionsSx`, spread after this, puts its
@@ -372,10 +368,10 @@ const TABLE_SUB_SX = {
  *
  * 11px capitals: one of the three sizes the frozen design allows under 14, and
  * the reason is measured — six labelled columns plus a chevron only fit a
- * 516 px card at this size. The rest is `.tbl .th` verbatim (round 6, N5-4):
- * `font-weight: 800; letter-spacing: 0.02em; line-height: 1.25; padding: 0
- * 10px 10px 0; align-self: end`. The header wrote 700 / 0.04em with 4 px above
- * and below.
+ * 516 px card at this size. The rest is `.tbl .th` verbatim:
+ * `font-weight: 800; letter-spacing: 0.02em;
+ * line-height: 1.25; padding: 0 10px 10px 0; align-self: end`. The header wrote
+ * 700 / 0.04em with 4 px above and below.
  */
 const TABLE_HEADER_SX = {
   textAlign: 'left',
@@ -403,8 +399,8 @@ interface Props {
   loadError: boolean;
   /**
    * A replacement is in flight while the error (or the figures) is still on
-   * screen (round 7, S33 — Extension #7-17): the Retry button says so by
-   * disabling itself, instead of taking a click that changed nothing visible.
+   * screen: the Retry button says so by disabling itself, instead of taking a
+   * click that changed nothing visible.
    */
   refreshing?: boolean;
   /**
@@ -462,18 +458,17 @@ interface Props {
  * cards and becomes the six-column comparison table.
  *
  * The rename and the type-the-name deletion were MOVED here untouched,
- * aria-labels included — they cost four review rounds to get right. Since
- * SMA-448, lot F2, the rename dialog and the two action buttons are components
- * of their own (`RenameGardenDialog`, `GardenActions`): the Novice page draws
- * the same ones, by construction.
+ * aria-labels included. Since SMA-448, lot F2, the rename dialog and the two
+ * action buttons are components of their own (`RenameGardenDialog`,
+ * `GardenActions`): the Novice page draws the same ones, by construction.
  *
  * The HARVEST column is withdrawn until harvest data exists (SMA-482, D3: it
  * carried « Soon » on every row; it comes back as an option with SMA-335). WEATHER
- * is fed since PR 3b/5 (amendment A6 lifted): the `.pill.wx` of `Main.dc.html`
- * — a 14 px glyph and the temperature — over the place name, or the dashed
- * marker and the « Ajouter » link of `A4Manquantes.dc.html` (`_spec.md` § 10.20,
- * no arrow, a 66 px column) that opens the shared location dialog on THAT
- * garden. PR 1/5's doctrine holds: the link exists because the endpoint does.
+ * is fed (amendment A6 lifted): the `.pill.wx` of `Main.dc.html` — a 14 px glyph
+ * and the temperature — over the place name, or the dashed marker and the
+ * « Ajouter » link of `A4Manquantes.dc.html` (`_spec.md` § 10.20, no arrow, a
+ * 66 px column) that opens the shared location dialog on THAT garden. PR 1/5's
+ * doctrine holds: the link exists because the endpoint does.
  */
 export default function GardensBlock({
   size,
@@ -495,12 +490,12 @@ export default function GardensBlock({
   defaultExpanded = false,
   defaultQuery = '',
 }: Props) {
-  // ONE locale source (round 6, Extension #5-9 / #5-10): this widget formatted
-  // counts with `i18n.language` and dates with a `language` prop the page
-  // derived from its own provider, and the two disagree for one render after a
-  // switch — a French date beside an English-grouped count in one cell. Every
-  // figure reads i18next's now, which is what `t()` beside it reads too; the
-  // prop is gone from this widget and from `GardenRow`.
+  // ONE locale source: this widget formatted counts with `i18n.language` and
+  // dates with a `language` prop the page derived from its own provider, and
+  // the two disagree for one render after a switch — a French date beside an
+  // English-grouped count in one cell. Every figure reads i18next's now, which
+  // is what `t()` beside it reads too; the prop is gone from this widget and
+  // from `GardenRow`.
   const { t, i18n } = useTranslation();
   const tk = useDashboardTokens();
   // °C or °F in the MÉTÉO cell follow the product's one global toggle, like
@@ -517,17 +512,16 @@ export default function GardensBlock({
   /**
    * The Medium row's PHONE form (SMA-336 mobile lot, step 6 — pre-flight D5,
    * arbitrage 5), under the one `sm` breakpoint `DashboardGrid` folds at.
-   * Measured on `5282852` at 360 px: the row's fixed parts — a 48 px
-   * thumbnail, a type chip with its glyph, the « Ornemental » chip, the
-   * count pill, the 52 px actions zone and the 24 px chevron — left the
-   * NAME 12 px: « T. », « B », « P. » (constat N1). `A9NovicePhone.dc.html`
-   * l. 292-299 draws the phone row as a 40 × 34 thumbnail, the name on a
-   * line of its own over its type chip (no glyph, `_spec.md` § 10.24), the
-   * count pill, the chevron — and no « Ornemental » (§ 10.22); the pencil
-   * and the bin the artboard never drew stay, at their place (amendment A3,
-   * arbitrage 5). Those 78 px have to come from somewhere: the count pill
-   * joins the chip on the second line, which is what gives the name the
-   * whole first line — 134 px at 360, the 130 the arbitrage asks for — and
+   * Measured at 360 px: the row's fixed parts — a 48 px thumbnail, a type chip
+   * with its glyph, the « Ornemental » chip, the count pill, the 52 px actions
+   * zone and the 24 px chevron — left the NAME 12 px: « T. », « B », « P. ».
+   * `A9NovicePhone.dc.html` l. 292-299 draws the phone row as a 40 × 34
+   * thumbnail, the name on a line of its own over its type chip (no glyph,
+   * `_spec.md` § 10.24), the count pill, the chevron — and no « Ornemental » (§
+   * 10.22); the pencil and the bin the artboard never drew stay, at their place
+   * (amendment A3, arbitrage 5). Those 78 px have to come from somewhere: the
+   * count pill joins the chip on the second line, which is what gives the name
+   * the whole first line — 134 px at 360, the 130 the arbitrage asks for — and
    * the two wrap to a third line when together they are wider than it.
    */
   const phone = useMediaQuery(theme.breakpoints.down('sm'));
@@ -550,13 +544,12 @@ export default function GardensBlock({
     () => sortGardens(gardens, gardensOptions(options, sorts).sort, i18n.language, customOrder),
     [gardens, options, sorts, i18n.language, customOrder]
   );
-  // Each garden's RANK in that list, indexed once per sort (PR #300, fix
-  // round 1, A — Extension EXT-1 / EXT-2, GitHub 4132607962). A search draws
+  // Each garden's RANK in that list, indexed once per sort. A search draws
   // every garden it finds, each marked when it lies beyond the cut, and the
   // rank was a `sorted.indexOf` per row: a scan of the list for every row,
   // O(n²) for an Expert, who has no limit on gardens. Keyed by the garden
-  // OBJECT, as `indexOf` compared: `sortGardens` and `searchGardens` hand
-  // the same objects on.
+  // OBJECT, as `indexOf` compared: `sortGardens` and `searchGardens` hand the
+  // same objects on.
   const rankOf = useMemo(() => new Map(sorted.map((garden, index) => [garden, index] as const)), [sorted]);
   // « + N autres jardins » unfolds the list IN PLACE (A-N23, [A] 28/09):
   // nothing is written — the widget owns the state, the layout never sees
@@ -599,10 +592,10 @@ export default function GardensBlock({
    * hold the full form and nothing changes. The phone row has its own form
    * (above).
    *
-   * The Medium body is handed to the hook by a CALLBACK ref (PR #287, fix
-   * round 1, S1): it is drawn only once the gardens are loaded, without an
-   * error, and not empty, and the measure starts when it mounts — whatever
-   * kept it off the page, and even when the gardens come back unchanged.
+   * The Medium body is handed to the hook by a CALLBACK ref: it is drawn only
+   * once the gardens are loaded, without an error, and not empty, and the
+   * measure starts when it mounts — whatever kept it off the page, and even
+   * when the gardens come back unchanged.
    */
   const { bare: bareChips, ref: mediumBodyRef } = useGlyphsFit(
     '[data-garden-row-group]',
@@ -616,9 +609,9 @@ export default function GardensBlock({
   );
 
   // ONE derivation per garden, shared with Statistics and reused across every
-  // render of this widget (round 1, E10 / G4 / E22). It used to run inline in
-  // `GardenRow`, so the rename dialog's own `setEditName` re-ran the exposure
-  // engine once per garden per keystroke.
+  // render of this widget. It used to run inline in `GardenRow`, so the rename
+  // dialog's own `setEditName` re-ran the exposure engine once per garden per
+  // keystroke.
   const views = useGardenViews(gardens);
 
   // The garden being renamed — the dialog is `RenameGardenDialog`'s
@@ -627,9 +620,9 @@ export default function GardensBlock({
     null
   );
 
-  // The deletion target OUTLIVES the dialog open flag (the MyGardens idiom):
-  // every close path only flips `deleteOpen`, so the fading dialog keeps its
-  // name, count and (disarmed) button instead of collapsing mid-transition.
+  // The deletion target OUTLIVES the dialog open flag: every close path only
+  // flips `deleteOpen`, so the fading dialog keeps its name, count and
+  // (disarmed) button instead of collapsing mid-transition.
   const [deleteTarget, setDeleteTarget] = useState<DashboardGardenData | null>(
     null
   );
@@ -643,15 +636,14 @@ export default function GardensBlock({
   // Most recently touched garden - the Small card subject, and where its arrow
   // leads. `updatedAt` is the one freshness signal every size can rely on.
   //
-  // Compared as INSTANTS, not as strings (round 6, Extension #4-9):
-  // `System.Text.Json` omits zero fractional seconds, so « 10:00:00Z » sorts
-  // AFTER the later « 10:00:00.1Z » in a string comparison.
+  // Compared as INSTANTS, not as strings: `System.Text.Json` omits zero
+  // fractional seconds, so « 10:00:00Z » sorts AFTER the later « 10:00:00.1Z »
+  // in a string comparison.
   //
   // And a wire value `Date.parse` cannot read counts as the OLDEST, not as the
-  // winner (round 7, S30 — Extension #7-11): the seed branch accepted a first
-  // garden whose `updatedAt` parsed to `NaN`, and every later `>` against
-  // `NaN` is false, so that garden was named for good whatever the others'
-  // timestamps said.
+  // winner: the seed branch accepted a first garden whose `updatedAt` parsed to
+  // `NaN`, and every later `>` against `NaN` is false, so that garden was named
+  // for good whatever the others' timestamps said.
   const instant = (garden: DashboardGardenData) => {
     const parsed = Date.parse(garden.updatedAt);
     return Number.isNaN(parsed) ? -Infinity : parsed;
@@ -662,15 +654,13 @@ export default function GardensBlock({
     null
   );
 
-  // The relative date, or NULL when the wire value is not an instant (round
-  // 8 — Extension #9-12). S30 guarded the SORT and stopped there: the three
-  // places that DISPLAY the date still did `new Date(garden.updatedAt)`, and
-  // an `Invalid Date` makes every branch of `formatRelativeDate` compare
-  // `NaN`, fall through, and answer « now » — the card stated « Modified now »
-  // for a timestamp it could not read. The boundary accepts `updatedAt` as a
-  // string, not as a parsable instant, so one reader owns that contract for
-  // the sort and the three displays alike; a null here is drawn as the
-  // missing-data mark, in the place the date would have been.
+  // The relative date, or NULL when the wire value is not an instant. An
+  // `Invalid Date` makes every branch of `formatRelativeDate` compare `NaN`,
+  // fall through, and answer « now »: the card would state « Modified now » for
+  // a timestamp it cannot read. The boundary accepts `updatedAt` as a string,
+  // not as a parsable instant, so one reader owns that contract for the sort
+  // and the three displays alike; a null here is drawn as the missing-data
+  // mark, in the place the date would have been.
   const modifiedText = (garden: DashboardGardenData): string | null =>
     Number.isFinite(instant(garden))
       ? formatRelativeDate(
@@ -790,7 +780,7 @@ export default function GardensBlock({
   };
 
   /**
-   * The header chip, FILLED (round 5, A10-5).
+   * The header chip, FILLED.
    *
    * `Main.dc.html` l. 146 — `.pill.n { background: var(--pill-bg); color:
    * var(--pill-tx) }` — and the artboard writes it `<span class="pill n num">3
@@ -813,12 +803,12 @@ export default function GardensBlock({
   );
 
   /**
-   * The « Ornemental » chip, in the two forms the artboards draw it (round 6,
-   * N5-1 and N5-2): on a Medium row with a 13 px `FilterVintageOutlined` in
-   * front (`A2Novice.dc.html`, `<span class="pill orn"><svg class="ic"
-   * width="13">…</svg>Ornemental</span>`), in the table without a glyph and
-   * 24 px high (`Main.dc.html`, `.tbl .pill { height: 24px }`). A Medium row
-   * whose card cannot hold the glyphs draws it bare too (`bareChips`).
+   * The « Ornemental » chip, in the two forms the artboards draw it: on a
+   * Medium row with a 13 px `FilterVintageOutlined` in front
+   * (`A2Novice.dc.html`, `<span class="pill orn"><svg class="ic"
+   * width="13">…</svg>Ornemental</span>`), in the table without a glyph and 24
+   * px high (`Main.dc.html`, `.tbl .pill { height: 24px }`). A Medium row whose
+   * card cannot hold the glyphs draws it bare too (`bareChips`).
    */
   const ornamentalChip = (
     garden: DashboardGardenData,
@@ -845,8 +835,8 @@ export default function GardensBlock({
     ) : null;
 
   /**
-   * The GREEN count pill of a Medium row (round 4, A4): `<span class="pill ok
-   * num">50 plantes</span>`. Its colours are the artboards' `--chip-ok-bg` /
+   * The GREEN count pill of a Medium row: `<span class="pill ok num">50
+   * plantes</span>`. Its colours are the artboards' `--chip-ok-bg` /
    * `--chip-ok-tx` in both modes, carried as tokens like every other dashboard
    * fill. At the end of the row on a desktop, on the chips line on a phone.
    */
@@ -870,12 +860,12 @@ export default function GardensBlock({
 
   /**
    * The trailing group of a row: rename, delete, chevron — in that order, at
-   * that place, at both sizes (round 2, V12). Rename and delete were on the
-   * Large table only, which is what the frozen design draws; but the Medium
-   * list had no way at all to rename or delete a garden — both primary
-   * gestures of the page. Documented amendment: `GardenActions` on every
-   * row, in the same place, so the sizes have one trailing structure and the
-   * buttons never move under the cursor when a widget is resized.
+   * that place, at both sizes. Rename and delete were on the Large table only,
+   * which is what the frozen design draws; but the Medium list had no way at
+   * all to rename or delete a garden — both primary gestures of the page.
+   * Documented amendment: `GardenActions` on every row, in the same place, so
+   * the sizes have one trailing structure and the buttons never move under the
+   * cursor when a widget is resized.
    *
    * The chevron used to live INSIDE the Medium row's link. It cannot stay
    * there: a button inside an anchor is invalid content, and the buttons have
@@ -895,13 +885,11 @@ export default function GardensBlock({
       }}
     >
       <GardenActions garden={garden} onRename={setEditingGarden} onDelete={openDeleteDialog} />
-      {/* V15 — the chevron OPENS the garden.
+      {/* The chevron OPENS the garden.
 
-          It never did. It was drawn with `pointerEvents: 'none'`, so a click
-          went straight through it, and round 2 made that visible by moving it
-          out of the Medium row's link to put the two buttons before it: what
-          used to be an inert glyph on a clickable row became an inert glyph on
-          nothing. On the Large table it was inert from the first commit.
+          Nothing else opens the garden from there: every other link of the row
+          stops before the actions. Inert — `pointerEvents: 'none'` —, the glyph
+          would let a click go straight through to nothing.
 
           A link, then, to the same place the garden's name leads. `aria-hidden`
           and out of the tab order deliberately: the row already exposes ONE
@@ -957,7 +945,7 @@ export default function GardensBlock({
           {t('dashboard.blocks.gardens.count', { count: gardens.length })}
         </Typography>
       </Box>
-      {/* THE CARD NAMES ITS GARDEN (round 5, A10-3).
+      {/* THE CARD NAMES ITS GARDEN.
 
           It never did: the Small card carried a count, « Modifié il y a 4 mois »
           and a chevron labelled « Ouvrir le dernier jardin modifié », so the one
@@ -1030,25 +1018,25 @@ export default function GardensBlock({
         sx={{
           flex: 1,
           minHeight: 0,
-          // Bounded, like every other list body (V7): three rows and two links
-          // fit a Medium card, but a long garden name wrapping is enough to
-          // make them not, and the answer to that is a scrollbar inside the
-          // card — never a line drawn under it.
+          // Bounded, like every other list body: three rows and two links fit a
+          // Medium card, but a long garden name wrapping is enough to make them
+          // not, and the answer to that is a scrollbar inside the card — never
+          // a line drawn under it.
           overflowY: 'auto',
-          // A plain column (round 6, N5-8): `A2Novice.dc.html` stacks its rows
-          // in `display: flex; flex-direction: column` with `padding: 6px 0`
-          // on each row and the `.dv` rule between them, and pushes the link
-          // to the bottom with `margin-top: auto`. The body had
-          // `space-evenly` and an 8 px gap instead, which floated the rules
-          // between the rows rather than seating them.
+          // A plain column: `A2Novice.dc.html` stacks its rows in
+          // `display: flex; flex-direction: column` with `padding: 6px 0` on
+          // each row and the `.dv` rule between them, and pushes the link to
+          // the bottom with `margin-top: auto`. The body had `space-evenly` and
+          // an 8 px gap instead, which floated the rules between the rows
+          // rather than seating them.
           display: 'flex',
           flexDirection: 'column',
         }}
       >
         {shown.map((garden, index) => (
           <Fragment key={garden.id}>
-            {/* THE RULE BETWEEN ROWS (round 5, A10-2). `A2Novice.dc.html` lays
-                a `<div class="dv"></div>` between each pair of rows —
+            {/* THE RULE BETWEEN ROWS. `A2Novice.dc.html` lays a
+                `<div class="dv"></div>` between each pair of rows —
                 `.dv { height: 1px; background: var(--divider) }` — and the
                 widget had nothing at all, so three rows of a thumbnail, a name
                 and two chips ran into one another.
@@ -1065,15 +1053,15 @@ export default function GardensBlock({
               />
             )}
             <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', py: '6px' }}>
-              {/* The description, for zero pixels (round 2). The Large table gives
-                  it a truncated line of its own; a Medium row is a single 44 px
-                  line and has none to spare, so the row's own link carries it as
-                  a tooltip. `describeChild` writes the text into the link's
-                  `title`, which is what makes it the link's accessible
-                  DESCRIPTION — put on the name span instead, it would describe a
-                  node no assistive technology stops on. Same touch delays as the
-                  table: on a phone there is no hover, and a long-press is how the
-                  text is reached. */}
+              {/* The description, for zero pixels. The Large table gives it a
+                  truncated line of its own; a Medium row is a single 44 px line
+                  and has none to spare, so the row's own link carries it as a
+                  tooltip. `describeChild` writes the text into the link's `title`,
+                  which is what makes it the link's accessible DESCRIPTION — put on
+                  the name span instead, it would describe a node no assistive
+                  technology stops on. Same touch delays as the table: on a phone
+                  there is no hover, and a long-press is how the text is
+                  reached. */}
               <MaybeTooltip description={garden.description}>
                 <Box
                   component={RouterLink}
@@ -1126,7 +1114,7 @@ export default function GardensBlock({
                       sx={{
                         fontSize: DASHBOARD_TYPE.gardenName,
                         fontWeight: 700,
-                        // `.gname { line-height: 1.25 }` (round 6, N5-10).
+                        // `.gname { line-height: 1.25 }`.
                         lineHeight: 1.25,
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
@@ -1135,12 +1123,12 @@ export default function GardensBlock({
                     >
                       {garden.name}
                     </Typography>
-                    {/* NO sub-line under the name (round 4, A4). The row carried
-                        « N plantes · M var. » there; `A2Novice.dc.html` puts the
-                        count in the green pill at the end of the row and leaves
-                        the name on a line of its own. A second line also made the
-                        row taller than the 44 px the artboard draws, which is
-                        what pushed three rows and two links past a Medium card. */}
+                    {/* NO sub-line under the name. The row carried « N plantes · M
+                        var. » there; `A2Novice.dc.html` puts the count in the green
+                        pill at the end of the row and leaves the name on a line of
+                        its own. A second line also made the row taller than the 44
+                        px the artboard draws, which is what pushed three rows and
+                        two links past a Medium card. */}
                     <Box
                       data-garden-row-chips
                       sx={{
@@ -1159,7 +1147,7 @@ export default function GardensBlock({
                           label={typeLabel(garden)}
                           size="small"
                           variant="outlined"
-                          // The type's glyph, primary-coloured, 14 px (N5-1):
+                          // The type's glyph, primary-coloured, 14 px:
                           // `.pill.type .ic { color: var(--prim) }` — and no
                           // glyph on a phone (`_spec.md` § 10.24: « la ligne de
                           // chips débordait de 29 px »), nor where the card
@@ -1184,7 +1172,7 @@ export default function GardensBlock({
                       {phone && countPill(garden)}
                     </Box>
                   </Box>
-                  {/* The GREEN count pill, right-aligned (round 4, A4):
+                  {/* The GREEN count pill, right-aligned:
                       `<span class="pill ok num">50 plantes</span>` — on the
                       chips line on a phone, see above. */}
                   {!phone && countPill(garden)}
@@ -1225,8 +1213,8 @@ export default function GardensBlock({
    * the frozen design's own arbitration, measured: seven labelled columns need
    * 590 px and a Large card offers 516.
    *
-   * The thumbnail lives in the identity cell at every formula (V11), and the
-   * last column is MODIFIÉ: the HARVEST column the design paid for with the
+   * The thumbnail lives in the identity cell at every formula, and the last
+   * column is MODIFIÉ: the HARVEST column the design paid for with the
    * thumbnail is withdrawn (SMA-482, D3).
    */
   /**
@@ -1301,11 +1289,11 @@ export default function GardensBlock({
     }
 
     /**
-     * A LOCATED garden's cell is the door to its own location (round 1, V21 c):
-     * a button that opens the shared dialog PRE-TARGETED on this garden — an
-     * override to set, or « Revenir à la ville du profil » — named with the
-     * garden, since several rows carry it. Plain when nobody can open the
-     * dialog (the table drawn outside the dashboard page).
+     * A LOCATED garden's cell is the door to its own location: a button that
+     * opens the shared dialog PRE-TARGETED on this garden — an override to set,
+     * or « Revenir à la ville du profil » — named with the garden, since
+     * several rows carry it. Plain when nobody can open the dialog (the table
+     * drawn outside the dashboard page).
      */
     const located = (content: React.ReactNode) => {
       const columnSx = { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '2px' } as const;
@@ -1348,9 +1336,9 @@ export default function GardensBlock({
     if (!place.current) {
       // Located, but the provider had nothing to say: the place, and a dash
       // where the temperature would be — never an invented figure. The dash
-      // is for the eye; assistive technology hears « Sans météo » (round 1,
-      // G1 — GitHub 4008082465), the same words the other empty states of
-      // this column carry through `MissingDataMark`.
+      // is for the eye; assistive technology hears « Sans météo », the same
+      // words the other empty states of this column carry through
+      // `MissingDataMark`.
       return located(
         <>
           <Box component="span" aria-hidden sx={{ fontWeight: 700, color: 'text.disabled' }}>
@@ -1453,10 +1441,9 @@ export default function GardensBlock({
     ) : null;
   // The results, said once (V3-04: « le nombre de résultats est annoncé »):
   // a region mounted with the Large body, born empty, its text changing
-  // with the query — never inserted already filled (the rule of #278).
-  // ANNOUNCED, not displayed: the list itself, or the empty state, is what
-  // the eye reads — a visible line would say the empty state's sentence
-  // twice on the screen.
+  // with the query — never inserted already filled. ANNOUNCED, not displayed:
+  // the list itself, or the empty state, is what the eye reads — a visible line
+  // would say the empty state's sentence twice on the screen.
   const searchStatus = (
     <Typography
       role="status"
@@ -1534,10 +1521,10 @@ export default function GardensBlock({
   );
 
   const largeBody = () => {
-    // Resolved ONCE for the table (round 7, S07 — Extension #7-13): every row
-    // re-read the theme and the tokens and built a fresh sticky `sx` — with
-    // its nested `&::before` — on every render, per garden, on a table with
-    // no row cap. The header cell and every row share this one object.
+    // Resolved ONCE for the table: every row re-read the theme and the tokens
+    // and built a fresh sticky `sx` — with its nested `&::before` — on every
+    // render, per garden, on a table with no row cap. The header cell and every
+    // row share this one object.
     const stickyActions = stickyActionsSx(ruleColor, paperColor);
     // The same for what lights a row (SMA-432): one object, every row.
     const rowLit = tableRowLitSx(subtleColor);
@@ -1552,11 +1539,11 @@ export default function GardensBlock({
       // MODIFIÉ ends the Large at every formula: the HARVEST column that took
       // its place beside the Harvest widget is withdrawn (SMA-482, D3).
       t('dashboard.blocks.gardens.columns.modified'),
-      // NO trailing empty entry (round 1, E9 / G2). The actions column has its
-      // own `th` below, with the screen-reader label this list cannot carry, so
-      // a placeholder here emitted a SEVENTH header for six body cells: every
-      // header after EXPOSURE sat one column right of the cells it named, and
-      // assistive technology read the actions cell under « MODIFIED ».
+      // NO trailing empty entry. The actions column has its own `th` below,
+      // with the screen-reader label this list cannot carry, so a placeholder
+      // here emitted a SEVENTH header for six body cells: every header after
+      // EXPOSURE sat one column right of the cells it named, and assistive
+      // technology read the actions cell under « MODIFIED ».
     ];
 
     return (
@@ -1567,14 +1554,14 @@ export default function GardensBlock({
         {results && results.length === 0 ? emptySearch : (
         <Box
           component="table"
-          // NAMED (round 7, S35 — Extension #8-5): with column headers and no
-          // name, a screen reader reaching this table from the rotor announced
-          // an unnamed table, with nothing to say which widget it belongs to.
-          // The widget's own title, which is the name the card above carries.
+          // NAMED: with column headers and no name, a screen reader reaching
+          // this table from the rotor announced an unnamed table, with nothing
+          // to say which widget it belongs to. The widget's own title, which is
+          // the name the card above carries.
           aria-label={t('dashboard.blocks.gardens.title')}
           sx={{
             width: '100%',
-            // `separate` rather than `collapse` (round 2, V8). Under
+            // `separate` rather than `collapse`. Under
             // `border-collapse: collapse` the borders belong to the TABLE, not
             // to the cell that declares them, so they do not travel with a
             // sticky cell: the actions column would slide out from under its
@@ -1593,7 +1580,7 @@ export default function GardensBlock({
                   component="th"
                   key={index}
                   scope="col"
-                  // `TABLE_HEADER_SX`: 11px capitals, `.tbl .th` verbatim (round 6, N5-4).
+                  // `TABLE_HEADER_SX`: 11px capitals, `.tbl .th` verbatim.
                   sx={TABLE_HEADER_SX}
                 >
                   {label}
@@ -1961,7 +1948,7 @@ export default function GardensBlock({
 }
 
 /**
- * The description tooltip, or the child untouched (round 2).
+ * The description tooltip, or the child untouched.
  *
  * A `Tooltip` with an empty title still wraps its child in a focus/hover
  * listener and still writes an empty `title`, so « no description » has to mean
@@ -2029,15 +2016,15 @@ interface RowProps {
   weather: React.ReactNode;
   /**
    * The relative date, resolved by the block through the one reader that
-   * guards the sort (round 8 — Extension #9-12); null when the wire value is
-   * not an instant. The row keeps no date logic of its own.
+   * guards the sort; null when the wire value is not an instant. The row keeps
+   * no date logic of its own.
    */
   modified: string | null;
   typeLabel: string | null;
   ornamental: React.ReactNode;
   actions: React.ReactNode;
   plannerPath: string;
-  /** Resolved once by the table (round 7, S07) — see `stickyActionsSx`. */
+  /** Resolved once by the table — see `stickyActionsSx`. */
   stickyActions: ReturnType<typeof stickyActionsSx>;
   /** What lights the row, resolved once by the table (SMA-432) — see `tableRowLitSx`. */
   lit: ReturnType<typeof tableRowLitSx>;
@@ -2074,16 +2061,15 @@ function GardenRow({
 
   /**
    * The first sub-line of the identity cell — the artboard's own text: « 10 × 8 »,
-   * « plan non dessiné » when there is none (round 4, A5). The Expert's
-   * « modifié il y a 2 h » went with the RÉCOLTE column (SMA-482, D3): the date
-   * has its MODIFIÉ column at every formula.
+   * « plan non dessiné » when there is none. The Expert's « modifié il y a 2 h »
+   * went with the RÉCOLTE column (SMA-482, D3): the date has its MODIFIÉ column at
+   * every formula.
    *
-   * Round 5 (V18) takes the DESCRIPTION back off it. Round 4 had concatenated
-   * the two behind a middle dot to hold the cell to three children, and on a
-   * 106-130 px column that put « Modifié il y a 11 h » and « Blablablaaaa Test »
-   * in a fight neither could win. Alexandre's amendment of 11/09 to § 5 of the
-   * design contract: « deux sous-lignes, PLUS une troisième ligne réservée à la
-   * description lorsqu'elle existe ».
+   * The DESCRIPTION is not part of it: the two joined behind a middle dot would
+   * put, on a 106-130 px column, « Modifié il y a 11 h » and « Blablablaaaa
+   * Test » in a fight neither could win. Alexandre's amendment of 11/09 to § 5
+   * of the design contract: « deux sous-lignes, PLUS une troisième ligne
+   * réservée à la description lorsqu'elle existe ».
    */
   const primarySub = view?.hasPlan
     ? t('dashboard.blocks.gardens.dimensions', {
@@ -2096,7 +2082,7 @@ function GardenRow({
     // The whole row opens its garden and lights up (SMA-432): each data cell
     // ends on its `RowCover`; the actions cell has none.
     <Box component="tr" ref={rowRef} sx={lit}>
-      {/* THREE children, FOUR when the garden has a description (round 5, V18).
+      {/* THREE children, FOUR when the garden has a description.
 
           `Main.dc.html` puts three in a `.td`:
 
@@ -2104,19 +2090,19 @@ function GardenRow({
             <div class="tsub num">10 × 8 · 50 cm</div>
             <div style="display:flex; …; flex-wrap:wrap;">[thumb][chips]</div>
 
-          Round 4 held the cell to those three by making the description the
-          truncated TAIL of the sub-line, behind a middle dot. On a 106-130 px
-          column that produced « Modifié il y a 11 h · Blablablaaaa Test »: two
-          facts sharing one line, and the identity losing. The amendment of
-          11/09 gives the description a line of ITS OWN, and only the rows that
-          have one pay for it — a table row takes its own height, so a long
-          description on one garden lengthens that row and no other. */}
-      {/* The row's HEADER, not a plain cell (round 7, S31 — Extension #7-12):
-          every other cell of the row is a fact about the garden named here.
-          With column headers only, a screen reader reading the OCCUPANCY cell
-          announced the column and not the garden; `scope="row"` restores the
-          pairing. Same typography — `cellSx` sets it and the inner nodes carry
-          their own weight, so the `th` default bold never shows. */}
+          The description as the truncated TAIL of the sub-line, behind a middle
+          dot, would read « Modifié il y a 11 h · Blablablaaaa Test » on a
+          106-130 px column: two facts sharing one line, and the identity
+          losing. The amendment of 11/09 gives the description a line of ITS
+          OWN, and only the rows that have one pay for it — a table row takes
+          its own height, so a long description on one garden lengthens that row
+          and no other. */}
+      {/* The row's HEADER, not a plain cell: every other cell of the row is a
+          fact about the garden named here. With column headers only, a screen
+          reader reading the OCCUPANCY cell announced the column and not the
+          garden; `scope="row"` restores the pairing. Same typography — `cellSx`
+          sets it and the inner nodes carry their own weight, so the `th`
+          default bold never shows. */}
       <Box
         component="th"
         scope="row"
@@ -2136,7 +2122,7 @@ function GardenRow({
               display: 'block',
               fontSize: DASHBOARD_TYPE.gardenName,
               fontWeight: 700,
-              // `.gname { line-height: 1.25 }` (round 6, N5-10).
+              // `.gname { line-height: 1.25 }`.
               lineHeight: 1.25,
               textDecoration: 'none',
               color: 'inherit',
@@ -2155,7 +2141,7 @@ function GardenRow({
               {beyond}
             </Typography>
           )}
-          {/* The artboard's own sub-line, at `text.primary` (round 5, V18).
+          {/* The artboard's own sub-line, at `text.primary`.
 
               The pair had to be told apart by COLOUR — « une couleur plus
               discrète que la date, pour qu'elle ne prime pas sur l'identité » —
@@ -2170,13 +2156,11 @@ function GardenRow({
           <Typography sx={{ ...subSx, color: 'text.primary' }}>
             {primarySub}
           </Typography>
-          {/* V10 — the description is still shown, and V18 is where it sits.
-              « Mes Jardins » printed it on every card; the widget carried it on
-              the wire and edited it in the rename dialog, but showed it nowhere.
-              ONE line, truncated, with the whole text in the tooltip.
-              `enterTouchDelay` / `leaveTouchDelay` make that tooltip open on a
-              long-press and stay open — on a phone there is no hover, and a
-              description nobody can reach is the defect V10 fixed. */}
+          {/* The description, on a line of its own under the sub-line: ONE line,
+              truncated, with the whole text in the tooltip. `enterTouchDelay` /
+              `leaveTouchDelay` open that tooltip at the touch and keep it open:
+              on a phone there is no hover, and the rest of the text would be out
+              of reach. */}
           {garden.description && (
             <MaybeTooltip description={garden.description}>
               <Typography
@@ -2200,19 +2184,15 @@ function GardenRow({
               </Typography>
             </MaybeTooltip>
           )}
-          {/* V11 — the plan thumbnail is back, at every level.
+          {/* The plan thumbnail, at every formula.
 
-              It was never missing on the Gardener dashboard: it was tied to the
-              HARVEST column being off — a column withdrawn since SMA-482, D3 —,
-              so it vanished the moment the Harvest widget
-              joined the page — which is the Expert preset, and the only place
-              the defect was seen. That condition transcribed `_spec.md` § 4 and
-              § 10.18 faithfully, and both are a WIDTH arbitration: seven
-              labelled columns need 590 px and a Large card offers 516, so the
-              design paid for RÉCOLTE with the thumbnail. V8 makes the table
-              scroll horizontally with its actions frozen, so 516 px is no
-              longer a ceiling and the trade no longer has to be made.
-              Documented amendment: the thumbnail is unconditional.
+              `_spec.md` § 4 and § 10.18 give it up beside the RÉCOLTE column,
+              and both are a WIDTH arbitration: seven labelled columns need 590
+              px and a Large card offers 516, so the design paid for RÉCOLTE
+              with the thumbnail. This table scrolls horizontally with its
+              actions frozen, so 516 px is not a ceiling and the trade has no
+              reason to be made. Documented amendment: the thumbnail is
+              unconditional.
 
               Inside the wrapping chip row, exactly as the frozen artboard has
               it (`Main.dc.html`: `flex-wrap: wrap`, thumbnail then chips), and
@@ -2234,9 +2214,10 @@ function GardenRow({
               maxW={TABLE_THUMB_W}
               maxH={TABLE_THUMB_H}
             />
-            {/* 24 px inside the table (round 6, N5-2): `.tbl .pill { height:
-                24px; font-size: 13px; padding: 0 8px }`. No glyph here — the
-                table's chips are drawn bare in `Main.dc.html`. */}
+            {/* 24 px inside the table:
+                `.tbl .pill { height: 24px; font-size: 13px; padding: 0 8px }`.
+                No glyph here — the table's chips are drawn bare in
+                `Main.dc.html`. */}
             {typeLabel && (
               <Chip
                 label={typeLabel}
@@ -2368,10 +2349,10 @@ interface WideRowProps {
 /**
  * One line of the Full width's table (SMA-448, lot F5-b — V3-03, V3-04;
  * contract v3 § 4.7 a). The identity cell is the row's HEADER (`scope="row"`,
- * as the Large's — round 7, S31): the name as the door to the garden, the
- * mark of a search beyond the cut, the sub-line, the description on its own
- * truncated line (V33 — the one ellipsis a source allows here), then the
- * thumbnail and « Ornemental ». The type is a column of its own.
+ * as the Large's): the name as the door to the garden, the mark of a search
+ * beyond the cut, the sub-line, the description on its own truncated line (V33
+ * — the one ellipsis a source allows here), then the thumbnail and
+ * « Ornemental ». The type is a column of its own.
  */
 function WideRow({
   garden,
