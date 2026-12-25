@@ -97,9 +97,9 @@ export default function Register() {
     setLoading(true);
     try {
       await register(email, password);
-      // SMA-320 R1: no session exists after registration — the account must
-      // be confirmed first, so the page shows the notice and routes toward
-      // Login instead of navigating into the app.
+      // SMA-320: no session exists after registration — the account must be
+      // confirmed first, so the page shows the notice and routes toward Login
+      // instead of navigating into the app.
       setRegistered(true);
     } catch (err) {
       setError(describeFailure(err));

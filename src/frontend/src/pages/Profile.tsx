@@ -125,9 +125,9 @@ export default function Profile() {
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
-      // Deferred a tick (R2): some engines historically start consuming the
-      // blob URL only after the click settles; revoking synchronously could
-      // kill the download it just triggered.
+      // Deferred a tick: some engines historically start consuming the blob URL
+      // only after the click settles; revoking synchronously could kill the
+      // download it just triggered.
       setTimeout(() => URL.revokeObjectURL(url), 0);
     } catch {
       setExportError(true);
@@ -137,12 +137,12 @@ export default function Profile() {
   };
 
   // The backend already destroyed the account and its cookie; logout() just
-  // clears the cookie again and resets the client auth state. Since R4,
-  // authApi.logout is BOUNDED (10 s) and INCAPABLE of rejecting — it warns
-  // and returns on any failure — so navigation is guaranteed by logout's own
-  // contract. The try/catch below is deliberately KEPT as belt-and-braces,
-  // not as the guarantor: this flow is irreversible, and defence in depth
-  // against a future logout regression costs nothing.
+  // clears the cookie again and resets the client auth state. authApi.logout is
+  // BOUNDED (10 s) and INCAPABLE of rejecting — it warns and returns on any
+  // failure — so navigation is guaranteed by logout's own contract. The
+  // try/catch below is deliberately KEPT as belt-and-braces, not as the
+  // guarantor: this flow is irreversible, and defence in depth against a future
+  // logout regression costs nothing.
   const handleDeleted = async () => {
     try {
       await logout();

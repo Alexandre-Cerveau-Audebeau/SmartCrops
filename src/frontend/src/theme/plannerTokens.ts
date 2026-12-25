@@ -177,15 +177,14 @@ const SOIL_PATTERNS: Record<
     image: `radial-gradient(circle at 2px 2px, ${ink} 1.5px, transparent 2px), radial-gradient(circle at 5.8px 5.8px, ${ink} 1.5px, transparent 2px)`,
     size: '7.6px 7.6px, 7.6px 7.6px',
   }),
-  // ⚠️ Corrected from the SMA-14 comment's CSS (adversarial pass, declared):
-  // its linear-gradient(90deg, …) is color-invariant along y, so the 10px
-  // tile height and the 5px stagger were geometric no-ops — the "tirets"
-  // rendered as CONTINUOUS vertical stripes inking ~89 % of the cell (an
-  // aplat, which §15 rule 1 forbids and the ruling's own word « brisés »
-  // contradicts). The stated intent (4px-long horizontal dashes, 9×10
-  // quinconce tiles, offset 4.5/5) is kept; the dash is realized as an
-  // elongated ellipse — the same radial primitive as the dot trames —
-  // because a one-axis gradient cannot bound ink on both axes.
+  // ⚠️ Corrected from the SMA-14 comment's CSS: its linear-gradient(90deg, …)
+  // is color-invariant along y, so the 10px tile height and the 5px stagger
+  // were geometric no-ops — the "tirets" rendered as CONTINUOUS vertical
+  // stripes inking ~89 % of the cell (an aplat, which §15 rule 1 forbids and
+  // the ruling's own word « brisés » contradicts). The stated intent (4px-long
+  // horizontal dashes, 9×10 quinconce tiles, offset 4.5/5) is kept; the dash is
+  // realized as an elongated ellipse — the same radial primitive as the dot
+  // trames — because a one-axis gradient cannot bound ink on both axes.
   wet: (ink) => ({
     image: `radial-gradient(2.6px 1px at 2.5px 2px, ${ink} 70%, transparent 100%), radial-gradient(2.6px 1px at 2.5px 2px, ${ink} 70%, transparent 100%)`,
     size: '9px 10px, 9px 10px',

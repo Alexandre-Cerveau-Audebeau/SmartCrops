@@ -1,7 +1,7 @@
-// SMA-393 R1: the single owner of the stored-language contract — the storage
-// key, the supported set and the French no-choice default. Both initialization
-// paths (the i18next init and the LanguageProvider) read through here, so a
-// future locale cannot make them resolve a first visit differently.
+// SMA-393: the single owner of the stored-language contract — the storage key,
+// the supported set and the French no-choice default. Both initialization paths
+// (the i18next init and the LanguageProvider) read through here, so a future
+// locale cannot make them resolve a first visit differently.
 export type Language = 'en' | 'fr';
 
 export const LANGUAGE_STORAGE_KEY = 'smartcrops-language';

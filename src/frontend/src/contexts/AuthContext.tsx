@@ -22,7 +22,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const register = useCallback(async (email: string, password: string) => {
-    // SMA-320 R1: registration no longer establishes a session — the account
+    // SMA-320: registration no longer establishes a session — the account
     // starts unconfirmed and every token for it is inert until the email is
     // confirmed, so there is no session to fetch. The page shows the
     // check-your-inbox notice and routes the user toward Login instead.

@@ -155,12 +155,12 @@ export async function forgotPassword(email: string): Promise<void> {
 }
 
 /**
- * Pre-validates a reset link (SMA-323 R1-bis) so the page can hide the password
- * form when the link is already dead. Returns 'valid' on 204 and 'invalid' on
- * the 400 the backend answers for a dead link. Any OTHER outcome — network
- * failure, timeout, unexpected status (429 included) — THROWS, and the caller
- * must fall through to the form: only a positive "this token is refused" may
- * hide it, because the submit path stays the authority.
+ * Pre-validates a reset link (SMA-323) so the page can hide the password form
+ * when the link is already dead. Returns 'valid' on 204 and 'invalid' on the
+ * 400 the backend answers for a dead link. Any OTHER outcome — network failure,
+ * timeout, unexpected status (429 included) — THROWS, and the caller must fall
+ * through to the form: only a positive "this token is refused" may hide it,
+ * because the submit path stays the authority.
  */
 export async function validateResetToken(
   userId: string,
@@ -180,16 +180,16 @@ export async function validateResetToken(
 
 /**
  * Sentinel thrown by resetPassword when the server refused the reset without a
- * single usable description. Exported (R2) so the page compares against the
- * SAME value instead of a duplicated literal: a drifted sentinel would slip
- * past the page's filter and be shown verbatim as if it were a server message.
+ * single usable description. Exported so the page compares against the SAME
+ * value instead of a duplicated literal: a drifted sentinel would slip past the
+ * page's filter and be shown verbatim as if it were a server message.
  */
 export const RESET_FAILED = 'RESET_FAILED';
 
 /**
- * Sentinel thrown by resetPassword on HTTP 429 (R2): reset-password now sits
- * behind the "passwordReset" rate-limit policy, and a throttled attempt must
- * read as "try again later" — never as "your link is dead".
+ * Sentinel thrown by resetPassword on HTTP 429: reset-password now sits behind
+ * the "passwordReset" rate-limit policy, and a throttled attempt must read as
+ * "try again later" — never as "your link is dead".
  */
 export const RESET_RATE_LIMITED = 'RESET_RATE_LIMITED';
 
@@ -197,9 +197,9 @@ export const RESET_RATE_LIMITED = 'RESET_RATE_LIMITED';
  * Consumes a reset link (SMA-323). On a refused password the backend answers with
  * Identity's raw error array; the descriptions are joined and thrown so the page
  * can show WHY. A 429 throws the RESET_RATE_LIMITED sentinel, recognized BEFORE
- * any body parsing (R2). The RESET_FAILED sentinel (no description available)
- * and any non-plain-Error rejection (timeout DOMException) are the page's cue
- * to fall back to its generic message.
+ * any body parsing. The RESET_FAILED sentinel (no description available) and any
+ * non-plain-Error rejection (timeout DOMException) are the page's cue to fall
+ * back to its generic message.
  */
 export async function resetPassword(
   userId: string,
@@ -253,17 +253,16 @@ export async function fetchMe(): Promise<AuthUser> {
 }
 
 /**
- * Bounded at 10 s (SMA-341 R3) and INCAPABLE of rejecting (R4): the
- * account-deletion flow awaits this call behind a modal that locks every
- * exit, and a fetch that HANGS never reaches anyone's catch or finally — the
- * timeout turns a silent hang into a settled outcome. R3 claimed "every
- * caller tolerates a rejection" and its audit missed one
- * (Profile.handleChangePassword awaits logout in the same try as
- * changePassword, so a successful password change could report an error).
- * Rather than re-auditing callers forever, the invariant is collapsed at the
- * single place it can be enforced: a network failure or a timeout is warned
- * and swallowed, exactly like a non-OK status already was — no caller needs
- * to tolerate anything.
+ * Bounded at 10 s (SMA-341) and INCAPABLE of rejecting: the account-deletion
+ * flow awaits this call behind a modal that locks every exit, and a fetch that
+ * HANGS never reaches anyone's catch or finally — the timeout turns a silent
+ * hang into a settled outcome. A caller may await it in the same try as another
+ * request (Profile.handleChangePassword does, after changePassword): a
+ * rejection here would report a successful password change as an error. Rather
+ * than asking every caller to tolerate one, the invariant is held at the single
+ * place it can be enforced: a network failure or a timeout is warned and
+ * swallowed, exactly like a non-OK status — no caller needs to tolerate
+ * anything.
  */
 export async function logout(): Promise<void> {
   try {

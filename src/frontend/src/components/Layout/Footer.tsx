@@ -20,7 +20,7 @@ import ThemeModeSwitch from '../ThemeModeSwitch';
 
 /**
  * SMA-151: single footer link helper for both the column lists (block) and the
- * copyright-line legal links (inline) — resolves E7/SMA-159 (the legal links no
+ * copyright-line legal links (inline) — resolves SMA-159 (the legal links no
  * longer carry duplicated inline sx).
  */
 function FooterLink({
@@ -243,7 +243,7 @@ export default function Footer() {
 
         <Divider sx={{ borderColor: 'rgba(255,255,255,0.15)', my: 4 }} />
 
-        {/* Copyright line — legal links factored through FooterLink (E7/SMA-159). */}
+        {/* Copyright line — legal links factored through FooterLink (SMA-159). */}
         <Box
           sx={{
             display: 'flex',

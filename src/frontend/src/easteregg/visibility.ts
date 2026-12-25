@@ -18,8 +18,8 @@ import type { EasterEggEntry } from './types';
  *
  * So `pestsVisible` is the only predicate here that may ever return false. A
  * section short of data renders its heading and its anchor and says so inside;
- * it does not vanish. Round 9 generalised the mechanism to #scientific-data,
- * which the guideline does not allow, and this file is where that was decided.
+ * it does not vanish. #scientific-data is no exception: the rule above requires
+ * that anchor, so `scientificVisible` below is always true.
  *
  * It lives here rather than beside each component because
  * `react-refresh/only-export-components` forbids a section module from

@@ -4,11 +4,11 @@
 // through the tree. Lives outside DocumentHead.tsx so that component file
 // exports only a component (react-refresh/only-export-components).
 //
-// PR #211 round 1: the override is scoped to the pathname DERIVED FROM THE
-// PLANT (/library/<plant.id>), never from the current location — at navigation
-// time the URL already points to the next plant while the previous plant's
-// state (and name) still lingers, so a location-derived pathname would scope
-// the wrong pair and keep the stale-title bug.
+// The override is scoped to the pathname DERIVED FROM THE PLANT
+// (/library/<plant.id>), never from the current location — at navigation time
+// the URL already points to the next plant while the previous plant's state
+// (and name) still lingers, so a location-derived pathname would scope the
+// wrong pair and keep the stale-title bug.
 
 /** A published override: the display name and the exact route it belongs to. */
 export interface TitleOverride {

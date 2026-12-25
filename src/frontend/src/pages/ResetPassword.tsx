@@ -24,14 +24,14 @@ type LinkState = 'validating' | 'form' | 'invalid';
  * SMA-323: the target of the reset link mailed by forgot-password. Modelled on
  * Login's form template. A truncated link (missing userId or token) renders the
  * invalid-link state without ever calling the API; a complete link is
- * pre-validated on mount (R1-bis) so an already-dead link — consumed, expired,
- * tampered — never shows the password fields at all. On a refused password the
- * page surfaces the SERVER's IdentityError descriptions (authApi joins them),
+ * pre-validated on mount so an already-dead link — consumed, expired, tampered
+ * — never shows the password fields at all. On a refused password the page
+ * surfaces the SERVER's IdentityError descriptions (authApi joins them),
  * falling back to the generic message only when no description is available
- * (sentinel) or the rejection is not a server answer (timeout DOMException).
- * A throttled submit — 429, reachable since reset-password joined the
- * "passwordReset" policy (R2) — gets its own message: it is not a dead link.
- * Success links onward to /login.
+ * (sentinel) or the rejection is not a server answer (timeout DOMException). A
+ * throttled submit — 429, reachable since reset-password joined the
+ * "passwordReset" policy — gets its own message: it is not a dead link. Success
+ * links onward to /login.
  *
  * The pre-validation is keyed on the { userId, token } pair with an
  * effect-scoped subscription (the ConfirmEmail engine), so a stale verdict can
@@ -118,8 +118,8 @@ export default function ResetPassword() {
       await resetPassword(userId, token, newPassword);
       setSucceeded(true);
     } catch (err) {
-      // A throttled attempt (R2) is classified before anything else: it is
-      // neither a dead link nor a server description to surface.
+      // A throttled attempt is classified before anything else: it is neither a
+      // dead link nor a server description to surface.
       if (err instanceof Error && err.message === RESET_RATE_LIMITED) {
         setError(t('auth.resetPasswordRateLimited'));
         return;
