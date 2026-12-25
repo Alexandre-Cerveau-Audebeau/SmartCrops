@@ -166,9 +166,8 @@ interface Props {
   /**
    * The widget's own settings, rendered inside the gear menu (SMA-336 PR 2/5).
    *
-   * Absent for a widget that has none, and the menu then says so rather than
-   * drawing an empty panel — PR 1/5 shipped every widget that way, and five of
-   * the eight still are.
+   * Absent for a widget that has none — five of the nine — and the menu then
+   * says so rather than drawing an empty panel.
    */
   options?: ReactNode;
   children: ReactNode;

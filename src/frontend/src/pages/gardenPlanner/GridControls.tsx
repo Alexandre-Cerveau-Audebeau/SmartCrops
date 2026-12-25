@@ -824,9 +824,10 @@ export const GridControls = memo(function GridControls({
       />
 
       {/* Row 2 (tokens §10): Exposition toggle + moment/season presets, then
-          the shape pencil. The presets only drive the legend title until 5.4
-          ships cast shadows. The gap between the row's groups is 16 px, and
-          8 px between the `lg` breakpoint and ROOMY_DESKTOP_MIN_WIDTH. */}
+          the shape pencil. The presets feed `computeExposureView` — the season
+          in both of its passes, the moment in the cast-shadow pass alone — and
+          the title of the legend. The gap between the row's groups is 16 px,
+          and 8 px between the `lg` breakpoint and ROOMY_DESKTOP_MIN_WIDTH. */}
       <Box
         data-toolbar-row="exposure"
         sx={(theme) => ({

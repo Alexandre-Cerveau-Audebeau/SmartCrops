@@ -35,9 +35,9 @@ function failureText(kind: RequestFailureKind, fallback: string, t: TFunction): 
  * rename and the deletion of a garden each carried these fourteen lines; one
  * component names a failure in one place, so a fourth kind would be an edit
  * here and nowhere else. For these two dialogs only: the order's region and the
- * formula chooser keep their text alone with the button BESIDE it ([P3]/[P4],
- * the live region's rule), the creation of a garden its Typography with a
- * second button, the planner its toast — other shapes, left as they are.
+ * formula chooser keep their text alone with the button BESIDE it (the live
+ * region's rule), the creation of a garden its Typography with a second button,
+ * the planner its toast — other shapes, left as they are.
  */
 export default function RequestFailureAlert({ kind, fallback, sx }: Props) {
   const { t } = useTranslation();

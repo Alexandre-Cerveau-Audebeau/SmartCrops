@@ -125,9 +125,9 @@ export interface DashboardTokens {
   /** `--track` (l. 30 / 62): the mask over the gradient outside a day's min–max, and every bar's empty track. */
   track: string;
   /**
-   * `--tint` (l. 30 / 62): the fill of the ACTIVE place tab (`.wx-tab.on`) and,
-   * since PR 4a/5, of the CURRENT MONTH's column in the calendar grid
-   * (`.cal .mh.now`, `.nowcol` — `A3Expert.dc.html` l. 211, 215).
+   * `--tint` (l. 30 / 62): the fill of the ACTIVE place tab (`.wx-tab.on`) and
+   * of the CURRENT MONTH's column in the calendar grid (`.cal .mh.now`,
+   * `.nowcol` — `A3Expert.dc.html` l. 211, 215).
    */
   tint: string;
   /**

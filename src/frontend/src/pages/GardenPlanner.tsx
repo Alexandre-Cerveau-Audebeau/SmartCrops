@@ -463,11 +463,12 @@ export default function GardenPlanner() {
   // DnD (lot 2): the §4 gap at the same breakpoint — the pointer→cell math
   // inverts the exact track formula the overlays use.
   const dndGapPx = isMobile ? GAP_PX.xs : GAP_PX.sm;
-  // SMA-18: below lg — the SAME breakpoint that stacks the rails, on purpose
-  // (the app already runs three breakpoints: sm sizes, lg layout, md navbar;
-  // a fourth would be a maintenance trap) — the sidebar leaves the flow and
-  // becomes a bottom sheet. Conditional MOUNTING (rail vs Drawer portal), so
-  // sx cannot carry it: this is the file's existing useMediaQuery case.
+  // SMA-18: below lg — the SAME breakpoint that lays the main row in a column,
+  // on purpose (sm sets the sizes, lg the layout, md the navbar: a width of its
+  // own here would be a maintenance trap) — neither rail is mounted: the
+  // sidebar and the placement panel open in bottom sheets. Conditional MOUNTING
+  // (rail vs Drawer portal), so sx cannot carry it: this is the file's existing
+  // useMediaQuery case.
   const isNarrow = useMediaQuery(theme.breakpoints.down('lg'));
   const [sheetOpen, setSheetOpen] = useState(false);
   // SMA-345 item 3 (lot 2, FIX D): the sidebar's active tab is PAGE state.
@@ -1228,8 +1229,8 @@ export default function GardenPlanner() {
     [handlePlantSelect]
   );
   // SMA-423: the grid's ref-callback with ONE identity — the inline arrow it
-  // replaces defeated GardenGrid's memo on every page render (pre-flight §3.3,
-  // G1: the grid shell re-rendered for nothing on each click).
+  // replaces defeated GardenGrid's memo on every page render (pre-flight §3.3:
+  // the grid shell re-rendered for nothing on each click).
   const setDndGridEl = useCallback((el: HTMLDivElement | null) => {
     dndGridElRef.current = el;
   }, []);

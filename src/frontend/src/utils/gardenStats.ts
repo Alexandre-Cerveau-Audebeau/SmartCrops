@@ -186,23 +186,6 @@ export interface PlacementCoverage {
   occupiedCells: number;
 }
 
-/**
- * The ONE coverage every occupancy figure of a garden derives from.
- *
- * The figures used to come from two different notions of « occupied ».
- * `garden.occupiedCells` arrives from the server as `Σ spanRows × spanCols`,
- * which counts a cell twice when two placements overlap it, counts cells that
- * fall outside the plan, and counts cells the user switched off; the free-cell
- * exposure tally instead clipped, deduplicated, and looked only at rated cells.
- * So the same garden could report 100 % occupancy and a free cell in the same
- * breath — two overlapping placements on one of two active cells did exactly
- * that. Everything is measured here now, so the figures cannot disagree: they
- * are the same count.
- *
- * A cell is « active » iff the exposure engine rated it — it returns `null` per
- * inactive cell, which is the same set `gridStats` counts. That equality is what
- * makes `occupied + free = active` an identity rather than a coincidence.
- */
 /** A placement's footprint, clipped to the plan. */
 export interface PlacementBox {
   row: number;
@@ -237,6 +220,23 @@ export function clipPlacement(
   return { row, col, spanRows: rowEnd - row, spanCols: colEnd - col };
 }
 
+/**
+ * The ONE coverage every occupancy figure of a garden derives from.
+ *
+ * The figures used to come from two different notions of « occupied ».
+ * `garden.occupiedCells` arrives from the server as `Σ spanRows × spanCols`,
+ * which counts a cell twice when two placements overlap it, counts cells that
+ * fall outside the plan, and counts cells the user switched off; the free-cell
+ * exposure tally instead clipped, deduplicated, and looked only at rated cells.
+ * So the same garden could report 100 % occupancy and a free cell in the same
+ * breath — two overlapping placements on one of two active cells did exactly
+ * that. Everything is measured here now, so the figures cannot disagree: they
+ * are the same count.
+ *
+ * A cell is « active » iff the exposure engine rated it — it returns `null` per
+ * inactive cell, which is the same set `gridStats` counts. That equality is what
+ * makes `occupied + free = active` an identity rather than a coincidence.
+ */
 export function placementCoverage(
   cells: (ExposureCategory | null)[][] | null,
   placements: readonly PlacementData[],

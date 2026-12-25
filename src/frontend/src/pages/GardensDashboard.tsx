@@ -387,12 +387,13 @@ export default function GardensDashboard() {
   // « Créer un jardin », the one control every formula's header has (N3).
   const createRef = useRef<HTMLButtonElement | null>(null);
 
-  // SMA-448, lot F2, N3 — PROVISIONAL: the choice of formula the Novice
-  // page's chip and foot link open, until lot F3 builds the choice screen
-  // behind the chip (`FormulaChooserDialog`). Its opener is remembered like
-  // the panel's, for the focus when it closes.
-  // Open at mount when the planner's « Voir les formules » led here (L4):
-  // its refusal of a plan's size names the formula as the way out.
+  // SMA-448, lot F2, N3 — the choice of formula: the screen
+  // (`FormulaChooserDialog`, lot F3) that opens from the chip, at every
+  // formula, from the Novice page's foot link and from the other controls that
+  // call `openChooser`. Its opener is remembered like the panel's, for the
+  // focus when it closes. Open at mount when the planner's « Voir les
+  // formules » led here (L4): its refusal of a plan's size names the formula as
+  // the way out.
   const [chooserOpen, setChooserOpen] = useState(
     () => (location.state as GardensNavState)?.formulas === true
   );
@@ -492,10 +493,10 @@ export default function GardensDashboard() {
   const [isMutating, setIsMutating] = useState(false);
 
   const navState = location.state as GardensNavState;
-  // TWO notices share this anchor (SMA-457 — [P12]): the deletion toast below,
-  // and the stale-formula notice at the end of the page, which has no key — a
-  // second stale refusal inside the first notice's window would not restart it;
-  // a double coincidence, and the same sentence either way, accepted as is. For
+  // TWO notices share this anchor (SMA-457): the deletion toast below, and the
+  // stale-formula notice at the end of the page, which has no key — a second
+  // stale refusal inside the first notice's window would not restart it; a
+  // double coincidence, and the same sentence either way, accepted as is. For
   // the deletion, the planner's displayedToast rationale, both halves: the open
   // flag is separate so the copy survives the Snackbar's exit transition, and
   // `toastSeq` keys the Snackbar so a second deletion inside the first toast's

@@ -52,7 +52,7 @@ interface FittedProps extends CommonProps {
    * why one cannot be derived from the other.
    *
    * Or COVER the frame it is mounted in (`{ cover: true }` — SMA-448, lot F2:
-   * the plan band of a Novice card, Alexandre's finding of 27/09): the plan
+   * the plan band of a Novice card, Alexandre's request of 27/09): the plan
    * fills its frame from edge to edge on both axes, its ratio kept, centred,
    * cropped by the frame — `object-fit: cover` for a grid. In CSS, not in
    * numbers: fluid tracks, both minimum sizes at 100 % of the frame and the

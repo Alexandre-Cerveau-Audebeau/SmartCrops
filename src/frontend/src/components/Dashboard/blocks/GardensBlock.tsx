@@ -62,8 +62,8 @@ const MEDIUM_ROWS = 3;
 
 /**
  * The glyph a MEDIUM row's type chip carries — the shared table of
- * `gardenTypeIcons.ts` since PR 4b/5 (T12), where the Tips widget reads the
- * same drawings for its per-garden groups.
+ * `gardenTypeIcons.ts`: the Tips widget reads the same table for its per-garden
+ * groups.
  *
  * MEDIUM only: `Main.dc.html`'s table writes the same chips WITHOUT a glyph
  * (`<span class="pill type">Terrasse</span>`), and so does the Large row here.
@@ -464,11 +464,11 @@ interface Props {
  *
  * The HARVEST column is withdrawn until harvest data exists (SMA-482, D3: it
  * carried « Soon » on every row; it comes back as an option with SMA-335). WEATHER
- * is fed since PR 3b/5 (amendment A6 lifted): the `.pill.wx` of `Main.dc.html`
- * — a 14 px glyph and the temperature — over the place name, or the dashed
- * marker and the « Ajouter » link of `A4Manquantes.dc.html` (`_spec.md` § 10.20,
- * no arrow, a 66 px column) that opens the shared location dialog on THAT
- * garden. PR 1/5's doctrine holds: the link exists because the endpoint does.
+ * is fed (amendment A6 lifted): the `.pill.wx` of `Main.dc.html` — a 14 px glyph
+ * and the temperature — over the place name, or the dashed marker and the
+ * « Ajouter » link of `A4Manquantes.dc.html` (`_spec.md` § 10.20, no arrow, a
+ * 66 px column) that opens the shared location dialog on THAT garden. PR 1/5's
+ * doctrine holds: the link exists because the endpoint does.
  */
 export default function GardensBlock({
   size,
@@ -620,9 +620,9 @@ export default function GardensBlock({
     null
   );
 
-  // The deletion target OUTLIVES the dialog open flag (the MyGardens idiom):
-  // every close path only flips `deleteOpen`, so the fading dialog keeps its
-  // name, count and (disarmed) button instead of collapsing mid-transition.
+  // The deletion target OUTLIVES the dialog open flag: every close path only
+  // flips `deleteOpen`, so the fading dialog keeps its name, count and
+  // (disarmed) button instead of collapsing mid-transition.
   const [deleteTarget, setDeleteTarget] = useState<DashboardGardenData | null>(
     null
   );

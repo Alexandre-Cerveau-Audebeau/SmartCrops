@@ -28,11 +28,11 @@ export function requestFailureKind(error: unknown): RequestFailureKind {
  * level is a formula the account no longer has (409 `formula.stale`,
  * `DashboardController` — the formula changed in another tab or device since
  * the tab read its layout, and only `PUT /api/formulas/current` changes it; a
- * 400 until SMA-457 — [P11] — and read by its code here, never by its status).
- * Not a failure a retry may cure: the layout on screen visited the formula it
- * left, and only a re-read of the formula and its layout brings the tab back.
- * Here, beside `problemOf`, and not in `dashboardApi`: in a suite that mocks
- * that module whole, a predicate the hook reads from it would be missing.
+ * 400 until SMA-457, and read by its code here, never by its status). Not a
+ * failure a retry may cure: the layout on screen visited the formula it left,
+ * and only a re-read of the formula and its layout brings the tab back. Here,
+ * beside `problemOf`, and not in `dashboardApi`: in a suite that mocks that
+ * module whole, a predicate the hook reads from it would be missing.
  */
 export function isStaleFormulaRefusal(error: unknown): boolean {
   return problemOf(error)?.code === 'formula.stale';
