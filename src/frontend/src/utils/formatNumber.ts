@@ -1,5 +1,5 @@
 /**
- * SMA-336 PR 2/5, round 1 (G5) — numbers in the language the page is in.
+ * SMA-336 PR 2/5 — numbers in the language the page is in.
  *
  * `toFixed` and string concatenation both write a number the way JavaScript
  * writes it, not the way the reader's language does: `toFixed(1)` always emits a
@@ -15,12 +15,12 @@
  */
 
 /**
- * One formatter per (language, digits), built on first use (round 6, Extension
- * #4-20). Each call used to construct an `Intl.NumberFormat`, and the Gardens
- * table and the Statistics rows format a figure per cell per render.
- * The fraction digits — `digits` at least, `maxDigits` at most, the same
- * unless a caller lets a useless zero drop (the hectares, SMA-437) — and the
- * style are the whole option set the helpers vary on, so they are the key.
+ * One formatter per (language, digits), built on first use. Each call used to
+ * construct an `Intl.NumberFormat`, and the Gardens table and the Statistics
+ * rows format a figure per cell per render. The fraction digits — `digits` at
+ * least, `maxDigits` at most, the same unless a caller lets a useless zero drop
+ * (the hectares, SMA-437) — and the style are the whole option set the helpers
+ * vary on, so they are the key.
  */
 const formatters = new Map<string, Intl.NumberFormat>();
 
@@ -61,11 +61,11 @@ export function formatDecimal(
 }
 
 /**
- * A whole percentage, written the way the language writes one (round 7, S46 —
- * Extension #8-8): « 17 % » in French, with the NON-BREAKING space the locale
- * puts before its sign, « 17% » in English, with none. The two widgets that
- * print one concatenated the figure and an ordinary space: neither language's
- * rule, and a break opportunity wherever `nowrap` was not declared.
+ * A whole percentage, written the way the language writes one: « 17 % » in
+ * French, with the NON-BREAKING space the locale puts before its sign, « 17% »
+ * in English, with none. The two widgets that print one concatenated the figure
+ * and an ordinary space: neither language's rule, and a break opportunity
+ * wherever `nowrap` was not declared.
  *
  * `value` is the percentage itself (0–100), as every caller already holds it;
  * `Intl` takes a ratio.

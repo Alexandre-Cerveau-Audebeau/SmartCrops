@@ -5,7 +5,7 @@ import { useDashboardTokens } from '../../theme/useDashboardTokens';
 import type { DashboardGardenData } from '../../types/DashboardData';
 import { gardenToPreview } from '../../utils/gardenPreview';
 
-/** The plan in a box it must fit (the Gardens card's 48 px), or covering the frame it is mounted in (the Novice card's band — V1). */
+/** The plan in a box it must fit (the Gardens card's 48 px), or covering the frame it is mounted in (the Novice card's band). */
 type Props = { garden: DashboardGardenData } & (
   | { fit?: 'contain'; maxW: number; maxH: number }
   | { fit: 'cover'; maxW?: never; maxH?: never }
@@ -23,9 +23,9 @@ type Props = { garden: DashboardGardenData } & (
  * NOTHING: an empty rectangle here would read as an empty garden, which is a
  * different statement. The row says so in words instead.
  *
- * `fit="cover"` (SMA-448, lot F2 — PR #296, fix round 1, V1): the plan
- * covers the positioned frame it is mounted in, from edge to edge, its ratio
- * kept, cropped — the Novice card's band, as V3-00 B draws it.
+ * `fit="cover"` (SMA-448, lot F2): the plan covers the positioned frame it is
+ * mounted in, from edge to edge, its ratio kept, cropped — the Novice card's
+ * band, as V3-00 B draws it.
  */
 function GardenThumbnail(props: Props) {
   const { garden } = props;

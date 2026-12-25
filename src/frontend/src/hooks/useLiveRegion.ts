@@ -13,12 +13,11 @@ export const LIVE_REGION_CLEAR_MS = 5000;
 
 /**
  * SMA-437, lot V3-07, P3 (contract v3 A-6, A-20) — THE live region of a
- * surface, as #278 taught it and S2 of PR #288 recalled it: a region is
- * announced when its text CHANGES, not when it is inserted already filled.
- * So it is mounted once, born EMPTY — no React child, ever: the owner spreads
- * `regionProps` on an element and gives it no children —, and kept mounted
- * whatever view stands above it; its text is written into it by its ref,
- * never rendered by React and never set through a state in an effect
+ * surface: a region is announced when its text CHANGES, not when it is inserted
+ * already filled. So it is mounted once, born EMPTY — no React child, ever: the
+ * owner spreads `regionProps` on an element and gives it no children —, and
+ * kept mounted whatever view stands above it; its text is written into it by
+ * its ref, never rendered by React and never set through a state in an effect
  * (`react-hooks/set-state-in-effect`).
  *
  * `announce(text)` REPLACES what the region holds — never accumulates —, and
@@ -28,8 +27,8 @@ export const LIVE_REGION_CLEAR_MS = 5000;
  * once. `polite`, never `assertive`.
  *
  * What becomes of a sentence depends on whether the region is on screen,
- * and the owner says it (`visible`) — PR #303, fix round 1, R1: Alexandre's
- * decision of 30/09 on the [P] n° 14 of lot V3-07 (A-20).
+ * and the owner says it (`visible`): Alexandre's decision of 30/09 on the [P]
+ * n° 14 of lot V3-07 (A-20).
  * - A VISIBLE note — the Customize panel's, the band's — STAYS until the
  *   next sentence replaces it, or until its panel closes and takes the
  *   region with it. Emptied after 5 s, it folded, and the button under it

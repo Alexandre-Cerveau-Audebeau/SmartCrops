@@ -1,5 +1,5 @@
 /**
- * SMA-336 round 3 (V6) — the dashboard grid's placement, as a pure function.
+ * SMA-336 — the dashboard grid's placement, as a pure function.
  *
  * The widget grid mixes three footprints (1x1, 2x1, 2x2) declared with
  * `grid-column: span N` / `grid-row: span N` and NO `grid-auto-flow`, so the
@@ -16,8 +16,8 @@
  * own `rectSortingStrategy` models a reorder as a PERMUTATION OF MEASURED
  * RECTS, which is only equivalent to a re-layout when every item is the same
  * size. With mixed footprints it hands a widget a box that belongs to another
- * widget — the deformation of round 2 (V4) and the drop preview landing on an
- * occupied cell (V6) are the same wrong model seen twice.
+ * widget — a deformed widget and a drop preview landing on an occupied cell are
+ * the same wrong model seen twice.
  *
  * No React, no DOM, no dnd-kit: this file is the model, and it is testable on
  * its own (`dashboardLayoutGrid.test.ts`).
@@ -192,15 +192,15 @@ export interface EmptyCells {
  * `between`: an empty cell BEFORE the top-left corner of the last card, in
  * reading order — left to right, then top to bottom. The sparse cursor has
  * walked past it and never walks back, so no later card will fill it: it is
- * a hole between two cards. The Expert preset of PR #300 left four of them at
- * four columns — the Weather in Large, then the Gardens in the Full width,
- * which could not share the Weather's two rows: 566 × 566 px empty right of
- * the Weather at 1 280 px (SMA-448, 29/09).
+ * a hole between two cards. The Weather in Large, then the Gardens in the Full
+ * width, leave four of them at four columns: the Gardens cannot share the
+ * Weather's two rows — 566 × 566 px empty right of the Weather at 1 280 px
+ * (SMA-448, 29/09).
  *
  * `trailing`: an empty cell after that corner — beside or under the last
- * cards, on the rows they reach: where the page ends before the grid does,
- * as the Gardener preset's half row at four columns did until PR #301's fix
- * round 1 (R2: To-do in Large grows down into it).
+ * cards, on the rows they reach: where the page ends before the grid does. The
+ * Gardener preset has none at four columns: To-do in Large grows down into what
+ * would be a half row.
  *
  * Pure, over any placement — the model's, from {@link packGrid}, or the one
  * a harness reads back from the boxes an engine laid out — so the rule that

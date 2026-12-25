@@ -36,33 +36,32 @@ export const TINY_CELL_PX = 4;
  * any planting at all. The margin is what makes blocks readable at 16 px and
  * what erases them at 2 px, so it is conditional rather than constant.
  *
- * The threshold is INCLUSIVE (round 1, G9). At exactly 4 px the two 2 px margins
- * consume the whole track — 4 − 2 − 2 = 0 — so the strict comparison erased the
- * plant at the one size it was meant to protect. Four is the first cell size at
- * which a block survives the inset only if it does not get one.
+ * The threshold is INCLUSIVE. At exactly 4 px the two 2 px margins consume the
+ * whole track — 4 − 2 − 2 = 0 — so the strict comparison erased the plant at the
+ * one size it was meant to protect. Four is the first cell size at which a block
+ * survives the inset only if it does not get one.
  */
 export function plantInsetPx(cellPx: number): number {
   return cellPx <= TINY_CELL_PX ? 0 : 2;
 }
 
 /**
- * Under COVER (SMA-448, lot F2 — PR #296, fix round 1, V1), a planting's
- * inset is a SHARE of its cell rather than a count of pixels — the cell is
- * fluid, the frame's to decide —: 7 %, the 2 px of {@link plantInsetPx} at a
- * 28 px cell, and nothing of a cell too small to keep one.
+ * Under COVER (SMA-448, lot F2), a planting's inset is a SHARE of its cell
+ * rather than a count of pixels — the cell is fluid, the frame's to decide —:
+ * 7 %, the 2 px of {@link plantInsetPx} at a 28 px cell, and nothing of a cell
+ * too small to keep one.
  */
 export const COVER_PLANT_INSET = 0.07;
 
 /**
  * The inset of a planting under cover, as CSS: a share of ONE cell on each
  * axis — `cqh` for its top and bottom, `cqw` for its left and right —,
- * whatever the planting spans (PR #296, fix round 2, U2 — GitHub
- * `4115367541`). A PERCENTAGE margin resolves on the inline size of the
- * planting's own grid area, its top and bottom included, so a planting wider
- * than tall lost its height with its span: 1 × 3 kept two thirds of it,
+ * whatever the planting spans. A PERCENTAGE margin resolves on the inline size
+ * of the planting's own grid area, its top and bottom included, so a planting
+ * wider than tall lost its height with its span: 1 × 3 kept two thirds of it,
  * 1 × 7 nothing. Container query units resolve on the grid, a size container
- * under cover: a cell is its content box less the gaps between the tracks,
- * by the tracks.
+ * under cover: a cell is its content box less the gaps between the tracks, by
+ * the tracks.
  */
 export function coverPlantInset(rows: number, cols: number, gapPx: number): string {
   const ofCell = (unit: 'cqh' | 'cqw', count: number) =>
@@ -144,9 +143,7 @@ export interface PreviewBox extends PreviewFit {
 
 /**
  * {@link fitPreview}, and the guarantee it could not give on its own: the
- * thumbnail STAYS IN ITS BOX (round 8 — the overflow half of the canvas
- * finding, Extension #7-16 / #8-9 / #9-16, raised in round 7 § 5 and never
- * examined by the six refusals, which were about node counts and legibility).
+ * thumbnail STAYS IN ITS BOX.
  *
  * The one-pixel floor is honest about drawing — a cell cannot be less than a
  * pixel — but it is silent about the box: a plan with more columns than the
@@ -241,14 +238,13 @@ export function gardenToPreview(
     }
   }
 
-  // CLIPPED to the plan, at both ends (round 6, partie B — the one finding
-  // both Extension runs rated `major`). A stored layout may anchor a placement
+  // CLIPPED to the plan, at both ends. A stored layout may anchor a placement
   // outside the plan: the layout PUT refuses neither an overlap nor a footprint
   // past the edge, and `placementCoverage` in `gardenStats.ts` clips for
-  // exactly that reason — the occupancy figures derive from a BOUNDED mask
-  // (round 3, E″9). The drawing path did not clip. `TemplatePreview` renders a
-  // placement as `gridRow: ${row + 1} / span ${spanRows}`, and a track past the
-  // explicit ones makes CSS grid add implicit tracks; the preview box is
+  // exactly that reason — the occupancy figures derive from a BOUNDED mask. The
+  // drawing path did not clip. `TemplatePreview` renders a placement as
+  // `gridRow: ${row + 1} / span ${spanRows}`, and a track past the explicit
+  // ones makes CSS grid add implicit tracks; the preview box is
   // `width: fit-content`, so the thumbnail then grows past the `maxW × maxH`
   // box `fitPreview` measured — 48 px on a Gardens card, and in the Large table
   // identity cell it changes the row height. One malformed stored placement
@@ -260,9 +256,9 @@ export function gardenToPreview(
   // the edge is cut at it, one that overlaps another is left to overlap — the
   // grid stacks them, which is what the planner draws too.
   //
-  // The clip itself is `clipPlacement` in `gardenStats` (round 7, S41 —
-  // Extension #7-27), the SAME one `placementCoverage` counts occupancy with:
-  // the picture and the figure cannot disagree about where a footprint ends.
+  // The clip itself is `clipPlacement` in `gardenStats`, the SAME one
+  // `placementCoverage` counts occupancy with: the picture and the figure
+  // cannot disagree about where a footprint ends.
   const drawn: PreviewPlacement[] = [];
   for (const placement of placements) {
     const box = clipPlacement(placement, height, width);

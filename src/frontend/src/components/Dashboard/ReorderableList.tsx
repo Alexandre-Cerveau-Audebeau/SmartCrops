@@ -63,8 +63,8 @@ interface Props<T> {
   onDraggingChange?: (dragging: boolean) => void;
   /**
    * No gesture at all: the handle and ▲ ▼ disabled — while a switch of
-   * formula is in flight, the Customize panel takes none (SMA-448, PR #293,
-   * fix round 1, S5), so none can be made and then lost.
+   * formula is in flight, the Customize panel takes none (SMA-448), so none can
+   * be made and then lost.
    */
   disabled?: boolean;
 }
@@ -150,7 +150,7 @@ function Row({ id, name, first, last, disabled, onUp, onDown, below, children }:
     <Box
       component="li"
       ref={setNodeRef}
-      // Translation only — a row never deforms (the round-2 rule of the grid).
+      // Translation only — a row never deforms (the rule of the grid).
       style={{ transform: CSS.Translate.toString(transform), transition }}
       sx={{
         display: 'flex',

@@ -21,14 +21,13 @@ export function useDashboardData(language: string) {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [epoch, setEpoch] = useState(0);
-  // The request that last SETTLED (round 7, S33 — Extension #7-17). `loading`
-  // never returns to `true` by design (see above), and `loadError` is cleared
-  // only by an answer: a Retry click therefore changed nothing a widget could
-  // read until the response landed, and on a slow network the button read as
-  // a dead control — the failure mode the Counters chips fixed in round 1
-  // (E7). `refreshing` is DERIVED from what has settled against what was
-  // asked, so the skeleton rule stays intact: the figures — or the error —
-  // stay on screen, and only the Retry buttons learn that a request is out.
+  // The request that last SETTLED. `loading` never returns to `true` by design
+  // (see above), and `loadError` is cleared only by an answer: a Retry click
+  // therefore changed nothing a widget could read until the response landed,
+  // and on a slow network the button read as a dead control. `refreshing` is
+  // DERIVED from what has settled against what was asked, so the skeleton rule
+  // stays intact: the figures — or the error — stay on screen, and only the
+  // Retry buttons learn that a request is out.
   const [settled, setSettled] = useState<{ epoch: number; language: string } | null>(
     null
   );

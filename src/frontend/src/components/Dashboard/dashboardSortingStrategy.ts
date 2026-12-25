@@ -37,10 +37,10 @@ interface MeasuredGrid {
  * measured widget gives the column width. The row height is NOT one number
  * any more (SMA-437, A-N10): a Full-width row is as tall as its content. So
  * the pinned row height is read on a PINNED widget, `r * rowHeight + (r - 1)
- * * gap` tall, and each free row's height on ITS OWN widget's rect — the
- * model of round 3 took the first measured widget for all rows, and when that
- * widget was a 180 px band, every row was taken for 180 px (the pre-flight:
- * 544 wrong couples of 776, up to 744 px on the desktop).
+ * * gap` tall, and each free row's height on ITS OWN widget's rect. The first
+ * measured widget, taken for all rows, would give every row 180 px when it is a
+ * 180 px band (the pre-flight: 544 wrong couples of 776, up to 744 px on the
+ * desktop).
  *
  * Returns null when a height the layout needs was not measured — jsdom
  * measures every element as a zero rect unless a test stubs the geometry, and
@@ -69,15 +69,15 @@ function measuredGrid(rects: ClientRect[], items: GridItem[], gap: number): Meas
 }
 
 /**
- * SMA-336 round 3 (V6) — the dashboard's own sorting strategy.
+ * SMA-336 — the dashboard's own sorting strategy.
  *
  * dnd-kit's `rectSortingStrategy` answers "where does this item go?" by
  * PERMUTING THE MEASURED RECTS: it moves the rect array and hands item `index`
  * whichever rect now sits at its position. That is only the same thing as a
  * re-layout when every item is the same size. This grid mixes 1x1, 2x1 and 2x2
  * footprints, so the answer was wrong in two visible ways — a widget drawn at
- * another widget's proportions (round 2, V4, fixed by dropping the scale), and
- * a drop preview sitting on top of a widget that is still there (V6).
+ * another widget's proportions, and a drop preview sitting on top of a widget
+ * that is still there.
  *
  * This strategy answers the same question by LAYING THE GRID OUT TWICE: the
  * current order, and the order with the active item moved to the hovered
@@ -93,7 +93,7 @@ function measuredGrid(rects: ClientRect[], items: GridItem[], gap: number): Meas
  *   preview can no longer overlap a widget in place.
  *
  * The transform NEVER carries a scale factor. `SortableWidget` also applies it
- * with `CSS.Translate.toString`, so the round-2 guarantee holds at both ends.
+ * with `CSS.Translate.toString`, so the guarantee holds at both ends.
  *
  * SMA-437 (pre-flight D6) — the rows are measured ROW BY ROW: a Full-width
  * row is as tall as its content, so a widget moves from the top of its row in
@@ -101,7 +101,7 @@ function measuredGrid(rects: ClientRect[], items: GridItem[], gap: number): Meas
  * from the heights of the rows above it in THAT layout (`rowTops`) — the
  * gesture the phone's `verticalListSortingStrategy` already makes, carried to
  * the grid. Without a Full width every row is pinned and the translation is
- * exactly round 3's `(row delta) × (row + gap)`.
+ * exactly `(row delta) × (row + gap)`.
  */
 export function createDashboardSortingStrategy({
   items,
@@ -124,10 +124,10 @@ export function createDashboardSortingStrategy({
     return cachedTarget;
   };
 
-  // One-entry memo per hover (SMA-437 lot 1, PR B, S3): the measured grid and
-  // the row tops of both layouts are the same for every item of one
-  // drag-over. Keyed on the `rects` array too — dnd-kit hands a new one when
-  // it measures again, and a new measure is a new grid.
+  // One-entry memo per hover (SMA-437 lot 1, PR B): the measured grid and the
+  // row tops of both layouts are the same for every item of one drag-over.
+  // Keyed on the `rects` array too — dnd-kit hands a new one when it measures
+  // again, and a new measure is a new grid.
   let hoverRects: ClientRect[] | null = null;
   let hoverKey = '';
   let hoverRows: { grid: MeasuredGrid; fromTops: number[]; toTops: number[] } | null = null;

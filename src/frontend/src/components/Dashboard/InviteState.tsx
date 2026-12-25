@@ -43,16 +43,16 @@ const DEFAULT_MAX_WIDTH = 360;
  * sentence, and — when there is one — the gesture. Colours come from the frozen
  * invitation motif (`dashboardTokens`), never from a hardcoded hex.
  *
- * The SHAPE comes from the same frozen source (round 2, V5). `_spec.md` § 5's
- * artboards draw `.inv` as a ROW — `display:flex; gap:12px; align-items:
- * flex-start`, a 34px disc that does not shrink, and the text beside it — and
- * this component had been built as a centred column with a 44px disc stacked
- * above the sentence. That stack is ~56px taller for the same words, which is
- * more than a phone card has to spare: the grid rows are 200px there against
- * 273px on a desktop (`DashboardGrid`), so the tinted panel outgrew its card,
- * was clipped by the card's `overflow: hidden`, and read as a frame stretched
- * edge to edge. The row form fits at every breakpoint with no media query, so
- * V3's rule — intrinsic height, centred in the card — holds on a phone too.
+ * The SHAPE comes from the same frozen source. `_spec.md` § 5's artboards draw
+ * `.inv` as a ROW — `display:flex; gap:12px; align-items: flex-start`, a 34px
+ * disc that does not shrink, and the text beside it — and this component had
+ * been built as a centred column with a 44px disc stacked above the sentence.
+ * That stack is ~56px taller for the same words, which is more than a phone
+ * card has to spare: the grid rows are 200px there against 273px on a desktop
+ * (`DashboardGrid`), so the tinted panel outgrew its card, was clipped by the
+ * card's `overflow: hidden`, and read as a frame stretched edge to edge. The
+ * row form fits at every breakpoint with no media query, so the rule —
+ * intrinsic height, centred in the card — holds on a phone too.
  */
 export default function InviteState({
   icon,
@@ -69,15 +69,15 @@ export default function InviteState({
     <Box
       data-invite-panel
       sx={{
-        // NOT `flex: 1` (round 1, V3): the panel takes the height of what it
-        // says and sits in the middle of the card, instead of stretching a
-        // tinted rectangle over a Large widget. `margin: auto` is what centres
-        // it — vertically and horizontally — inside the card's flex column,
-        // and the card keeps the grid footprint its size gives it.
+        // NOT `flex: 1`: the panel takes the height of what it says and sits in
+        // the middle of the card, instead of stretching a tinted rectangle over
+        // a Large widget. `margin: auto` is what centres it — vertically and
+        // horizontally — inside the card's flex column, and the card keeps the
+        // grid footprint its size gives it.
         //
-        // Unconditional, at every breakpoint (round 2, V5): nothing here is
-        // keyed on a media query, so there is no width at which the panel goes
-        // back to filling its card.
+        // Unconditional, at every breakpoint: nothing here is keyed on a media
+        // query, so there is no width at which the panel goes back to filling
+        // its card.
         m: 'auto',
         width: '100%',
         maxWidth,

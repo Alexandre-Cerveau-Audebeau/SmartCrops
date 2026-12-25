@@ -11,9 +11,9 @@ import type { KeyFigure } from './blocks/keyFiguresOptions';
  *
  * The invariant it guarantees, in one line: the warning is NEVER absent while
  * a weather figure is on the page. The converse — never present without one —
- * is the presentation side (review round 1, G1 — GitHub 4067551264): with the
- * three weather-bearing widgets taken off the dashboard, a usable place kept
- * the warning rendered under a grid that showed no weather at all.
+ * is the presentation side: with the three weather-bearing widgets taken off
+ * the dashboard, a usable place kept the warning rendered under a grid that
+ * showed no weather at all.
  */
 
 /**
@@ -87,7 +87,7 @@ export interface WeatherDisclaimerInput {
  * A-N8), whatever its own state (skeleton, invitation), as the rule already
  * treats To-do and Tips — or a card of the Novice page shows a weather figure
  * (SMA-448, lot F2). A layout with every weather-bearing surface off the page
- * shows no weather figure, so it shows no warning either (G1).
+ * shows no weather figure, so it shows no warning either.
  */
 export function weatherDisclaimerVisible({
   loading,

@@ -16,10 +16,8 @@ import type { DashboardWeatherData, LocationPick } from '../../types/DashboardWe
 
 /**
  * Which stored location a gesture writes — the account's default, or one
- * garden's override (ADR-0006) — and, since round 1 (V21), what it currently
- * holds, so the dialog can SHOW a stored place before offering to replace or
- * remove it: PR 3b/5 shipped three doors to ADD a location and none to change
- * or drop one.
+ * garden's override (ADR-0006) — and what it currently holds, so the dialog can
+ * SHOW a stored place before offering to replace or remove it.
  */
 export type LocationTarget =
   | {
@@ -29,17 +27,16 @@ export type LocationTarget =
       /** Whether « Retirer » is offered — the account carries a default to remove. */
       canRemove?: boolean;
       /**
-       * The aggregate that names the place is still loading (round 2, D4), or
-       * a replacement is in flight (round 4, F2 — GitHub 4010193172): neither
-       * « nothing stored » nor « Retirer » can be said yet.
+       * The aggregate that names the place is still loading, or a replacement
+       * is in flight: neither « nothing stored » nor « Retirer » can be said
+       * yet.
        */
       loading?: boolean;
       /**
-       * The aggregate could not be read (round 3, E2 — GitHub 4009816076):
-       * what `current` and `canRemove` hold is the LAST KNOWN state when a
-       * PASSIVE refresh failed, or nothing — after a failed first load, or
-       * after a failed re-read that followed a location write (round 4, F1) —
-       * never a statement that nothing is stored.
+       * The aggregate could not be read: what `current` and `canRemove` hold is
+       * the LAST KNOWN state when a PASSIVE refresh failed, or nothing — after
+       * a failed first load, or after a failed re-read that followed a location
+       * write — never a statement that nothing is stored.
        */
       unavailable?: boolean;
     }
@@ -56,20 +53,19 @@ export type LocationTarget =
       canRevert: boolean;
       /** The name of the place the garden reads today — its override or the inherited default; null when unlocated. */
       current?: string | null;
-      /** As for the profile: the aggregate is still loading, or a replacement is in flight (round 2, D4; round 4, F2). */
+      /** As for the profile: the aggregate is still loading, or a replacement is in flight. */
       loading?: boolean;
-      /** As for the profile: the aggregate could not be read (round 3, E2; round 4, F1). */
+      /** As for the profile: the aggregate could not be read. */
       unavailable?: boolean;
     };
 
 /**
  * SMA-454 — what a GARDEN's dialog holds TODAY, read from the LIVE weather
- * aggregate (round 2, D4: derived on every render, never a photograph taken
- * at opening), with the state of the read that brought it — in flight (D4,
- * F2), or failed (E2, F1). The ONE derivation behind every door to a garden's
- * location: the dashboard's and the planner's « Réglages » read it, so two
- * doors can never name another place, nor offer another way back. Moved here
- * as it was from `GardensDashboard`.
+ * aggregate (derived on every render, never a photograph taken at opening),
+ * with the state of the read that brought it — in flight, or failed. The ONE
+ * derivation behind every door to a garden's location: the dashboard's and the
+ * planner's « Réglages » read it, so two doors can never name another place,
+ * nor offer another way back. Moved here as it was from `GardensDashboard`.
  */
 export function gardenLocationTarget(
   weather: DashboardWeatherData,
@@ -100,17 +96,16 @@ export function placeName(
 
 /**
  * What a surface knows of a stored place, and the ONE sentence for it — the
- * location dialog and the Weather gear panel both read this function (round
- * 2, D4 / D5; round 3, E2), so the two cannot disagree. In order: the
- * aggregate still loading; a named place (the last known one when a PASSIVE
- * refresh failed); a place that is stored but that the aggregate cannot name
- * (every garden overrides it); the weather UNAVAILABLE with nothing known —
- * after a failed first load or a failed re-read that followed a write (round
- * 4, F1) — never read as « nothing stored »; and, only when an aggregate was
- * read and holds no default, nothing stored.
+ * location dialog and the Weather gear panel both read this function, so the
+ * two cannot disagree. In order: the aggregate still loading; a named place
+ * (the last known one when a PASSIVE refresh failed); a place that is stored
+ * but that the aggregate cannot name (every garden overrides it); the weather
+ * UNAVAILABLE with nothing known — after a failed first load or a failed
+ * re-read that followed a write — never read as « nothing stored »; and, only
+ * when an aggregate was read and holds no default, nothing stored.
  */
 export interface StoredPlace {
-  /** The aggregate that would name the place has not landed yet — the first, or a replacement (F2). */
+  /** The aggregate that would name the place has not landed yet — the first, or a replacement. */
   loading: boolean;
   /** The aggregate could not be read; `name` and `stored` are the last known state — after a passive refresh — or nothing. */
   unavailable: boolean;
@@ -158,7 +153,7 @@ export function revertToProfile(target: Extract<LocationTarget, { kind: 'garden'
   return clearGardenLocation(target.gardenId);
 }
 
-/** Drops the account's default (round 1, V21 — « Retirer »): every garden without an override becomes unlocated. */
+/** Drops the account's default (« Retirer »): every garden without an override becomes unlocated. */
 export function removeProfileLocation(): Promise<void> {
   return clearProfileLocation();
 }

@@ -9,10 +9,10 @@
  * the condition codes to icons, derives the gardener's sentence, the frost /
  * heat / wind / rain chips and the day's tasks, and draws.
  *
- * Five fields are NULLABLE on purpose (PR 3a round 1, K3): `current.isDay`,
- * `day.chanceOfRain`, `day.chanceOfSnow`, `hour.isDay` and `hour.chanceOfRain`
- * are `null` when the provider did not say — never a guessed « night » or
- * « 0 % ». A reader renders « unknown », not a value.
+ * Five fields are NULLABLE on purpose: `current.isDay`, `day.chanceOfRain`,
+ * `day.chanceOfSnow`, `hour.isDay` and `hour.chanceOfRain` are `null` when the
+ * provider did not say — never a guessed « night » or « 0 % ». A reader renders
+ * « unknown », not a value.
  */
 
 /** Data from the fresh window, the last known data, or nothing to show. */
@@ -152,11 +152,11 @@ export function isLocationSource(value: string): value is LocationSource {
  * What the page hands the weather widget, the Gardens table and the To-do
  * block while the aggregate is in flight or has failed.
  *
- * FROZEN, and frozen deep — the same rule as `EMPTY_DASHBOARD_DATA` (round 1,
- * E20): every widget mounted during a load holds these same references, and
- * `locations` and `gardens` are exactly what a widget would `sort` or `push`
- * into. One in-place write anywhere downstream would poison the empty state
- * for the whole application until a reload.
+ * FROZEN, and frozen deep — the same rule as `EMPTY_DASHBOARD_DATA`: every
+ * widget mounted during a load holds these same references, and `locations` and
+ * `gardens` are exactly what a widget would `sort` or `push` into. One in-place
+ * write anywhere downstream would poison the empty state for the whole
+ * application until a reload.
  */
 export const EMPTY_WEATHER_DATA: DashboardWeatherData = freezeDeep({
   locations: [],
@@ -167,7 +167,7 @@ export const EMPTY_WEATHER_DATA: DashboardWeatherData = freezeDeep({
 /**
  * Freezes the aggregate AND every container it holds — derived from the VALUE,
  * not from a field list, so a container added to the shape is covered the day
- * it arrives (round 6, Extension #4-19).
+ * it arrives.
  */
 function freezeDeep(data: DashboardWeatherData): DashboardWeatherData {
   for (const value of Object.values(data)) {

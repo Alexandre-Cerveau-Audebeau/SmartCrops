@@ -48,17 +48,16 @@ interface Props {
    */
   adjusted: boolean;
   /**
-   * A switch of formula is in flight (SMA-448, PR #293, fix round 1, S5): the
-   * link to the choice, the list and the reset take no gesture until the
-   * page stands at one formula again — none can be made, then lost.
+   * A switch of formula is in flight (SMA-448): the link to the choice, the
+   * list and the reset take no gesture until the page stands at one formula
+   * again — none can be made, then lost.
    */
   switching: boolean;
   onClose: () => void;
   /**
-   * « Changer de formule » (SMA-448, PR #297, fix round 1, A1): opens the
-   * choice screen — the one place where the formula changes —, handed the
-   * click so the page gives the focus back to the link when the screen
-   * closes.
+   * « Changer de formule » (SMA-448): opens the choice screen — the one place
+   * where the formula changes —, handed the click so the page gives the focus
+   * back to the link when the screen closes.
    */
   onChangeFormula: (event: React.MouseEvent<HTMLElement>) => void;
   onReset: () => void;
@@ -73,16 +72,16 @@ interface Props {
 /**
  * SMA-336 — the Customize panel. SMA-437, lot V3-07 (contract A-16, decided
  * by Alexandre on 28/09: « deux lignes par widget (A) »): the formula the page
- * is on, named, with the way to the choice screen (SMA-448, PR #297, fix
- * round 1, A1 — the formula changes in ONE place), then EVERY widget of the
- * formula in one reorderable list, in the page's order: the handle and ▲ ▼
- * of `ReorderableList`, the widget's glyph and name, the switch that shows or
- * hides it — the lock on Gardens, which is never hidden (V9) — and, on a
- * second line, the sizes the formula serves it. A hidden widget keeps its
- * place in the list, as it keeps its place in the grid: the list IS the
- * gallery, which is gone. What the list changes is the page's own state —
- * the one the Edit mode writes (§ 4.9: « les deux surfaces écrivent le même
- * état »). Nothing else — no plan, no quota, no upsell.
+ * is on, named, with the way to the choice screen (SMA-448 — the formula
+ * changes in ONE place), then EVERY widget of the formula in one reorderable
+ * list, in the page's order: the handle and ▲ ▼ of `ReorderableList`, the
+ * widget's glyph and name, the switch that shows or hides it — the lock on
+ * Gardens, which is never hidden (V9) — and, on a second line, the sizes the
+ * formula serves it. A hidden widget keeps its place in the list, as it keeps
+ * its place in the grid: the list IS the gallery, which is gone. What the list
+ * changes is the page's own state — the one the Edit mode writes (§ 4.9: « les
+ * deux surfaces écrivent le même état »). Nothing else — no plan, no quota, no
+ * upsell.
  */
 export default function CustomizePanel({
   open,
@@ -106,13 +105,12 @@ export default function CustomizePanel({
   const listed = blocks.filter((block) => capabilities !== null && permitsBlock(capabilities, block.key));
 
   // The one live region of the panel — `useLiveRegion()` (SMA-437, lot V3-07,
-  // P3; contract A-6, A-20), the rule of #278 and S2 of PR #288: mounted with
-  // the panel, born empty, its text written by its ref, the same sentence
-  // never written twice. A note ON SCREEN (PR #303, fix round 1, R1 —
-  // Alexandre, 30/09): it keeps its sentence until the next one replaces it
-  // or the drawer closes with it — emptied after 5 s, it folded, and
-  // « Réinitialiser » under it moved up without a gesture. What the list
-  // says of a move comes here too (`onAnnounce`).
+  // P3; contract A-6, A-20): mounted with the panel, born empty, its text
+  // written by its ref, the same sentence never written twice. A note ON SCREEN
+  // (Alexandre, 30/09): it keeps its sentence until the next one replaces it or
+  // the drawer closes with it — emptied after 5 s, it folded, and
+  // « Réinitialiser » under it moved up without a gesture. What the list says
+  // of a move comes here too (`onAnnounce`).
   const { announce, regionProps } = useLiveRegion({ visible: true });
 
   // A row picked up at the keyboard: Escape then CANCELS the drag and must
@@ -273,7 +271,7 @@ export default function CustomizePanel({
 
   return (
     // The open temporary Drawer is a role="dialog"; without `aria-labelledby`
-    // it has no accessible name at all (round 1, E5).
+    // it has no accessible name at all.
     <Drawer
       anchor="right"
       open={open}
@@ -321,16 +319,15 @@ export default function CustomizePanel({
           <Typography sx={sectionTitleSx}>
             {t('dashboard.panel.formulaSection')}
           </Typography>
-          {/* SMA-448, PR #297, fix round 1 (A1) — Alexandre, 27/09: « Pourquoi
-              on peut quand même switch de formule depuis le menu
-              Personnaliser ? Il faut centraliser cette fonctionnalité. » The
-              three level cards (radios) the panel had since SMA-336, which
-              switched the account's formula on the server since lot F1, are
-              gone with the refusal they were said under: the formula is
-              NAMED here — its name and its tagline, as the card of the level
-              drew them — and CHANGED in one place, the choice screen (V3-01),
-              which this link opens as the chip does. The page gives the focus
-              back to the link when the screen closes. */}
+          {/* SMA-448 — Alexandre, 27/09: « Pourquoi on peut quand même switch
+              de formule depuis le menu Personnaliser ? Il faut centraliser
+              cette fonctionnalité. » The three level cards (radios) the panel
+              had since SMA-336, which switched the account's formula on the
+              server since lot F1, are gone with the refusal they were said
+              under: the formula is NAMED here — its name and its tagline, as
+              the card of the level drew them — and CHANGED in one place, the
+              choice screen (V3-01), which this link opens as the chip does. The
+              page gives the focus back to the link when the screen closes. */}
           <Box
             data-panel-formula
             sx={{
@@ -408,15 +405,15 @@ export default function CustomizePanel({
               '&:not(:empty)': { mt: '-6px', backgroundColor: 'surfaceSubtle', borderRadius: '8px', p: '8px 10px' },
             }}
           />
-          {/* A GLYPH before the label (round 5, A10-12). `A7Personnaliser.dc.html`
-              draws this control as `<div class="lnk">` opening on an 18 px
-              `<svg class="ic">` whose path is `RestartAltOutlined`, matched
-              attribute for attribute against `@mui/icons-material`. It is the
-              same rule as A10-11 on the page header and A2 on the widget
-              titles: in these artboards a control that acts carries a mark.
-              Under the list since V3-07 (`.obs`, `align-self: flex-start`), at
-              the panel's 14 px (V11). Inert on the preset: the secondary tone
-              and the divider's border, never a text faded under V14. */}
+          {/* A GLYPH before the label. `A7Personnaliser.dc.html` draws this
+              control as `<div class="lnk">` opening on an 18 px `<svg class="ic">`
+              whose path is `RestartAltOutlined`, matched attribute for attribute
+              against `@mui/icons-material`. It is the same rule as on the page
+              header's buttons and on the widget titles (A2): in these artboards a
+              control that acts carries a mark. Under the list since V3-07 (`.obs`,
+              `align-self: flex-start`), at the panel's 14 px (V11). Inert on the
+              preset: the secondary tone and the divider's border, never a text
+              faded under V14. */}
           <Button
             variant="outlined"
             size="small"

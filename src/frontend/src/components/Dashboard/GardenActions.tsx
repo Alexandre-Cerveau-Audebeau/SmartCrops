@@ -14,8 +14,7 @@ import type { DashboardGardenData } from '../../types/DashboardData';
 const ACTION_PAD_PX = '3px';
 
 /**
- * The tinted zone behind the two action glyphs (SMA-336 PR 2/5, round 4,
- * part B).
+ * The tinted zone behind the two action glyphs (SMA-336 PR 2/5).
  *
  * 52 px by 26: two 26 px controls side by side, no gap and no padding, so the
  * tint hugs them exactly and reads as one pill rather than a panel. 26 px is
@@ -44,9 +43,9 @@ interface Props {
  * SMA-448, lot F2 — rename and delete, the same two buttons at EVERY size and
  * at EVERY formula, always at the same place (contract V21: « des
  * fonctionnalités PRIMORDIALES », Alexandre 10/09). They were drawn by the
- * Gardens widget alone (SMA-336 PR 2/5, round 2, V12); the Novice page draws
- * them on each of its cards, so one component draws them for both — the same
- * zone, the same glyphs, the same names, by construction.
+ * Gardens widget alone (SMA-336 PR 2/5); the Novice page draws them on each of
+ * its cards, so one component draws them for both — the same zone, the same
+ * glyphs, the same names, by construction.
  *
  * The clicks stop where they are: on a Medium row the zone stands beside a
  * link, and a click on a button must never open the garden.

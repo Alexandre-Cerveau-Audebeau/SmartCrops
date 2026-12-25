@@ -90,9 +90,9 @@ export function PageActionButtons({
   return (
     <>
       {/* ONE button for « Modifier » and « Terminé » (A-10.5) — see the
-          docblock of `DashboardActions`. `EditOutlined` (round 6, N5-6): the
-          path `Main.dc.html` draws on « Modifier », matched attribute for
-          attribute; « Terminé » is filled and carries no glyph. Disabled like
+          docblock of `DashboardActions`. `EditOutlined`: the path
+          `Main.dc.html` draws on « Modifier », matched attribute for attribute;
+          « Terminé » is filled and carries no glyph. Disabled like
           « Personnaliser » while the layout is unavailable — « Terminé » never
           is. */}
       <Button
@@ -106,15 +106,12 @@ export function PageActionButtons({
       </Button>
       {/* In BOTH modes (A-7, Alexandre 25/09): the compact action bar
           carries « Personnaliser » in Edit mode and never adds a control the
-          header lacks. `DashboardCustomizeOutlined`, and not `TuneRounded`
-          (round 5, A10-11). The two glyphs were swapped: the artboard draws
-          the four squares of `DashboardCustomizeOutlined` on « Personnaliser
-          » and keeps the sliders of `Tune` for the level chip, and the page
-          had the sliders here and nothing on the chip. Putting the chip's
-          glyph back without moving this one would have drawn the same
-          sliders twice, side by side, on two controls that do different
-          things. Both paths were matched against `@mui/icons-material`
-          attribute for attribute. */}
+          header lacks. `DashboardCustomizeOutlined`, and not `TuneRounded`: the
+          artboard draws the four squares of `DashboardCustomizeOutlined` on
+          « Personnaliser » and keeps the sliders of `Tune` for the level chip,
+          so the sliders here would stand twice, side by side, on two controls
+          that do different things. Both paths were matched against
+          `@mui/icons-material` attribute for attribute. */}
       <Button
         data-page-action="customize"
         variant="outlined"
@@ -201,9 +198,9 @@ export default function DashboardActions({
       onClick={onChangeFormula}
       aria-haspopup={onChangeFormula ? 'dialog' : undefined}
       aria-label={onChangeFormula ? t('dashboard.formulaChooser.chipLabel', { level: levelName }) : undefined}
-      // `.lvl` verbatim (round 6, N5-5): `height: 32px; padding: 0 13px
-      // 0 10px; border-radius: 16px; gap: 7px; font-size: 13px;
-      // font-weight: 600`. A `size="small"` chip was 24 px high.
+      // `.lvl` verbatim: `height: 32px; padding: 0 13px 0 10px;
+      // border-radius: 16px; gap: 7px; font-size: 13px; font-weight: 600`. A
+      // `size="small"` chip was 24 px high.
       sx={{
         height: 32,
         borderRadius: '16px',
@@ -264,14 +261,14 @@ export default function DashboardActions({
         }}
       >
         {!unavailable &&
-          /* A GLYPH before the label (round 5, A10-11). `Main.dc.html` puts
-             one in front of each of the four header elements, and this was
-             the one without: `<span class="lvl"><svg class="ic" …/>Vue
-             Jardinier</span>`, whose path is `@mui/icons-material`'s `Tune`,
-             matched attribute for attribute. `.lvl .ic { color: var(--prim) }`
-             — the glyph is the chip's one coloured mark, like the glyph of a
-             widget header. The outline stays: `.lvl` is the one chip of the
-             page the artboard draws with a border rather than a fill.
+          /* A GLYPH before the label. `Main.dc.html` puts one in front of each
+             of the four header elements, and this was the one without:
+             `<span class="lvl"><svg class="ic" …/>Vue Jardinier</span>`, whose
+             path is `@mui/icons-material`'s `Tune`, matched attribute for
+             attribute. `.lvl .ic { color: var(--prim) }` — the glyph is the
+             chip's one coloured mark, like the glyph of a widget header. The
+             outline stays: `.lvl` is the one chip of the page the artboard
+             draws with a border rather than a fill.
 
              The button chip carries the tooltip of § 4.1 — « Changer de
              formule », which confirms without explaining — under the pointer
@@ -286,14 +283,14 @@ export default function DashboardActions({
           ))}
         {/* The save indicator's live region: mounted ONCE and born EMPTY, the
             same node then carrying « Enregistrement… », « Enregistré » or the
-            failure (A-10.6 — the rule of #278, A-6). A region inserted already
-            filled is not announced, and this one was mounted only once it had
-            something to say. Never `display: none` while empty: that would
-            take it out of the accessibility tree, the defect over again. The
-            same idiom as the create dialog's region in `GardensDashboard`.
-            From 600 px its 12 px stand BEFORE it and only while it speaks —
-            a gap of its line would widen the row by 12 px around an empty
-            region (pre-flight, risk 13). */}
+            failure (A-10.6, A-6). A region inserted already filled is not
+            announced, and this one was mounted only once it had something to
+            say. Never `display: none` while empty: that would take it out of
+            the accessibility tree, the defect over again. The same idiom as the
+            create dialog's region in `GardensDashboard`. From 600 px its 12 px
+            stand BEFORE it and only while it speaks — a gap of its line would
+            widen the row by 12 px around an empty region (pre-flight, risk
+            13). */}
         <Typography
           role="status"
           data-save-status
@@ -334,18 +331,18 @@ export default function DashboardActions({
           />
         </Box>
       )}
-      {/* In BOTH modes, and active (A-7 amended — Alexandre, 25/09, fix
-          round 1 of #291): the header keeps its arrangement when the page
-          enters Edit mode. On a phone « Créer un jardin » keeps its line under
-          the pair, so « Terminé » stands where « Modifier » stood; on the
-          desktop, where the header aligns the zone to the right, the right
-          edge of « Terminé » stays at « Modifier »'s. In Edit mode it ENDS the
-          mode first, then opens the dialog: the page behind the veil is back
-          at rest, and the debounced save of the layout runs on under the
-          dialog. The same node in both modes, so the dialog gives the focus
-          back to it when it closes. The whole width on a phone, where the
-          zone stretches its parts (`.vp.ph .acts > .btn`). `Add` (round 6,
-          N5-7): the path `Main.dc.html` draws on « Créer un jardin ». */}
+      {/* In BOTH modes, and active (A-7 amended — Alexandre, 25/09): the header
+          keeps its arrangement when the page enters Edit mode. On a phone
+          « Créer un jardin » keeps its line under the pair, so « Terminé »
+          stands where « Modifier » stood; on the desktop, where the header
+          aligns the zone to the right, the right edge of « Terminé » stays at
+          « Modifier »'s. In Edit mode it ENDS the mode first, then opens the
+          dialog: the page behind the veil is back at rest, and the debounced
+          save of the layout runs on under the dialog. The same node in both
+          modes, so the dialog gives the focus back to it when it closes. The
+          whole width on a phone, where the zone stretches its parts
+          (`.vp.ph .acts > .btn`). `Add`: the path `Main.dc.html` draws on
+          « Créer un jardin ». */}
       <Button
         ref={createRef}
         data-create-garden

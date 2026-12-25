@@ -1,10 +1,9 @@
 /**
  * SMA-336 — the dashboard vocabulary, mirroring the server's
  * `SmartCrops.Core/Dashboard/DashboardLayout.cs` — both checked against
- * `constants/dashboardLayout.reference.json` (PR #287, fix round 1, S2). The
- * three arrays are the single source of truth for what a key, a size and a
- * level may be: the unions below are DERIVED from them, so adding a widget is
- * one edit on this side, not four.
+ * `constants/dashboardLayout.reference.json`. The three arrays are the single
+ * source of truth for what a key, a size and a level may be: the unions below
+ * are DERIVED from them, so adding a widget is one edit on this side, not four.
  *
  * The frozen design of 08/09 settled the count at EIGHT widgets (`_spec.md`
  * § 8); the v3 adds a ninth, the Key figures band — `keyfigures` (SMA-437
@@ -162,10 +161,10 @@ export interface DashboardPreferences {
 }
 
 /**
- * SMA-448, PR #293, fix round 2 (A1) — why the server refused a formula, as
- * `PUT /api/formulas/current` serves it in its 409 `formula.tooSmall` problem:
- * too many gardens for the formula, or a garden larger than it allows, one
- * reason per garden. The numbers are the message's.
+ * SMA-448 — why the server refused a formula, as `PUT /api/formulas/current`
+ * serves it in its 409 `formula.tooSmall` problem: too many gardens for the
+ * formula, or a garden larger than it allows, one reason per garden. The
+ * numbers are the message's.
  */
 export interface GardensRefusalReason {
   kind: 'gardens';
@@ -187,11 +186,11 @@ export interface SizeRefusalReason {
 export type FormulaRefusalReason = GardensRefusalReason | SizeRefusalReason;
 
 /**
- * SMA-448, lot F3, step L4 (R3-E1) — how a switch of formula did not go
- * through: `refused`, the server refused the formula with its reasons (409
+ * SMA-448, lot F3, step L4 — how a switch of formula did not go through:
+ * `refused`, the server refused the formula with its reasons (409
  * `formula.tooSmall`); `unauthorized`, the session expired (401); `forbidden`,
- * a right the account lacks (403); `failed`, a failure a retry may cure —
- * no server, a timeout, a 5xx, a refusal the server did not explain.
+ * a right the account lacks (403); `failed`, a failure a retry may cure — no
+ * server, a timeout, a 5xx, a refusal the server did not explain.
  */
 export type FormulaRefusalKind = 'refused' | 'unauthorized' | 'forbidden' | 'failed';
 

@@ -79,10 +79,10 @@ import { EMPTY_WEATHER_DATA } from '../types/DashboardWeather';
 type GardensNavState = { toast?: 'gardenDeleted'; formulas?: boolean } | null;
 
 /**
- * SMA-448, lot F3, step L4 (R3-E1) — why a creation did not go through:
- * the formula's garden limit, with its numbers (403 `formula.gardenLimit`);
- * or a failure named for what it is — the session expired, a right the
- * account lacks, a failure a retry may cure.
+ * SMA-448, lot F3, step L4 — why a creation did not go through: the formula's
+ * garden limit, with its numbers (403 `formula.gardenLimit`); or a failure
+ * named for what it is — the session expired, a right the account lacks, a
+ * failure a retry may cure.
  */
 type CreateFailure =
   | { kind: 'limit'; formula: DashboardLevel; limit: number; current: number }
@@ -104,15 +104,15 @@ function createFailureOf(error: unknown): CreateFailure {
 }
 
 /**
- * SMA-336 PR 1/5 - the gardens dashboard: eight widgets on a resizable,
+ * SMA-336 PR 1/5 - the gardens dashboard: nine widgets on a resizable,
  * reorderable grid, three experience levels, and preferences persisted
  * SERVER-side. It replaces `MyGardens` on `/gardens`.
  *
  * Only the Gardens widget carried data in PR 1/5 (orchestrator decision R1):
  * it is the product's one route into the planner, so it shipped fed rather
  * than as an invitation. PR 2/5 fed Counters and Statistics from the transport
- * aggregate; PR 3b/5 feeds Weather from the weather aggregate. The others are
- * shells that say so.
+ * aggregate; PR 3b/5 feeds Weather from the weather aggregate. Harvest alone is
+ * still a shell, and says so.
  *
  * No preference is written to `localStorage`: the layout follows the account,
  * not the browser (design freeze).
@@ -125,11 +125,11 @@ function createFailureOf(error: unknown): CreateFailure {
  */
 export default function GardensDashboard() {
   // `language` (the provider's state) drives the FETCH; every figure the page
-  // FORMATS reads `i18n.language`, like the three widgets do (round 6,
-  // Extension #5-9 / #5-10). The provider updates i18next in an effect, so for
-  // one render after a switch the two disagree — and a number formatted with
-  // the provider's value would sit beside strings `t()` still renders in the
-  // previous language. One source for what is printed together.
+  // FORMATS reads `i18n.language`, like the widgets do. The provider updates
+  // i18next in an effect, so for one render after a switch the two disagree —
+  // and a number formatted with the provider's value would sit beside strings
+  // `t()` still renders in the previous language. One source for what is
+  // printed together.
   const { t, i18n } = useTranslation();
   const { language } = useLanguage();
   const location = useLocation();
@@ -187,25 +187,24 @@ export default function GardensDashboard() {
     refetchAfterMutation: refetchWeatherAfterMutation,
   } = useDashboardWeather(language);
 
-  // SMA-437 lot 1, PR B, round 2, É8 — the ONE weather every derived figure
-  // of the page is computed through: none while the weather is in FAILURE,
-  // the aggregate otherwise. After a failed passive refresh the hook keeps
-  // the last aggregate (E2 b of ③b) for what it is kept for — the place the
-  // location dialog and the Weather gear panel name, read from `weatherData`
-  // below —, never for a count: the Weather widget and the MÉTÉO column show
-  // their error, and the To-do, Tips and This month widgets and the Key
-  // figures band compute without it, so « Météo indisponible » and « sans la
-  // météo — indisponible » are true where they are said. A derivation reads
-  // THIS, never `weatherData`.
+  // SMA-437 lot 1, PR B — the ONE weather every derived figure of the page is
+  // computed through: none while the weather is in FAILURE, the aggregate
+  // otherwise. After a failed passive refresh the hook keeps the last aggregate
+  // for what it is kept for — the place the location dialog and the Weather
+  // gear panel name, read from `weatherData` below —, never for a count: the
+  // Weather widget and the MÉTÉO column show their error, and the To-do, Tips
+  // and This month widgets and the Key figures band compute without it, so
+  // « Météo indisponible » and « sans la météo — indisponible » are true where
+  // they are said. A derivation reads THIS, never `weatherData`.
   const displayWeather = weatherError ? EMPTY_WEATHER_DATA : weatherData;
 
   // The ONE location dialog of the page (§ F.4), opened from the widget, the
   // « 1/3 localisé » chip, a table cell or the Weather gear. The state holds the
   // target's IDENTITY only; what it currently holds is derived from the LIVE
-  // aggregate on every render (round 2, D4 — Extension 7d3f6056 / 458cd620): a
-  // dialog opened while the weather loads fills in when it lands, instead of
-  // keeping the empty photograph it was opened with. The identity outlives the
-  // open flag, the DeleteGardenDialog idiom: the fading dialog keeps its title.
+  // aggregate on every render: a dialog opened while the weather loads fills in
+  // when it lands, instead of keeping the empty photograph it was opened with.
+  // The identity outlives the open flag, the DeleteGardenDialog idiom: the
+  // fading dialog keeps its title.
   const [locateKey, setLocateKey] = useState<
     { kind: 'profile' } | { kind: 'garden'; gardenId: string } | null
   >(null);
@@ -214,25 +213,24 @@ export default function GardensDashboard() {
   // The profile default is the place every garden WITHOUT an override reads
   // (ADR-0006); the aggregate names it through any link that inherits. When
   // every garden overrides it, its name is unknown here — the dialog then says
-  // « a default is stored » and still offers to remove it (V21).
+  // « a default is stored » and still offers to remove it.
   const profileCurrent = placeName(
     weatherData,
     weatherData.gardens.find((entry) => entry.source === 'profile')?.locationKey
   );
 
   // The location surfaces say « loading » whenever a request is in flight —
-  // the first load (round 2, D4) and every REPLACEMENT (round 4, F2 — GitHub
-  // 4010193172). The hook's `loading` is false from the first answer on, and a
-  // panel or dialog that read it alone presented the LAST aggregate as settled,
-  // « Retirer » included, while a language switch, Retry or the re-read after
-  // « Utiliser » was still out.
+  // the first load and every REPLACEMENT. The hook's `loading` is false from
+  // the first answer on, and a panel or dialog that read it alone presented the
+  // LAST aggregate as settled, « Retirer » included, while a language switch,
+  // Retry or the re-read after « Utiliser » was still out.
   const weatherInFlight = weatherLoading || weatherRefreshing;
 
   /**
    * What the dialog's target holds TODAY, read from the live aggregate — so the
-   * dialog is the door to CHANGE or REMOVE a location as much as to add one
-   * (V21), and says « loading » rather than « nothing stored » while a request
-   * is in flight (D4, F2).
+   * dialog is the door to CHANGE or REMOVE a location as much as to add one,
+   * and says « loading » rather than « nothing stored » while a request is in
+   * flight.
    */
   const locateTarget: LocationTarget | null = (() => {
     if (locateKey === null) return null;
@@ -242,8 +240,8 @@ export default function GardensDashboard() {
         current: profileCurrent,
         canRemove: weatherData.profileLocated,
         loading: weatherInFlight,
-        // The aggregate could not be read (E2): `current` / `canRemove` are the
-        // last known state the hook kept, or nothing after a failed first load.
+        // The aggregate could not be read: `current` / `canRemove` are the last
+        // known state the hook kept, or nothing after a failed first load.
         unavailable: weatherError,
       };
     }
@@ -331,14 +329,13 @@ export default function GardensDashboard() {
   const [editing, setEditing] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
 
-  // SMA-437, review of the v3, M4 — the cards page has no Customize panel and
-  // no Edit mode: arriving on it CLOSES both, so the way back to a grid formula
-  // starts at rest. Hidden by its condition alone (`!cardsPage` below), the
-  // panel kept `panelOpen` true and came back by itself with the grid — the
-  // symptom R2-E1 closed for the load error —, and the Edit mode came back with
-  // it. Keyed on the edge INTO the cards page, whatever door led there: no
-  // other switch touches the panel, which stays open under the screen (A1).
-  // Here rather than in `chooseFormula`: the formula's page is what its served
+  // SMA-437 — the cards page has no Customize panel and no Edit mode: arriving
+  // on it CLOSES both, so the way back to a grid formula starts at rest. Hidden
+  // by its condition alone (`!cardsPage` below), the panel kept `panelOpen`
+  // true and came back by itself with the grid, and the Edit mode came back
+  // with it. Keyed on the edge INTO the cards page, whatever door led there: no
+  // other switch touches the panel, which stays open under the screen. Here
+  // rather than in `chooseFormula`: the formula's page is what its served
   // capabilities say (R8), and the handler only holds those of before. A
   // render-time adjust, as in DeleteGardenDialog (react-hooks/set-state-in-
   // effect forbids the effect variant).
@@ -385,7 +382,7 @@ export default function GardensDashboard() {
   };
   const { refocus } = actionBar;
   // « Réessayer », the one action the page offers while its layout is
-  // unavailable (SMA-448, PR #293, fix round 2, R2-E1).
+  // unavailable (SMA-448).
   const retryRef = useRef<HTMLButtonElement | null>(null);
   // « Créer un jardin », the one control every formula's header has (N3).
   const createRef = useRef<HTMLButtonElement | null>(null);
@@ -416,26 +413,25 @@ export default function GardensDashboard() {
       const opener = panelOpener.current;
       panelOpener.current = null;
       refocus(opener);
-      // R2-E1 — the panel closed on the load error of a switch whose layout
-      // could not be read back (S6). « Réessayer » exists only while the
-      // layout is unavailable, and at a closing of the panel that is this one
-      // case. The button the panel was opened from is disabled then, so the
-      // browser cannot give it the focus back — and in the browsers that do
-      // not focus a button on click, nothing ever held it: either way the
-      // focus would fall to the body. It goes to the one action the page
-      // offers.
+      // The panel closed on the load error of a switch whose layout could not
+      // be read back. « Réessayer » exists only while the layout is
+      // unavailable, and at a closing of the panel that is this one case. The
+      // button the panel was opened from is disabled then, so the browser
+      // cannot give it the focus back — and in the browsers that do not focus a
+      // button on click, nothing ever held it: either way the focus would fall
+      // to the body. It goes to the one action the page offers.
       retryRef.current?.focus();
     }
     // SMA-448, lot F3 (L6) — the chip is the door at EVERY formula, so the
     // element the choice was opened from is still there after a switch (the
     // same node, the header re-rendered in place), and the focus returns to
     // it (contract v3 § 4.1: « à la fermeture, le focus lui revient »). So
-    // is the Customize panel's link (PR #297, fix round 1, A1): the panel
-    // stays open under the screen, and the focus comes back to the link
-    // while the panel is still there. Gone with the dialog it stood in —
-    // « Voir les formules » of the creation's refusal, whose opener is
-    // « Créer un jardin » —, or unreachable, it goes to « Créer un jardin »,
-    // which every formula's header has — never to the body.
+    // is the Customize panel's link: the panel stays open under the screen, and
+    // the focus comes back to the link while the panel is still there. Gone
+    // with the dialog it stood in — « Voir les formules » of the creation's
+    // refusal, whose opener is « Créer un jardin » —, or unreachable, it goes
+    // to « Créer un jardin », which every formula's header has — never to the
+    // body.
     const from = chooserOpener.current;
     chooserOpener.current = null;
     if (!from || retryRef.current) return;
@@ -468,26 +464,24 @@ export default function GardensDashboard() {
     mandatoryShownRef.current = false;
     createRef.current?.focus();
   }, [mandatoryChoice]);
-  // SMA-448, PR #297, fix round 1 (A1) — the ONE place where the formula
-  // changes: every other control — the chip, the Novice page's foot link,
-  // « Voir les formules » of a refusal, the Customize panel's link — opens
-  // this screen and switches nothing itself.
+  // SMA-448 — the ONE place where the formula changes: every other control —
+  // the chip, the Novice page's foot link, « Voir les formules » of a refusal,
+  // the Customize panel's link — opens this screen and switches nothing itself.
   const chooseFormula = async (level: DashboardLevel) => {
     const outcome = await setLevel(level);
-    // SMA-437, review of the v3, M11 — `stale`: the formula changed on
-    // another device, and the choice began by writing a layout the server
-    // refused as stale; the page is re-reading its formula and its layout
-    // and says why (the notice below). The screen closes over the fresh page
-    // — the formula it would name is not the account's any more —, and the
-    // user chooses again from there if they still want to.
+    // SMA-437 — `stale`: the formula changed on another device, and the choice
+    // began by writing a layout the server refused as stale; the page is
+    // re-reading its formula and its layout and says why (the notice below).
+    // The screen closes over the fresh page — the formula it would name is not
+    // the account's any more —, and the user chooses again from there if they
+    // still want to.
     if (outcome === 'switched' || outcome === 'unread' || outcome === 'stale') setChooserOpen(false);
-    // PR #293, fix round 2 (R2-E1) — a switch whose layout could not be read
-    // back (S6) leaves the page on its load error: the panel the screen may
-    // have been opened from is closed HERE, in the handler that sees it,
-    // never from an effect. Hidden by its condition alone, it would have
-    // named the default level over the error, and come back by itself once
-    // « Réessayer » had succeeded. The same for a stale tab (M11): the page
-    // behind is re-read whole.
+    // A switch whose layout could not be read back leaves the page on its load
+    // error: the panel the screen may have been opened from is closed HERE, in
+    // the handler that sees it, never from an effect. Hidden by its condition
+    // alone, it would have named the default level over the error, and come
+    // back by itself once « Réessayer » had succeeded. The same for a stale
+    // tab: the page behind is re-read whole.
     if (outcome === 'unread' || outcome === 'stale') setPanelOpen(false);
   };
 
@@ -498,16 +492,15 @@ export default function GardensDashboard() {
   const [isMutating, setIsMutating] = useState(false);
 
   const navState = location.state as GardensNavState;
-  // TWO notices share this anchor (SMA-457, PR #319, fix round 1 — [P12]):
-  // the deletion toast below, and the stale-formula notice of M11 at the end
-  // of the page, which has no key — a second stale refusal inside the first
-  // notice's window would not restart it; a double coincidence, and the same
-  // sentence either way, accepted as is. For the deletion, the planner's
-  // displayedToast rationale, both halves: the open flag is separate so the
-  // copy survives the Snackbar's exit transition, and `toastSeq` keys the
-  // Snackbar so a second deletion inside the first toast's window remounts
-  // it with a FULL auto-hide window (MUI restarts the timer on `open`, not on
-  // a same-value write).
+  // TWO notices share this anchor (SMA-457 — [P12]): the deletion toast below,
+  // and the stale-formula notice at the end of the page, which has no key — a
+  // second stale refusal inside the first notice's window would not restart it;
+  // a double coincidence, and the same sentence either way, accepted as is. For
+  // the deletion, the planner's displayedToast rationale, both halves: the open
+  // flag is separate so the copy survives the Snackbar's exit transition, and
+  // `toastSeq` keys the Snackbar so a second deletion inside the first toast's
+  // window remounts it with a FULL auto-hide window (MUI restarts the timer on
+  // `open`, not on a same-value write).
   const [toastSeq, setToastSeq] = useState(() =>
     navState?.toast === 'gardenDeleted' ? 1 : 0
   );
@@ -531,9 +524,9 @@ export default function GardensDashboard() {
   }, [navState, navigate, location.pathname, location.search, location.hash]);
 
   /**
-   * EVERY way the create dialog closes (round 1, E15). Both close paths used to
-   * flip the open flag alone, so a failed creation left its error and the typed
-   * name behind, and the next opening started on the previous attempt.
+   * EVERY way the create dialog closes. Both close paths used to flip the open
+   * flag alone, so a failed creation left its error and the typed name behind,
+   * and the next opening started on the previous attempt.
    */
   const closeCreateDialog = () => {
     if (isMutating) return;
@@ -563,16 +556,15 @@ export default function GardensDashboard() {
       setNewGardenName('');
       setNewGardenDescription('');
       refetch();
-      // BOTH aggregates (round 1, G11 — GitHub outside-diff, GardensDashboard
-      // 237 / 248): `DashboardWeatherData.gardens` lists EVERY garden, so a
-      // weather aggregate fetched before the creation omits the new one from
-      // the widget's « 1/3 localisé » total and from the To-do block. The
-      // PASSIVE form (round 4, F1): a garden created or deleted changes no
-      // STORED PLACE, so an aggregate kept over a failed re-read names nothing
-      // the server has dropped — and the figure surfaces read `loadError` first.
+      // BOTH aggregates: `DashboardWeatherData.gardens` lists EVERY garden, so a
+      // weather aggregate fetched before the creation omits the new one from the
+      // widget's « 1/3 localisé » total and from the To-do block. The PASSIVE
+      // form: a garden created or deleted changes no STORED PLACE, so an
+      // aggregate kept over a failed re-read names nothing the server has
+      // dropped — and the figure surfaces read `loadError` first.
       refetchWeather();
     } catch (error) {
-      // R3-E1 (L4): the refusal with its numbers, or the failure named.
+      // L4 — the refusal with its numbers, or the failure named.
       setCreateError(createFailureOf(error));
     } finally {
       setIsMutating(false);
@@ -598,9 +590,9 @@ export default function GardensDashboard() {
   };
 
   // SMA-448, lot F5-a — the widget's door to the creation dialog ENDS the
-  // Edit mode first, as the header's does (A-7 amended 25/09; the constat C1
-  // of PR #291, versed to this lot): the page behind the dialog is back at
-  // rest, and the pending save of the layout runs on under it.
+  // Edit mode first, as the header's does (A-7 amended 25/09): the page behind
+  // the dialog is back at rest, and the pending save of the layout runs on
+  // under it.
   const createFromWidget = () => {
     if (editing) changeEditing(false);
     setCreateDialogOpen(true);
@@ -635,16 +627,16 @@ export default function GardensDashboard() {
   // SMA-387 — the provider's terms ask for a clear, prominent warning for the
   // end user wherever weather data from the API is shown. ONE for the page,
   // under the grid, as long as at least one place carries data a surface
-  // draws — « fresh » or « stale » — AND a widget that draws it is on the page
-  // (review round 1, G1): the Weather widget, the To-do block or the Tips
-  // block; and, since SMA-482 (D4), the Gardens widget while it draws its
-  // MÉTÉO column — read through `drawsWeatherColumn`, the rule the page draws
-  // the column by, so the warning and the column cannot disagree.
-  // Nothing to warn about while the aggregate loads, when no place is
-  // located, when every place is unavailable, or behind a load error: every
-  // surface then shows the error, not figures. A passive refresh keeps the
-  // previous data on screen, so the warning stays with it. The rule itself is
-  // a pure function, pinned on every subset of the three widgets.
+  // draws — « fresh » or « stale » — AND a widget that draws it is on the page:
+  // the Weather widget, the To-do block or the Tips block; and, since SMA-482
+  // (D4), the Gardens widget while it draws its MÉTÉO column — read through
+  // `drawsWeatherColumn`, the rule the page draws the column by, so the warning
+  // and the column cannot disagree. Nothing to warn about while the aggregate
+  // loads, when no place is located, when every place is unavailable, or behind
+  // a load error: every surface then shows the error, not figures. A passive
+  // refresh keeps the previous data on screen, so the warning stays with it.
+  // The rule itself is a pure function, pinned on every subset of the three
+  // widgets.
   //
   // SMA-437 lot 1, PR B, step B6 (A-N8): the Key figures band bears it too
   // while it SHOWS « À faire aujourd'hui » or « Conseils » — its figures read
@@ -684,7 +676,7 @@ export default function GardensDashboard() {
             onRetry={refetchWeather}
             onLocate={openLocate}
             // The invitation's inline field WROTE the profile default: the
-            // re-read follows a write (round 4, F1 — Extension adeab24a).
+            // re-read follows a write.
             onLocated={refetchWeatherAfterMutation}
           />
         );
@@ -730,7 +722,7 @@ export default function GardensDashboard() {
             loadError={gardensError}
             onRetry={refetch}
             // The widget's filter chips write the SAME options document the
-            // gear panel writes (round 1, E7), through the same `patchBlock`.
+            // gear panel writes, through the same `patchBlock`.
             onOptionsChange={(options) =>
               patchBlock('counters', (current) => ({ ...current, options }))
             }
@@ -760,8 +752,8 @@ export default function GardensDashboard() {
         // exposure family reads them — so their loading and their failure
         // empty the card; a weather outage only silences the watering family,
         // which is the state `gardenAdvice` draws on its own (T6) — and is
-        // said in one line with its « Réessayer » (round 1, S-2), since the
-        // fatal branch alone used to reach the weather half of `onRetry`.
+        // said in one line with its « Réessayer », since the fatal branch alone
+        // used to reach the weather half of `onRetry`.
         return (
           <TipsBlock
             size={block.size}
@@ -772,8 +764,8 @@ export default function GardensDashboard() {
             weather={displayWeather}
             loading={gardensLoading}
             refreshing={gardensRefreshing || weatherRefreshing}
-            // …and the two apart (round 5, S-8): each announced sentence
-            // follows its own aggregate's flag, the union only the buttons.
+            // …and the two apart: each announced sentence follows its own
+            // aggregate's flag, the union only the buttons.
             gardensRefreshing={gardensRefreshing}
             weatherRefreshing={weatherRefreshing}
             loadError={gardensError}
@@ -809,15 +801,15 @@ export default function GardensDashboard() {
             gardens={gardens}
             varieties={dashboardData.varieties}
             weather={displayWeather}
-            // Round 1, C2: the two aggregates no longer share one gate. The
-            // PLANS are what the block cannot do without — « Tailler » and
-            // « Semer » come from them and the catalog alone — so only their
-            // loading and their failure empty the card. A weather outage
-            // leaves the calendar tasks standing and is said in one line.
+            // The two aggregates do not share one gate. The PLANS are what the
+            // block cannot do without — « Tailler » and « Semer » come from
+            // them and the catalog alone — so only their loading and their
+            // failure empty the card. A weather outage leaves the calendar
+            // tasks standing and is said in one line.
             loading={gardensLoading}
             refreshing={gardensRefreshing || weatherRefreshing}
-            // …and the weather's alone (round 5, S-8): the note's announcement
-            // follows it, the union only the button.
+            // …and the weather's alone: the note's announcement follows it, the
+            // union only the button.
             weatherRefreshing={weatherRefreshing}
             loadError={gardensError}
             weatherUnavailable={weatherLoading || weatherError}
@@ -851,8 +843,8 @@ export default function GardensDashboard() {
             refreshing={gardensRefreshing}
             loadError={gardensError}
             onRetry={refetch}
-            // SMA-437, review of the v3, M2 — the band's door ends the Edit mode
-            // first, as the Gardens widget's and the header's do.
+            // SMA-437 — the band's door ends the Edit mode first, as the Gardens
+            // widget's and the header's do.
             onCreate={createFromWidget}
           />
         );
@@ -865,9 +857,10 @@ export default function GardensDashboard() {
 
   /**
    * A widget's own settings, for the Edit-mode gear. Counters has its two
-   * options; Weather has « Localisation… » (round 1, V21 a), the door to the
-   * profile default; the Key figures band its four emplacements (SMA-437 lot
-   * 1, PR B); the other six open on the panel that says so.
+   * options; Gardens its count, its sort, its columns and its order (SMA-448,
+   * lot F5-a; SMA-482); Weather has « Localisation… », the door to the profile
+   * default; the Key figures band its four emplacements (SMA-437 lot 1, PR B);
+   * the other five open on the panel that says so.
    */
   const renderBlockOptions = (block: DashboardBlock) => {
     switch (block.key) {
@@ -877,8 +870,7 @@ export default function GardensDashboard() {
             options={block.options ?? null}
             gardens={gardens}
             // The aggregate, not the layout: Edit mode opens on the layout being
-            // loaded, and the gear can be reached while the gardens are not
-            // (round 7, S13).
+            // loaded, and the gear can be reached while the gardens are not.
             ready={!gardensLoading && !gardensError}
             onChange={(options) =>
               patchBlock('counters', (current) => ({ ...current, options }))
@@ -945,14 +937,14 @@ export default function GardensDashboard() {
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
       {/* The header row's layout lives in one constant the layout harness
-          mounts too (SMA-437, lot V39, T0 — finding E3 of #291). */}
+          mounts too (SMA-437, lot V39, T0). */}
       <Box data-dashboard-header sx={DASHBOARD_HEADER_SX}>
         <Box>
-          {/* h1 with the h4 look (round 1, E16 / G5): every DashboardBlock
-              title is an h2, so an <h4> page title put the widgets above the
-              page in the heading hierarchy. Its size by width, 28 px on a
-              phone and 34 from 600 px, is a constant the layout harness
-              reads too (SMA-437, lot V3-06, A-24). */}
+          {/* h1 with the h4 look: every DashboardBlock title is an h2, so an
+              <h4> page title put the widgets above the page in the heading
+              hierarchy. Its size by width, 28 px on a phone and 34 from 600 px,
+              is a constant the layout harness reads too (SMA-437, lot V3-06,
+              A-24). */}
           <Typography
             variant="h4"
             component="h1"
@@ -969,16 +961,15 @@ export default function GardensDashboard() {
                 color: 'text.secondary',
               }}
             >
-              {/* The WHOLE meta line (round 4, A3): « 3 jardins · 128 plantes ·
-                  42,5 m² », which is what `Main.dc.html` writes under the page
-                  title — `<div class="meta">3 jardins · 128 plantes · 42,5
-                  m²</div>`. The page printed the first figure alone.
+              {/* The WHOLE meta line: « 3 jardins · 128 plantes · 42,5 m² »,
+                  which is what `Main.dc.html` writes under the page title —
+                  `<div class="meta">3 jardins · 128 plantes · 42,5 m²</div>`.
+                  The page printed the first figure alone.
 
                   Three fragments joined by a fourth key, never one sentence:
                   i18next selects a plural form from ONE `count`, so a single
                   string carrying two cardinalities can only ever agree with the
-                  first. Same rule as the Statistics widget's two-count lines
-                  (round 1, E15 / E16 / G7).
+                  first. Same rule as the Statistics widget's two-count lines.
 
                   The surface is DERIVED, like every other figure of this page
                   (decision D9): the aggregate transports plans, not areas, and
@@ -1134,12 +1125,11 @@ export default function GardensDashboard() {
         </Typography>
       )}
 
-      {/* Hidden the instant the formula it would name is unknown (SMA-448, PR
-          #293, fix round 1, S6), and CLOSED by `chooseFormula` when a switch
-          ends that way (fix round 2, R2-E1): the condition alone hid it while
-          `panelOpen` stayed true, so it came back by itself once the retry
-          had succeeded. Not on the cards page at all (lot F2): the Novice has
-          no « Personnaliser » — no button, no panel. */}
+      {/* Hidden the instant the formula it would name is unknown (SMA-448), and
+          CLOSED by `chooseFormula` when a switch ends that way: the condition
+          alone hid it while `panelOpen` stayed true, so it came back by itself
+          once the retry had succeeded. Not on the cards page at all (lot F2):
+          the Novice has no « Personnaliser » — no button, no panel. */}
       {/* SMA-448, lot F3 (L5) — the choice screen of V3-01, on the wiring of
           lot F2's provisional chooser (N3): opened from the chip or the
           foot's link, or MANDATORY when the account never chose (N18).
@@ -1161,13 +1151,13 @@ export default function GardensDashboard() {
           capabilities={capabilities}
           blocks={blocks}
           adjusted={adjusted}
-          // SMA-437, review of the v3, M11 — a stale re-read replaces the
-          // layout as a switch does: the panel takes no change meanwhile
-          // (the hook refuses it too) and comes back live on the fresh one.
+          // SMA-437 — a stale re-read replaces the layout as a switch does: the
+          // panel takes no change meanwhile (the hook refuses it too) and comes
+          // back live on the fresh one.
           switching={switching || loading}
           onClose={() => setPanelOpen(false)}
-          // SMA-448, PR #297, fix round 1 (A1) — the panel chooses no formula
-          // any more: its link opens the choice screen, like the chip.
+          // SMA-448 — the panel chooses no formula any more: its link opens the
+          // choice screen, like the chip.
           onChangeFormula={(event) => openChooser(event.currentTarget)}
           // SMA-437, lot V3-07, P2 (A-17) — the layout alone: each widget's
           // settings are kept.
@@ -1193,11 +1183,11 @@ export default function GardensDashboard() {
       >
         <DialogTitle>{t('gardens.createDialogTitle')}</DialogTitle>
         <DialogContent>
-          {/* A creation that did not go through (R3-E1, L4): the formula's
-              refusal with its numbers and its door to the choice of formula;
-              a session that expired and the way to sign in again; a right
-              the account lacks; a failure and its retry — the « Créer »
-              button, still there. */}
+          {/* A creation that did not go through (L4): the formula's refusal
+              with its numbers and its door to the choice of formula; a session
+              that expired and the way to sign in again; a right the account
+              lacks; a failure and its retry — the « Créer » button, still
+              there. */}
           {createError && (
             <Box data-create-refusal sx={{ mb: 1, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 1 }}>
               <Typography color="error">{createErrorText(createError)}</Typography>
@@ -1232,11 +1222,11 @@ export default function GardensDashboard() {
           />
         </DialogContent>
         <DialogActions>
-          {/* Round 4 (E'''2, extended): `closeCreateDialog` has carried the
-              same in-flight guard as the rename dialog since round 2, but here
-              NOTHING said so — Cancel stayed live and silently did nothing,
-              and there was no spinner at all. Same pending shape as the rename
-              and delete dialogs, and the same always-mounted live region. */}
+          {/* `closeCreateDialog` carries the same in-flight guard as the rename
+              dialog, and the dialog SAYS so: Cancel is disabled and « Créer »
+              shows a spinner while the creation is out. Same pending shape as
+              the rename and delete dialogs, and the same always-mounted live
+              region. */}
           <Typography
             role="status"
             aria-live="polite"
@@ -1268,12 +1258,12 @@ export default function GardensDashboard() {
 
       {/* The shared location dialog (PR 3b/5): a 204 re-fetches the weather
           aggregate, which re-draws the widget, the MÉTÉO column and the tasks
-          from one response. As AFTER A WRITE (round 4, F1 — Extension adeab24a /
-          6e4d5a7c): « Utiliser », « Retirer » and « Revenir à la ville du
-          profil » have changed what the server stores, so the aggregate on
-          screen is stale before the re-read starts, and a re-read that fails
-          leaves « weather unavailable » — never the old place, never « Retirer »
-          on a default the server has already dropped. */}
+          from one response. As AFTER A WRITE: « Utiliser », « Retirer » and
+          « Revenir à la ville du profil » have changed what the server stores,
+          so the aggregate on screen is stale before the re-read starts, and a
+          re-read that fails leaves « weather unavailable » — never the old
+          place, never « Retirer » on a default the server has already
+          dropped. */}
       <LocationDialog
         open={locateOpen}
         target={locateTarget}
@@ -1303,14 +1293,13 @@ export default function GardensDashboard() {
         </Alert>
       </Snackbar>
 
-      {/* SMA-437, review of the v3, M11 — the formula changed on another
-          device: a write of this tab's layout was refused as stale, the page
-          re-read its formula and its layout, and says why. The deletion
-          toast's own idiom, in the info tone. SMA-457, PR #319, fix round 2
-          (G1): the notice follows the read it names — closed while the read
-          is out, closed on its failure beside the load error and its
-          « Réessayer », opened by the read that lands (a retry's included),
-          so MUI's six seconds run on the fresh page. */}
+      {/* SMA-437 — the formula changed on another device: a write of this tab's
+          layout was refused as stale, the page re-read its formula and its
+          layout, and says why. The deletion toast's own idiom, in the info
+          tone. SMA-457: the notice follows the read it names — closed while the
+          read is out, closed on its failure beside the load error and its
+          « Réessayer », opened by the read that lands (a retry's included), so
+          MUI's six seconds run on the fresh page. */}
       <Snackbar
         open={formulaChangedElsewhere && !loading && !loadError}
         autoHideDuration={6000}

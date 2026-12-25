@@ -93,7 +93,7 @@ export default function NoviceGardenCard({ card, onRename, onDelete, onLocate }:
       : shownPlants.join(', ');
 
   // « Modifié il y a 2 h » — or the mark when the wire value is not an
-  // instant, never « now » (the Gardens widget's rule, round 8).
+  // instant, never « now » (the Gardens widget's rule).
   const instant = Date.parse(garden.updatedAt);
   const modified = Number.isFinite(instant)
     ? t('dashboard.blocks.gardens.lastModified', {
@@ -103,7 +103,7 @@ export default function NoviceGardenCard({ card, onRename, onDelete, onLocate }:
 
   const TaskIcon = task ? TASK_ICONS[task.kind] : null;
 
-  /** The weather pill — `.pill.wx` of the artboards: `warnBg` / `warnText`, a 14 px glyph. `data-pill`: 13 px by V11's exception, which the layout harness grants to the design's chips, pills and marks alone (S2). */
+  /** The weather pill — `.pill.wx` of the artboards: `warnBg` / `warnText`, a 14 px glyph. `data-pill`: 13 px by V11's exception, which the layout harness grants to the design's chips, pills and marks alone. */
   const pillSx = {
     display: 'inline-flex',
     alignItems: 'center',
@@ -191,8 +191,8 @@ export default function NoviceGardenCard({ card, onRename, onDelete, onLocate }:
         );
       case 'figure':
         // « 24° · Lyon » (V3-02): the temperature of the moment at the
-        // garden's own city — and the door to that city, as the MÉTÉO cell is
-        // (V21 c): the Novice has no Weather widget to reach the dialog from.
+        // garden's own city — and the door to that city, as the MÉTÉO cell is:
+        // the Novice has no Weather widget to reach the dialog from.
         return (
           <Box
             component="button"

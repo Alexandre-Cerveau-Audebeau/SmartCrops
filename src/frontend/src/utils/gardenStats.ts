@@ -87,21 +87,21 @@ export function occupancyPercent(
 /**
  * How many active cells fall in each exposure category.
  *
- * READ-ONLY in the type system, not only in the comment (round 6, Extension
- * #5-19): `gardenViewOf` hands one cached `GardenView` per garden to both the
- * Gardens and the Statistics widgets, so a tally is a shared object. A consumer
- * that accumulated into `view.exposure` instead of into a fresh tally would
- * corrupt every other reader of that garden for the rest of the load, and the
- * defect would appear in the widget that did not do the write. The builders
- * below work on the mutable local shape and widen on return.
+ * READ-ONLY in the type system, not only in the comment: `gardenViewOf` hands
+ * one cached `GardenView` per garden to both the Gardens and the Statistics
+ * widgets, so a tally is a shared object. A consumer that accumulated into
+ * `view.exposure` instead of into a fresh tally would corrupt every other
+ * reader of that garden for the rest of the load, and the defect would appear
+ * in the widget that did not do the write. The builders below work on the
+ * mutable local shape and widen on return.
  */
 export type ExposureTally = Readonly<Record<ExposureCategory, number>>;
 
 /**
  * The shape a builder accumulates into, before it hands the tally out.
- * Exported (round 7, S22 — Extension #6-23): `emptyExposureTally` is public
- * and returns it, so a consumer holding the value in a typed variable had to
- * re-derive the alias by hand, and a declaration build would report TS4060.
+ * Exported: `emptyExposureTally` is public and returns it, so a consumer
+ * holding the value in a typed variable had to re-derive the alias by hand, and
+ * a declaration build would report TS4060.
  */
 export type MutableExposureTally = Record<ExposureCategory, number>;
 
@@ -153,8 +153,7 @@ export const EXPOSURE_ORDER: readonly ExposureCategory[] = [
 ];
 
 /**
- * Cells a tally actually rates — the denominator of every exposure share
- * (round 6, Extension #4-10).
+ * Cells a tally actually rates — the denominator of every exposure share.
  *
  * The same reduction was written three times in the Statistics widget, in two
  * styles: once for the page distribution, once for a garden's spoken label, once
@@ -188,8 +187,7 @@ export interface PlacementCoverage {
 }
 
 /**
- * The ONE coverage every occupancy figure of a garden derives from (round 3,
- * E″9 / G″6).
+ * The ONE coverage every occupancy figure of a garden derives from.
  *
  * The figures used to come from two different notions of « occupied ».
  * `garden.occupiedCells` arrives from the server as `Σ spanRows × spanCols`,
@@ -215,16 +213,16 @@ export interface PlacementBox {
 
 /**
  * A placement footprint clipped to the plan, or null when nothing of it lands
- * inside (round 7, S41 — Extension #7-27).
+ * inside.
  *
  * ONE clip, two consumers: this module's `placementCoverage` (the occupancy
  * mask) and `gardenPreview`'s adapter (the drawing mask) implemented the same
  * clamp each on their own — near edge at zero, far edge at the dimension, drop
  * when empty — and each owns a different user-visible answer. Relax or tighten
- * one alone and the widget reports a figure its own picture contradicts, the
- * class of disagreement round 3 (E″9) removed between the transport count and
- * the clipped mask. A stored layout may anchor a placement outside the plan,
- * and the layout PUT does not refuse it.
+ * one alone and the widget reports a figure its own picture contradicts, as the
+ * transport's own count of footprints would contradict the clipped mask. A
+ * stored layout may anchor a placement outside the plan, and the layout PUT
+ * does not refuse it.
  */
 export function clipPlacement(
   placement: PlacementData,
@@ -416,10 +414,10 @@ export function deriveGardenView(garden: DashboardGardenData): GardenView {
       activeCells: 0,
       totalCells: 0,
       surfaceM2: 0,
-      // Zero, not the server's footprint sum (round 3, E″9). A garden with no
-      // plan has no surface to occupy, and every reader of this branch is
-      // already gated on `hasPlan`. Carrying the transport count here was the
-      // one place where `occupied + free = active` did not hold.
+      // Zero, not the server's footprint sum. A garden with no plan has no
+      // surface to occupy, and every reader of this branch is already gated on
+      // `hasPlan`. Carrying the transport count here was the one place where
+      // `occupied + free = active` did not hold.
       occupiedCells: 0,
       freeCells: 0,
       occupancyPercent: 0,
@@ -461,11 +459,11 @@ export function deriveGardenView(garden: DashboardGardenData): GardenView {
 
   const exposure = exposureTally(view.cells);
 
-  // ONE coverage, four figures (round 3, E″9 / G″6). `garden.occupiedCells`
-  // — the server's Σ spanRows × spanCols — is deliberately NOT read here: it
-  // is the transport's own count of footprints, not a count of cells, and
-  // mixing it with a clipped, deduplicated tally is what let the widget say
-  // « 100 % occupied » beside « 1 free cell ».
+  // ONE coverage, four figures. `garden.occupiedCells` — the server's Σ
+  // spanRows × spanCols — is deliberately NOT read here: it is the transport's
+  // own count of footprints, not a count of cells, and mixing it with a
+  // clipped, deduplicated tally is what let the widget say « 100 % occupied »
+  // beside « 1 free cell ».
   const coverage = placementCoverage(view.cells, garden.placements, height, width);
 
   return {
@@ -545,8 +543,7 @@ export function placementExposure(
 }
 
 /**
- * One derivation per garden OBJECT, however many callers ask for it
- * (round 1, E10 / G4 / E22).
+ * One derivation per garden OBJECT, however many callers ask for it.
  *
  * `deriveGardenView` walks the whole grid several times — `gridStats`,
  * `infrastructureBlockers`, `computeExposureView`, `exposureTally` and
@@ -585,12 +582,11 @@ export function sumExposureTallies(
 ): ExposureTally {
   const total = emptyExposureTally();
   for (const tally of tallies) {
-    // Over EXPOSURE_ORDER, not over a hard-coded quartet (round 7, S49 —
-    // Extension #8-18): a category added to `ExposureCategory` is summed the
-    // day it arrives, where four named additions would keep compiling and
-    // silently stop counting it — and `ratedCells`, the denominator of every
-    // share the Statistics widget prints, folds over the same order, so the
-    // two cannot drift.
+    // Over EXPOSURE_ORDER, not over a hard-coded quartet: a category added to
+    // `ExposureCategory` is summed the day it arrives, where four named
+    // additions would keep compiling and silently stop counting it — and
+    // `ratedCells`, the denominator of every share the Statistics widget
+    // prints, folds over the same order, so the two cannot drift.
     for (const key of EXPOSURE_ORDER) total[key] += tally[key];
   }
   return total;

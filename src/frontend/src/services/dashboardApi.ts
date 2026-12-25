@@ -55,8 +55,8 @@ function presetSize(key: DashboardBlockKey, capabilities: FormulaCapabilities): 
 }
 
 /**
- * SMA-336 round 1 (E17) — the service boundary is where an untrusted body
- * becomes the typed layout the rest of the app relies on.
+ * SMA-336 — the service boundary is where an untrusted body becomes the typed
+ * layout the rest of the app relies on.
  *
  * `fetchJson` parses the body and hands it back as `T` WITHOUT any runtime
  * check, so a block key this build does not know reaches `BLOCK_ICONS`, yields
@@ -74,7 +74,7 @@ function presetSize(key: DashboardBlockKey, capabilities: FormulaCapabilities): 
  * block at that level (`sizesFor`) — is brought back to the preset's, IN PLACE
  * (SMA-437, pre-flight D4), exactly as the server's `Merge` does. It used to
  * drop the block whole: the widget vanished from the page, Gardens included,
- * which can never be hidden (pre-flight, constat 14).
+ * which can never be hidden.
  *
  * A block the level does not have at all — the Key figures band in a
  * Gardener's layout — is DROPPED, and before any size is read (SMA-437 lot 1,
@@ -108,7 +108,7 @@ function normalizeBlock(value: unknown, capabilities: FormulaCapabilities): Dash
   // `options: null` would make every normalized block differ structurally from
   // the presets the client compares against and re-sends.
   //
-  // An array passes `typeof === 'object'` (round 2, N5), and one assigned to
+  // An array passes `typeof === 'object'`, and one assigned to
   // `Record<string, unknown>` comes straight back out on the next debounced
   // write, where `SaveDashboardBlockRequest.Options` binds a
   // `Dictionary<string, JsonElement>` and the PUT fails validation — an error
@@ -138,11 +138,11 @@ function normalize(raw: unknown): DashboardPreferences {
       ? source.level
       : capabilities.key;
 
-  // `key` is the identity the grid sorts by (round 2, E'8): React keys,
-  // `SortableContext` items, the `indexOf` of `handleDragEnd`, and the match
-  // `patchBlock` updates. The controller rejects duplicates on write and drops
-  // them on read, but `normalize` exists precisely for the response THIS server
-  // did not write — so the first occurrence wins here too.
+  // `key` is the identity the grid sorts by: React keys, `SortableContext`
+  // items, the `indexOf` of `handleDragEnd`, and the match `patchBlock`
+  // updates. The controller rejects duplicates on write and drops them on read,
+  // but `normalize` exists precisely for the response THIS server did not write
+  // — so the first occurrence wins here too.
   const seen = new Set<DashboardBlockKey>();
   const blocks = (Array.isArray(source.blocks) ? source.blocks : [])
     .map((block) => normalizeBlock(block, capabilities))
@@ -187,17 +187,16 @@ export async function fetchDashboardPreferences(
 /**
  * Replaces the layout wholesale; 204 on success (fetchJson resolves void).
  *
- * `keepalive` is for the page-teardown write only (SMA-336 round 1, E12): a
- * plain fetch started from an unload path may be cancelled with the document,
- * while a keepalive request outlives it. Best-effort delivery, not an
- * acknowledgement — and browsers cap the aggregate keepalive body at roughly
- * 64 KiB, which the bounded options of `DashboardController` keep this payload
- * well under.
+ * `keepalive` is for the page-teardown write only (SMA-336): a plain fetch
+ * started from an unload path may be cancelled with the document, while a
+ * keepalive request outlives it. Best-effort delivery, not an acknowledgement —
+ * and browsers cap the aggregate keepalive body at roughly 64 KiB, which the
+ * bounded options of `DashboardController` keep this payload well under.
  *
- * `signal` cancels an ordinary write that a teardown write has superseded
- * (round 2, E'6 / N4): the endpoint replaces the layout wholesale, so an older
- * PUT still on the wire would restore the arrangement the user has just moved
- * past. The teardown write itself is never given one.
+ * `signal` cancels an ordinary write that a teardown write has superseded: the
+ * endpoint replaces the layout wholesale, so an older PUT still on the wire
+ * would restore the arrangement the user has just moved past. The teardown
+ * write itself is never given one.
  */
 export async function saveDashboardPreferences(
   preferences: SaveDashboardPreferences,
@@ -233,15 +232,14 @@ export async function changeFormula(formula: DashboardLevel): Promise<void> {
 }
 
 /**
- * SMA-448, PR #293, fix round 2 (A1) — what a `changeFormula` that failed
- * means for the page: the formula it asked for, refused, and the reasons the
- * server served — those of a 409 `formula.tooSmall` problem (RFC 9457), each
- * checked at this boundary as every record is, the ones that do not hold
- * dropped. Lot F3, L4 (R3-E1): any other failure is NOT a refusal — it is
- * named for what it is (`requestFailureKind`): a session that expired, a
- * right the account lacks, or a failure a retry may cure — with no reason to
- * say. The account and its layout are as they were either way: nothing is
- * unsaved.
+ * SMA-448 — what a `changeFormula` that failed means for the page: the formula
+ * it asked for, refused, and the reasons the server served — those of a 409
+ * `formula.tooSmall` problem (RFC 9457), each checked at this boundary as every
+ * record is, the ones that do not hold dropped. Lot F3, L4: any other failure
+ * is NOT a refusal — it is named for what it is (`requestFailureKind`): a
+ * session that expired, a right the account lacks, or a failure a retry may
+ * cure — with no reason to say. The account and its layout are as they were
+ * either way: nothing is unsaved.
  */
 export function refusalOf(error: unknown, formula: DashboardLevel): FormulaRefusal {
   const problem = error instanceof HttpStatusError ? error.problem : undefined;
@@ -274,16 +272,16 @@ const isLightSlot = matches<LightSlot>({
 });
 
 /**
- * The five exposure inputs, each on its own (round 4, C1 — E‴5 / G‴2).
+ * The five exposure inputs, each on its own.
  *
- * Round 3 checked that `config` was an OBJECT and stopped there, which let `{}`
- * narrow to `GardenConfig`. Two things then read fields that were never
- * checked: `computeExposureGrid` calls `.filter` on `lightSchedule` in its
- * indoor branch, so a non-array value throws; and the four string fields reach
- * the engine as whatever arrived.
+ * Checking that `config` is an OBJECT and stopping there would let `{}` narrow
+ * to `GardenConfig`, and two things would then read fields nobody checked:
+ * `computeExposureGrid` calls `.filter` on `lightSchedule` in its indoor
+ * branch, so a non-array value throws; and the four string fields reach the
+ * engine as whatever arrived.
  *
  * `lightSchedule` is `null` or an array of slots — the third state the type
- * allows, and the one the finding names.
+ * allows.
  */
 const isGardenConfig = matches<GardenConfig>({
   orientation: isNullableString,
@@ -294,16 +292,13 @@ const isGardenConfig = matches<GardenConfig>({
 });
 
 /**
- * One placed plant, complete (round 4, C1 — G‴2).
+ * One placed plant, complete.
  *
- * The finding's own case, verbatim: « For a garden with a plan, `[null]`
- * reaches `placementCoverage` and throws when it reads `placement.startRow`. »
- * Round 3 checked that `placements` was an array and no deeper, on the argument
- * that a bad element degrades one thumbnail rather than killing the render.
- * That argument was wrong about WHERE the elements are read: `placementCoverage`
- * runs inside `deriveGardenView`, on the page's critical path, and it
- * dereferences four numbers per element with no guard — so one null in the array
- * takes down the whole dashboard, not one thumbnail.
+ * For a garden with a plan, `[null]` would reach `placementCoverage`, and the
+ * clip it calls throws on reading `placement.startRow`. It runs inside
+ * `deriveGardenView`, on the page's critical path, and four numbers are
+ * dereferenced per element with no guard — so one null in the array takes down
+ * the whole dashboard, not one thumbnail.
  *
  * The walk this adds is one pass of eight checks over a few hundred elements,
  * next to an exposure engine that already walks width × height several times
@@ -324,13 +319,13 @@ const isPlacementRecord = matches<PlacementData>({
  * One garden of the aggregate, checked on EVERY field of the type — the map is
  * exhaustive by construction (see {@link matches}).
  *
- * `config` is the one round 3 named and the reason the whole check exists:
- * `deriveGardenView` enters its planned branch on positive `width`/`height` and
- * reads `garden.config.orientation` on the next line, so a garden that arrives
- * without a config takes the page down at render — after the load succeeded,
- * where no error state is left to draw it. Round 4 finished the same argument
- * one level down: a config that is an object and a placements array that is an
- * array were still narrowing values nobody had looked inside.
+ * `config` is the reason the whole check exists: `deriveGardenView` enters its
+ * planned branch on positive `width`/`height` and reads
+ * `garden.config.orientation` in it, so a garden that arrives without a config
+ * takes the page down at render — after the load succeeded, where no error
+ * state is left to draw it. The same argument holds one level down: a config
+ * that is only an object and a placements array that is only an array would
+ * narrow values nobody has looked inside.
  */
 const isGardenRecord = matches<DashboardGardenData>({
   id: isString,
@@ -349,7 +344,6 @@ const isGardenRecord = matches<DashboardGardenData>({
   // holds that order since SMA-447 § 7 — the api alone, health-gated, then
   // the web — and `rollback.yml` reverses it; no order closes a tab opened
   // before a rollback, which keeps this client until it reloads.
-  // PR #299, fix round 1, D.
   createdAt: isString,
   lastOpenedAt: isNullableString,
   sortOrder: nullable(isWholeNumber),
@@ -361,19 +355,18 @@ const isGardenRecord = matches<DashboardGardenData>({
 });
 
 /**
- * One Counters row, COMPLETE — every field the narrowing promises (round 6,
- * Extension #5-17 and #4-18).
+ * One Counters row, COMPLETE — every field the narrowing promises.
  *
- * Same argument as `isGardenRecord`, which rounds 3 and 4 completed for the
- * gardens: this predicate narrows to `DashboardData`, so a field it does not
- * check is a field the compiler was told about on this function's word alone.
- * It verified five of the ten. `commonName` is the one with teeth — an
- * object-valued name reaching a React child throws AFTER the load succeeded,
- * where no error state is left to draw; a non-string `gardenIds` element
- * silently drops a variety from the per-garden filter; a non-string `imageUrl`
- * degrades an avatar. The boundary is the one place where « verified » and
- * « narrowed » have to mean the same thing, or none of the predicates in this
- * file can be trusted — which is what `matches` now makes the compiler's job.
+ * Same argument as `isGardenRecord`: this predicate narrows to
+ * `DashboardVarietyData`, so a field it did not check would be a field the
+ * compiler was told about on this function's word alone. `commonName` is the
+ * one with teeth — an object-valued name reaching a React child throws AFTER
+ * the load succeeded, where no error state is left to draw; a non-string
+ * `gardenIds` element silently drops a variety from the per-garden filter; a
+ * non-string `imageUrl` degrades an avatar. The boundary is the one place where
+ * « verified » and « narrowed » have to mean the same thing, or none of the
+ * predicates in this file can be trusted — which is what `matches` makes the
+ * compiler's job.
  */
 const isVarietyRecord = matches<DashboardVarietyData>({
   plantId: isString,
@@ -422,27 +415,24 @@ const isAggregate = matches<DashboardData>({
 /**
  * Is this body the aggregate?
  *
- * Round 1 (E19 / G8) checked the three top-level CONTAINERS, which stopped the
- * empty body — `fetchJson` resolves `undefined` on a 204, and
- * `Promise<DashboardData>` said nothing about it, so `dashboardData.gardens`
- * threw during render instead of showing the load-error state the page already
- * draws.
+ * An empty body is not: `fetchJson` resolves `undefined` on a 204, and
+ * `Promise<DashboardData>` says nothing about it, so `dashboardData.gardens`
+ * would throw during render instead of showing the load-error state the page
+ * already draws.
  *
- * Round 3 (E″8) went one level in, and the reason the first pass was incomplete
- * rather than wrong is the signature: `value is DashboardData` narrows to a type
- * that promises every RECORD's fields too, while the check only ever looked at
- * the containers holding them — so the compiler was told more than the function
- * had established, and a garden with a width but no `config` walked through a
- * predicate that had declared it well-formed.
+ * The three top-level CONTAINERS are not enough either, and the reason is the
+ * signature: `value is DashboardData` narrows to a type that promises every
+ * RECORD's fields too. A check that only looked at the containers holding them
+ * would tell the compiler more than it had established, and a garden with a
+ * width but no `config` would walk through a predicate that had declared it
+ * well-formed.
  *
- * Round 4 (C1 — E‴5 / G‴2) applied the same argument to the fields those
- * records carry; round 7 (S39) hands the argument to the compiler: every record
- * predicate is a `keyof`-keyed map, so the narrowing this signature claims is
- * exactly what the checks establish, at every depth, and a field added to a
- * wire type without its check is a build error rather than a runtime surprise.
- * Round 8 (Extension #9-18) closes the last gap in that argument: each entry
- * is a `Check<T[K]>`, so a check that narrows to the wrong type for its field
- * is a build error too, and `isAggregate` IS a `Check<DashboardData>` — this
+ * The compiler holds that argument: every record predicate is a `keyof`-keyed
+ * map, so the narrowing this signature claims is exactly what the checks
+ * establish, at every depth, and a field added to a wire type without its check
+ * is a build error rather than a runtime surprise. Each entry is a
+ * `Check<T[K]>`, so a check that narrows to the wrong type for its field is a
+ * build error too, and `isAggregate` IS a `Check<DashboardData>` — this
  * function only names it.
  *
  * Unknown properties are PRESERVED: this reads fields, it never rebuilds the
@@ -456,11 +446,11 @@ function isDashboardData(value: unknown): value is DashboardData {
  * SMA-336 PR 2/5 — the transport aggregate: every garden with its plan, the
  * counts by variety, and the page totals, in one call.
  *
- * Rejects a body that is not the aggregate rather than returning it (round 1,
- * E19 / G8) — see {@link isDashboardData} for where the line is drawn. Throwing
- * puts the failure on the path the page already handles: `useDashboardData`
- * catches it, keeps `EMPTY_DASHBOARD_DATA` and raises `loadError`, which the
- * three widgets draw with a Retry button.
+ * Rejects a body that is not the aggregate rather than returning it — see
+ * {@link isDashboardData} for where the line is drawn. Throwing puts the
+ * failure on the path the page already handles: `useDashboardData` catches it,
+ * keeps `EMPTY_DASHBOARD_DATA` and raises `loadError`, which its widgets draw
+ * with a Retry button.
  */
 export async function fetchDashboardData(
   language: string,
@@ -472,10 +462,9 @@ export async function fetchDashboardData(
   );
 
   if (!isDashboardData(body)) {
-    // Names every level the predicate can reject at (round 6, Extension #4-17
-    // / #5-17): it used to say the three containers were missing, so a
-    // rejection caused by a malformed placement or variety row sent the next
-    // debugger to the wrong level.
+    // Names every level the predicate can reject at: it used to say the three
+    // containers were missing, so a rejection caused by a malformed placement
+    // or variety row sent the next debugger to the wrong level.
     throw new Error(
       'Malformed dashboard aggregate: gardens, varieties or totals is missing, ' +
         'or a garden, a placement, a variety row or the totals block does not ' +

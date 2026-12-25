@@ -15,20 +15,20 @@ import type { DashboardBlockKey } from '../../types/Dashboard';
  * panels and the Customize panel's list (SMA-437, lot V3-07) all read this
  * table.
  *
- * ROUND 4 — the eight are no longer chosen, they are IDENTIFIED. Every `<svg
- * class="ic">` the frozen artboards put before a `<span class="hd-t">` was
- * matched path-for-path against `@mui/icons-material`, and each of the seven
- * titled widgets resolved to exactly one icon (`TaskAlt` and `TaskAltOutlined`
- * are the same drawing under two names; `Insights` likewise). Four entries were
- * a near-enough guess and moved:
+ * The glyphs are not chosen, they are IDENTIFIED. Every `<svg class="ic">` the
+ * frozen artboards put before a `<span class="hd-t">` was matched path-for-path
+ * against `@mui/icons-material`, and each of the seven titled widgets resolved
+ * to exactly one icon (`TaskAlt` and `TaskAltOutlined` are the same drawing
+ * under two names; `Insights` likewise). Four of them have a near neighbour,
+ * which is not the artboard's drawing:
  *
- * - tips     `LightbulbOutlined`          → `TipsAndUpdatesOutlined` (bulb + sparks)
- * - todo     `ChecklistOutlined`          → `TaskAltOutlined` (tick in a ring)
- * - counters `FormatListNumberedOutlined` → `LocalFloristOutlined` (a flower)
- * - stats    `QueryStatsOutlined`         → `InsightsOutlined` (line + sparks)
+ * - tips     `TipsAndUpdatesOutlined` (bulb + sparks), not `LightbulbOutlined`
+ * - todo     `TaskAltOutlined` (tick in a ring), not `ChecklistOutlined`
+ * - counters `LocalFloristOutlined` (a flower), not `FormatListNumberedOutlined`
+ * - stats    `InsightsOutlined` (line + sparks), not `QueryStatsOutlined`
  *
- * Four were already exact and stay: gardens `YardOutlined`, month
- * `CalendarMonthOutlined`, harvest `AgricultureOutlined`, and weather.
+ * The three others are gardens `YardOutlined`, month `CalendarMonthOutlined` and
+ * harvest `AgricultureOutlined`.
  *
  * Weather is the one the artboards do not title: its card opens on the place
  * name (`.wx-place`, a `LocationOnOutlined` pin) rather than on a `.hd` row, so

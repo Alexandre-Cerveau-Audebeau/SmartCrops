@@ -2,17 +2,17 @@ import type { TFunction } from 'i18next';
 import type { FormulaRefusal } from '../../types/Dashboard';
 
 /**
- * SMA-448, PR #293, fix round 2 (A1) — the refusal of a formula, in words:
- * the formula refused, then each reason the server served with its numbers —
- * how many gardens for how many at most, a garden of what size for what size
- * at most —, joined as the language lists things. No refusal is an empty
- * string, what a live region born empty says.
+ * SMA-448 — the refusal of a formula, in words: the formula refused, then each
+ * reason the server served with its numbers — how many gardens for how many at
+ * most, a garden of what size for what size at most —, joined as the language
+ * lists things. No refusal is an empty string, what a live region born empty
+ * says.
  *
- * Lot F3, L4 (R3-E1) — a switch that did not go through for another reason
- * says that reason, not a refusal: a session that expired says so (and the
- * surface offers to sign in again); a right the account lacks says the
- * right; a failure the server did not explain proposes to try again — the
- * one case where « réessayez » is true.
+ * Lot F3, L4 — a switch that did not go through for another reason says that
+ * reason, not a refusal: a session that expired says so (and the surface offers
+ * to sign in again); a right the account lacks says the right; a failure the
+ * server did not explain proposes to try again — the one case where
+ * « réessayez » is true.
  *
  * ONE sentence for the two places a formula is chosen — the Customize panel,
  * and the choice of formula the chip opens — so a refusal cannot be said in

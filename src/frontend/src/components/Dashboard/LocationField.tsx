@@ -59,12 +59,12 @@ interface SearchResults {
  * moment the text no longer matches, without any state written from the
  * effect body.
  *
- * Q5, settled by the measure (round 1, V22): the artboard's « Ville ou code
- * postal » promised what the provider does not do — « 69130 » answered a town
- * in the United States. The label is « Ville », the placeholder shows the
- * form that works (« Écully, France »), and the help line says the postal
- * code is not supported and that the country lifts the namesakes. NOTHING is
- * added behind the user's back: the text goes to the server as typed.
+ * Q5, settled by the measure: the artboard's « Ville ou code postal » promised
+ * what the provider does not do — « 69130 » answered a town in the United
+ * States. The label is « Ville », the placeholder shows the form that works
+ * (« Écully, France »), and the help line says the postal code is not supported
+ * and that the country lifts the namesakes. NOTHING is added behind the user's
+ * back: the text goes to the server as typed.
  */
 export default function LocationField({
   value,
