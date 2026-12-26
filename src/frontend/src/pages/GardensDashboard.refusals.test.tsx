@@ -144,7 +144,10 @@ describe('the creation of a garden — refused or failed, said truthfully (SMA-4
     fireEvent.click(within(dialog).getByRole('button', { name: 'See the formulas' }));
 
     expect(await screen.findByRole('dialog', { name: 'Choose your formula' })).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Create a new garden' })).toBeNull());
+    // `hidden: true`, because the choice screen, on top, hides the creation
+    // dialog from the accessibility tree: a plain query would not find it,
+    // and the wait would pass even if that dialog stayed open.
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Create a new garden', hidden: true })).toBeNull());
   });
 
   it('a session that expired: the dialog says so, and « Sign in again » leads to the login page — never « try again »', async () => {
