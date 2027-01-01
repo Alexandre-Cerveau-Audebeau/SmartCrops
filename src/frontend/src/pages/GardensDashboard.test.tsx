@@ -1300,8 +1300,12 @@ describe('GardensDashboard — Customize panel (SMA-336)', () => {
     await chooseOnScreen(choice, 'Choose Expert');
 
     expect(await screen.findByText('Couldn’t load your dashboard.')).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Customize' })).toBeNull());
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Choose your formula' })).toBeNull());
+    // While the panel or the screen closes, the page behind is hidden from the
+    // accessibility tree, and « Try again » with it. `hidden: true`, because
+    // under the screen the panel is hidden too: a plain query would not see
+    // it, and the wait would pass while it is still closing.
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Customize', hidden: true })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Choose your formula', hidden: true })).toBeNull());
     expect(renderedKeys()).toEqual([]);
     expect(screen.queryByText('Changes not saved')).toBeNull();
 
@@ -1409,8 +1413,11 @@ describe('GardensDashboard — Customize panel (SMA-336)', () => {
     // the page behind them is still hidden from the accessibility tree, and
     // its buttons with it.
     expect(await screen.findByText('Couldn’t load your dashboard.')).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Customize' })).toBeNull());
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Choose your formula' })).toBeNull());
+    // `hidden: true`, because under the screen the drawer is hidden too: a
+    // plain query would not see it, and the wait would pass while it is still
+    // closing.
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Customize', hidden: true })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Choose your formula', hidden: true })).toBeNull());
     const retry = screen.getByRole('button', { name: 'Try again' });
     await waitFor(() => expect(document.activeElement).toBe(retry));
 

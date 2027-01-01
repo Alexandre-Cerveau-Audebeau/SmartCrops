@@ -2918,9 +2918,15 @@ describe('SMA-18 mobile touch (lot 2)', () => {
     const panelSheet = await screen.findByRole('dialog', {
       name: 'Selected placement',
     });
+    // `hidden: true`, because the panel sheet, on top, hides the catalogue
+    // sheet from the accessibility tree: a plain query would not find it,
+    // and the wait would pass even if that sheet stayed open.
     await waitFor(() =>
       expect(
-        screen.queryByRole('dialog', { name: 'Plants & infrastructure' })
+        screen.queryByRole('dialog', {
+          name: 'Plants & infrastructure',
+          hidden: true,
+        })
       ).toBeNull()
     );
     // The panel content lives inside the sheet (no lane below lg). The
@@ -2951,9 +2957,15 @@ describe('SMA-18 mobile touch (lot 2)', () => {
 
     fireEvent.click(trigger);
     await screen.findByRole('dialog', { name: 'Plants & infrastructure' });
+    // `hidden: true`, because the catalogue sheet, on top, hides the panel
+    // sheet from the accessibility tree: a plain query would not find it,
+    // and the wait would pass even if that sheet stayed open.
     await waitFor(() =>
       expect(
-        screen.queryByRole('dialog', { name: 'Selected placement' })
+        screen.queryByRole('dialog', {
+          name: 'Selected placement',
+          hidden: true,
+        })
       ).toBeNull()
     );
   });
@@ -3725,6 +3737,12 @@ describe('GardenPlanner danger zone — draft and block counts (SMA-18 lot 1)', 
       expect(
         screen.queryByRole('dialog', { name: 'Delete this garden?' })
       ).toBeNull()
+    );
+    // Then no dialog left, hidden or not: the settings dialog, under the
+    // confirmation, may finish closing later, and it keeps the page hidden
+    // from the accessibility tree until then.
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { hidden: true })).toBeNull()
     );
 
     // Change the DRAFT (remove the placement, unsaved), then re-open: the
