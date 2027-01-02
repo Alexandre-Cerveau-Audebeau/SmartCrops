@@ -17,7 +17,7 @@ function decode(base64: string): Uint8Array {
   return Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
 }
 
-describe('toBase64 — the harness encodes its results without spreading the bytes (#5)', () => {
+describe('toBase64 — the harness encodes its results without spreading the bytes', () => {
   it('matches the platform’s base64 on every padding case, accents included', () => {
     for (const text of ['', 'a', 'ab', 'abc', 'abcd', 'abcde', 'é ∩ « 14 h »', '\u{1F331}']) {
       const bytes = new TextEncoder().encode(text);

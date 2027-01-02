@@ -1,5 +1,5 @@
-// The clock first (#8): the fixtures below are dated on the harness's instant
-// the moment their module evaluates, and so is everything React draws.
+// The clock first: the fixtures below are dated on the harness's instant the
+// moment their module evaluates, and so is everything React draws.
 import './freeze';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
@@ -57,7 +57,7 @@ import { RESULTS_ID, drawnOf, gridCellsOf, measureCard, measureControls, wrapped
  * `dark`, `lang` the language — set on i18next itself, which is what the
  * widgets read; no widget reads the language context, and nothing is written
  * to the browser's storage — `scene` an optional single scene; `clock` and
- * `freeze` are read by `freeze.ts` before anything else (#8).
+ * `freeze` are read by `freeze.ts` before anything else.
  *
  * `fetch` is disabled before anything mounts: no widget of the scene calls
  * the network at render, and none may (never a real provider call).
@@ -71,11 +71,11 @@ export interface SceneMeasure extends CardMeasure {
   scene: string;
   key: LayoutScene['key'];
   size: LayoutScene['size'];
-  /** A probe of the harness's own — a synthetic card built to hold a known cut (#11) — or null for a widget scene. */
+  /** A probe of the harness's own — a synthetic card built to hold a known cut — or null for a widget scene. */
   probe: ProbeScene['probe'] | null;
-  /** The COMPUTED `overflow-x` / `overflow-y` of a probe's zone, read in the engine (#12) — the CSS rule measured, not assumed; null for a widget scene. */
+  /** The COMPUTED `overflow-x` / `overflow-y` of a probe's zone, read in the engine — the CSS rule measured, not assumed; null for a widget scene. */
   zoneOverflow: { x: string; y: string } | null;
-  /** The COMPUTED `overflow-x` / `overflow-y` of the CARD itself, read in the engine (#13): what the card-scrolls probe claims to declare, measured. */
+  /** The COMPUTED `overflow-x` / `overflow-y` of the CARD itself, read in the engine: what the card-scrolls probe claims to declare, measured. */
   cardOverflow: { x: string; y: string };
   /** Rows a measured cap hid whole (`useRowBudget`): the days of the weather card, the tasks of the To-do card, the tips of the Tips card. */
   hiddenRows: number;
@@ -250,9 +250,9 @@ export interface ActionsMeasure extends CardMeasure {
 
 /**
  * SMA-437, lot V39, PR B, step T0 — the actions zone under the header's real
- * layout (finding E3 of #291): the header read as a CARD by `measureCard`,
- * and the boxes of the title block, of the zone and of each of its parts,
- * relative to the HEADER — where the header puts them.
+ * layout: the header read as a CARD by `measureCard`, and the boxes of the
+ * title block, of the zone and of each of its parts, relative to the HEADER —
+ * where the header puts them.
  */
 export interface HeaderMeasure extends CardMeasure {
   scene: string;
@@ -272,7 +272,7 @@ export interface HeaderMeasure extends CardMeasure {
 export interface LayoutResults {
   scenes: SceneMeasure[];
   grids: GridMeasure[];
-  /** SMA-437 lot 1, PR B, round 1, S1 — the reorderable list's gestures, and where each leaves the focus (`focusProbe.tsx`). */
+  /** SMA-437 lot 1, PR B — the reorderable list's gestures, and where each leaves the focus (`focusProbe.tsx`). */
   focus: FocusMeasure[];
   /** SMA-437, lot V39 — the header's actions zone, scene by scene. */
   actions: ActionsMeasure[];
@@ -410,14 +410,13 @@ function actionsTree(scene: ActionsScene, mode: 'light' | 'dark') {
 }
 
 /**
- * A header scene (SMA-437, lot V39, PR B, T0 — finding E3 of #291): the real
- * `DashboardActions` under the header's real layout, `DASHBOARD_HEADER_SX`,
- * beside the page's title block as `GardensDashboard` draws it — an h1 with
- * the h4 look, then the meta line of the scenes' three gardens. The title is
- * drawn here — the page's block is not a component of its own — with the
- * page's own size, `DASHBOARD_TITLE_SX` (SMA-437, lot V3-06, A-24): 28 px on
- * a phone, 34 from 600 px. Two plain wrappers above the header, for
- * `measureCard`.
+ * A header scene (SMA-437, lot V39, PR B, T0): the real `DashboardActions`
+ * under the header's real layout, `DASHBOARD_HEADER_SX`, beside the page's
+ * title block as `GardensDashboard` draws it — an h1 with the h4 look, then the
+ * meta line of the scenes' three gardens. The title is drawn here — the page's
+ * block is not a component of its own — with the page's own size,
+ * `DASHBOARD_TITLE_SX` (SMA-437, lot V3-06, A-24): 28 px on a phone, 34 from
+ * 600 px. Two plain wrappers above the header, for `measureCard`.
  */
 function headerTree(scene: ActionsScene, mode: 'light' | 'dark') {
   const surface = formatSurface(HEADER_FIGURES.surfaceM2, i18next.language);
@@ -916,8 +915,8 @@ async function main() {
     }
   }
 
-  // The same zone under the header's real layout (T0 — E3 of #291), after
-  // the zone's probe, the same way.
+  // The same zone under the header's real layout (T0), after the zone's probe,
+  // the same way.
   for (const scene of HEADER_SCENES.filter((s) => !hold && (!only || s.name === only))) {
     const host = document.createElement('div');
     page.appendChild(host);
@@ -946,8 +945,8 @@ async function main() {
     host.remove();
   }
 
-  // Where the focus goes in the reorderable list (S1), after the scenes: a
-  // run asked for one scene measures that scene alone.
+  // Where the focus goes in the reorderable list, after the scenes: a run asked
+  // for one scene measures that scene alone.
   if (!only) {
     progress('focus…');
     results.focus = await measureFocus(page, mode);

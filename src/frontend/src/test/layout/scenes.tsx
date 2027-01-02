@@ -34,10 +34,10 @@ import type { DashboardWeatherData, WeatherLocation } from '../../types/Dashboar
 
 /**
  * SMA-336 mobile lot, step 7 (pre-flight D7) — the SCENE the layout harness
- * measures: the twenty-nine widget states the pre-flight measured `5282852`
- * with, on the same data, so the numbers of that report and the numbers of
- * this test are the same measurements — and the
- * Medium Tips card with TWO gardens without orientation.
+ * measures: the twenty-nine widget states the pre-flight measured with, on the
+ * same data, so the numbers of that report and the numbers of this test are the
+ * same measurements — and the Medium Tips card with TWO gardens without
+ * orientation.
  *
  * Three gardens — Terrasse (10 × 8, south, a wall, a description), Balcon sud
  * (12 × 4, ornamental, NO orientation: the Tips invitation), Potager du fond
@@ -48,7 +48,8 @@ import type { DashboardWeatherData, WeatherLocation } from '../../types/Dashboar
  * (`weekFixture`: 14:30, six slots from 14 h, wind on Tuesday). Two weather
  * states: every garden located, and Balcon sud without a city — the
  * « 2/3 localisé » chip and the To-do / Weather invitations. Two more scenes
- * carry longer garden names, which is what reproduces V34 on a desktop.
+ * carry longer garden names, which is what wraps the tasks of To-do onto two
+ * lines on a desktop.
  *
  * Synthetic fixtures throughout (`Tests/ExternalApis/WeatherApi/Fixtures` is
  * the backend's rule, `src/test/fixtures` the frontend's): no provider is
@@ -59,7 +60,7 @@ const MONTH_TOKENS = [
   'january', 'february', 'march', 'april', 'may', 'june',
   'july', 'august', 'september', 'october', 'november', 'december',
 ] as const;
-/** The month the scenes are dated on — the harness's instant, never the machine's (#8): September, whichever month the suite runs in. */
+/** The month the scenes are dated on — the harness's instant, never the machine's: September, whichever month the suite runs in. */
 const thisMonth = new Date(LAYOUT_NOW_MS).getUTCMonth() + 1;
 /** The calendar token of a month number, wrapping past December. */
 const token = (month: number) => MONTH_TOKENS[(month - 1 + 12) % 12]!;
@@ -244,7 +245,10 @@ const data = dashboardFixture(gardens, {
 export const SCENE_DATA = data;
 const views = new Map(gardens.map((garden) => [garden.id, gardenViewOf(garden)]));
 
-/** The same gardens with longer, still plausible names — the desktop probe of V34. */
+/**
+ * The same gardens with longer, still plausible names — the desktop probe of
+ * To-do's two-line tasks.
+ */
 const gardensLong: DashboardGardenData[] = [
   { ...terrasse, name: 'Terrasse de la maison' },
   { ...balcon, name: 'Balcon sud de l’appartement' },
@@ -526,7 +530,10 @@ export interface NoviceScene {
   name: string;
   /** How many gardens the page shows. */
   count: 0 | 1 | 3 | 5;
-  /** Garden names far longer than V34's probe: the one ellipsis a source allows (SMA-436), the task and the plants wrapping. */
+  /**
+   * Garden names far longer than the desktop probe's: the one ellipsis a source
+   * allows (SMA-436), the task and the plants wrapping.
+   */
   long?: boolean;
   /** Balcon sud without a city: the dashed « Ajouter une ville » in a foot. */
   weather: 'all' | 'partial';
@@ -829,9 +836,9 @@ export const ACTIONS_SCENES: ActionsScene[] = (['gardener', 'expert'] as const).
 
 /**
  * SMA-437, lot V39, PR B, step T0 — the actions zone UNDER THE HEADER'S REAL
- * LAYOUT (finding E3 of #291's round 1): `DASHBOARD_HEADER_SX`, the page's
- * title block on the left, the zone beside it or under it, where the header
- * puts it. Every state of {@link ACTIONS_SCENES}, renamed `header-…`.
+ * LAYOUT: `DASHBOARD_HEADER_SX`, the page's title block on the left, the zone
+ * beside it or under it, where the header puts it. Every state of
+ * {@link ACTIONS_SCENES}, renamed `header-…`.
  */
 export const HEADER_SCENES: ActionsScene[] = ACTIONS_SCENES.map((scene) => ({
   ...scene,

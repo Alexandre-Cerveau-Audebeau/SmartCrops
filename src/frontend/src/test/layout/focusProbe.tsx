@@ -5,15 +5,15 @@ import { createAppTheme } from '../../theme';
 import FocusProbeList from './FocusProbeList';
 
 /**
- * SMA-437 lot 1, PR B, round 1, S1 — WHERE THE FOCUS GOES after a move of the
- * reorderable list, read in a real engine. jsdom cannot answer it: it does
- * drop the focus of a node the DOM moves, but React gives it back after its
- * commit, and whether a browser, a Popover's focus trap and dnd-kit's own
- * restoration leave it there is what a keyboard user lives with. So the real
- * `ReorderableList` is mounted — bare, and inside a real MUI `Popover`, the
- * container the Key figures gear draws it in — its buttons pressed the way a
- * browser presses them (focus, then the activation's `click`), its handle
- * driven the way dnd-kit reads a keyboard (Space, an arrow, Space).
+ * SMA-437 lot 1, PR B — WHERE THE FOCUS GOES after a move of the reorderable
+ * list, read in a real engine. jsdom cannot answer it: it does drop the focus
+ * of a node the DOM moves, but React gives it back after its commit, and
+ * whether a browser, a Popover's focus trap and dnd-kit's own restoration leave
+ * it there is what a keyboard user lives with. So the real `ReorderableList` is
+ * mounted — bare, and inside a real MUI `Popover`, the container the Key
+ * figures gear draws it in — its buttons pressed the way a browser presses them
+ * (focus, then the activation's `click`), its handle driven the way dnd-kit
+ * reads a keyboard (Space, an arrow, Space).
  *
  * The CONTROL case moves a focused row with the DOM alone, no React: a focus
  * the engine drops must read as dropped, or the instrument proves nothing.

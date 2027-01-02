@@ -3,8 +3,7 @@
  * dashboard card, run inside a real layout engine (Chrome headless, see
  * `dashboardLayout.test.tsx`). jsdom lays nothing out — every rect is zero
  * there — so a chevauchement or a clipped line can only be PROVEN absent by a
- * browser. This module is what the pre-flight measured `5282852` with, typed
- * and kept.
+ * browser. This module is what the pre-flight measured with, typed and kept.
  *
  * What it reads, with `getBoundingClientRect`, `Range` rects and
  * `getComputedStyle` only:
@@ -16,19 +15,17 @@
  *   box, and cut by the sticky occluders that legitimately paint over the
  *   flow (the frozen actions column of the Gardens table, the calendar's
  *   month axis, the invitations' foot stuck at the bottom of a zone);
- * - what the card or an `overflow: hidden` ancestor CLIPS — the « rogné » of
- *   the visual pass — apart from what a scrolling zone merely keeps below its
- *   fold, which rule 5 of the design contract allows. Measured against EVERY
- *   clipping ancestor at once, each edge of the cut owned by the ancestor
- *   whose box is tightest there: a
- *   line a zone holds but the card cuts — a zone running past the card — is
- *   the card's clip, not a fold, whatever the nearest ancestor scrolls. Each
- *   edge is then read on ITS OWN axis:
- *   an ancestor that hides its horizontal overflow beside a scrolling
- *   vertical one cuts its left and right edges for good, and a single flag
- *   for both axes made that cut pass for a fold. What falls BELOW the card
- *   (`beyondCard`) is read outside every scrolling zone up to the card
- *   (SMA-448 lot F5-a): an `overflow: hidden` box INSIDE a
+ * - what the card or an `overflow: hidden` ancestor CLIPS — « rogné » — apart
+ *   from what a scrolling zone merely keeps below its fold, which rule 5 of the
+ *   design contract allows. Measured against EVERY clipping ancestor at once,
+ *   each edge of the cut owned by the ancestor whose box is tightest there: a
+ *   line a zone holds but the card cuts — a zone running past the card — is the
+ *   card's clip, not a fold, whatever the nearest ancestor scrolls. Each edge
+ *   is then read on ITS OWN axis: an ancestor that hides its horizontal
+ *   overflow beside a scrolling vertical one cuts its left and right edges for
+ *   good, and a single flag for both axes made that cut pass for a fold. What
+ *   falls BELOW the card (`beyondCard`) is read outside every scrolling zone up
+ *   to the card (SMA-448 lot F5-a): an `overflow: hidden` box INSIDE a
  *   scrolling zone is reached by the zone's scroll like the row around it;
  * - the text wider than its own block (a spill), the ellipsized lines, the
  *   scrolling zones and their excess, the smallest font drawn;
@@ -40,7 +37,7 @@
  * A chevauchement is VISIBLE from {@link VISIBLE_OVERLAP_PX} in both
  * dimensions; below that, two line boxes touch without their glyphs meeting
  * (the 56 px temperature at `line-height: 1` against the place line above it,
- * measured at 3-4 px on `5282852`) — counted apart, as contacts.
+ * measured at 3-4 px) — counted apart, as contacts.
  */
 
 import { emptyCells, type GridCell, type GridPlacement } from '../../utils/dashboardLayoutGrid';
@@ -70,13 +67,13 @@ export interface ClipMeasure {
   /**
    * `card`, or the tag and data attribute of the ancestor whose edge cuts the
    * most — of the ones that cut for good, when a scroller's fold and an outer
-   * edge both do (#11).
+   * edge both do.
    */
   by: string;
   /**
    * Every cut edge is reachable by scrolling ITS OWN axis — left and right
-   * horizontally, top and bottom vertically (#12): what is hidden is
-   * reachable, not lost. False as soon as one edge is not.
+   * horizontally, top and bottom vertically: what is hidden is reachable, not
+   * lost. False as soon as one edge is not.
    */
   scroller: boolean;
   top: number;
@@ -260,9 +257,9 @@ const scrollsAxis = (overflow: string) => /auto|scroll/.test(overflow);
 /**
  * One ancestor that bounds what an element can show: its padding box, and
  * whether it scrolls ON EACH AXIS — what it cuts on a scrolling axis is
- * reachable, what it cuts on a hidden one is lost. The axes are kept apart
- * (#12): `overflow-x: hidden; overflow-y: auto` is a scroller downwards and a
- * wall sideways, and the cut says which.
+ * reachable, what it cuts on a hidden one is lost. The axes are kept apart:
+ * `overflow-x: hidden; overflow-y: auto` is a scroller downwards and a wall
+ * sideways, and the cut says which.
  */
 interface Clipper {
   el: Element;
@@ -274,14 +271,14 @@ interface Clipper {
 /**
  * The ancestors that clip, nearest first, the card last: the card bounds every
  * atom — its own `overflow: hidden` — and is listed whatever its style says,
- * as a HARD boundary on both axes (SMA-446, #13): what the card cuts is lost.
- * A card never scrolls whole — a zone scrolls inside it (rule 5) — so its
- * axes are not read from its computed style, which the fallback below never
- * did either: read from the style, a card declaring `overflow: auto` would
- * have passed its own cuts for a fold and `hardClipped` would have
- * under-counted in silence — the invariant the header states (« what the card
- * or an `overflow: hidden` ancestor CLIPS ») held by the code, not by the
- * widgets' habit of declaring `hidden`. The `card-scrolls` probe proves it.
+ * as a HARD boundary on both axes (SMA-446): what the card cuts is lost. A card
+ * never scrolls whole — a zone scrolls inside it (rule 5) — so its axes are not
+ * read from its computed style, which the fallback below never did either: read
+ * from the style, a card declaring `overflow: auto` would have passed its own
+ * cuts for a fold and `hardClipped` would have under-counted in silence — the
+ * invariant the header states (« what the card or an `overflow: hidden`
+ * ancestor CLIPS ») held by the code, not by the widgets' habit of declaring
+ * `hidden`. The `card-scrolls` probe proves it.
  */
 function clippers(el: Element, card: Element): Clipper[] {
   const found: Clipper[] = [];
@@ -304,20 +301,20 @@ function clippers(el: Element, card: Element): Clipper[] {
 type Edge = 'top' | 'right' | 'bottom' | 'left';
 const EDGES: Edge[] = ['top', 'right', 'bottom', 'left'];
 
-/** The cut on this edge is reachable only if its OWN axis scrolls: left and right are horizontal, top and bottom vertical (#12). */
+/** The cut on this edge is reachable only if its OWN axis scrolls: left and right are horizontal, top and bottom vertical. */
 const edgeScrolls = (clipper: Clipper, edge: Edge): boolean =>
   edge === 'left' || edge === 'right' ? clipper.scrollX : clipper.scrollY;
 
 /**
- * Where an element can be seen, and WHO bounds each side of it (#11): the
- * card's padding box cut by every clipping ancestor — one intersection — with
- * each edge owned by the ancestor whose box is tightest there, the nearest one
- * when two coincide. `nearest` is the innermost clipping ancestor. `inScrollY`
- * says whether ANY clipping ancestor up to the card scrolls vertically (#14,
- * SMA-448 lot F5-a): an `overflow: hidden` box INSIDE a scrolling zone — the
- * occupancy bar's track in a row of the Gardens table — is reached by the
- * zone's scroll like the row around it; read on the nearest ancestor alone,
- * it counted its content as lost below the card, and twelve rows found it.
+ * Where an element can be seen, and WHO bounds each side of it: the card's
+ * padding box cut by every clipping ancestor — one intersection — with each
+ * edge owned by the ancestor whose box is tightest there, the nearest one when
+ * two coincide. `nearest` is the innermost clipping ancestor. `inScrollY` says
+ * whether ANY clipping ancestor up to the card scrolls vertically (SMA-448 lot
+ * F5-a): an `overflow: hidden` box INSIDE a scrolling zone — the occupancy
+ * bar's track in a row of the Gardens table — is reached by the zone's scroll
+ * like the row around it; read on the nearest ancestor alone, its content would
+ * count as lost below the card.
  */
 function clipFrame(el: Element, card: Element): { box: Box; owner: Record<Edge, Clipper>; nearest: Clipper; inScrollY: boolean } {
   const all = clippers(el, card);
@@ -354,17 +351,17 @@ interface Occluder {
 /**
  * The sticky elements of the card — the frozen actions column of the Gardens
  * table (`position: sticky; right: 0`, amendment A4), the month axis of the
- * calendar (`position: sticky; top: 0`, V27) and, since SMA-437's lot V3-06,
- * the invitations' foot of the Tips and To-do zones in Large (`position:
- * sticky; bottom: 0`, A-21, A-22). They are opaque — the foot all but: its
- * 92 % ground and its blur leave nothing legible under it — and paint OVER
- * the flow by design: a cell that has scrolled under the column, a tip under
- * the foot, is hidden, not overlapped. What they cover is removed from the
- * visible box of every atom they do not contain. A foot stuck at the BOTTOM
- * lies on the VERTICAL axis as the axis stuck at the top does (A-25): read
- * from `top` alone, it passed for a column stuck to the right, and a line
- * half under it was hidden whole — its seen half and whatever overlapped it
- * with it (the `sticky-foot` probe).
+ * calendar (`position: sticky; top: 0`) and, since SMA-437's lot V3-06, the
+ * invitations' foot of the Tips and To-do zones in Large
+ * (`position: sticky; bottom: 0`, A-21, A-22). They are opaque — the foot all
+ * but: its 92 % ground and its blur leave nothing legible under it — and paint
+ * OVER the flow by design: a cell that has scrolled under the column, a tip
+ * under the foot, is hidden, not overlapped. What they cover is removed from
+ * the visible box of every atom they do not contain. A foot stuck at the BOTTOM
+ * lies on the VERTICAL axis as the axis stuck at the top does (A-25): read from
+ * `top` alone, it passed for a column stuck to the right, and a line half under
+ * it was hidden whole — its seen half and whatever overlapped it with it (the
+ * `sticky-foot` probe).
  */
 function occluders(card: Element): Occluder[] {
   const found: Occluder[] = [];
@@ -457,11 +454,11 @@ export function measureCard(card: HTMLElement): CardMeasure {
       kind = el.children.length === 0 ? 'box' : 'panel';
       label = `${kind}:${tag}[${dataTag(el, card)}]`;
     }
-    // A CROP BY DESIGN (`data-crop` — V1: the plan covering its frame,
-    // `object-fit: cover`): what the frame cuts of a painted box or a glyph
-    // is the design, asserted by the frame's own measure (the plan covers
-    // it), so the atom is read as the frame shows it. A TEXT the frame cuts
-    // stays a clip: a crop is for a picture, never for words.
+    // A CROP BY DESIGN (`data-crop`: the plan covering its frame,
+    // `object-fit: cover`): what the frame cuts of a painted box or a glyph is
+    // the design, asserted by the frame's own measure (the plan covers it), so
+    // the atom is read as the frame shows it. A TEXT the frame cuts stays a
+    // clip: a crop is for a picture, never for words.
     const crop = kind === 'text' ? null : el.parentElement?.closest('[data-crop]');
     if (crop && crop !== card && card.contains(crop)) rect = intersect(rect, paddingBox(crop));
     if (rect.width <= 0.5 || rect.height <= 0.5) continue;
@@ -505,9 +502,9 @@ export function measureCard(card: HTMLElement): CardMeasure {
   let maxBottom = -Infinity;
   let lowest: string | null = null;
   for (const at of atoms) {
-    // Against every clipping ancestor at once (#11): the tightest edge on
-    // each side, whoever owns it — the card's bottom inside a zone that runs
-    // past the card is the card's cut, not the zone's fold.
+    // Against every clipping ancestor at once: the tightest edge on each side,
+    // whoever owns it — the card's bottom inside a zone that runs past the card
+    // is the card's cut, not the zone's fold.
     const frame = clipFrame(at.el, card);
     const cut: Record<Edge, number> = {
       top: Math.max(0, frame.box.top - at.rect.top),
@@ -526,9 +523,9 @@ export function measureCard(card: HTMLElement): CardMeasure {
       (getComputedStyle(at.el).textOverflow === 'ellipsis' || getComputedStyle(frame.owner.right.el).textOverflow === 'ellipsis');
     if (!ellipsis && cutEdges.length > 0) {
       // Reachable only if EVERY cut edge is a scrolling ancestor's, ON THE
-      // AXIS OF THAT EDGE (#12): a zone's fold gives back what a scroll asks
-      // for; the card's edge, an `overflow: hidden` ancestor's, or the hidden
-      // axis of a zone that scrolls the other one, gives nothing back.
+      // AXIS OF THAT EDGE: a zone's fold gives back what a scroll asks for; the
+      // card's edge, an `overflow: hidden` ancestor's, or the hidden axis of a
+      // zone that scrolls the other one, gives nothing back.
       const hard = cutEdges.filter((edge) => !edgeScrolls(frame.owner[edge], edge));
       /** The edge that cuts the most, among the given ones. */
       const worst = (edges: Edge[]): Edge => edges.reduce((a, b) => (cut[b] > cut[a] ? b : a));
@@ -579,13 +576,13 @@ export function measureCard(card: HTMLElement): CardMeasure {
     // fold is reachable (rule 5: « défile à l'intérieur de la carte »). A zone
     // that itself runs past the card is caught by the clip pass above.
     //
-    // ONE edge is read here and it is the BOTTOM (#12): `maxBottom` keeps the
-    // lowest `at.rect.bottom` and the value returned is `maxBottom -
-    // clip.bottom`, the card's padding box below. Nothing horizontal enters
-    // it — a text wider than its block is a `spill`, an atom past the card's
-    // side is a clip on `right` or `left`. So the axis that says whether that
-    // bottom is reachable is the VERTICAL one, and `scrollY` alone is read —
-    // on EVERY clipping ancestor up to the card (#14), not the nearest alone.
+    // ONE edge is read here and it is the BOTTOM: `maxBottom` keeps the lowest
+    // `at.rect.bottom` and the value returned is `maxBottom - clip.bottom`, the
+    // card's padding box below. Nothing horizontal enters it — a text wider
+    // than its block is a `spill`, an atom past the card's side is a clip on
+    // `right` or `left`. So the axis that says whether that bottom is reachable
+    // is the VERTICAL one, and `scrollY` alone is read — on EVERY clipping
+    // ancestor up to the card, not the nearest alone.
     if (!frame.inScrollY && at.rect.bottom > maxBottom) {
       maxBottom = at.rect.bottom;
       lowest = at.label;

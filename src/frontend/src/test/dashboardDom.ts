@@ -1,6 +1,5 @@
 /**
- * SMA-336 round 6 (Extension #4-14 / #5-15) — the DOM probes every dashboard
- * suite was carrying its own copy of.
+ * SMA-336 — the DOM probes the dashboard's suites share, one copy for them all.
  *
  * `emotionClass` and the rule reader existed five times across the cohort, and
  * the copies had already diverged — one returned the array of `<style>` texts,
@@ -18,10 +17,10 @@
 
 /**
  * The Emotion class of a node, matched by its `css-` prefix rather than taken
- * as « the last class » (round 3, E″2): MUI puts a `MuiBox-root` before it and
- * may put a component class after it, so position is not a contract. Throws
- * rather than returning nothing, so a structural change is reported as a
- * missing node and not as a missing CSS rule.
+ * as « the last class »: MUI puts a `MuiBox-root` before it and may put a
+ * component class after it, so position is not a contract. Throws rather than
+ * returning nothing, so a structural change is reported as a missing node and
+ * not as a missing CSS rule.
  */
 export function emotionClass(node: Element): string {
   const found = [...node.classList].find((name) => name.startsWith('css-'));
@@ -35,12 +34,11 @@ export function emotionClass(node: Element): string {
 
 /**
  * The `<style>` texts Emotion emitted for the node's class — the SELECTOR,
- * anchored, not a substring (round 7, S42 — Extension #8-16). Emotion hashes
- * vary in length, so `css-1a2b3c` is a prefix of `css-1a2b3cd`, and an
- * unanchored `includes` handed back a neighbour's rules when two nodes of one
- * render landed on hashes in that relation: a design-freeze assertion could
- * then pass on a declaration the node never received — the silent pass this
- * shared owner exists to remove.
+ * anchored, not a substring. Emotion hashes vary in length, so `css-1a2b3c` is
+ * a prefix of `css-1a2b3cd`, and an unanchored `includes` would hand back a
+ * neighbour's rules when two nodes of one render land on hashes in that
+ * relation: a design-freeze assertion could then pass on a declaration the node
+ * never received — the silent pass this shared owner exists to remove.
  */
 export const emittedRules = (node: Element): string[] => {
   const selector = new RegExp(`\\.${emotionClass(node)}(?![\\w-])`);
@@ -83,9 +81,9 @@ export function slotOf(widget: string): HTMLElement {
   if (!slot) {
     throw new Error(`The slot of "${widget}" is not where it was expected`);
   }
-  // The same structural guard `gridNode` carries (round 7, S20 — Extension
-  // #6-18): the slot is the node the span is declared on, so a node reached
-  // above the card that declares no `grid-column` is not it.
+  // The same structural guard `gridNode` carries: the slot is the node the span
+  // is declared on, so a node reached above the card that declares no
+  // `grid-column` is not it.
   if (!emittedRules(slot).some((text) => text.includes('grid-column'))) {
     throw new Error(
       `The node reached above "${widget}" is not its grid slot: no span is declared on it`
@@ -96,9 +94,9 @@ export function slotOf(widget: string): HTMLElement {
 
 /**
  * The grid container: the widget cards sit inside a SortableWidget slot, which
- * sits inside the grid. Guarded at every step (round 3, E″2) so a change of
- * structure fails as « the grid was not found » instead of silently handing
- * back an unrelated node whose rules happen to be empty.
+ * sits inside the grid. Guarded at every step so a change of structure fails as
+ * « the grid was not found » instead of silently handing back an unrelated node
+ * whose rules happen to be empty.
  */
 export function gridNode(): HTMLElement {
   const card = document.querySelector('[data-widget]');

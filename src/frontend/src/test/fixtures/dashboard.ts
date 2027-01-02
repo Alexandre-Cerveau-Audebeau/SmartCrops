@@ -5,8 +5,7 @@ import type {
 } from '../../types/DashboardData';
 
 /**
- * SMA-336 round 6 (Extension #4-6) — ONE builder for the `DashboardGardenData`
- * fixture.
+ * SMA-336 — ONE builder for the `DashboardGardenData` fixture.
  *
  * The sixteen-field record, nested `config` included, was spelled out in four
  * test files; every field the wire contract gains in a later lot of the stack
@@ -50,10 +49,8 @@ export const gardenFixture = (
 });
 
 /**
- * ONE builder for the `DashboardVarietyData` fixture (round 7, S18 — Extension
- * #6-15): an edible herb planted once, photo-less, in the default garden. The
- * ten-field record was spelled out beside `gardenFixture`'s callers; a test
- * overrides what it is about.
+ * ONE builder for the `DashboardVarietyData` fixture: an edible herb planted
+ * once, photo-less, in the default garden. A test overrides what it is about.
  */
 export const varietyFixture = (
   over: Partial<DashboardVarietyData> = {}
@@ -85,12 +82,10 @@ export const varietyFixture = (
 });
 
 /**
- * An aggregate whose totals AGREE with its gardens (round 7, S02 — Extension
- * #6-12 / #6-13, #7-21, #8-12): the three dashboard page suites each carried an
- * identical `dashboardWith`, and three copies of one contract are three chances
- * for one to drift into pinning a `placementCount` its gardens do not hold — an
- * aggregate the server never emits, on which every assertion is weaker without
- * anything failing.
+ * An aggregate whose totals AGREE with its gardens, built once for every suite:
+ * each copy of one contract is a chance to drift into pinning a
+ * `placementCount` its gardens do not hold — an aggregate the server never
+ * emits, on which every assertion is weaker without anything failing.
  *
  * `varietyCount` is the sum of the per-garden counts, which equals the DISTINCT
  * count the server sends (decision D11) only while no variety spans two

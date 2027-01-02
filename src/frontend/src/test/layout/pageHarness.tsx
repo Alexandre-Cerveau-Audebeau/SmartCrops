@@ -1,5 +1,5 @@
-// The clock first (#8), then the stored language and colour mode — both read
-// the moment the modules below evaluate.
+// The clock first, then the stored language and colour mode — both read the
+// moment the modules below evaluate.
 import './freeze';
 import './pageSetup';
 import { flushSync } from 'react-dom';
@@ -385,11 +385,11 @@ export interface PageMeasure {
 }
 
 /**
- * SMA-448, lot F2 (Alexandre's finding of 27/09):
- * the plan in a card's band. `frame` is the slot the plan must fill — the
- * `data-novice-plan` frame, or the band less its padding —, `drawn` the box
- * the plan is drawn at (before the frame crops it), and `covered` whether
- * the drawing reaches every edge of the frame, to half a pixel.
+ * SMA-448, lot F2 (Alexandre, 27/09): the plan in a card's band. `frame` is the
+ * slot the plan must fill — the `data-novice-plan` frame, or the band less its
+ * padding —, `drawn` the box the plan is drawn at (before the frame crops it),
+ * and `covered` whether the drawing reaches every edge of the frame, to half a
+ * pixel.
  */
 export interface PlanMeasure {
   frame: Rect;
@@ -495,16 +495,16 @@ export interface PageGridMeasure extends GridCellsMeasure {
  * every other — and card by card (each card as a card, its box relative to
  * the page). `body` is the gardens' own zone (`data-novice-page`: the cards,
  * or the empty state, and the foot message), not the container's last child
- * — the warning, when it shows (the Extension's second draw, `04a18a9d…`).
+ * — the warning, when it shows.
  */
 export interface NoviceMeasure extends CardMeasure {
   scene: string;
   viewport: number;
   /** The gardens' zone, relative to the page: what `body` measures. */
   content: Rect;
-  /** Each card: its measure, its box relative to the page, its plan band (V1), the plantings the plan draws (U2) and its foot (S3). */
+  /** Each card: its measure, its box relative to the page, its plan band, the plantings the plan draws and its foot. */
   cards: Array<CardMeasure & { id: string; box: Rect; plan: PlanMeasure | null; plantings: PlantingMeasure[]; foot: Rect }>;
-  /** Every pair of cards whose boxes intersect by more than a pixel (S3 — as `measureGrid` reads the grid's). */
+  /** Every pair of cards whose boxes intersect by more than a pixel (as `measureGrid` reads the grid's). */
   cardOverlaps: string[];
   /** The header's zone texts drawn over more than one line — none belongs on two. */
   wrapped: string[];
@@ -529,15 +529,15 @@ export interface DialogMeasure extends CardMeasure {
 }
 
 /**
- * SMA-448 (Alexandre's visual pass, 01/10: « il y a
- * 2 scrollbars sur le côté de l'écran quand ce dialog container s'ouvre ») —
- * what scrolls. The PAGE: the document's scroller — its computed
- * `overflow-y`, whether the reader can scroll it (not hidden, its content
- * taller than the window), where it stands and how far it goes. The SCREEN:
- * every element of the choice screen that scrolls — `overflow-y` auto, scroll
- * or overlay, its content taller than its box —, by its MUI slot, with what a
- * wheel does at its end (`overscroll-behavior-y`); none when the screen is
- * not open. What lies under the veil is the page's, out of the wheel's reach.
+ * SMA-448 (Alexandre, 01/10: « il y a 2 scrollbars sur le côté de l'écran quand
+ * ce dialog container s'ouvre ») — what scrolls. The PAGE: the document's
+ * scroller — its computed `overflow-y`, whether the reader can scroll it (not
+ * hidden, its content taller than the window), where it stands and how far it
+ * goes. The SCREEN: every element of the choice screen that scrolls —
+ * `overflow-y` auto, scroll or overlay, its content taller than its box —, by
+ * its MUI slot, with what a wheel does at its end (`overscroll-behavior-y`);
+ * none when the screen is not open. What lies under the veil is the page's, out
+ * of the wheel's reach.
  */
 export interface ScrollMeasure {
   page: { overflowY: string; scrollable: boolean; scrollY: number; maxScroll: number };
@@ -555,7 +555,7 @@ export interface ChoiceMeasure extends DialogMeasure {
   closeButton: boolean;
   /**
    * Each offer, in the catalogue's order: its tags, its button — and where
-   * the button stands in the window (A2: seen entirely, or not, without
+   * the button stands in the window (seen entirely, or not, without
    * scrolling) —, the reason it is unavailable, what a kept formula says.
    */
   offers: Array<{ key: string; tags: string[]; button: { text: string; disabled: boolean; rect: Rect }; why: string | null; kept: string | null }>;
@@ -582,7 +582,7 @@ export interface ChoiceMeasure extends DialogMeasure {
    * at. Null when the screen draws no line — reopened from the chip.
    */
   terms: { color: string; lead: { text: string; color: string } | null; background: string; ratio: number } | null;
-  /** D2 — what scrolls, the screen open. */
+  /** What scrolls, the screen open. */
   scroll: ScrollMeasure;
 }
 
@@ -773,8 +773,8 @@ const rectWithin = (element: Element, origin: DOMRect): Rect => {
 const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
 /**
- * The plan of a Novice card and its slot (V1): the `data-novice-plan` frame
- * — or, before it existed, the band's content box, the slot the mock-up's
+ * The plan of a Novice card and its slot: the `data-novice-plan` frame — or,
+ * without it, the band's content box, the slot the mock-up's
  * `.thumb { width: 100%; height: 100% }` fills — and the preview drawn in it.
  * Null when the card draws no plan (the garden has none).
  */
@@ -808,12 +808,12 @@ function planOf(card: HTMLElement, origin: DOMRect): PlanMeasure | null {
 }
 
 /**
- * The plantings a preview draws (U2 — GitHub `4115367541`): for each, the
- * cells it spans — read from its grid lines —, the area those cells make,
- * the box it draws, and the cell at its corner, the unit its inset is a
- * share of. Relative to the preview's own box, so a transform on the preview
- * (the cover's centring) cancels out. Nothing of the rule lives here: the
- * suite says what the box must be, this reads what it is.
+ * The plantings a preview draws: for each, the cells it spans — read from its
+ * grid lines —, the area those cells make, the box it draws, and the cell at
+ * its corner, the unit its inset is a share of. Relative to the preview's own
+ * box, so a transform on the preview (the cover's centring) cancels out.
+ * Nothing of the rule lives here: the suite says what the box must be, this
+ * reads what it is.
  */
 function plantingsOf(preview: HTMLElement | null): PlantingMeasure[] {
   if (!preview) return [];
@@ -924,7 +924,7 @@ function describeActive(): ActiveMeasure {
   return { where, action: active.getAttribute('data-page-action'), text: active.textContent ?? '', mark: markOf(active) };
 }
 
-/** What scrolls now (D2): the page, and every element of the choice screen that scrolls, if it is open. */
+/** What scrolls now: the page, and every element of the choice screen that scrolls, if it is open. */
 function scrollOf(): ScrollMeasure {
   const doc = document.documentElement;
   const overflowY = getComputedStyle(doc).overflowY;
@@ -1652,9 +1652,9 @@ const page = {
     const title = document.querySelector<HTMLElement>('[data-dashboard-header] h1');
     const paperBox = paper.getBoundingClientRect();
     const titleBox = title?.getBoundingClientRect() ?? null;
-    // L1 — the line, and the lead it follows (the order the dialog's unit
-    // tests pin): its steady colour, the screen's fade aside, read on what is
-    // painted behind it.
+    // The line, and the lead it follows (the order the dialog's unit tests
+    // pin): its steady colour, the screen's fade aside, read on what is painted
+    // behind it.
     const line = paper.querySelector<HTMLElement>('[data-formula-choice-terms]');
     let terms: ChoiceMeasure['terms'] = null;
     if (line) {
@@ -1706,12 +1706,12 @@ const page = {
     };
   },
 
-  /** D2 — what scrolls now: the page, and the choice screen's scrollers while it is open. */
+  /** What scrolls now: the page, and the choice screen's scrollers while it is open. */
   measureScroll(): ScrollMeasure {
     return scrollOf();
   },
 
-  /** Whether a pointer at the centre of the first element `selector` finds lands on it — nothing drawn over it (D2: the chip pressable once the page has scrolled). */
+  /** Whether a pointer at the centre of the first element `selector` finds lands on it — nothing drawn over it (the chip pressable once the page has scrolled). */
   hit(selector: string): boolean {
     const element = nth(selector, 0);
     const box = element.getBoundingClientRect();
@@ -1918,8 +1918,8 @@ const page = {
   },
 
   /**
-   * Every planting of every preview on the page (U2's control): on the grid
-   * page, the Gardens widget's thumbnails — CONTAINED, their inset in px.
+   * Every planting of every preview on the page (a control): on the grid page,
+   * the Gardens widget's thumbnails — CONTAINED, their inset in px.
    */
   measurePlantings(): PlantingMeasure[] {
     return [...document.querySelectorAll<HTMLElement>('[data-testid="template-preview"]')].flatMap((preview) => plantingsOf(preview));
@@ -2218,8 +2218,8 @@ const page = {
    * - `bar-top-40`: the bar pinned at 40 px, over the navbar;
    * - `wide-label`: « Personnaliser » made wider than its half;
    * - `filled-region`: the save's region replaced by one born FILLED;
-   * - `unmount-toggle`: the bar's toggle unmounted at the key, as the header's
-   *   two buttons were before #291;
+   * - `unmount-toggle`: the bar's toggle unmounted at the key, a copy drawn in
+   *   its place;
    * - `panel-veil` (SMA-437, lot V3-07, P5): the elevation's veil put back on
    *   the Customize drawer's paper — MUI still writes `--Paper-overlay`
    *   inline at night;

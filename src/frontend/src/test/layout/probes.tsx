@@ -20,8 +20,7 @@ import type { LayoutScene } from './scenes';
  * lines past the zone's fold: cut by the zone alone, reachable by scrolling —
  * rule 5 of the design contract — and NOT a defect, before and after.
  *
- * Fix round 3, #12 (ledger `ac9da25d` / `2a222383`) — the two AXES of a
- * zone, read apart:
+ * The two AXES of a zone, read apart:
  *
  * `x-hidden-y-auto`: a 100 px zone that HIDES its horizontal overflow and
  * scrolls its vertical one, holding a line far wider than itself. The line is
@@ -41,7 +40,7 @@ import type { LayoutScene } from './scenes';
  * `auto`, so both axes scroll — is measured in Chrome, not assumed from the
  * specification.
  *
- * SMA-446, #13 — the CARD as a hard boundary, whatever its style computes:
+ * SMA-446 — the CARD as a hard boundary, whatever its style computes:
  *
  * `card-scrolls`: the same 200 px card declared `overflow: auto` — a card
  * that would scroll whole, which no card may: a ZONE scrolls inside the card
@@ -54,7 +53,7 @@ import type { LayoutScene } from './scenes';
  * computed `overflow` too (`cardOverflow`), so this one proves it measures
  * what it claims.
  */
-/** The probes of the first rounds: a card of a fixed height, holding one zone. */
+/** The probes of a zone: a card of a fixed height, holding one zone. */
 type ZoneProbe = 'zone-past-card' | 'zone-fold' | 'x-hidden-y-auto' | 'x-auto-y-hidden' | 'card-scrolls';
 
 /**
@@ -149,8 +148,8 @@ const PINNED_LINES = 20;
 /**
  * The first line of the two mixed-axis probes: far wider than any zone the
  * grid draws — 532 px in the 566 px Medium card of the desktop, and 942 px in
- * the 976 px one of a 1 024 px tablet since the tablet runs (SMA-437), where
- * the line of the first rounds fitted whole — never wrapping.
+ * the 976 px one of a 1 024 px tablet (SMA-437), where a shorter line would fit
+ * whole — never wrapping.
  */
 export const WIDE_LINE =
   'A line far wider than its zone, cut on the right for good — no scrollbar will ever bring its end into view, at any width, ' +
@@ -162,7 +161,7 @@ type Overflow = 'auto' | 'hidden' | undefined;
 /**
  * The zone of each probe: its height, its `overflow` axis by axis, whether
  * its first line is the wide one — and the CARD's own `overflow`, the widgets'
- * `hidden` for every probe but `card-scrolls` (#13).
+ * `hidden` for every probe but `card-scrolls`.
  */
 const ZONES: Record<
   ZoneProbe,
@@ -191,12 +190,12 @@ const spacer = (height: number) => <div aria-hidden style={{ height }} />;
 
 /**
  * The card of a probe: the widgets' frame — `overflow: hidden` (or `auto`,
- * for the one probe that scrolls its card, #13), a 1 px border, a padding —
- * at a fixed height, holding ONE zone of 400 px of content. The zone starts
- * 17 px down the card (the border, the padding): a line at its top — « Within
- * the card », or the wide line — a line 170 px down the zone — 187 to 207 on
- * the card, past its 199 px padding box, within a 260 px zone, under the fold
- * of a 100 px one — and a line 320 px down, past the fold of either zone.
+ * for the one probe that scrolls its card), a 1 px border, a padding — at a
+ * fixed height, holding ONE zone of 400 px of content. The zone starts 17 px
+ * down the card (the border, the padding): a line at its top — « Within the
+ * card », or the wide line — a line 170 px down the zone — 187 to 207 on the
+ * card, past its 199 px padding box, within a 260 px zone, under the fold of a
+ * 100 px one — and a line 320 px down, past the fold of either zone.
  */
 export function probeWidget(scene: ProbeScene): ReactNode {
   if (scene.probe === 'pinned-overflow' || scene.probe === 'wide-short') return trackProbe(scene.probe);

@@ -7,7 +7,7 @@ export interface LayoutRun {
   id: string;
   lang: 'fr' | 'en';
   vw: number;
-  /** The wall clock the page is told the machine has — `Date.now()` of this process when absent; inert while the harness freezes its own instant over it (#8). */
+  /** The wall clock the page is told the machine has — `Date.now()` of this process when absent; inert while the harness freezes its own instant over it. */
   clockMs?: number;
   /** `false` leaves the machine's (or `clockMs`) clock in place instead of freezing the harness's instant: the control of the date-independence proof. */
   freeze?: boolean;
@@ -82,9 +82,9 @@ export function isAlive(pid: number): boolean;
 export function nodeBinary(): string;
 /** Spawns `binary`, no pipes, and hands the child back untouched: for the tests of `trackChild` and `exited`. */
 export function spawnChild(binary: string, args?: string[]): HarnessChild;
-/** For the tests of K1: the kills of the tracked child `pid` are refused with `EPERM` — the first `count`, every one by default. Returns what lifts the refusal and kills the child for real, resolved once it has exited. */
+/** For the tests: the kills of the tracked child `pid` are refused with `EPERM` — the first `count`, every one by default. Returns what lifts the refusal and kills the child for real, resolved once it has exited. */
 export function refuseKills(pid: number, count?: number): () => Promise<void>;
-/** For the tests of K1: the end of the tracked child `pid` is kept from Node — no `exit`, no `close`, its `exitCode` null — while the system ends it. Returns what delivers it (or kills the child for real), resolved once Node has seen the child exit. */
+/** For the tests: the end of the tracked child `pid` is kept from Node — no `exit`, no `close`, its `exitCode` null — while the system ends it. Returns what delivers it (or kills the child for real), resolved once Node has seen the child exit. */
 export function withholdExit(pid: number): () => Promise<void>;
 /** The measurements, back from the base64 text of the results `<pre>`. */
 export function decodeResults(base64: string): unknown;
