@@ -34,12 +34,12 @@ declare const process: { env: Record<string, string | undefined> };
 const originalTz = process.env.TZ;
 
 /**
- * Locale-dependent whitespace, normalised (round 1, E14 / E15): ICU 72 put a
- * NARROW NO-BREAK SPACE (U+202F) before « AM » / « PM » and « h », later
- * engines added compatibility fixes, and the CI's Node 20 may answer either.
- * `hourLabel` returns `Intl`'s string as is — the DISPLAY is right in both —
- * so the assertions compare on ordinary spaces and pin the digits and the
- * words, not the runtime's choice of space.
+ * Locale-dependent whitespace, normalised: ICU 72 put a NARROW NO-BREAK SPACE
+ * (U+202F) before « AM » / « PM » and « h », later engines added compatibility
+ * fixes, and the CI's Node 20 may answer either. `hourLabel` returns `Intl`'s
+ * string as is — the DISPLAY is right in both — so the assertions compare on
+ * ordinary spaces and pin the digits and the words, not the runtime's choice of
+ * space.
  */
 const spaces = (value: string | null): string | null =>
   value?.replace(/[\u202F\u00A0\u2009]/g, ' ') ?? null;
@@ -73,9 +73,9 @@ describe('parseLocalDate — a local midnight from the components', () => {
     // Los Angeles is UTC−7 in September: a UTC midnight is 17:00 the evening
     // BEFORE there, which is what the banned string form would have read. The
     // components form is a local midnight wherever the browser is. The offset
-    // asserted is the DATE UNDER TEST's, not the day the suite runs (round 1,
-    // E13): Los Angeles is UTC−8 from November to March, and `new Date()` made
-    // this line a calendar time bomb.
+    // asserted is the DATE UNDER TEST's, not the day the suite runs: Los
+    // Angeles is UTC−8 from November to March, and `new Date()` would make this
+    // line a calendar time bomb.
     expect(new Date(2026, 8, 12).getTimezoneOffset()).toBe(420);
     expect(parseLocalDate('2026-09-12')!.getDate()).toBe(12);
     expect(parseLocalDate('2026-09-12')!.getHours()).toBe(0);
@@ -92,7 +92,7 @@ describe('parseLocalDate — a local midnight from the components', () => {
     expect(weekdayShort('2026-09-12', 'en')).toBe('Sat');
   });
 
-  it('labels a slot through the browser zone’s DST gap: « 02:00 » stays 2 AM where 2 AM does not exist (G9)', () => {
+  it('labels a slot through the browser zone’s DST gap: « 02:00 » stays 2 AM where 2 AM does not exist', () => {
     // New York springs forward on 8 March 2026 at 02:00 → 03:00. A slot the
     // PLACE wrote as « 02:00 » is a real hour there; built as a browser-local
     // date, `setHours(2)` landed in the gap and read back as 3 AM.

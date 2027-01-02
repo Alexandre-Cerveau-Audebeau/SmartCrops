@@ -115,9 +115,9 @@ describe('officialAlerts — severity floor and the two-language dedup (Q7)', ()
     expect(kept[0]!.headline).toBe('Vigilance orange vent violent');
   });
 
-  it('…even when the two bulletins TRANSLATE the event: « Vent violent » and « Strong wind » are one chip (G7)', () => {
-    // GitHub 4008082537: keyed on the localized `event`, the French and the
-    // English copy of one vigilance made two keys and two chips.
+  it('…even when the two bulletins TRANSLATE the event: « Vent violent » and « Strong wind » are one chip', () => {
+    // Keyed on the localized `event`, the French and the English copy of one
+    // vigilance would make two keys and two chips.
     const kept = officialAlerts([
       alertFixture({ headline: 'Vigilance orange vent violent', event: 'Vent violent' }),
       alertFixture({ headline: 'Orange warning: strong wind', event: 'Strong wind' }),
@@ -261,10 +261,10 @@ describe('gardenerSentence — by priority', () => {
     );
   });
 
-  it('reads TONIGHT from the night slots when they exist: 1° at dawn and a 12° night is no frost tonight (G8)', () => {
-    // GitHub 4008082543 / Extension 9ddae1b5, 1058691c: the day's minimum is
-    // the whole day's — a cold dawn said « Gel possible cette nuit » over a
-    // mild evening. With hours on both days, the night window alone decides.
+  it('reads TONIGHT from the night slots when they exist: 1° at dawn and a 12° night is no frost tonight', () => {
+    // The day's minimum is the whole day's — a cold dawn would say « Gel
+    // possible cette nuit » over a mild evening. With hours on both days, the
+    // night window alone decides.
     const dawn = hourFixture({ time: at('2026-09-12', 6), tempC: 1 });
     const mild = (date: string, hour: number) => hourFixture({ time: at(date, hour), tempC: 12 });
     const location = locationFixture({
@@ -288,11 +288,11 @@ describe('gardenerSentence — by priority', () => {
     expect(gardenerSentence(coldNight)).toBe('frostTonight');
   });
 
-  it('an ELAPSED slot no longer decides the frost: at 19 h the 18 h slot is over (round 2, D3)', () => {
-    // GitHub 4009200265: the night window opened at 18 h whatever the place's
-    // clock said, so a frozen 18 h slot kept « Gel possible cette nuit » on a
-    // 5° evening read at 19 h. Day-0 slots now start at the LATER of 18 h and
-    // the current hour; tomorrow's small hours are always ahead.
+  it('an ELAPSED slot no longer decides the frost: at 19 h the 18 h slot is over', () => {
+    // A night window that opened at 18 h whatever the place's clock says would
+    // keep « Gel possible cette nuit » on a 5° evening read at 19 h, for a
+    // frozen 18 h slot. Day-0 slots start at the LATER of 18 h and the current
+    // hour; tomorrow's small hours are always ahead.
     const frozenAt18 = hourFixture({ time: at('2026-09-12', 18), tempC: 0 });
     const mildEvening = [19, 20, 21, 22, 23].map((h) => hourFixture({ time: at('2026-09-12', h), tempC: 5 }));
     const mildMorning = [0, 1, 2, 3, 4, 5, 6].map((h) => hourFixture({ time: at('2026-09-13', h), tempC: 5 }));
@@ -311,10 +311,10 @@ describe('gardenerSentence — by priority', () => {
     expect(gardenerSentence(locationFixture({ localTime: '2026-09-12 19:00', days: frozenAt03 }))).toBe('frostTonight');
   });
 
-  describe('before 07 h the night is the one ENDING this morning, not the one starting tonight (round 3, E1)', () => {
-    // Extension 8f5fdcf2: D3 opened the window at max(18 h, now) — at 01:00 that
-    // is 18 h, so the rest of THIS night (01–06 h of days[0]) was skipped and
-    // tomorrow's small hours (00–06 h of days[1]), the NEXT night, were read.
+  describe('before 07 h the night is the one ENDING this morning, not the one starting tonight', () => {
+    // A window that only opened at max(18 h, now) would, at 01:00, skip the rest
+    // of THIS night (01–06 h of days[0]) and read tomorrow's small hours (00–06
+    // h of days[1]), which are the NEXT night's.
     const mild = (date: string) =>
       Array.from({ length: 24 }, (_, h) => hourFixture({ time: at(date, h), tempC: 5 }));
     const frozen = (date: string, h: number) => hourFixture({ time: at(date, h), tempC: 0 });
@@ -396,7 +396,7 @@ describe('gardenerSentence — by priority', () => {
     ).toBe('frostTonight');
   });
 
-  it('a null chance of rain asserts no rain (K3): the rainfall alone decides', () => {
+  it('a null chance of rain asserts no rain: the rainfall alone decides', () => {
     expect(
       gardenerSentence(locationFixture({ days: [dayFixture({ chanceOfRain: null, totalPrecipMm: 0 })] }))
     ).toBe('waterEvening');

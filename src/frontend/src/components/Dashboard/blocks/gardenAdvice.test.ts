@@ -334,7 +334,7 @@ describe('wateringTips — « aime une terre toujours fraîche »', () => {
     expect(wateringTips(terrasse(), varieties, lyon(rainThenDry))).toEqual([]);
   });
 
-  it('a day whose two figures are both unknown is not dry (K3) — the spell stops there', () => {
+  it('a day whose two figures are both unknown is not dry — the spell stops there', () => {
     const unknownTomorrow = [day('2026-09-12', 0), dayFixture({ date: '2026-09-13', chanceOfRain: null, totalPrecipMm: null })];
 
     expect(wateringTips(terrasse(), varieties, lyon(unknownTomorrow))).toEqual([]);
@@ -374,7 +374,7 @@ describe('wateringTips — « aime une terre toujours fraîche »', () => {
   });
 });
 
-describe('the boundary with the To-do task (pre-flight § B.2, constat 13)', () => {
+describe('the boundary with the To-do task (pre-flight § B.2)', () => {
   const terrasse = () => south({ placements: [plant('basil', 0, 1), plant('basil', 0, 2), plant('sage', 0, 0)] });
 
   it('today the only dry day: the TASK speaks, the TIP is silent — no repetition', () => {
@@ -511,10 +511,10 @@ describe('gardenAdvice — the whole block, one pass', () => {
       expect(evaluatedOf(south({ placements: [plant('basil', 0, 0)] }), tomorrowRains)).toBe(true);
     });
 
-    it('false: a place whose EVERY day precedes its own today — nothing left to count, so nothing was checked (round 3, S-6)', () => {
-      // The five artboard days, all before the place's `localTime`: the D1
-      // filter leaves the tip nothing to count, and « checked » may not be
-      // said of nothing. DEFENSIVE — the transport reads `localTime` and
+    it('false: a place whose EVERY day precedes its own today — nothing left to count, so nothing was checked', () => {
+      // The five artboard days, all before the place's `localTime`:
+      // `daysFromToday` leaves the tip nothing to count, and « checked » may
+      // not be said of nothing. DEFENSIVE — the transport reads `localTime` and
       // `days` from ONE provider answer and never produces this shape; the
       // module says so where it guards it.
       const thirsty = south({ placements: [plant('basil', 0, 0)] });
@@ -526,7 +526,7 @@ describe('gardenAdvice — the whole block, one pass', () => {
       expect(advice.byGarden[0]!.evaluated).toBe(false);
     });
 
-    it('true: the shape the transport DOES produce — day 0 on yesterday, read after the place’s midnight (D1 of ④a) — is checked', () => {
+    it('true: the shape the transport DOES produce — day 0 on yesterday, read after the place’s midnight — is checked', () => {
       // One day dropped, two kept: the tip has days to count (and finds one
       // dry day, the task's), so the watering family WAS checked.
       const afterMidnight = lyon([day('2026-09-11', 0), day('2026-09-12', 0), day('2026-09-13', 80, 6)], {

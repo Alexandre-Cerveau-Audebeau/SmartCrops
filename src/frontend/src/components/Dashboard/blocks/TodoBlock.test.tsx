@@ -56,7 +56,7 @@ afterEach(() => {
 //   Balcon sud      — 4 sages (Low, 12°) + 2 mints (Frequent, unknown)
 //                     → water 2; cold: the 4 sages on Tuesday (9° ≤ 15°) — not
 //                     on Sunday: 15° is within their margin but above the 12°
-//                     ceiling of rule (a) (round 1, O1).
+//                     ceiling of rule (a).
 //   Potager du fond — 6 tomatoes (High, 5°) + 4 lettuces (Average, 10°)
 //                     → water 6; cold: the 4 lettuces on Tuesday (9° ≤ 13°).
 // Six tasks, two per garden.
@@ -143,8 +143,8 @@ function renderBlock(over: Partial<Props> = {}, language = 'en') {
 }
 
 /**
- * The card's ONE live region (round 2 of ④b, S-4's family), and a counter of
- * the changes made to its text. `takeRecords()` is synchronous.
+ * The card's ONE live region, and a counter of the changes made to its text.
+ * `takeRecords()` is synchronous.
  */
 function liveRegion(card: HTMLElement) {
   const regions = card.querySelectorAll('[aria-live], [role="status"], [role="alert"]');
@@ -207,7 +207,7 @@ describe('TodoBlock — Medium (Main.dc.html)', () => {
     expect(card.querySelector('[data-invite-card]')).toBeNull();
   });
 
-  it('never nests the « Add a city → » button in a paragraph (E2)', () => {
+  it('never nests the « Add a city → » button in a paragraph', () => {
     const { card } = renderBlock({ weather: partial() });
 
     const invite = card.querySelector('[data-todo-invite]')!;
@@ -305,8 +305,8 @@ describe('TodoBlock — Large', () => {
     expect(box).toBeChecked();
     fireEvent.click(box);
     expect(box).not.toBeChecked();
-    // NO write at all (round 1, E1): a filter on the key let a persistence
-    // under any other name through.
+    // NO write at all: a filter on the key would let a persistence under any
+    // other name through.
     expect(setItem).not.toHaveBeenCalled();
     setItem.mockRestore();
   });
@@ -324,7 +324,7 @@ describe('TodoBlock — Large', () => {
     expect(card.querySelector('[data-todo-task="cold"]')).toBeNull();
   });
 
-  it('keeps the list COMPACT at the top of the card — never stretched (O2, the V3 rule)', () => {
+  it('keeps the list COMPACT at the top of the card — never stretched', () => {
     // Three tasks in a Large card left a void between them and the notes: the
     // group list took the leftover height with `flex: 1`. It now takes the
     // height of what it lists, shrinks (with its own scroll) only when the
@@ -343,7 +343,7 @@ describe('TodoBlock — Large', () => {
     expect(groups.compareDocumentPosition(session)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
-  it('says « (last known weather) » on every task planned from a STALE place (G2)', () => {
+  it('says « (last known weather) » on every task planned from a STALE place', () => {
     const stale = weatherFixture(
       [locationFixture({ status: 'stale', days: days() })],
       [linkFixture({ gardenId: 'g1' })]
@@ -563,13 +563,12 @@ describe('TodoBlock — « Prune » and « Sow » (PR 4a/5)', () => {
   });
 });
 
-// Round 1, C2 (Extension `a0894658` + the GitHub outside-diff) and C4 (GitHub
-// `4016156990`). The page used to hand this block `gardensError || weatherError`
-// and `gardensLoading || weatherLoading`: a provider outage — or merely a
-// weather request in flight — selected the fatal branch and hid tasks the
-// plans and the catalog had already produced. The two aggregates are now two
-// props, and an unknown watering is said rather than rendered as a zero.
-describe('TodoBlock — the weather is half the block, not all of it (round 1, C2 + C4)', () => {
+// The two aggregates are two props. Handed `gardensError || weatherError` as
+// `loadError` and `gardensLoading || weatherLoading` as `loading`, the block
+// would draw its error on a provider outage, its skeleton on a mere weather
+// request in flight, and hide tasks the plans and the catalog have already
+// produced. An unknown watering is said rather than rendered as a zero.
+describe('TodoBlock — the weather is half the block, not all of it', () => {
   const located = (): DashboardWeatherData =>
     weatherFixture([locationFixture({ days: days() })], [linkFixture({ gardenId: 'g1' })]);
 
@@ -633,7 +632,7 @@ describe('TodoBlock — the weather is half the block, not all of it (round 1, C
     expect(card.querySelector('[data-invite-card], [data-todo-invite]')).toBeNull();
   });
 
-  it('C4 — « nothing to do » only when the block KNOWS; otherwise it says it does not', () => {
+  it('« nothing to do » only when the block KNOWS; otherwise it says it does not', () => {
     const idle = [varietyFixture({ plantId: 'hedge', commonName: 'Hedge', wateringNeedLevel: 'Low' })];
     const quiet = gardenFixture({
       id: 'g1',
@@ -672,16 +671,15 @@ describe('TodoBlock — the weather is half the block, not all of it (round 1, C
     expect(cityless.widget.getByText('Nothing planned today — watering is not known yet.')).toBeInTheDocument();
   });
 
-  it('C7 — the Small card says the weather is out ONLY when it has nothing to show', () => {
-    // Round 2, C7 asked for the opposite: a compact « weather unavailable »
-    // line on the 1×1 card even when a calendar task is there. It is REFUSED,
-    // and this is what pins the refusal.
+  it('the Small card says the weather is out ONLY when it has nothing to show', () => {
+    // No compact « weather unavailable » line on the 1×1 card when a calendar
+    // task is there.
     //
-    // The 1×1 card has room for two lines: a figure and one sentence (lesson
-    // V7 — nothing may leave the card). Spending that sentence on what the
-    // block does NOT know costs the reader the one thing it DOES know. The
-    // distinction round 1's C4 made is carried by the WORDING of the empty
-    // line, and it is made in the only state where there is a line to spend.
+    // The 1×1 card has room for a figure and one sentence, and nothing may
+    // leave the card. Spending that sentence on what the block does NOT know
+    // would cost the reader the one thing it DOES know. That the watering is
+    // unknown is said by the WORDING of the empty line, in the only state where
+    // there is a line to spend.
     const idle = [varietyFixture({ plantId: 'hedge', commonName: 'Hedge', wateringNeedLevel: 'Low' })];
     const quiet = gardenFixture({ id: 'g1', name: 'Terrasse', placements: plants(['hedge', 2]), placementCount: 2 });
 
@@ -713,7 +711,7 @@ describe('TodoBlock — the weather is half the block, not all of it (round 1, C
     );
   });
 
-  it('C4 — the Small card makes the same distinction, in its one line', () => {
+  it('the Small card makes the same distinction, in its one line', () => {
     const idle = [varietyFixture({ plantId: 'hedge', commonName: 'Hedge', wateringNeedLevel: 'Low' })];
     const quiet = gardenFixture({ id: 'g1', name: 'Terrasse', placements: plants(['hedge', 2]), placementCount: 2 });
 
@@ -750,11 +748,11 @@ describe('TodoBlock — the weather is half the block, not all of it (round 1, C
   });
 });
 
-describe('TodoBlock — the weather note is announced once, by a region that was already there (round 2 of ④b, S-4)', () => {
-  // The same absence the Tips block's note had (Extension `95084e7e`): the
-  // note appears when the aggregate is out and nothing announced it. The
-  // `WeatherInvite` recipe, an empty `role="status"` region from the first
-  // render, whose text becomes the note's sentence — once.
+describe('TodoBlock — the weather note is announced once, by a region that was already there', () => {
+  // The note appears when the aggregate is out, and a live region announces it,
+  // as the Tips block's does. The `WeatherInvite` recipe: an empty
+  // `role="status"` region from the first render, whose text becomes the note's
+  // sentence — once.
   it('nothing at first render, the note’s own sentence when it appears, nothing when it is gone', () => {
     const { card, rerender } = renderBlock({ gardens: [jardin], varieties: [hedge, sownLettuce], weather: unlocated() });
     const { region, changes } = liveRegion(card);
@@ -798,12 +796,12 @@ describe('TodoBlock — the weather note is announced once, by a region that was
   });
 });
 
-describe('TodoBlock — the region is born EMPTY, whatever state the card mounts in (round 3, S-5)', () => {
-  // GitHub `4052436616`: mounted with the weather already out — the page's
-  // grid mounts once the preferences land, and a widget shown again is
-  // remounted — the region was born WITH its text, the very case the recipe
-  // calls unreliable. The document is watched from BEFORE the card exists:
-  // the records say in what order the DOM was written.
+describe('TodoBlock — the region is born EMPTY, whatever state the card mounts in', () => {
+  // Mounted with the weather already out — the page's grid mounts once the
+  // preferences land, and a widget shown again is remounted — a region born
+  // WITH its text would be the very case the recipe calls unreliable. The
+  // document is watched from BEFORE the card exists: the records say in what
+  // order the DOM was written.
   it('mounted with the weather already unavailable: nothing at the first render, the note’s sentence in a later write', () => {
     const observer = new MutationObserver(() => {});
     observer.observe(document.body, { childList: true, characterData: true, subtree: true, characterDataOldValue: true });
@@ -828,12 +826,12 @@ describe('TodoBlock — the region is born EMPTY, whatever state the card mounts
   });
 });
 
-describe('TodoBlock — the note’s announcement follows the WEATHER flag alone (round 5, S-8)', () => {
-  // GitHub `4055087124`: the page passes `gardensRefreshing || weatherRefreshing`
-  // as `refreshing`, and the effect emptied then refilled the region on it —
-  // so a refresh of the GARDENS alone (a rename, another block's « Try
-  // again ») announced the unchanged weather sentence a second time. The note
-  // follows its own aggregate's flag; `refreshing` keeps the retry button.
+describe('TodoBlock — the note’s announcement follows the WEATHER flag alone', () => {
+  // The page passes `gardensRefreshing || weatherRefreshing` as `refreshing`: an
+  // effect that emptied then refilled the region on it would announce the
+  // unchanged weather sentence a second time on a refresh of the GARDENS alone (a
+  // rename, another block's « Try again »). The note follows its own aggregate's
+  // flag; `refreshing` keeps the retry button.
   const NOTE = 'Weather unavailable — watering is not planned for now.';
   const state = { weather: EMPTY_WEATHER_DATA, weatherUnavailable: true } as const;
   const noteShown = () => {
@@ -855,7 +853,7 @@ describe('TodoBlock — the note’s announcement follows the WEATHER flag alone
     expect(changes()).toBe(0);
   });
 
-  it('a refresh of the WEATHER, the note kept: emptied while it is out, said again once it fails — the S-5 cycle', () => {
+  it('a refresh of the WEATHER, the note kept: emptied while it is out, said again once it fails', () => {
     const { region, rerender } = noteShown();
     const observer = new MutationObserver(() => {});
     observer.observe(region, { childList: true, characterData: true, subtree: true });
@@ -877,7 +875,7 @@ describe('TodoBlock — the note’s announcement follows the WEATHER flag alone
 // emptying it moves nothing, and the note drawn on the card stays. Green
 // before that change and after it: this pins that the change leaves this
 // region's emptying where it was.
-describe('TodoBlock — an invisible region, still emptied 5 s after its sentence (PR #303, fix round 1, R1)', () => {
+describe('TodoBlock — an invisible region, still emptied 5 s after its sentence', () => {
   const NOTE = 'Weather unavailable — watering is not planned for now.';
 
   it('says the weather note, then empties 5 s after it — the note drawn on the card stays', () => {
@@ -951,10 +949,10 @@ describe('TodoBlock — Small and the states', () => {
 
 // ── SMA-336 mobile lot, step 5 (pre-flight D4, arbitrage 3). The Medium list
 // is `overflow: hidden` — what it cannot hold stays inside it, never under
-// « +N tâches → » (V34: measured on `5282852`, four two-line sentences of
-// 198 px in a 193 px list, the fourth printed under the button by 36 × 19 px
-// on a desktop) — and it is capped by MEASURE: only the whole rows that fit
-// are shown, the rest are hidden whole and counted in « +N ». The geometry is
+// « +N tâches → » (on a desktop, four two-line sentences take 198 px in a
+// 193 px list: unclipped, the fourth would print under the button by
+// 36 × 19 px) — and it is capped by MEASURE: only the whole rows that fit are
+// shown, the rest are hidden whole and counted in « +N ». The geometry is
 // stubbed here; the pixels are measured by the layout harness.
 describe('TodoBlock — Medium: the list clips, and caps its rows by measure (mobile lot, step 5)', () => {
   class ManualResizeObserver {
@@ -1082,10 +1080,10 @@ describe('TodoBlock — Medium: the list clips, and caps its rows by measure (mo
     expect(widget.getByRole('button', { name: '+1 task →' })).toBeInTheDocument();
   });
 
-  // Fix round 1, #6 (ledger `74b0ff36`): a task's id is a digest of its
-  // content — `cold:g1:2026-09-15:…:9` — so a refresh that changes Tuesday's
-  // minimum swaps the row's `<li>` for a new element at the SAME count. The
-  // measured cap must follow that new row's height, not the replaced one's.
+  // A task's id is a digest of its content — `cold:g1:2026-09-15:…:9` — so a
+  // refresh that changes Tuesday's minimum swaps the row's `<li>` for a new
+  // element at the SAME count. The measured cap must follow that new row's
+  // height, not the replaced one's.
   it('recomputes the cap when a task is replaced by a taller one at a constant count — the swapped row is measured', async () => {
     // Rows that say « 7° » are two-line rows of 88 px; every other row 44.
     restore();

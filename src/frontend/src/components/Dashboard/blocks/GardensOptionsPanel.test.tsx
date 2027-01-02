@@ -66,7 +66,7 @@ function newChips(gardens: DashboardGardenData[], order: GardenOrder): number {
   return chips;
 }
 
-describe('GardensOptionsPanel — the « Nouveau » chip reads the list once, never once per row (PR #300, fix round 1, A)', () => {
+describe('GardensOptionsPanel — the « Nouveau » chip reads the list once, never once per row', () => {
   // A third of the panel scenes' gardens are ranked on the server
   // (`panelGardens`): of 3, one ranked and two not; of 30, ten and twenty.
 

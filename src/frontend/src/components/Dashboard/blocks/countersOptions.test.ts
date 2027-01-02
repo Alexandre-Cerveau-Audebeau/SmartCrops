@@ -46,7 +46,7 @@ describe('countersOptions — reading a persisted document', () => {
   });
 });
 
-describe('resolveCountersGarden — one owner for the fallback (round 1, E8)', () => {
+describe('resolveCountersGarden — one owner for the fallback', () => {
   /** Only the id is read; the widget and the panel both pass their real list. */
   const list = (...ids: string[]) => ids.map((id) => ({ id }));
 
@@ -80,13 +80,12 @@ describe('resolveCountersGarden — one owner for the fallback (round 1, E8)', (
   });
 });
 
-// ROUND 6 (partie A) — every figure the widget states, from one filter.
-describe('resolveCountersFigures — one resolver for every number (round 6, A)', () => {
+// Every figure the widget states, from one filter.
+describe('resolveCountersFigures — one resolver for every number', () => {
   // On the shared builder, with the three derived fields as the overrides
-  // that carry meaning (round 7, S15 — Extension #6-8 / #6-9). `occupiedCells`
-  // is the SUM OF FOOTPRINTS, as the server computes it — not the placement
-  // count: placement `c` below spans 1 × 2, so the terrace holds four occupied
-  // cells for three placements.
+  // that carry meaning. `occupiedCells` is the SUM OF FOOTPRINTS, as the server
+  // computes it — not the placement count: placement `c` below spans 1 × 2, so
+  // the terrace holds four occupied cells for three placements.
   const garden = (
     id: string,
     placements: DashboardGardenData['placements']
@@ -202,7 +201,7 @@ describe('resolveCountersFigures — one resolver for every number (round 6, A)'
     });
   });
 
-  it('falls back to the page when the stored garden is gone (round 1, E8)', () => {
+  it('falls back to the page when the stored garden is gone', () => {
     const figures = resolveCountersFigures(
       { garden: 'gone' },
       gardens,
@@ -216,17 +215,16 @@ describe('resolveCountersFigures — one resolver for every number (round 6, A)'
   });
 
   it('never writes into the caller’s varieties', () => {
-    // `count` AND `cells` (round 7, S32 — Extension #7-14): the resolver
-    // re-states both per garden, and a guard that sampled `count` alone would
-    // have let an in-place write of `cells` through.
+    // `count` AND `cells`: the resolver re-states both per garden, and a guard
+    // that sampled `count` alone would have let an in-place write of `cells`
+    // through.
     const before = varieties.map((v) => [v.count, v.cells]);
     resolveCountersFigures({ garden: 'g2' }, gardens, varieties, totals);
 
     expect(varieties.map((v) => [v.count, v.cells])).toEqual(before);
   });
 
-  // ROUND 7 — the 🟠 Major inline of `556f0d0` (`countersOptions.ts` L168)
-  // and Extension #6-10 / #6-11 (S16): the placements are indexed ONCE.
+  // The placements are indexed ONCE.
   it('walks the garden’s placements once, however many varieties it keeps', () => {
     // A garden of two hundred placements over fifty varieties: the per-variety
     // filter read the array fifty times — ten thousand element visits for a
@@ -266,8 +264,8 @@ describe('resolveCountersFigures — one resolver for every number (round 6, A)'
   });
 });
 
-// ROUND 6 (Extension #4-11) — the reader carries what it does not interpret.
-describe('countersOptions — an unknown key survives a read (round 6)', () => {
+// The reader carries what it does not interpret.
+describe('countersOptions — an unknown key survives a read', () => {
   it('carries a key another build stored, beside the two it validates', () => {
     const read = countersOptions({ photos: true, garden: 'g2', density: 'compact' });
 
@@ -283,8 +281,7 @@ describe('countersOptions — an unknown key survives a read (round 6)', () => {
   });
 });
 
-// ROUND 7 (S29 — Extension #7-10) — one owner for the density lock and for the
-// numbers that have to satisfy it.
+// One owner for the density lock and for the numbers that have to satisfy it.
 describe('COUNTERS_LIST — what each size lists fits the lines its card allows', () => {
   it('holds, section split included, at both sizes', () => {
     // Two sections can each round a half-row up, so the worst case is
@@ -309,8 +306,8 @@ describe('COUNTERS_LIST — what each size lists fits the lines its card allows'
     expect(worstCaseLines(20, 2)).toBe(11);
   });
 
-  // ROUND 8 (Extension #9-15): the general case, at the bounds the closed
-  // form of round 7 got wrong — it was exact for two columns only.
+  // The general case, at the bounds where a closed form exact for two columns
+  // only would be wrong.
   it('is the maximum over every split, whatever the column count', () => {
     // Zero varieties are zero lines, not one.
     expect(worstCaseLines(0, 2)).toBe(0);
@@ -318,9 +315,8 @@ describe('COUNTERS_LIST — what each size lists fits the lines its card allows'
     // One column: a line per variety, however they split.
     expect(worstCaseLines(1, 1)).toBe(1);
     expect(worstCaseLines(5, 1)).toBe(5);
-    // Three columns: five split 1 / 4 take 1 + 2 = 3 lines (round 7 said 2);
-    // four take 2 (1 / 3 → 1 + 1); six take 3 (1 / 5 → 1 + 2); two take 2
-    // (1 / 1); one takes 1.
+    // Three columns: five split 1 / 4 take 1 + 2 = 3 lines; four take 2 (1 / 3
+    // → 1 + 1); six take 3 (1 / 5 → 1 + 2); two take 2 (1 / 1); one takes 1.
     expect(worstCaseLines(5, 3)).toBe(3);
     expect(worstCaseLines(4, 3)).toBe(2);
     expect(worstCaseLines(6, 3)).toBe(3);

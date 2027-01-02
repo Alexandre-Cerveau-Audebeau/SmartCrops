@@ -99,7 +99,7 @@ const fern = varietyFixture({ plantId: 'fern', commonName: 'Fern', count: 7, gar
 
 const garden = gardenFixture({ id: 'g1', name: 'Terrasse' });
 
-/** N varieties all pruned this month; their names are already in alphabetical order (V28). */
+/** N varieties all pruned this month; their names are already in alphabetical order. */
 const manyVarieties = (count: number) =>
   Array.from({ length: count }, (_, index) =>
     pruned({
@@ -140,7 +140,7 @@ function renderBlock(over: Partial<Props> = {}, theme: Theme = createTheme()) {
 
 /**
  * What the ONE derivation says, for the surfaces to be checked against — in
- * the language the block is rendered in, since V28 orders the rows by that
+ * the language the block is rendered in, since the rows are ordered by that
  * language's own alphabet.
  */
 const expected = (over: Partial<Props> = {}) =>
@@ -234,7 +234,7 @@ describe('MonthBlock — Large: the twelve-month grid (A3Expert.dc.html)', () =>
     const axisRow = card.querySelector('[data-month-axis-row]')!;
 
     // One corner cell plus twelve labels — the arity the LAYOUT needs, which
-    // is not the same question as what a screen reader is told (C3 + F4).
+    // is not the same question as what a screen reader is told.
     expect(axisRow.children).toHaveLength(13);
     // ONE tinted axis cell: the month the block is in.
     const now = card.querySelectorAll('[data-month-axis="now"]');
@@ -244,7 +244,7 @@ describe('MonthBlock — Large: the twelve-month grid (A3Expert.dc.html)', () =>
     );
   });
 
-  it('caps the rows at TEN and offers the rest on a button (V26)', () => {
+  it('caps the rows at TEN and offers the rest on a button', () => {
     const { card } = renderBlock({ size: 'large', varieties: manyVarieties(16) });
 
     expect(card.querySelectorAll('[data-month-plant]')).toHaveLength(10);
@@ -260,7 +260,7 @@ describe('MonthBlock — Large: the twelve-month grid (A3Expert.dc.html)', () =>
     expect(card.querySelector('[data-month-more-varieties]')).toBeNull();
   });
 
-  it('orders the rows by NAME, and leaves the undated varieties out of the grid (V28)', () => {
+  it('orders the rows by NAME, and leaves the undated varieties out of the grid', () => {
     const { card } = renderBlock({ size: 'large' });
 
     const rows = [...card.querySelectorAll('[data-month-plant]')].map((row) =>
@@ -308,7 +308,7 @@ describe('MonthBlock — Large: the twelve-month grid (A3Expert.dc.html)', () =>
    * so the position cannot be measured — it is DERIVED the way the browser
    * derives it: a grid child in `position: absolute` is out of the flow and
    * consumes no track, so the index is taken among the IN-FLOW children only.
-   * That distinction is the whole of V23.
+   * That distinction is what the two tests below read.
    */
   const trackOf = (cell: Element): number => {
     const row = cell.parentElement!;
@@ -318,7 +318,7 @@ describe('MonthBlock — Large: the twelve-month grid (A3Expert.dc.html)', () =>
     return inFlow.indexOf(cell) + 1;
   };
 
-  it('lines the axis up with the lanes: the month’s label sits on the track its bars do (V23)', () => {
+  it('lines the axis up with the lanes: the month’s label sits on the track its bars do', () => {
     const { card } = renderBlock({ size: 'large' });
     const axis = card.querySelector('[data-month-axis="now"]')!;
     const lanes = card.querySelector('[data-month-plant="thyme"] [data-month-lanes]')!;
@@ -329,7 +329,7 @@ describe('MonthBlock — Large: the twelve-month grid (A3Expert.dc.html)', () =>
     expect(trackOf(axis)).toBe(1 + thisMonth());
   });
 
-  it('…because the corner cell is empty but IN the flow, as the plate draws it (V23)', () => {
+  it('…because the corner cell is empty but IN the flow, as the plate draws it', () => {
     const { card } = renderBlock({ size: 'large' });
     const corner = card.querySelector('[data-month-corner]')!;
 
@@ -342,7 +342,7 @@ describe('MonthBlock — Large: the twelve-month grid (A3Expert.dc.html)', () =>
     expect(rulesFor(spoken).replace(/\s/g, '')).toContain('position:absolute');
   });
 
-  it('hides the bars from assistive technology ONCE, on their container (F1)', () => {
+  it('hides the bars from assistive technology ONCE, on their container', () => {
     const { card } = renderBlock({ size: 'large' });
     const row = card.querySelector('[data-month-plant="thyme"]')!;
     const lanes = row.querySelector('[data-month-lanes]')!;
@@ -416,11 +416,11 @@ describe('MonthBlock — the states', () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
-  it('reads the PLACE’s ZONE for the month when the gardens are located (Q10, round 1 C1)', () => {
+  it('reads the PLACE’s ZONE for the month when the gardens are located (Q10)', () => {
     // The place is Sydney and its stored snapshot says March — a photograph
     // taken at fetch time. The block must read the ZONE and the clock, so the
     // month it shows is Sydney's own now, whatever the snapshot froze and
-    // whatever zone the suite runs in. Before round 1 it said March.
+    // whatever zone the suite runs in.
     const SYDNEY = '-33.87,151.21';
     const there = zonedYearMonthOf(new Date(FROZEN_NOW), 'Australia/Sydney')!;
     const thymeThere = varietyFixture({
@@ -461,11 +461,10 @@ function hexToRgb(value: string): string {
   return `rgb(${r},${g},${b})`;
 }
 
-// ROUND 1 — V24, V25, V26: the three amendments Alexandre's visual pass took
-// on the Large grid. V24 raises the type and the heights above the plate's own
-// figures; V25 returns the plate's `flex: 1` / `space-evenly` so the rows
-// share the card instead of leaving a void under the legend; V26 turns the
-// « +N variétés » sentence into a deploy button over a scrolling list.
+// Three requests of Alexandre's on the Large grid: the type and the heights
+// stand above the plate's own figures; the plate's `flex: 1` / `space-evenly`
+// lets the rows share the card instead of leaving a void under the legend; the
+// « +N variétés » sentence is a deploy button over a scrolling list.
 
 /** The three counted lanes, in the artboard's order. */
 const COUNTERS = ['prune', 'sow', 'harvest'] as const;
@@ -473,22 +472,20 @@ const COUNTERS = ['prune', 'sow', 'harvest'] as const;
 /** Emotion's rules for a node, whitespace removed — the suite's own idiom. */
 const ruleText = (node: Element) => rulesFor(node).replace(/\s/g, '');
 
-describe('MonthBlock — Large: the amended scale (V24)', () => {
+describe('MonthBlock — Large: the amended scale', () => {
   it('draws the name at 15 px, the axis at 13, the rows at 40 and the bars at 7', () => {
     const { card } = renderBlock({ size: 'large' });
     const row = card.querySelector('[data-month-plant="thyme"]')!;
 
     // The plate is at 14 / 12 / 28 / 4 (`A3Expert.dc.html` l. 210-214). This
-    // is a DEVIATION, taken because that scale does not read on a card. Round
-    // 2 widened it twice more: V30 for the air between rows, V31 for the bars.
+    // is a DEVIATION, taken because that scale does not read on a card.
     expect(ruleText(row.querySelector('[data-month-name]')!)).toContain('font-size:15px');
     expect(ruleText(card.querySelector('[data-month-axis="now"]')!)).toContain('font-size:13px');
     expect(ruleText(row)).toContain('min-height:40px');
     const bar = ruleText(row.querySelector('[data-month-bar="prune"]')!);
     expect(bar).toContain('height:7px');
-    // …and the bar is still a PILL: the radius is half the height, which is
-    // the whole of round 1's écart n° 5. A bar that grew without its radius
-    // would come back as a rectangle.
+    // …and the bar is still a PILL: the radius is half the height. A bar that
+    // grew without its radius would come back as a rectangle.
     expect(bar).toContain('border-radius:3.5px');
     // The row is taller; the four lanes and their three gutters still fit in
     // it — 4 × 7 + 3 × 3 = 37 — so nothing is clipped by the growth.
@@ -496,7 +493,7 @@ describe('MonthBlock — Large: the amended scale (V24)', () => {
   });
 });
 
-describe('MonthBlock — the enlarged labels still read, in both themes (V24)', () => {
+describe('MonthBlock — the enlarged labels still read, in both themes', () => {
   it.each([['light'], ['dark']])(
     '%s: the plant name and the month labels clear the 4.5:1 text floor',
     (mode) => {
@@ -518,14 +515,14 @@ describe('MonthBlock — the enlarged labels still read, in both themes (V24)', 
   );
 });
 
-describe('MonthBlock — Large: the void at the foot, and the legend that closes the card (V25)', () => {
+describe('MonthBlock — Large: the void at the foot, and the legend that closes the card', () => {
   it('spreads the rows over the card instead of massing them at the top', () => {
     // Two rows in a Large card: the plate shares the height between them
     // (`A3Expert.dc.html` l. 336, `flex: 1; justify-content: space-evenly`).
     const { card } = renderBlock({ size: 'large', varieties: [thyme, lettuce] });
     const rows = card.querySelector('[data-month-rows]')!;
-    // Round 2, V27: the axis moved INSIDE the scrolling zone, so the rows have
-    // a wrapper of their own below it — that wrapper is what distributes them.
+    // The axis lives INSIDE the scrolling zone, so the rows have a wrapper of
+    // their own below it — that wrapper is what distributes them.
     const body = card.querySelector('[data-month-body]')!;
 
     expect(card.querySelectorAll('[data-month-plant]')).toHaveLength(2);
@@ -549,7 +546,7 @@ describe('MonthBlock — Large: the void at the foot, and the legend that closes
   });
 });
 
-describe('MonthBlock — Large: deploying the rest, and folding it back (V26)', () => {
+describe('MonthBlock — Large: deploying the rest, and folding it back', () => {
   const namesOf = (card: HTMLElement) =>
     [...card.querySelectorAll('[data-month-plant]')].map((row) => row.getAttribute('data-month-plant'));
 
@@ -579,7 +576,7 @@ describe('MonthBlock — Large: deploying the rest, and folding it back (V26)', 
     expect(widget.getByRole('button', { name: 'Show the 6 other varieties' })).toBeInTheDocument();
   });
 
-  it('keeps the deployed list INSIDE the card, and every row reachable (V7)', () => {
+  it('keeps the deployed list INSIDE the card, and every row reachable', () => {
     const { card, widget } = renderBlock({ size: 'large', varieties: manyVarieties(16) });
     fireEvent.click(widget.getByRole('button', { name: 'Show the 6 other varieties' }));
 
@@ -592,8 +589,8 @@ describe('MonthBlock — Large: deploying the rest, and folding it back (V26)', 
     expect(ruleText(rows)).toContain('overflow-y:auto');
     expect(ruleText(rows)).toContain('min-height:0');
     // Packed from the top: `space-evenly` on a scrolling box pushes the first
-    // rows above the scrollable area, where no scrollbar reaches them. Since
-    // V27 that is declared on the rows' own wrapper, under the stuck axis.
+    // rows above the scrollable area, where no scrollbar reaches them. That is
+    // declared on the rows' own wrapper, under the stuck axis.
     const body = card.querySelector('[data-month-body]')!;
     expect(ruleText(body)).toContain('justify-content:flex-start');
     // …and it can never be squeezed below its content, which is what stops
@@ -607,7 +604,7 @@ describe('MonthBlock — Large: deploying the rest, and folding it back (V26)', 
     expect(ruleText(rows)).not.toContain('transition:');
   });
 
-  it('keeps the alphabetical order in BOTH states (V28)', () => {
+  it('keeps the alphabetical order in BOTH states', () => {
     const varieties = manyVarieties(16);
     const { card, widget } = renderBlock({ size: 'large', varieties });
     const all = expected({ varieties }).known.map((entry) => entry.variety.plantId);
@@ -617,7 +614,7 @@ describe('MonthBlock — Large: deploying the rest, and folding it back (V26)', 
     expect(namesOf(card)).toEqual(all);
   });
 
-  it('lays the axis INSIDE the scrolling zone, so one scrollbar narrows both grids (V27)', () => {
+  it('lays the axis INSIDE the scrolling zone, so one scrollbar narrows both grids', () => {
     const { card } = renderBlock({ size: 'large', varieties: manyVarieties(16) });
     const rows = card.querySelector('[data-month-rows]')!;
     const axis = card.querySelector('[data-month-axis="now"]')!.parentElement!;
@@ -651,13 +648,14 @@ describe('MonthBlock — Large: deploying the rest, and folding it back (V26)', 
   });
 });
 
-// ROUND 2 — V27: the axis and the bars drifted apart by a scrollbar's width,
-// nothing at « Jan » and the whole of it at « Déc », because the axis resolved
-// the shared thirteen-track template on a content box the scrollbar had not
-// narrowed. The axis now lives inside the scrolling zone. It has to stand on
-// an opaque ground there, or the bars would scroll visibly under the labels.
+// The axis lives inside the scrolling zone, so one scrollbar narrows both
+// grids: outside it, the axis would resolve the shared thirteen-track template
+// on a content box the scrollbar has not narrowed, and drift from the bars —
+// nothing at « Jan », the whole of the scrollbar's width at « Déc ». It has to
+// stand on an opaque ground there, or the bars would scroll visibly under the
+// labels.
 
-describe('MonthBlock — the stuck axis stands on the card’s own ground (V27)', () => {
+describe('MonthBlock — the stuck axis stands on the card’s own ground', () => {
   it.each([['light'], ['dark']])('%s: the axis row is painted, not see-through', (mode) => {
     const theme = createAppTheme(mode as 'light' | 'dark');
     const { card } = renderBlock({ size: 'large', varieties: manyVarieties(16) }, theme);
@@ -671,13 +669,12 @@ describe('MonthBlock — the stuck axis stands on the card’s own ground (V27)'
   });
 });
 
-// ROUND 2 — C3 + F4: the two findings on the ARIA table, answered together by
-// dropping it. C3 counted an arity that never matched (13 columnheaders over
-// 1 rowheader + 1 cell a row); F4 found the scrolling box breaking the
-// ownership of the rows. Both say the same thing — there was no table. A row
-// has one name and one drawing, so the calendar is a LIST of varieties.
+// A row has one name and one drawing, so the calendar is a LIST of varieties,
+// not a table. As a table it would fail twice: on the arity (13 columnheaders
+// over 1 rowheader + 1 cell a row), and on the ownership of the rows, which the
+// scrolling box would break.
 
-describe('MonthBlock — the calendar is a list of varieties, not a table (C3 + F4)', () => {
+describe('MonthBlock — the calendar is a list of varieties, not a table', () => {
   it('declares no table role anywhere, and owns every item with a list', () => {
     const { card, widget } = renderBlock({ size: 'large' });
 
@@ -689,8 +686,8 @@ describe('MonthBlock — the calendar is a list of varieties, not a table (C3 + 
 
     const list = widget.getByRole('list', { name: 'Twelve-month calendar of your varieties' });
     expect(list).toBe(card.querySelector('[data-month-body]'));
-    // Every child of the list is an item of it — the ownership F4 asked for,
-    // exact this time: the axis is no longer between the two.
+    // Every child of the list is an item of it: the axis is not between the
+    // two.
     const items = widget.getAllByRole('listitem');
     expect(items).toHaveLength(card.querySelectorAll('[data-month-plant]').length);
     for (const item of items) expect(item.parentElement).toBe(list);
@@ -719,10 +716,8 @@ describe('MonthBlock — the calendar is a list of varieties, not a table (C3 + 
   });
 });
 
-// ROUND 2 — Alexandre's visual pass on the ROW itself: V29 the capital, V30
-// the air, V31 the bars, V32 the clipped names, V33 the zebra. None of these
-// is a finding: no surface reported any of them, and the sort the same pass
-// questioned was in fact approved twice. They are product choices.
+// Alexandre's product choices on the ROW itself: the capital of the name, the
+// full name over a clipped one, one row in two on a ground of its own.
 
 /** « langue de cerf » as the catalog stores it — lower-case, and two words. */
 const hartsTongue = pruned({
@@ -734,7 +729,7 @@ const hartsTongue = pruned({
 /** Short enough for the 108 px column to show whole. */
 const short = pruned({ plantId: 'mint', commonName: 'menthe', count: 1, gardenIds: ['g1'] });
 
-describe('MonthBlock — the name as it is shown (V29)', () => {
+describe('MonthBlock — the name as it is shown', () => {
   it('capitalises the FIRST letter only, and only for the eye', () => {
     const { card } = renderBlock({ size: 'large', varieties: [hartsTongue] });
     const name = card.querySelector('[data-month-plant="harts"] [data-month-name]')!;
@@ -757,7 +752,7 @@ describe('MonthBlock — the name as it is shown (V29)', () => {
   });
 });
 
-describe('MonthBlock — the full name over a clipped one (V32)', () => {
+describe('MonthBlock — the full name over a clipped one', () => {
   it('describes a name the column cannot show, on hover and on a long press', () => {
     const { card } = renderBlock({ size: 'large', varieties: [hartsTongue] });
     const name = card.querySelector('[data-month-plant="harts"] [data-month-name]')!;
@@ -777,7 +772,7 @@ describe('MonthBlock — the full name over a clipped one (V32)', () => {
   });
 });
 
-describe('MonthBlock — one row in two on a ground of its own (V33)', () => {
+describe('MonthBlock — one row in two on a ground of its own', () => {
   it('bands every other row, full width, and leaves the first on the card', () => {
     const { card } = renderBlock({ size: 'large', varieties: manyVarieties(6) });
     const rows = [...card.querySelectorAll('[data-month-plant]')];
@@ -819,9 +814,9 @@ describe('MonthBlock — one row in two on a ground of its own (V33)', () => {
 
 // ── SMA-336 mobile lot, step 4 (pre-flight D3, arbitrage 2): on a phone the
 // Large grid STAYS a grid — rule 3, a larger size shows more, never something
-// else — with one letter a month and an 84 px name column. Measured on
-// `5282852` at 360 px: 13.2 px a column for labels of 22-30 px, « Août » over
-// « Sep » by 16 px (V38); measured at zero after this step. Asserted here on
+// else — with one letter a month and an 84 px name column. At 360 px, a 108 px
+// name column would leave 13.2 px a month for labels of 22-30 px, « Août » over
+// « Sep » by 16 px; with these two, the overlap measures zero. Asserted here on
 // the declarations per breakpoint; the pixels are the layout harness's.
 describe('MonthBlock — Large on a phone: one letter a month, an 84px name column (mobile lot, step 4)', () => {
   const INITIALS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
@@ -866,7 +861,7 @@ describe('MonthBlock — Large on a phone: one letter a month, an 84px name colu
       // The full month on the cell, whatever form is shown.
       expect(cell.getAttribute('aria-label')).toBe(monthLabel(index + 1, 'en'));
     });
-    // The axis stays the visual scale F4 made it: hidden from the reading as a whole.
+    // The axis stays a visual scale: hidden from the reading as a whole.
     expect(card.querySelector('[data-month-axis-row]')).toHaveAttribute('aria-hidden', 'true');
   });
 
@@ -887,7 +882,7 @@ describe('MonthBlock — Large on a phone: one letter a month, an 84px name colu
     expect(card.querySelectorAll('[data-month-axis="now"]')).toHaveLength(1);
   });
 
-  describe('the tooltip of a clipped name follows the phone’s column (V32, at 84px)', () => {
+  describe('the tooltip of a clipped name follows the phone’s column (at 84px)', () => {
     /** The page believes it is under 600px: `useMediaQuery(down('sm'))` answers true. */
     const stubPhone = () => stubMatchMedia(PHONE);
 
@@ -1044,7 +1039,7 @@ describe('MonthBlock in the Full width (SMA-437, lot V3-08, S4 — A-14)', () =>
     [1024, 'sprouts', true],
     [1024, 'harts', false],
     [700, 'harts', true],
-  ] as const)('at %i px, the tooltip of %s follows the Full width’s column — described: %s (V32)', (width, id, described) => {
+  ] as const)('at %i px, the tooltip of %s follows the Full width’s column — described: %s', (width, id, described) => {
     stubWidth(width);
     const { card } = renderBlock({ size: 'wide', varieties: [sprouts, hartsTongue] });
     const name = card.querySelector(`[data-month-plant="${id}"] [data-month-name]`)!;
@@ -1061,11 +1056,11 @@ describe('MonthBlock in the Full width (SMA-437, lot V3-08, S4 — A-14)', () =>
 });
 
 // THE BARS OF A ROW CENTRED ON ITS NAME, in the Full
-// width (Alexandre, 29/09: « Je suis ok avec ton point 3 »; P-S4-2 reversed): a
-// row's stack holds the lanes its variety HAS, stretched to the row's height
-// and centred in it, where the Large keeps its four lanes in their places. The
-// declarations are read here; the pixels are the layout harness's.
-describe('MonthBlock in the Full width — each row’s bars centred on its name (PR #301, fix round 1, R3)', () => {
+// width (Alexandre, 29/09: « Je suis ok avec ton point 3 »): a row's stack
+// holds the lanes its variety HAS, stretched to the row's height and centred in
+// it, where the Large keeps its four lanes in their places. The declarations
+// are read here; the pixels are the layout harness's.
+describe('MonthBlock in the Full width — each row’s bars centred on its name', () => {
   /** The lane grids of a row: every child of its lanes container but the tinted column. */
   const laneGrids = (card: HTMLElement, plant: string) =>
     [...card.querySelector(`[data-month-plant="${plant}"] [data-month-lanes]`)!.children].filter(

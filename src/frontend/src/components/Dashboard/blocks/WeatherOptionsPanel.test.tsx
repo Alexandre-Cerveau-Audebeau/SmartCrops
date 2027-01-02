@@ -4,8 +4,8 @@ import '../../../i18n/i18n';
 import { LanguageProvider } from '../../../contexts/LanguageContext';
 import WeatherOptionsPanel from './WeatherOptionsPanel';
 
-// SMA-336 PR 3b/5, round 1 (V21 a) — the Weather widget's gear entry: the
-// current default place, and « Localisation… » that opens the shared dialog.
+// SMA-336 PR 3b/5 — the Weather widget's gear entry: the current default place,
+// and « Localisation… » that opens the shared dialog.
 
 type PanelProps = Parameters<typeof WeatherOptionsPanel>[0];
 
@@ -50,10 +50,10 @@ describe('WeatherOptionsPanel', () => {
     expect(screen.getByRole('button', { name: 'Localisation…' })).toBeEnabled();
   });
 
-  it('a stored default the aggregate cannot name — every garden overrides it — is still said to exist (round 2, D5)', () => {
-    // Extension cdfbd4df / GitHub 4009200274: `current` alone merged « nothing
-    // stored » and « stored but unnamed », and the panel printed « Aucun lieu
-    // enregistré » over an existing default. Same third line as the dialog.
+  it('a stored default the aggregate cannot name — every garden overrides it — is still said to exist', () => {
+    // `current` alone would merge « nothing stored » and « stored but
+    // unnamed », and the panel would print « Aucun lieu enregistré » over an
+    // existing default. Same third line as the dialog.
     renderPanel({ located: true });
 
     expect(screen.getByText('Un lieu par défaut est enregistré pour vos jardins.')).toBeInTheDocument();
@@ -61,10 +61,10 @@ describe('WeatherOptionsPanel', () => {
     expect(screen.getByRole('button', { name: 'Localisation…' })).toBeEnabled();
   });
 
-  it('says the place is loading while the aggregate is in flight, and keeps the door open (round 2, D4)', () => {
-    // Extension 7d3f6056 / 458cd620: the gear was reachable before the aggregate
-    // landed and the panel printed « Aucun lieu enregistré » over a place it did
-    // not know yet. The door stays open: the dialog says the same and fills in.
+  it('says the place is loading while the aggregate is in flight, and keeps the door open', () => {
+    // The gear is reachable before the aggregate lands: « Aucun lieu
+    // enregistré » would be said of a place the panel does not know yet. The
+    // door stays open: the dialog says the same and fills in.
     renderPanel({ loading: true });
 
     expect(screen.getByText('Chargement du lieu actuel…')).toBeInTheDocument();
@@ -72,10 +72,11 @@ describe('WeatherOptionsPanel', () => {
     expect(screen.getByRole('button', { name: 'Localisation…' })).toBeEnabled();
   });
 
-  it('says the weather is unavailable — never « no place saved » — when the aggregate could not be read (round 3, E2 a)', () => {
-    // GitHub 4009816076: a failed weather request left `current` null and
-    // `located` false, and the panel printed the sentence of an account WITHOUT
-    // a default over a place it simply could not read. The door stays open.
+  it('says the weather is unavailable — never « no place saved » — when the aggregate could not be read', () => {
+    // A failed weather request leaves `current` null and `located` false:
+    // without `unavailable`, the panel would print the sentence of an account
+    // WITHOUT a default over a place it simply cannot read. The door stays
+    // open.
     renderPanel({ unavailable: true });
 
     expect(screen.getByText('Météo indisponible — impossible de vérifier le lieu enregistré.')).toBeInTheDocument();
@@ -83,7 +84,7 @@ describe('WeatherOptionsPanel', () => {
     expect(screen.getByRole('button', { name: 'Localisation…' })).toBeEnabled();
   });
 
-  it('a place the last known aggregate names stays named when a refresh fails (round 3, E2 b)', () => {
+  it('a place the last known aggregate names stays named when a refresh fails', () => {
     renderPanel({ current: 'Ecully', located: true, unavailable: true });
 
     expect(screen.getByText('Lieu actuel : Ecully')).toBeInTheDocument();

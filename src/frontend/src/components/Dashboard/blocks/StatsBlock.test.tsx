@@ -35,7 +35,7 @@ const widgetNode = () =>
   document.querySelector('[data-widget="stats"]') as HTMLElement;
 
 /**
- * The card's own headline surface (round 4, A6).
+ * The card's own headline surface.
  *
  * `getByText(/m²/)` used to be unique; `A3Expert.dc.html` puts « 20 m² · 68 % »
  * on every occupancy row, so the total needs to be asked for by name. The widget
@@ -46,7 +46,7 @@ const surfaceNode = () =>
   widgetNode().querySelector('[data-stats-surface]') as HTMLElement;
 
 /**
- * The Large card's header chip (round 5, A10-7).
+ * The Large card's header chip.
  *
  * `A3Expert.dc.html` states the surface THERE — `<span class="pill n num">42,5
  * m² · occupation moyenne 67 %</span>` — and draws no headline at all under it,
@@ -117,7 +117,7 @@ describe('StatsBlock', () => {
     });
 
     // Two of four plantable, not two of eight — and the row carries the
-    // SURFACE beside the share now (A6): four cells of 50 cm make 1 m².
+    // SURFACE beside the share now: four cells of 50 cm make 1 m².
     expect(widget.getByText('1.0 m² · 50%')).toBeInTheDocument();
   });
 
@@ -151,11 +151,10 @@ describe('StatsBlock', () => {
     expect(widget.getByText('Exposure by garden')).toBeInTheDocument();
   });
 
-  it('states the dominant exposure as ONE segmented bar, not four rows (A6)', () => {
+  it('states the dominant exposure as ONE segmented bar, not four rows', () => {
     // `A3Expert.dc.html` draws a single 16 px strip whose four segments are the
-    // four shares, then a pastille legend under it. The widget stacked four
-    // 42 px rows instead — 168 px where the artboard spends about 64, which is
-    // the single biggest reason the Large card scrolled inside itself (V7).
+    // four shares, then a pastille legend under it. Four 42 px rows instead
+    // would take 168 px, where the artboard spends about 64.
     const widget = renderBlock();
     const node = widgetNode();
 
@@ -187,7 +186,7 @@ describe('StatsBlock', () => {
     expect(widget.getByText('Occupancy by garden')).toBeInTheDocument();
   });
 
-  it('gives every garden its own bar and its dominant share (A6)', () => {
+  it('gives every garden its own bar and its dominant share', () => {
     // The rows named the dominant category in words and said nothing about the
     // other three, so two gardens that are 62 % and 98 % full sun read alike.
     const widget = renderBlock({
@@ -228,13 +227,11 @@ describe('StatsBlock', () => {
     it('is left out of the totals rather than counted as empty', () => {
       renderBlock({ size: 'medium', gardens: [garden()] });
       const surface = surfaceNode().textContent;
-      // UNMOUNT, not « remove the nodes » (round 1, E12). Wiping
-      // `document.body.innerHTML` took the first tree's DOM away and left its
-      // React root — and its effects — alive, and Testing Library's auto
-      // cleanup then unmounted a container whose nodes were already gone.
-      // `StatsBlock` registers no subscription today, so it passed; the first
-      // effect or timer it gains would have surfaced as a flake in a
-      // neighbouring test rather than here.
+      // UNMOUNT, not « remove the nodes »: wiping `document.body.innerHTML`
+      // would leave the first tree's React root — and its effects — alive, and
+      // Testing Library's auto cleanup would then unmount a container whose
+      // nodes are already gone. What still ran there would surface as a flake
+      // in a neighbouring test rather than here.
       cleanup();
 
       renderBlock({ size: 'medium', gardens: [garden(), unplanned] });
@@ -296,9 +293,9 @@ describe('StatsBlock', () => {
   });
 });
 
-// ROUND 5 — the two marks of the A10 list, at the artboards' measurements.
-describe('StatsBlock — the exposure swatch and the occupancy bar (round 5)', () => {
-  it('draws the exposure swatch as a rounded SQUARE with a border (A10-9)', () => {
+// The exposure swatch and the occupancy bar, at the artboards' measurements.
+describe('StatsBlock — the exposure swatch and the occupancy bar', () => {
+  it('draws the exposure swatch as a rounded SQUARE with a border', () => {
     // `Main.dc.html` l. 202: `.sw-ex { width: 13px; height: 13px;
     // border-radius: 4px; border: 1px solid }`. It was a circle, which beside
     // the planner's own rounded cells reads as a bullet rather than as a piece
@@ -318,7 +315,7 @@ describe('StatsBlock — the exposure swatch and the occupancy bar (round 5)', (
     }
   });
 
-  it('hatches the SHADE swatch, and only that one (A10-9)', () => {
+  it('hatches the SHADE swatch, and only that one', () => {
     // `.ex-shade { background-image: var(--hatch) }` — a 45° trame. Shade is
     // the one category the design paints in a cool grey, which is also what an
     // unfilled surface looks like: the trame is the difference between
@@ -337,7 +334,7 @@ describe('StatsBlock — the exposure swatch and the occupancy bar (round 5)', (
     ).not.toContain('repeating-linear-gradient');
   });
 
-  it('gives the occupancy bar the artboard’s 9 px (A10-8)', () => {
+  it('gives the occupancy bar the artboard’s 9 px', () => {
     // `Main.dc.html` l. 172: `.bar { height: 9px; border-radius: 999px }`. It
     // was 6 px on a 3 px radius, which at a 10 % fill drew a sliver too thin to
     // read as a quantity.
@@ -350,13 +347,10 @@ describe('StatsBlock — the exposure swatch and the occupancy bar (round 5)', (
   });
 });
 
-// ROUND 5 (B2, B3) — what the rows are worth, and what a garden with no plan
-// puts where its figure would be.
-// ROUND 5 (C1) — the finding both surfaces raised, with two different anchors:
-// the Extension on `ExposureBar.tsx:54` (the component carries the
-// `aria-hidden`), GitHub on `StatsBlock.tsx:317` (the per-garden call site does
-// not compensate for it).
-describe('StatsBlock — the per-garden exposure, for a screen reader (C1)', () => {
+// The per-garden bar names its whole distribution for a screen reader; the
+// aggregate bar stays decorative, since the legend under it says the same
+// figures.
+describe('StatsBlock — the per-garden exposure, for a screen reader', () => {
   it('names each garden’s bar with its COMPLETE distribution', () => {
     // The rows state the dominant category and its share and nothing else, the
     // legend above them describes the page rather than a garden, and the bar
@@ -399,10 +393,10 @@ describe('StatsBlock — the per-garden exposure, for a screen reader (C1)', () 
   });
 });
 
-describe('StatsBlock — row proportions and the « no plan » marker (round 5)', () => {
+describe('StatsBlock — row proportions and the « no plan » marker', () => {
   const rows = () => [...widgetNode().querySelectorAll('[data-stat-row]')];
 
-  it('gives the garden name 160 px and pins the figure column at 116 (B2)', () => {
+  it('gives the garden name 160 px and pins the figure column at 116', () => {
     // The artboard's own gardens are « Terrasse », « Balcon sud » and « Potager
     // du fond », and its 120 px label track holds them; real ones do not —
     // « Test Template… », « Another anoth… » — while the bar beside them took
@@ -423,7 +417,7 @@ describe('StatsBlock — row proportions and the « no plan » marker (round 5)'
     );
   });
 
-  it('puts the « no plan » marker where the VALUE goes, not across the track (B3)', () => {
+  it('puts the « no plan » marker where the VALUE goes, not across the track', () => {
     // It was the row's middle child, and a `MissingDataMark` is a grid item
     // like any other: stretched across a whole `1fr` track it drew a 212 px
     // dashed lozenge that read as an empty bar — the one thing rule 4 of the
@@ -454,7 +448,7 @@ describe('StatsBlock — row proportions and the « no plan » marker (round 5)'
   });
 });
 
-describe('StatsBlock — section labels are headings (round 1, E13)', () => {
+describe('StatsBlock — section labels are headings', () => {
   it('gives each Large section a heading one level below the widget title', () => {
     // A Large card carries three of these, each introducing its own list of
     // rows. As bare Typography a screen reader met three unlabelled groups with
@@ -481,15 +475,15 @@ describe('StatsBlock — section labels are headings (round 1, E13)', () => {
   });
 });
 
-// ROUND 5 (A10-7) — the header chip the Large card never had.
-describe('StatsBlock — the header chip of the Large card (A10-7)', () => {
+// The header chip: where the Large card states its surface.
+describe('StatsBlock — the header chip of the Large card', () => {
   it('states the surface and the overall occupancy, as `A3Expert` writes it', () => {
     // `<span class="pill n num">42,5 m² · occupation moyenne 67 %</span>` in
     // the widget's `.hd-r`. The fixture is 4 × 2 at 50 cm — eight active cells,
     // 2.0 m² — with nothing planted in it.
     renderBlock();
 
-    // A NO-BREAK space before the unit (SMA-437, pre-flight constat 19).
+    // A NO-BREAK space before the unit (SMA-437, pre-flight).
     expect(chipNode().textContent).toBe('2.0\u00a0m² · 0% average occupancy');
   });
 
@@ -563,7 +557,7 @@ describe('StatsBlock — the surface in hectares beyond 10 000 m² (SMA-437, arb
   });
 });
 
-describe('StatsBlock — figures in the reader’s language (round 1, G5)', () => {
+describe('StatsBlock — figures in the reader’s language', () => {
   it('writes the surface with the French decimal comma', () => {
     // `toFixed(1)` always emits a point, so the French widget printed « 1.8 m² »
     // in a page that writes every other decimal with a comma.
@@ -587,10 +581,9 @@ describe('StatsBlock — figures in the reader’s language (round 1, G5)', () =
   });
 });
 
-// ROUND 6 (partie D) — the section titles and the legend, at the artboard's
-// own measurements.
-describe('StatsBlock — the N5 finishes (round 6, partie D)', () => {
-  it('draws section titles as `.sec-t` — 800 / 0.06em (N5-3)', () => {
+// The section titles and the legend, at the artboard's own measurements.
+describe('StatsBlock — the finishes', () => {
+  it('draws section titles as `.sec-t` — 800 / 0.06em', () => {
     const widget = renderBlock();
 
     const title = widget.getByText('Occupancy by garden');
@@ -599,12 +592,12 @@ describe('StatsBlock — the N5 finishes (round 6, partie D)', () => {
     expect(rules).toContain('letter-spacing:0.06em');
   });
 
-  it('paints the exposure legend in the meta colour, as `A3Expert` does inline (N5-9)', () => {
+  it('paints the exposure legend in the meta colour, as `A3Expert` does inline', () => {
     // `<span class="lg" style="color: var(--t-meta);">` — `text.primary`, over
     // the `.lg` rule's `--t-sci`. Against a SENTINEL `text.primary` rather than
-    // MUI's default literal (round 7, S14 — Extension #6-6 / #6-7): the
-    // assertion is that the legend takes the theme's colour, and a hard-coded
-    // `rgba(0,0,0,0.87)` in the widget would have passed the old literal.
+    // MUI's default literal: the assertion is that the legend takes the theme's
+    // colour, and a hard-coded `rgba(0,0,0,0.87)` in the widget would pass
+    // against that default.
     const theme = createTheme({ palette: { text: { primary: '#123456' } } });
     renderBlock({}, 'en', theme);
 

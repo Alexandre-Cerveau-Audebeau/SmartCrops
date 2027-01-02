@@ -17,8 +17,8 @@ import { LIVE_REGION_CLEAR_MS } from '../../../hooks/useLiveRegion';
 import TipsBlock from './TipsBlock';
 import { gardenAdvice } from './gardenAdvice';
 
-// The real `gardenAdvice`, wrapped so its calls can be counted (round 1, S-1):
-// every suite below still runs the true derivation.
+// The real `gardenAdvice`, wrapped so its calls can be counted: every suite
+// below still runs the true derivation.
 vi.mock('./gardenAdvice', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./gardenAdvice')>();
   return { ...actual, gardenAdvice: vi.fn(actual.gardenAdvice) };
@@ -142,9 +142,9 @@ function renderBlock(over: Partial<Props> = {}, language = 'en') {
 const rows = (card: HTMLElement) => [...card.querySelectorAll('[data-tips-tip]')];
 
 /**
- * The card's ONE live region (round 2, S-4), and a counter of the changes
- * made to its text: what a screen reader would be handed. `takeRecords()`
- * is synchronous, so each step of a test reads the records it caused.
+ * The card's ONE live region, and a counter of the changes made to its text:
+ * what a screen reader would be handed. `takeRecords()` is synchronous, so each
+ * step of a test reads the records it caused.
  */
 function liveRegion(card: HTMLElement) {
   const regions = card.querySelectorAll('[aria-live], [role="status"], [role="alert"]');
@@ -180,11 +180,11 @@ describe('TipsBlock — the chip and the lists come from ONE function', () => {
   });
 });
 
-describe('TipsBlock — the derivation runs per input, not per render (S-1)', () => {
+describe('TipsBlock — the derivation runs per input, not per render', () => {
   it('a « Why » toggle and a same-props render re-run nothing; a new forecast re-runs it once', () => {
-    // Round 1, S-1 (Extension `fc64eee0` / `7b0512aa`): `gardenAdvice` walks
-    // every garden and every placement and builds three catalog maps; the
-    // « Pourquoi » and V26 states change none of its four inputs.
+    // `gardenAdvice` walks every garden and every placement, and maps the
+    // catalog again each time; the « Pourquoi » and deploy states change none
+    // of its four inputs.
     vi.mocked(gardenAdvice).mockClear();
     const { widget, rerender } = renderBlock({ size: 'large' });
     expect(gardenAdvice).toHaveBeenCalledTimes(1);
@@ -230,7 +230,7 @@ describe('TipsBlock — the sentences name the variety, the cell and the garden'
     expect(rows(card)[2]).toHaveTextContent('Your Basil (B1, Terrasse) likes an always-moist soil — no rain expected this week.');
   });
 
-  it('says when the forecast is the place’s last known one (the G2 rule)', () => {
+  it('says when the forecast is the place’s last known one', () => {
     const stale = weatherFixture([locationFixture({ days: weekFixture(), status: 'stale' })], [linkFixture({ gardenId: 'g1' })]);
     const { card } = renderBlock({ size: 'large', gardens: [terrasse], weather: stale });
 
@@ -343,13 +343,12 @@ describe('TipsBlock — Medium (Main.dc.html l. 295-309, A4Manquantes.dc.html l.
     expect(card.querySelector('[data-tips-more]')).toBeNull();
   });
 
-  // Round 4, S-7 (GitHub `4054339776`): with no tip and a garden whose
-  // orientation is unknown, the card drew the empty panel ABOVE the
-  // invitation — « Nothing to report — your plants are where they like to
-  // be » beside a garden whose plants were NOT checked, in a one-row card
-  // that clips what overflows. The invitation alone says what there is to
+  // With no tip and a garden whose orientation is unknown, an empty panel ABOVE
+  // the invitation would say « Nothing to report — your plants are where they
+  // like to be » beside a garden whose plants are NOT checked, in a one-row
+  // card that clips what overflows. The invitation alone says what there is to
   // say; the panel yields to it.
-  it('with no tip and a garden whose orientation is unknown: the invitation alone, no empty panel (S-7)', () => {
+  it('with no tip and a garden whose orientation is unknown: the invitation alone, no empty panel', () => {
     // A checked garden with nothing to say, and one that could not be checked.
     const { card } = renderBlock({ gardens: [potager, balcon] });
 
@@ -447,20 +446,19 @@ describe('TipsBlock — Large (A3Expert.dc.html l. 315-334)', () => {
   });
 
   it('three gardens without orientation: ONE card (b), the zone’s last child, stuck to its bottom on the invitation tint over the card at 92 %, blurred 7 px (A-21)', () => {
-    // History — round 1, S-3 (GitHub `4035502545`): drawn under the scrolling
-    // zone with `flexShrink: 0`, three invitations left the zone — the only
-    // shrinkable item, `min-height: 0` — 0 px tall on a phone (328 × 420); S-3
-    // moved each into its garden's group. SMA-437, A-21 (Alexandre, 28/09):
-    // ONE grouped card, the zone's LAST child, `position: sticky; bottom: 0` —
-    // it scrolls with the groups, stays seen at the bottom of the zone while
-    // it scrolls, and takes nothing from the zone outside it. jsdom lays
-    // nothing out, so this asserts the cause; the pixels are the page
-    // harness's, at five widths, day and night.
+    // Drawn under the scrolling zone with `flexShrink: 0`, three invitations
+    // would leave the zone — the only shrinkable item, `min-height: 0` — 0 px
+    // tall on a phone (328 × 420). SMA-437, A-21 (Alexandre, 28/09): ONE
+    // grouped card, the zone's LAST child, `position: sticky; bottom: 0` — it
+    // scrolls with the groups, stays seen at the bottom of the zone while it
+    // scrolls, and takes nothing from the zone outside it. jsdom lays nothing
+    // out, so this asserts the cause; the pixels are the page harness's, at
+    // five widths, day and night.
     const gardens = [terrasse, unoriented('u1', 'Balcon sud', [plant('mystery', 0, 1)]), unoriented('u2', 'Balcon nord'), unoriented('u3', 'Rebord')];
     const { card } = renderBlock({ size: 'large', gardens });
 
     const zone = card.querySelector('[data-tips-groups]') as HTMLElement;
-    // The zone keeps the O2 / V26 shape: compact, shrinkable, its own scroll.
+    // The zone keeps its shape: compact, shrinkable, its own scroll.
     const rules = rulesFor(zone).replace(/\s+/g, '');
     expect(rules).toContain('flex:01auto');
     expect(rules).toContain('min-height:0');
@@ -648,7 +646,7 @@ describe('TipsBlock — Large (A3Expert.dc.html l. 315-334)', () => {
     expect(more).toHaveAttribute('aria-expanded', 'false');
     const zone = document.getElementById(more.getAttribute('aria-controls')!)!;
     expect(zone).toHaveAttribute('data-tips-groups');
-    // The button stays under the zone (the ④a principle, unchanged by S-3).
+    // The button stays under the zone (the ④a principle).
     expect(zone.contains(more)).toBe(false);
 
     fireEvent.click(more);
@@ -660,12 +658,12 @@ describe('TipsBlock — Large (A3Expert.dc.html l. 315-334)', () => {
   });
 });
 
-describe('TipsBlock — a failure is announced once, by a region that was already there (S-4)', () => {
-  // Round 2, S-4 (Extension `95084e7e` / `fc363e9a`): the weather note
-  // appeared after the request failed and no live region announced it. The
-  // `WeatherInvite` recipe: a `role="status" aria-live="polite"` region
-  // mounted EMPTY from the first render — a region born with its text is
-  // read unreliably — whose text becomes the sentence on screen, once.
+describe('TipsBlock — a failure is announced once, by a region that was already there', () => {
+  // The weather note appears after the request has failed, and a live region
+  // announces it. The `WeatherInvite` recipe: a
+  // `role="status" aria-live="polite"` region mounted EMPTY from the first
+  // render — a region born with its text is read unreliably — whose text
+  // becomes the sentence on screen, once.
   it('the weather note: nothing at first render, its own sentence when it appears, nothing when it is gone', () => {
     const { card, rerender } = renderBlock({ gardens: [terrasse] });
     const { region, changes } = liveRegion(card);
@@ -721,14 +719,14 @@ describe('TipsBlock — a failure is announced once, by a region that was alread
   });
 });
 
-describe('TipsBlock — the region is born EMPTY, whatever state the card mounts in (round 3, S-5)', () => {
-  // GitHub `4052436613`: two paths the round-2 tests never took. (1) The card
-  // MOUNTS with the error already true — the page's grid mounts once the
-  // preferences land, and a widget shown again is remounted — so the region
-  // was born WITH its text, the very case the recipe calls unreliable. (2) A
-  // « Try again » that fails again left the text as it was, so nothing was
-  // said. The document is watched from BEFORE the card exists: the records
-  // say in what order the DOM was written.
+describe('TipsBlock — the region is born EMPTY, whatever state the card mounts in', () => {
+  // Two paths on which nothing might be said. (1) The card MOUNTS with the
+  // error already true — the page's grid mounts once the preferences land, and
+  // a widget shown again is remounted — so a region born WITH its text would be
+  // the very case the recipe calls unreliable. (2) A « Try again » that fails
+  // again would leave the text as it was, and nothing would be said. The
+  // document is watched from BEFORE the card exists: the records say in what
+  // order the DOM was written.
   const watchDocument = () => {
     const observer = new MutationObserver(() => {});
     observer.observe(document.body, { childList: true, characterData: true, subtree: true, characterDataOldValue: true });
@@ -799,13 +797,13 @@ describe('TipsBlock — the region is born EMPTY, whatever state the card mounts
   });
 });
 
-describe('TipsBlock — each announced sentence follows the flag of ITS aggregate (round 5, S-8)', () => {
-  // The symmetric case of GitHub `4055087124` (To-do): the page passes
-  // `gardensRefreshing || weatherRefreshing` as `refreshing`, and the effect
-  // emptied then refilled the region on it — a refresh of the OTHER aggregate
-  // announced an unchanged sentence a second time. The weather note follows
-  // the weather's flag, the fatal sentence the gardens'; `refreshing` keeps
-  // the retry buttons.
+describe('TipsBlock — each announced sentence follows the flag of ITS aggregate', () => {
+  // The same rule as the To-do block's: the page passes
+  // `gardensRefreshing || weatherRefreshing` as `refreshing`, and an effect
+  // that emptied then refilled the region on it would announce an unchanged
+  // sentence a second time on a refresh of the OTHER aggregate. The weather
+  // note follows the weather's flag, the fatal sentence the gardens';
+  // `refreshing` keeps the retry buttons.
   const NOTE = 'Weather unavailable — the watering tips can’t be checked for now.';
   const FATAL = 'Couldn’t load the tips.';
   /** `refreshing` as the page derives it, and the two flags apart. */
@@ -888,7 +886,7 @@ describe('TipsBlock — each announced sentence follows the flag of ITS aggregat
 // emptying it moves nothing, and the note drawn on the card stays. Green
 // before that change and after it: this pins that the change leaves this
 // region's emptying where it was.
-describe('TipsBlock — an invisible region, still emptied 5 s after its sentence (PR #303, fix round 1, R1)', () => {
+describe('TipsBlock — an invisible region, still emptied 5 s after its sentence', () => {
   const NOTE = 'Weather unavailable — the watering tips can’t be checked for now.';
 
   it('says the weather note, then empties 5 s after it — the note drawn on the card stays', () => {
@@ -950,10 +948,10 @@ describe('TipsBlock — states', () => {
     expect(card).not.toHaveTextContent('Nothing to report');
   });
 
-  it('a WEATHER outage keeps the exposure tips, says the watering half is out, and « Try again » retries (S-2)', () => {
-    // Round 1, S-2 (Extension `3e914892`): the page passed the gardens'
-    // failure alone as `loadError`, so a weather-only failure kept the block
-    // on its normal path and the weather half of `onRetry` was unreachable.
+  it('a WEATHER outage keeps the exposure tips, says the watering half is out, and « Try again » retries', () => {
+    // The page passes the gardens' failure alone as `loadError`, so a
+    // weather-only failure keeps the block on its normal path: without the
+    // note, the weather half of `onRetry` would be unreachable.
     const onRetry = vi.fn();
     const { card } = renderBlock({ gardens: [terrasse], weather: EMPTY_WEATHER_DATA, weatherError: true, onRetry });
 
@@ -1013,9 +1011,9 @@ describe('TipsBlock — states', () => {
 
 // ── SMA-336 mobile lot, step 5 (pre-flight D4, arbitrage 4). The Medium list
 // is `overflow: hidden`, and the foot « N plants with no known exposure »
-// yields when an invitation shares the card: measured on `5282852` at 1280 px
-// — one two-line tip, its link, the 65 px invitation, the 17 px foot and
-// « +N » are 211 px for the 193 the body has, and « See cell B3 → » passed
+// yields when an invitation shares the card: measured at 1280 px with the foot
+// drawn — one two-line tip, its link, the 65 px invitation, the 17 px foot and
+// « +N » are 211 px for the 193 the body has, and « See cell B3 → » passes
 // under the invitation's edge by 10.5 px; without the foot they are 182.
 describe('TipsBlock — Medium: the list clips, and the foot yields to an invitation (mobile lot, step 5)', () => {
   /** Terrasse with two plants the catalog knows no exposure for, beside its tomato. */
@@ -1048,7 +1046,7 @@ describe('TipsBlock — Medium: the list clips, and the foot yields to an invita
     expect(card.querySelector('[data-tips-unknown]')).toHaveTextContent('2 plants with no known exposure');
   });
 
-  it('with no tip at all and an invitation, the foot yields too — the invitation alone (S-7, kept)', () => {
+  it('with no tip at all and an invitation, the foot yields too — the invitation alone', () => {
     const noTipUnknown = oriented({ id: 'g3', name: 'Potager du fond', placements: [plant('mystery', 0, 0)], placementCount: 1 });
     const { card } = renderBlock({ gardens: [noTipUnknown, balcon] });
 
@@ -1073,7 +1071,7 @@ describe('TipsBlock — Medium: the list clips, and the foot yields to an invita
 // that fit are shown; the rest are hidden whole and counted in « +N ». The
 // foot still yields to an invitation (arbitrage 4, unchanged). The geometry
 // is stubbed here; the pixels are the layout harness's.
-describe('TipsBlock — Medium: the rows are capped by measure, whole (fix round 1, #2)', () => {
+describe('TipsBlock — Medium: the rows are capped by measure, whole', () => {
   class ManualResizeObserver {
     static instances: ManualResizeObserver[] = [];
     readonly targets = new Set<Element>();
@@ -1210,13 +1208,12 @@ describe('TipsBlock — Medium: the rows are capped by measure, whole (fix round
     expect(widget.getByRole('button', { name: '+1 tip →' })).toBeInTheDocument();
   });
 
-  // ── Fix round 2, #9 (GitHub `r4059946374`, ledger `64f225c7` / `fbe00a7d`):
-  // two invitations take BOTH slots, so no tip row is drawn at all. What the
+  // ── Two invitations take BOTH slots, so no tip row is drawn at all. What the
   // reader can reach is the rows drawn plus the N of « +N tips → », and that
   // must be every tip, at both widths: a tip is drawn whole or counted —
   // whether no slot is left for it, or its slot cannot hold it whole (SMA-437,
   // A7b).
-  describe('two invitations take both slots (fix round 2, #9): every tip is drawn or in « +N tips → »', () => {
+  describe('two invitations take both slots: every tip is drawn or in « +N tips → »', () => {
     /** A second garden whose orientation is unknown: with Balcon sud, one invitation per slot. */
     const cour = gardenFixture({
       id: 'g4',

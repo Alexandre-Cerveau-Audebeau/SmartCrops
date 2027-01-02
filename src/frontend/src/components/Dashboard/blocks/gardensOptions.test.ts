@@ -221,7 +221,7 @@ describe('sortGardens — « Ordre personnalisé » (A-N5)', () => {
     expect(sortGardens([ranked2, twin], 'custom', 'fr').map((g) => g.id)).toEqual(['t', 'r2']);
   });
 
-  it('never scans the local order inside the comparator: an index built once per sort (PR #299, fix round 1, A)', () => {
+  it('never scans the local order inside the comparator: an index built once per sort', () => {
     // An order whose `indexOf` throws: a comparator that scanned it would
     // throw; the index reads it once, through `map`, before any comparison.
     const order = Object.assign(['r7', 'r0', 'r2'], {
