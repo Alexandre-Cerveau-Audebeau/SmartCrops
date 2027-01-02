@@ -48,9 +48,9 @@ export default function App() {
                     <Route path="/contact" element={<Contact />} />
                     <Route path="/shop" element={<Shop />} />
                     <Route path="/auth/callback" element={<AuthCallback />} />
-                    {/* Outside GuestRoute on purpose (SMA-31): registration leaves
-                        the visitor signed in, so a GuestRoute child would bounce
-                        the user who just clicked the link in their mail. */}
+                    {/* Outside GuestRoute on purpose (SMA-31): reached from an
+                        email link, and a visitor who is already signed in must
+                        not be bounced to "/" before the link is used. */}
                     <Route path="/confirm-email" element={<ConfirmEmail />} />
                     {/* Outside GuestRoute like /confirm-email (SMA-323): reached
                         from an email link, and a still-signed-in visitor must not

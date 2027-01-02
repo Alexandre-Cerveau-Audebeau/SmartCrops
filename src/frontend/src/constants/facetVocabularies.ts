@@ -164,7 +164,7 @@ export const BOOLEAN_FACETS: BooleanFacetConfig[] = [
     group: 'safety',
   },
   // T4 bonus traits ("Autres traits", no captions per the mockup) — direct
-  // polarity, endpoint + facet counts already live since the T3 audit.
+  // polarity, filtered and counted by the finder endpoint.
   {
     filterKey: 'medicinal',
     facetField: 'isMedicinal',

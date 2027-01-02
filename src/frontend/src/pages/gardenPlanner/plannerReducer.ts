@@ -87,11 +87,11 @@ export interface PlannerState {
   /**
    * Place mode (SMA-193 5.5) — the fourth mutually exclusive editing mode.
    * Arming a plant from the sidebar ENTERS the mode (and leaves shape-edit +
-   * infrastructure). Since lot 3 (product ruling 22 Jul) the mode may ALSO be
-   * entered WITHOUT an armed plant — the move-only entry, a deliberate
-   * divergence from the infra mirror; an armed plant remains required for
-   * placing NEW plants. The armed plant stays remembered on every mode exit so
-   * the toolbar button can re-enter.
+   * infrastructure). The mode may ALSO be entered WITHOUT an armed plant
+   * (product ruling 22 Jul) — the move-only entry, a deliberate divergence
+   * from the infra mirror; an armed plant remains required for placing NEW
+   * plants. The armed plant stays remembered on every mode exit so the toolbar
+   * button can re-enter.
    */
   placeMode: boolean;
   placePlantId: string | null;
@@ -126,9 +126,9 @@ export interface PlannerState {
   /**
    * Exposure layer (SMA-17 5.3-D) — pure VIEW state, session-only (never
    * persisted, deliberately opt-in per visit): the layer starts hidden, the
-   * presets default to the mockup's "été · midi". The moment preset is wired
-   * but visually inert until 5.4 ships cast shadows — only the legend title
-   * reflects it (honesty: no fake variation).
+   * presets default to the mockup's "été · midi". The moment preset feeds the
+   * cast-shadow pass of `computeExposureView` alone: while nothing casts a
+   * shadow, only the legend title reflects it (honesty: no fake variation).
    */
   exposureVisible: boolean;
   exposureMoment: Moment;
@@ -1281,9 +1281,9 @@ export function plannerReducer(
       // Lot 3 (product ruling 2026-07-22): entering NO LONGER requires an armed
       // plant — a DELIBERATE divergence from the infra mirror. Place has TWO
       // functions: placing (needs an armed plant) and moving existing
-      // placements (needs none — move-drags check only placeMode since lot 2).
-      // An unarmed entry is the move-only mode. Leaving keeps the plant armed
-      // for a later re-entry.
+      // placements (needs none — move-drags check only placeMode). An unarmed
+      // entry is the move-only mode. Leaving keeps the plant armed for a later
+      // re-entry.
       if (action.enabled) {
         return { ...state, ...enterSelectionMode, placeMode: true };
       }

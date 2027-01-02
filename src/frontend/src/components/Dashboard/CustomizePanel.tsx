@@ -323,11 +323,11 @@ export default function CustomizePanel({
               de formule depuis le menu Personnaliser ? Il faut centraliser
               cette fonctionnalité. » The three level cards (radios) the panel
               had since SMA-336, which switched the account's formula on the
-              server since lot F1, are gone with the refusal they were said
-              under: the formula is NAMED here — its name and its tagline, as
-              the card of the level drew them — and CHANGED in one place, the
-              choice screen (V3-01), which this link opens as the chip does. The
-              page gives the focus back to the link when the screen closes. */}
+              server, are gone with the refusal they were said under: the
+              formula is NAMED here — its name and its tagline, as the card of
+              the level drew them — and CHANGED in one place, the choice screen
+              (V3-01), which this link opens as the chip does. The page gives
+              the focus back to the link when the screen closes. */}
           <Box
             data-panel-formula
             sx={{

@@ -25,8 +25,8 @@ type ConfirmState = 'processing' | 'success' | 'error';
  * result region is a polite live region so the processing → success/error
  * transition is announced to assistive tech.
  *
- * Routed OUTSIDE GuestRoute: registration leaves the visitor signed in, so a
- * GuestRoute child would bounce the very user who just received the mail.
+ * Routed OUTSIDE GuestRoute: it is reached from an email link, and a visitor
+ * who is already signed in must not be bounced to "/" before the link is used.
  */
 export default function ConfirmEmail() {
   const { t } = useTranslation();

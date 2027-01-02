@@ -87,7 +87,7 @@ var authBuilder = builder.Services.AddAuthentication(options =>
             // SMA-320: an unconfirmed account's token is inert EVERYWHERE,
             // regardless of how it was issued — the Login gate refuses to
             // ISSUE, this refuses to HONOR (complementary locks, not
-            // redundant: Register/Google/exchange paths all mint stamped
+            // redundant: Login and the Google callback both mint stamped
             // tokens, and a pre-gate token must not outlive the rule). Reads
             // LIVE state, so confirming the address revives existing tokens
             // without a re-login. Google-created accounts are born confirmed,

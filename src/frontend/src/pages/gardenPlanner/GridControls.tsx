@@ -585,7 +585,7 @@ interface GridControlsProps {
   /** Infrastructure paint mode + whether a type is armed (SMA-15 5.4). */
   infraMode?: boolean;
   infraArmed?: boolean;
-  /** Place mode (SMA-193 5.5) — no armed gate since lot 3 (move-only entry). */
+  /** Place mode (SMA-193 5.5) — no armed gate (move-only entry). */
   placeMode?: boolean;
   /** Soil paint mode + whether a type is armed (SMA-14) — the infra gate. */
   soilMode?: boolean;
