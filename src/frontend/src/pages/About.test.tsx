@@ -32,7 +32,7 @@ function renderAbout() {
 }
 
 /**
- * Renders and waits out AuthProvider's fetchMe (R3). Without this, a test that
+ * Renders and waits out AuthProvider's fetchMe. Without this, a test that
  * asserts synchronously returns before the mocked rejection settles, React runs
  * setUser(null)/setLoading(false) outside act(), and both the warning and the
  * state update land in whichever test runs next. Every test whose auth state
@@ -167,7 +167,7 @@ describe('About (SMA-36)', () => {
     renderAbout();
     // findBy* retries until React flushes the language change (de-flakes R19)
     // and, since the CTA only appears once auth resolves, it settles the
-    // provider's promise inside the test as well (R3).
+    // provider's promise inside the test as well.
     await screen.findByRole('link', { name: 'Créer un compte' });
     expect(
       await screen.findByRole('heading', {

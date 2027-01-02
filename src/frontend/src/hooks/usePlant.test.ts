@@ -114,9 +114,9 @@ describe('usePlant (SMA-421)', () => {
   });
 });
 
-// SMA-421 round 1 (F2, Extension Major): the hook is correct on its own —
-// a new id on the SAME mount invalidates the settled payload during render.
-describe('usePlant — id change on the same mount (SMA-421 R1)', () => {
+// SMA-421: the hook is correct on its own — a new id on the SAME mount
+// invalidates the settled payload during render.
+describe('usePlant — id change on the same mount (SMA-421)', () => {
   it('goes back to loading with no plant when the id changes, then serves the new plant', async () => {
     vi.mocked(fetchPlantById).mockResolvedValueOnce(plantOf('p1', 'First'));
     const { result, rerender } = renderHook(({ id }) => usePlant(id, 0), {

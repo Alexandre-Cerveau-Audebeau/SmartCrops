@@ -43,7 +43,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('« Sign in again » reaches /login even when the logout request fails (SMA-448, PR #297, fix round 1, S2 — the guard)', () => {
+describe('« Sign in again » reaches /login even when the logout request fails (SMA-448 — the guard)', () => {
   it('the network is down — every fetch rejects: the logout is attempted, its failure warned and swallowed, and the way back still leads to the login page', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const fetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));

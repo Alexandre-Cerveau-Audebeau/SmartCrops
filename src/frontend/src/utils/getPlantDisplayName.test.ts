@@ -43,7 +43,7 @@ describe('getPlantDisplayName', () => {
     expect(getPlantDisplayName(plant, 'fr')).toBe('Lady fern');
   });
 
-  it('treats an empty or whitespace-only flat commonName exactly like null (5.2 R2)', () => {
+  it('treats an empty or whitespace-only flat commonName exactly like null (5.2)', () => {
     // Enrichment gaps make '' real on the wire — it must never render.
     const emptyFlat = {
       ...base,

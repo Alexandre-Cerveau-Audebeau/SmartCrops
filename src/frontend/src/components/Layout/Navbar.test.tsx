@@ -261,7 +261,7 @@ describe('Navbar v2 (SMA-152 / SMA-150)', () => {
   });
 });
 
-describe('Drawer & cluster controls (SMA-352 R2 / SMA-56)', () => {
+describe('Drawer & cluster controls (SMA-352 / SMA-56)', () => {
   beforeEach(async () => {
     // SMA-393: store 'en' like a returning visitor — the fr default would win otherwise.
     localStorage.setItem('smartcrops-language', 'en');
@@ -301,7 +301,7 @@ describe('Drawer & cluster controls (SMA-352 R2 / SMA-56)', () => {
 
     const language = screen.getByText('Language');
     const units = screen.getByText('Units');
-    // SMA-352 R2 order: Language first, Units below.
+    // SMA-352 order: Language first, Units below.
     expect(
       language.compareDocumentPosition(units) &
         Node.DOCUMENT_POSITION_FOLLOWING
@@ -330,7 +330,7 @@ describe('Drawer & cluster controls (SMA-352 R2 / SMA-56)', () => {
     const language = screen.getByRole('button', { name: 'EN — change language' });
     const login = screen.getByRole('link', { name: 'Login' });
     const cluster = language.parentElement!;
-    // SMA-352 R2: original order restored — auth last, LanguageMenu before it.
+    // SMA-352: the original order — auth last, LanguageMenu before it.
     expect(cluster.lastElementChild).toBe(login);
     expect(
       language.compareDocumentPosition(login) &

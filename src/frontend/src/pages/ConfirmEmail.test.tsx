@@ -50,7 +50,7 @@ describe('ConfirmEmail (SMA-31)', () => {
     ).toHaveAttribute('href', '/library');
     expect(vi.mocked(confirmEmail)).toHaveBeenCalledWith('abc', 'xyz');
     // The outcome must land inside the polite live region so assistive tech
-    // announces the processing → success transition (SMA-31 R2).
+    // announces the processing → success transition (SMA-31).
     expect(screen.getByRole('status')).toHaveTextContent(
       'Your email address is confirmed. Thank you!'
     );
@@ -165,9 +165,9 @@ describe('ConfirmEmail (SMA-31)', () => {
   });
 
   it('a late completion cannot overwrite a truncated link’s error state', async () => {
-    // R3 regression (GitHub d3e31fc9): the first exchange is still in flight
-    // when the user navigates to a TRUNCATED link. Settling it afterwards must
-    // not flip the error screen to success.
+    // The first exchange is still in flight when the user navigates to a
+    // TRUNCATED link. Settling it afterwards must not flip the error screen to
+    // success.
     let resolveFirst!: () => void;
     vi.mocked(confirmEmail).mockReturnValueOnce(
       new Promise<void>((resolve) => {

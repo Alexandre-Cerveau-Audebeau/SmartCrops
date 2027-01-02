@@ -11,9 +11,9 @@ import {
   type InfrastructureType,
 } from './infrastructure';
 
-// Type-level pin (R5, CR accept): the InfraMeta union REQUIRES a
-// heightCategory on blocking types and forbids it on non-blocking ones —
-// these never run, they only have to (not) compile.
+// Type-level pin: the InfraMeta union REQUIRES a heightCategory on blocking
+// types and forbids it on non-blocking ones — these never run, they only have
+// to (not) compile.
 // @ts-expect-error — blocksLight: true without heightCategory must not compile
 const invalidBlocking: InfraMeta = { icon: 'x', blocksLight: true };
 // @ts-expect-error — a non-blocking type cannot carry a heightCategory

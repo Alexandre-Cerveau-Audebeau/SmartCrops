@@ -1262,10 +1262,9 @@ describe('PlantLibrary', () => {
 
   it('a slow mount plant-types response never overwrites a fresher Retry commit (unified loader guard)', async () => {
     const catalogue = makeMany(50);
-    // The CR round-3 scenario: /planttypes is SLOW (pending, not failed)
-    // while the finder fails fast — Retry then races the still-in-flight
-    // mount fetch. Every types call parks its resolver; the finder heals
-    // via the switch.
+    // /planttypes is SLOW (pending, not failed) while the finder fails fast —
+    // Retry then races the still-in-flight mount fetch. Every types call parks
+    // its resolver; the finder heals via the switch.
     let finderDown = true;
     const pendingTypes: Array<(types: PlantType[]) => void> = [];
     vi.mocked(fetchPlantTypes).mockImplementation(
@@ -1325,7 +1324,7 @@ describe('PlantLibrary', () => {
       await screen.findByRole('heading', { name: 'Filters' })
     ).toBeInTheDocument();
     // The drawer is a named modal dialog: its accessible name comes from the
-    // header title via aria-labelledby (Major a11y fix).
+    // header title via aria-labelledby.
     expect(
       screen.getByRole('dialog', { name: 'Filters' })
     ).toBeInTheDocument();

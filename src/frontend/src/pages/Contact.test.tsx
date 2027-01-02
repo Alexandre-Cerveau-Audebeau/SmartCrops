@@ -72,7 +72,7 @@ describe('Contact (SMA-36)', () => {
     ].forEach((title) => {
       expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
     });
-    // SMA-157 R2: the contact card renders the address as a mailto link.
+    // SMA-157: the contact card renders the address as a mailto link.
     const emailLink = screen.getByRole('link', {
       name: 'contact@smartcrops.fr',
     });
@@ -103,7 +103,7 @@ describe('Contact (SMA-36)', () => {
     renderContact();
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }));
     expect(screen.getByText('Please enter your name.')).toBeInTheDocument();
-    // Empty email is "required", not "invalid" (E5).
+    // Empty email is "required", not "invalid".
     expect(
       screen.getByText('Please enter your email address.')
     ).toBeInTheDocument();
@@ -113,7 +113,7 @@ describe('Contact (SMA-36)', () => {
     expect(vi.mocked(sendContactMessage)).not.toHaveBeenCalled();
   });
 
-  it('distinguishes a malformed email as "invalid" (E5)', () => {
+  it('distinguishes a malformed email as "invalid"', () => {
     renderContact();
     fireEvent.change(screen.getByLabelText('Email'), {
       target: { value: 'not-an-email' },

@@ -11,7 +11,7 @@ import {
 } from '../services/authApi';
 
 // Only the functions are stubbed; the sentinel constants stay the REAL exported
-// values (R2), so these tests break if the module and the page ever drift.
+// values, so these tests break if the module and the page ever drift.
 vi.mock('../services/authApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../services/authApi')>()),
   resetPassword: vi.fn(),
@@ -28,7 +28,7 @@ function renderAt(search: string) {
   );
 }
 
-// The form only appears once the on-mount validation settles (R1-bis).
+// The form only appears once the on-mount validation settles.
 async function awaitForm() {
   await screen.findByLabelText(/^New Password/);
 }
@@ -235,7 +235,7 @@ describe('ResetPassword (SMA-323)', () => {
   });
 
   it('falls back to the generic message when the request times out (non-Error rejection)', async () => {
-    // FIX F (R2): the component special-cases non-plain-Error rejections in its
+    // The component special-cases non-plain-Error rejections in its
     // classification comment — a DOMException named TimeoutError must land on
     // the generic message, never be shown verbatim.
     vi.mocked(resetPassword).mockRejectedValue(
@@ -257,9 +257,9 @@ describe('ResetPassword (SMA-323)', () => {
   });
 
   it('shows the rate-limit message when the reset is throttled, not the invalid-link one', async () => {
-    // FIX B (R2): a 429 — reachable now that reset-password sits behind the
-    // passwordReset policy — must read as "try again later", never as a dead
-    // link and never as the generic failure.
+    // A 429 — reachable now that reset-password sits behind the passwordReset
+    // policy — must read as "try again later", never as a dead link and never
+    // as the generic failure.
     vi.mocked(resetPassword).mockRejectedValue(new Error(RESET_RATE_LIMITED));
     renderAt('?userId=abc&token=xyz');
     await awaitForm();

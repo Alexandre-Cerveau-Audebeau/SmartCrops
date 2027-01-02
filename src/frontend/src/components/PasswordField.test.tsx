@@ -104,7 +104,7 @@ describe('PasswordField — hold to reveal (SMA-350)', () => {
   });
 });
 
-describe('PasswordField — the rules bubble (SMA-350, PR #212 round 1)', () => {
+describe('PasswordField — the rules bubble (SMA-350)', () => {
   beforeEach(async () => {
     await i18next.changeLanguage('en');
   });
@@ -112,8 +112,8 @@ describe('PasswordField — the rules bubble (SMA-350, PR #212 round 1)', () => 
   // Characterization: the bubble states FIVE criteria, not six. Identity's
   // RequiredUniqueChars is pinned at 1 and is satisfied by every non-empty
   // password, so the server can never refuse on it — listing a criterion that
-  // cannot fail would be noise. Two round-1 review comments proposed adding it;
-  // this test is what makes that decision break loudly if it is ever undone.
+  // cannot fail would be noise. This test is what makes that decision break
+  // loudly if it is ever undone.
   it('lists exactly the five criteria the server can actually refuse', async () => {
     render(
       <PasswordField label="Password" value="" onChange={vi.fn()} showRules />

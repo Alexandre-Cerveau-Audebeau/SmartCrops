@@ -731,9 +731,8 @@ describe('the detail page', () => {
 
   it('KEEPS #scientific-data for an entry with no xData, showing it unavailable', () => {
     // #scientific-data is a REQUIRED anchor of the frozen skeleton — unlike
-    // #pests, it may not be dropped. Round 9 made it conditional and this test
-    // asserted the disappearance; that was the wrong behaviour, and the shape
-    // of the assertions is inverted here rather than the test deleted.
+    // #pests, it may not be dropped: an entry with no xData keeps the section,
+    // which says so inside.
     const bare = {
       ...HIKARI,
       plant: { ...HIKARI.plant, perenualData: null },
@@ -797,7 +796,8 @@ describe('the detail page', () => {
     for (const id of SECTION_IDS) {
       expect(container.querySelector(`[id="${id}"]`)).not.toBeNull();
     }
-    // The two the previous round hid are back, badges and all.
+    // Distribution and community, teasers on a real plant page, are sections
+    // here.
     expect(
       screen.getByRole('heading', { name: 'Worldwide distribution map' })
     ).toBeInTheDocument();

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { logout, register, RESET_RATE_LIMITED, resetPassword } from './authApi';
 
 // contactApi.test.ts pattern: stub global fetch, restore after each test.
-// First service-level coverage of authApi (SMA-323 R4): the page tests mock
+// Service-level coverage of authApi (SMA-323): the page tests mock
 // resetPassword wholesale, so the status-mapping branch — the backend/frontend
 // contract itself — would otherwise never execute in any test.
 function mockFetch(response: {
@@ -19,7 +19,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('logout (SMA-341 R4)', () => {
+describe('logout (SMA-341)', () => {
   // The non-throwing contract IS the fix for the handleChangePassword
   // conflation: a component test mocking logout to reject would exercise the
   // mock, not this guarantee — the right level to pin it is the source.

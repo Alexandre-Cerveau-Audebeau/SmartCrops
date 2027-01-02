@@ -57,7 +57,7 @@ function renderHome() {
 /**
  * Waits out the plant fetch only. Reserved for the tests that deliberately
  * leave auth pending — everything else must also settle the auth promise, or
- * React updates state outside act() after the test has returned (R3).
+ * React updates state outside act() after the test has returned.
  */
 async function renderHomeSettled() {
   const result = renderHome();
@@ -170,7 +170,7 @@ describe('Home — the page says only what ships (SMA-353)', () => {
     const card = screen
       .getByRole('heading', { name: 'Bring your own assistant' })
       .closest('.MuiCard-root') as HTMLElement;
-    // Visible label stays short; the accessible name is what changed (R3).
+    // The visible label stays short; the accessible name adds the card's title.
     const link = within(card).getByRole('link', {
       name: 'Learn more — Bring your own assistant',
     });
@@ -178,9 +178,9 @@ describe('Home — the page says only what ships (SMA-353)', () => {
     expect(link).toHaveTextContent('Learn more');
   });
 
-  // R3 — the cookie banner offers its own "Learn more", to /privacy, on the
-  // same first visit. Two links answering to one name are indistinguishable in
-  // a screen reader's link list, so this pins the difference rather than the
+  // The cookie banner offers its own "Learn more", to /privacy, on the same
+  // first visit. Two links answering to one name are indistinguishable in a
+  // screen reader's link list, so this pins the difference rather than the
   // wording.
   it('does not answer to the same accessible name as the cookie banner', async () => {
     await renderHomeAnonymous();
@@ -204,8 +204,8 @@ describe('Home — the page says only what ships (SMA-353)', () => {
     localStorage.setItem('smartcrops-language', 'fr');
     renderHome();
     // The assistant link renders whatever auth says, so awaiting it alone would
-    // leave fetchMe pending past the end of the test (R4). The CTA is the
-    // signal that auth resolved — the same one the other French tests use.
+    // leave fetchMe pending past the end of the test. The CTA is the signal
+    // that auth resolved — the same one the other French tests use.
     await screen.findByRole('link', { name: 'Créer un compte' });
 
     const link = await screen.findByRole('link', {

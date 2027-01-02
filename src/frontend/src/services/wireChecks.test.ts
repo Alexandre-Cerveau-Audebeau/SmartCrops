@@ -12,9 +12,9 @@ import {
 } from './wireChecks';
 
 // SMA-336 PR 3b/5 — the primitives MOVED out of `dashboardApi.ts` keep the
-// behaviour the eight rounds of PR 2/5 gave them (that file's own suite stays
-// green untouched — the proof of a move rather than a rewrite), and the one
-// primitive this lot adds is pinned on the values it exists for.
+// behaviour they had there (that file's own suite pins it too, through the
+// aggregate), and the one primitive this lot adds is pinned on the values it
+// exists for.
 
 describe('isFiniteNumber — the check every temperature, wind and rainfall goes through', () => {
   it('accepts a negative temperature, a decimal rainfall and zero', () => {

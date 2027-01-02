@@ -244,7 +244,7 @@ describe('hasAnyXData', () => {
     expect(hasAnyXData(makeXData())).toBe(false);
   });
 
-  it('returns false when only xPlantSpacingUnit is set (no value) — CR #76 r1', () => {
+  it('returns false when only xPlantSpacingUnit is set (no value)', () => {
     // Regression: unit alone has no renderable spacing row, so the gate must
     // not pass and render an empty Section F.6.
     expect(hasAnyXData(makeXData({ xPlantSpacingUnit: 'inches' }))).toBe(false);

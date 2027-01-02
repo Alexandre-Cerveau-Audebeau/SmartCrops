@@ -8,7 +8,7 @@ import ConfirmEmail from './ConfirmEmail';
 // this file exercises the REAL confirmEmail through a stubbed global fetch, so the
 // 10 s AbortController in authApi.ts is what turns a dead request into a rejection.
 
-describe('ConfirmEmail timeout (SMA-31 R2)', () => {
+describe('ConfirmEmail timeout (SMA-31)', () => {
   beforeEach(async () => {
     await i18next.changeLanguage('en');
     // A fetch that never settles on its own but honours the abort signal —
