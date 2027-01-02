@@ -6,14 +6,14 @@ import { fitPreview } from '../../utils/gardenPreview';
 import type { PreviewPlan } from '../../utils/gardenTemplates';
 
 /**
- * SMA-336 PR 2/5, round 1 (E14) — the MEASUREMENT behind refusing the canvas.
+ * SMA-336 PR 2/5 — the MEASUREMENT behind refusing the canvas.
  *
- * The finding asks for a `<canvas>` on fitted previews, on the grounds that a
- * plan may be up to 100 × 100 and the component draws one DOM node per cell.
- * The premise is exact and the numbers are worth pinning; what the numbers do
- * not support is the conclusion, so they are asserted here rather than argued in
- * a commit message. If a future plan size or a future widget moves them, this
- * test is what says so.
+ * The case for a `<canvas>` on fitted previews is that a plan may be up to
+ * 100 × 100 and the component draws one DOM node per cell. The premise is exact
+ * and the numbers are worth pinning; what the numbers do not support is the
+ * conclusion, so they are asserted here rather than argued in a commit message.
+ * If a future plan size or a future widget moves them, this test is what says
+ * so.
  */
 
 const plan = (cols: number, rows: number, placements = 0): PreviewPlan => ({
@@ -45,8 +45,8 @@ function nodesFor(cols: number, rows: number, maxW: number, maxH: number, placem
 
 describe('what a fitted thumbnail actually costs in DOM nodes', () => {
   it('a 40 × 30 plan in a 48 px thumbnail is 1 201 nodes', () => {
-    // The case the finding names. One node per cell of the plan, whatever the
-    // thumbnail measures — the fit changes the track size, never the node count.
+    // One node per cell of the plan, whatever the thumbnail measures — the fit
+    // changes the track size, never the node count.
     expect(nodesFor(40, 30, 48, 48)).toBe(40 * 30 + 1);
   });
 

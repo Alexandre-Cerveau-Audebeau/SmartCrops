@@ -324,7 +324,7 @@ function gardenLookups(gardens: readonly DashboardGardenData[], draw: () => void
 /** The « beyond » marks of the drawn rows, top to bottom. */
 const beyondMarks = (card: HTMLElement) => [...card.querySelectorAll('[data-garden-beyond]')].map((node) => node.textContent);
 
-describe('GardensBlock — a search marks the gardens beyond the cut from an index, never a scan per row (PR #300, fix round 1, A)', () => {
+describe('GardensBlock — a search marks the gardens beyond the cut from an index, never a scan per row', () => {
   // « e »: eleven of the twelve (all but « Balcon sud »), in the index order
   // « Derniers ouverts » lists them — so the four last lie beyond a cut of 8,
   // the seven last beyond a cut of 5.

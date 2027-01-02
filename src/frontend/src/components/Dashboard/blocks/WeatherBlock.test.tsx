@@ -283,8 +283,8 @@ describe('WeatherBlock — Large (A5 l. 296-319)', () => {
     const dry = within(rows[1] as HTMLElement).getByText('50%').parentElement!;
     expect(rulesFor(rainy)).toContain('color:#4677AB');
     expect(rulesFor(dry)).not.toContain('color:#4677AB');
-    // The unknown chance: a dash for the eye, the sentence for the ear (E5 / E6
-    // — no `aria-label` on a generic span).
+    // The unknown chance: a dash for the eye, the sentence for the ear (no
+    // `aria-label` on a generic span).
     const unknown = within(rows[2] as HTMLElement);
     expect(unknown.getByText('—')).toHaveAttribute('aria-hidden', 'true');
     expect(unknown.getByText('Chance of rain unknown')).toBeInTheDocument();
@@ -292,10 +292,11 @@ describe('WeatherBlock — Large (A5 l. 296-319)', () => {
     expect(rows[2]).not.toHaveTextContent('0%');
   });
 
-  it('names every figure of a row for assistive technology: the chance, the minimum, the maximum (G5)', () => {
-    // GitHub 4008082523: a row read « Tue, Sunny, 80%, 9°, 17° » with nothing
-    // saying which degree was which. The visible figures are hidden from AT,
-    // the sentences sit off-screen — the accessible text comes from content.
+  it('names every figure of a row for assistive technology: the chance, the minimum, the maximum', () => {
+    // Read as it is drawn, a row would say « Tue, Sunny, 80%, 9°, 17° », with
+    // nothing to say which degree is which. The visible figures are hidden from
+    // AT, the sentences sit off-screen — the accessible text comes from
+    // content.
     const { card } = renderBlock({ size: 'large' });
 
     const tuesday = within(card.querySelectorAll('[data-weather-days] li')[3] as HTMLElement);
@@ -317,7 +318,7 @@ describe('WeatherBlock — Large (A5 l. 296-319)', () => {
     });
 
     // A NAMED GROUP that takes the focus, so the tooltip with the full headline
-    // opens from the keyboard too (G3 / E3 / E4).
+    // opens from the keyboard too.
     const chip = widget.getByRole('group', { name: 'Official alert: Vigilance orange vent violent' });
     expect(chip).toHaveTextContent('Vent violent');
     expect(chip).toHaveAttribute('tabindex', '0');
@@ -334,7 +335,7 @@ describe('WeatherBlock — Large (A5 l. 296-319)', () => {
     expect(widget.getByText('84° / 61°')).toBeInTheDocument();
     expect(widget.getByText('Strong wind Tuesday · 34 mph')).toBeInTheDocument();
     expect(card.querySelector('[data-weather-units]')).toHaveTextContent('°F · mph');
-    // The spoken figures of the rows follow the same toggle (G5): Tuesday's 9 °C minimum.
+    // The spoken figures of the rows follow the same toggle: Tuesday's 9 °C minimum.
     const tuesday = card.querySelectorAll('[data-weather-days] li')[3] as HTMLElement;
     expect(within(tuesday).getByText('minimum 48 degrees')).toBeInTheDocument();
   });
@@ -352,7 +353,7 @@ describe('WeatherBlock — the place tabs (F.3)', () => {
     expect(tabs[0]).toHaveAttribute('tabindex', '0');
     expect(tabs[1]).toHaveAttribute('tabindex', '-1');
     expect(card).toHaveAttribute('aria-label', 'Lyon');
-    // ONE panel in the DOM, so only the selected tab points at it (G4): an
+    // ONE panel in the DOM, so only the selected tab points at it: an
     // unselected tab's `aria-controls` would be an IDREF to nothing.
     expect(tabs[0]).toHaveAttribute('aria-controls', widget.getByRole('tabpanel').id);
     expect(tabs[1]).not.toHaveAttribute('aria-controls');
@@ -392,11 +393,11 @@ describe('WeatherBlock — the place tabs (F.3)', () => {
     expect(tabs[1]).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('lets a long place name ellipsize instead of pushing the chip out of the hero column (G6)', () => {
-    // GitHub 4008082531: the name span declared `nowrap` / `overflow: hidden` /
-    // `ellipsis` but, as a flex item at `min-width: auto`, never shrank — a
-    // long stored name pushed the « 1/3 localisé » BUTTON past the 160 / 200 px
-    // column, where the card's `overflow: hidden` clipped it out of reach.
+  it('lets a long place name ellipsize instead of pushing the chip out of the hero column', () => {
+    // With `nowrap` / `overflow: hidden` / `ellipsis` alone, the name span — a
+    // flex item at `min-width: auto` — would never shrink: a long stored name
+    // would push the « 1/3 localisé » BUTTON past the 160 / 200 px column,
+    // where the card's `overflow: hidden` would clip it out of reach.
     const long = 'Saint-Rémy-en-Bouzemont-Saint-Genest-et-Isson';
     const { card, widget } = renderBlock({
       size: 'large',
@@ -418,11 +419,10 @@ describe('WeatherBlock — the place tabs (F.3)', () => {
     expect(widget.getByRole('button', { name: '1/3 located — add a city' })).toBeInTheDocument();
   });
 
-  it('the place name is a BUTTON that opens the location dialog on the profile default (V21 b), in every state', () => {
-    // Round 1, V21: PR 3b/5 had three doors to ADD a location and none to
-    // change one. The title line — the place — is now the door, a discreet
-    // link that a keyboard reaches, in the fed states and in the unavailable
-    // one alike.
+  it('the place name is a BUTTON that opens the location dialog on the profile default, in every state', () => {
+    // A place already set needs a door that CHANGES it. The title line — the
+    // place — is that door, a discreet link that a keyboard reaches, in the fed
+    // states and in the unavailable one alike.
     const onLocate = vi.fn();
     const { card } = renderBlock({ size: 'large', onLocate });
 
@@ -768,12 +768,11 @@ describe('WeatherBlock — the head stacks on a phone and stays a row from 600px
   });
 });
 
-// ── SMA-336 mobile lot, step 3 — the desktop defect the pre-flight traced as
-// constat 12: on a Large card with « 2/3 localisé », the partial invitation
-// with its field is ≈ 160 px where `_spec.md` § 10.25 budgeted 122, and the
-// five days ran under it. The days now yield WHOLE rows, by measure
-// (`useRowBudget`): the geometry is stubbed here, the pixels are measured by
-// the layout harness.
+// ── SMA-336 mobile lot, step 3: on a Large card with « 2/3 localisé », the
+// partial invitation with its field is ≈ 160 px where `_spec.md` § 10.25
+// budgeted 122, and the five days would run under it. The days yield WHOLE
+// rows, by measure (`useRowBudget`): the geometry is stubbed here, the pixels
+// are measured by the layout harness.
 describe('WeatherBlock — the days yield whole rows to the partial invitation, by measure (mobile lot, step 3)', () => {
   class ManualResizeObserver {
     static instances: ManualResizeObserver[] = [];
@@ -1049,7 +1048,7 @@ describe('WeatherBlock — every city, the Expert (SMA-448, lot F4, W3)', () => 
     [...card.querySelectorAll('[data-weather-dot]')].map((dot) => dot.getAttribute('data-weather-dot'));
   const compact = (rules: string) => rules.replace(/[ \n]+/g, '');
 
-  it('Small, two places: the navigator takes the place line — chevrons, the name as the V21 b door, the rank « 1 / 2 », no dots — and the next chevron shows Annecy', () => {
+  it('Small, two places: the navigator takes the place line — chevrons, the name as the location door, the rank « 1 / 2 », no dots — and the next chevron shows Annecy', () => {
     const onLocate = vi.fn();
     const { card, widget } = renderBlock({ size: 'small', cities: 'all', weather: twoPlaces(), onLocate });
 

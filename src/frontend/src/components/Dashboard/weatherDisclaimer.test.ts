@@ -4,9 +4,9 @@ import { DEFAULT_KEY_FIGURES, KEY_FIGURES, type KeyFigure } from './blocks/keyFi
 import { DASHBOARD_BLOCK_KEYS, type DashboardBlock, type DashboardBlockKey, type DashboardSize } from '../../types/Dashboard';
 import type { WeatherStatus } from '../../types/DashboardWeather';
 
-// SMA-387 — the warning follows the visible weather, and never less (review
-// round 1, G1 — GitHub 4067551264). The invariant is pinned on the function
-// alone here, on every subset of the weather-bearing widgets; the page test
+// SMA-387 — the warning follows the visible weather, and never less. The
+// invariant is pinned on the function alone here, on every subset of the
+// weather-bearing widgets; the page test
 // (`GardensDashboard.disclaimer.test.tsx`) pins it through the stored layout.
 
 /** Places by status only — the function reads nothing else of a place. */

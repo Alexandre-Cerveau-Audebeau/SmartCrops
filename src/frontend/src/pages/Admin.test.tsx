@@ -29,10 +29,10 @@ import { fetchMe } from '../services/authApi';
 // SMA-414 locks (Profile.test pattern: mocked services, real providers):
 // loading skeletons keep the static labels; loaded data fills the counters,
 // the rows, the icon+text badges and the « you » tag; D5 page sizing and the
-// bar, decided by the LISTING's own total (round 1, F2); the error card
-// retries BOTH calls; an API 403 becomes the forbidden state; mobile swaps
-// the table for cards; un-stamped accounts read « registered before » the
-// tracked-since pivot, or « not recorded » while there is none (round 1, V1).
+// bar, decided by the LISTING's own total; the error card retries BOTH calls;
+// an API 403 becomes the forbidden state; mobile swaps the table for cards;
+// un-stamped accounts read « registered before » the tracked-since pivot, or
+// « not recorded » while there is none.
 
 const ADMIN: AuthUser = {
   userId: 'u-admin',
@@ -183,7 +183,7 @@ describe('Admin page (SMA-414)', () => {
     expect(screen.getByText('Google')).toBeInTheDocument();
     expect(screen.getAllByText('Local')).toHaveLength(2);
     // Long date + relative wording; an un-stamped account reads « registered
-    // before » the tracked-since pivot from stats (V1).
+    // before » the tracked-since pivot from stats.
     expect(screen.getByText('yesterday')).toBeInTheDocument();
     expect(screen.getByText('Registered before May 15, 2026')).toBeInTheDocument();
     // « you » on the admin's own row only.
@@ -194,7 +194,7 @@ describe('Admin page (SMA-414)', () => {
     expect(screen.getByText(/^Minimal display \(GDPR\)/)).toBeInTheDocument();
   });
 
-  it('says the registration date is not recorded while no account is stamped yet (V1)', async () => {
+  it('says the registration date is not recorded while no account is stamped yet', async () => {
     vi.mocked(fetchAdminStats).mockResolvedValue({
       ...STATS,
       createdAtTrackedSince: null,
@@ -231,7 +231,7 @@ describe('Admin page (SMA-414)', () => {
     renderAdmin();
 
     expect(await screen.findByText('1–25 of 127')).toBeInTheDocument();
-    // F2: the 100-row probe first, then page 1 at 25 BEFORE the bar renders.
+    // The 100-row probe first, then page 1 at 25 BEFORE the bar renders.
     expect(fetchAdminUsers).toHaveBeenNthCalledWith(1, 1, 100, expect.anything());
     expect(fetchAdminUsers).toHaveBeenNthCalledWith(2, 1, 25, expect.anything());
     expect(screen.getByText('Page 1 / 6')).toBeInTheDocument();
@@ -246,7 +246,7 @@ describe('Admin page (SMA-414)', () => {
     expect(fetchAdminStats).toHaveBeenCalledTimes(1);
   });
 
-  it('switches to 25 per page when the LISTING reports 101 even if stats says 100 (F2)', async () => {
+  it('switches to 25 per page when the LISTING reports 101 even if stats says 100', async () => {
     vi.mocked(fetchAdminStats).mockResolvedValue({ ...STATS, totalUsers: 100 });
     vi.mocked(fetchAdminUsers)
       .mockResolvedValueOnce(pageOf(USERS.items, 1, 100, 101))
@@ -262,7 +262,7 @@ describe('Admin page (SMA-414)', () => {
     expect(screen.getByText(/^100 users · /)).toBeInTheDocument();
   });
 
-  it('stays on one page when the LISTING reports 100 even if stats says 101 (F2)', async () => {
+  it('stays on one page when the LISTING reports 100 even if stats says 101', async () => {
     vi.mocked(fetchAdminStats).mockResolvedValue({ ...STATS, totalUsers: 101 });
     vi.mocked(fetchAdminUsers).mockResolvedValue(pageOf(USERS.items, 1, 100, 100));
     renderAdmin();
@@ -320,7 +320,7 @@ describe('Admin page (SMA-414)', () => {
       screen.getByText('9 users · 8 gardens · 214 placements')
     ).toBeInTheDocument();
     expect(screen.getByText('≥ 1 garden')).toBeInTheDocument();
-    // V1 on mobile: the short-date variant of « registered before ».
+    // On mobile: the short-date variant of « registered before ».
     expect(screen.getByText('Registered before May 15')).toBeInTheDocument();
   });
 });

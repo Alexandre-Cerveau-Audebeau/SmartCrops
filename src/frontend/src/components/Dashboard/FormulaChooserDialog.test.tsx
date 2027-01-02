@@ -158,12 +158,10 @@ describe('FormulaChooserDialog — the choice screen (SMA-448, lot F3, L5)', () 
     await act(async () => catalogue.resolve(catalogFor('gardener', { gardenCount: 2 })));
 
     expect(within(dialog()).getByRole('button', { name: 'Keep Gardener' })).toBeInTheDocument();
-    // Two regions on the screen since M5 (SMA-437 review): its loading one,
-    // empty once the offers landed, then the refusal's. The catalogue held,
-    // then landed inside `act` (SMA-452 § 12): the
-    // loading one is emptied by an effect that runs after the commit drawing
-    // the offers — a wait for them could end before it, and this read lost
-    // that race under load.
+    // Two regions on the screen: its loading one, empty once the offers landed,
+    // then the refusal's. The catalogue held, then landed inside `act` (SMA-452
+    // § 12): the loading one is emptied by an effect that runs after the commit
+    // drawing the offers — a wait for them could end before it.
     const regions = within(dialog()).getAllByRole('status');
     expect(regions).toHaveLength(2);
     expect(regions[0]!.textContent).toBe('');
@@ -268,17 +266,15 @@ describe('the line of the Terms on the choice screen (SMA-448)', () => {
   });
 });
 
-// SMA-437, the complete review of the v3 (« SMA-437 - revue complète de la
-// v3.md », § 7, point 1): the choice screen says what the formulas do. K1 —
-// the comparison gave the Expert « three sizes » while five of its widgets
-// take the Full width too (`DashboardCapabilities.cs`): its cells are read
-// beside the sizes the catalogue serves — the reference file the server is
-// tested against —, so a size given or taken away leaves this suite red
-// until the text follows. M8 — the Novice offer promised « the area of each
-// garden », while its card shows the garden's size in cells (« 10 × 8 ·
-// 50 cm », `NoviceGardenCard.tsx`) and never an area. The catalogue HELD,
-// then landed inside `act` (SMA-452 § 12).
-describe('the choice screen says what the formulas do (SMA-437 review, K1 and M8)', () => {
+// SMA-437: the choice screen says what the formulas do. Five of the Expert's
+// widgets take the Full width besides the three sizes
+// (`DashboardCapabilities.cs`): the cells of the comparison are read beside the
+// sizes the catalogue serves — the reference file the server is tested against
+// —, so a size given or taken away leaves this suite red until the text
+// follows. The Novice offer promises what its card shows, the garden's size in
+// cells (« 10 × 8 · 50 cm », `NoviceGardenCard.tsx`), never an area. The
+// catalogue HELD, then landed inside `act` (SMA-452 § 12).
+describe('the choice screen says what the formulas do (SMA-437)', () => {
   const catalogue = catalogFor('gardener', { gardenCount: 2 });
 
   async function landCatalogue() {
@@ -334,17 +330,16 @@ describe('the choice screen says what the formulas do (SMA-437 review, K1 and M8
   });
 });
 
-// SMA-437, the complete review of the v3, M10 (§ 4 and § 7, point 1): at
-// night the screen every account must pass wrote « — Gratuit » and each
-// « Oui » of the comparison in `primary.dark` — 3.41:1 on a card, 2.96:1 on
-// an unavailable card and on the table's even rows, under the 4.5:1 of text
-// at 14 and 16 px. Each green text's DECLARED colour is held to 4.5:1 on
-// both grounds it is drawn on — the card (`background.paper`) and the
-// subtle surface (`surfaceSubtle`: an unavailable card, the even rows) —,
-// by day and at night: the idiom of the weather warning's suite
-// (`GardensDashboard.disclaimer.test.tsx`). The catalogue HELD, then landed
-// inside `act`, with Novice unavailable so a card of each ground is drawn.
-describe.each(['light', 'dark'] as const)('the choice screen’s green texts read at WCAG AA, %s theme (SMA-437 review, M10)', (mode) => {
+// SMA-437: at night `primary.dark` reads at 3.41:1 on a card, 2.96:1 on an
+// unavailable card and on the table's even rows, under the 4.5:1 of text at 14
+// and 16 px. Each green text's DECLARED colour — « — Gratuit », each « Oui » of
+// the comparison — is held to 4.5:1 on both grounds it is drawn on — the card
+// (`background.paper`) and the subtle surface (`surfaceSubtle`: an unavailable
+// card, the even rows) —, by day and at night: the idiom of the weather
+// warning's suite (`GardensDashboard.disclaimer.test.tsx`). The catalogue HELD,
+// then landed inside `act`, with Novice unavailable so a card of each ground is
+// drawn.
+describe.each(['light', 'dark'] as const)('the choice screen’s green texts read at WCAG AA, %s theme (SMA-437)', (mode) => {
   it('« — Free » on every offer and every « Yes » of the comparison hold 4.5:1 on the card and on the subtle surface', async () => {
     const theme = createAppTheme(mode);
     const held = deferred<FormulasCatalog>();
@@ -384,17 +379,15 @@ describe.each(['light', 'dark'] as const)('the choice screen’s green texts rea
   });
 });
 
-// SMA-437, the complete review of the v3, M5 (§ 4 and § 7, point 1): the
-// region « Loading the formulas… » was inserted WITH its text — a region
-// born filled is not announced — and taken away with the skeletons, so the
-// start of the load was rarely said and its end never. Now `useLiveRegion()`:
-// mounted with the screen, born empty, the sentence written into it by its
-// ref once it is there, emptied when the offers land, kept mounted. What
-// tells « written into the mounted region » from « inserted with its text »:
-// a mutation whose TARGET is the region itself — React builds a new subtree
-// off the document and inserts it whole, so a region born with its text
-// never shows one. The catalogue HELD, then landed inside `act`.
-describe('the loading region of the choice screen (SMA-437 review, M5)', () => {
+// SMA-437: a region inserted WITH its text is not announced. The region
+// « Loading the formulas… » comes from `useLiveRegion()`: mounted with the
+// screen, born empty, the sentence written into it by its ref once it is there,
+// emptied when the offers land, kept mounted. What tells « written into the
+// mounted region » from « inserted with its text »: a mutation whose TARGET is
+// the region itself — React builds a new subtree off the document and inserts
+// it whole, so a region born with its text never shows one. The catalogue HELD,
+// then landed inside `act`.
+describe('the loading region of the choice screen (SMA-437)', () => {
   it('is born empty and kept mounted: « Loading the formulas… » written into it once mounted, emptied when the offers land — the same node, polite', async () => {
     const records: MutationRecord[] = [];
     const observer = new MutationObserver((batch) => records.push(...batch));
@@ -445,19 +438,18 @@ describe('the loading region of the choice screen (SMA-437 review, M5)', () => {
   });
 });
 
-// SMA-448 (Alexandre's visual pass, 01/10: « il y a 2
-// scrollbars sur le côté de l'écran quand ce dialog container s'ouvre ») —
-// the screen locks the page under it ITSELF: `disableScrollLock` stays (the
-// overlays' rule, `docs/coding-guidelines.md`), and MUI's lock is decided by
-// the first overlay of the page (`ModalManager.mount`) — none from the chip,
-// none on the mandatory screen. A style written on <html> as the screen
-// opens, given back EXACTLY as it closes or unmounts: what stood before —
-// nothing, or the lock of an overlay already there, the Customize panel
-// left open under it or the creation dialog « Voir les formules » closes —
-// stands after. The catalogue held: the lock is the screen's, whatever it
-// draws. What the page does in a real engine is read in Chrome
-// (`pageLayout.test.tsx`).
-describe('the page under the choice screen, locked by the screen itself (PR #306, fix round 1, D2)', () => {
+// SMA-448 (Alexandre, 01/10: « il y a 2 scrollbars sur le côté de l'écran quand
+// ce dialog container s'ouvre ») — the screen locks the page under it ITSELF:
+// `disableScrollLock` stays (the overlays' rule, `docs/coding-guidelines.md`),
+// and MUI's lock is decided by the first overlay of the page
+// (`ModalManager.mount`) — none from the chip, none on the mandatory screen. A
+// style written on <html> as the screen opens, given back EXACTLY as it closes
+// or unmounts: what stood before — nothing, or the lock of an overlay already
+// there, the Customize panel left open under it or the creation dialog « Voir
+// les formules » closes — stands after. The catalogue held: the lock is the
+// screen's, whatever it draws. What the page does in a real engine is read in
+// Chrome (`pageLayout.test.tsx`).
+describe('the page under the choice screen, locked by the screen itself', () => {
   const page = () => document.documentElement.style;
   const overflow = () => ({ x: page().getPropertyValue('overflow-x'), y: page().getPropertyValue('overflow-y') });
 

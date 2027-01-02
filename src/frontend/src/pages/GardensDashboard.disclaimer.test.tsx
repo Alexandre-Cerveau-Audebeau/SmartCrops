@@ -147,9 +147,9 @@ const weatherLanded = () =>
 /** The warning's own nodes — `role="note"` is asserted separately. */
 const disclaimers = () => document.querySelectorAll('[data-weather-disclaimer]');
 
-// Review round 1, G1 (GitHub 4067551264): the warning follows the VISIBLE
-// weather, and never less. The layout is the stored one — `hidden: true`
-// through the preferences, the customization tests' pattern.
+// The warning follows the VISIBLE weather, and never less. The layout is the
+// stored one — `hidden: true` through the preferences, the customization tests'
+// pattern.
 
 /** The widgets that stay on the page beside the weather-bearing ones. */
 const SHOWN_BESIDE: readonly DashboardBlockKey[] = ['gardens', 'month', 'counters', 'stats'];
@@ -280,12 +280,12 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  // Unmount FIRST — before the mocks are cleared too (SMA-452, the rule of PR
-  // #300's I1: the page sends its pending layout save as it unmounts, which
-  // the cleared mocks would record for the next test), and before the
-  // language reset (SMA-174): this hook runs before Testing Library's
-  // automatic cleanup, and the reset used to re-render the whole mounted
-  // dashboard outside act() — 657 React warnings per CI run.
+  // Unmount FIRST — before the mocks are cleared too (SMA-452: the page sends
+  // its pending layout save as it unmounts, which the cleared mocks would
+  // record for the next test), and before the language reset (SMA-174): this
+  // hook runs before Testing Library's automatic cleanup, and the reset used to
+  // re-render the whole mounted dashboard outside act() — 657 React warnings
+  // per CI run.
   cleanup();
   vi.clearAllMocks();
   await i18next.changeLanguage('fr');
@@ -403,7 +403,7 @@ describe('GardensDashboard — the weather warning under the grid (SMA-387)', ()
   });
 });
 
-describe('GardensDashboard — the weather warning follows the visible weather, and never less (SMA-387, G1)', () => {
+describe('GardensDashboard — the weather warning follows the visible weather, and never less (SMA-387)', () => {
   it.each(WEATHER_BEARING_BLOCKS)(
     'is shown when « %s » is the only weather-bearing widget on the page',
     async (only) => {

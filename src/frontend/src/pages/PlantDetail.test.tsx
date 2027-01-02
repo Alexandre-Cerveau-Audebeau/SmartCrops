@@ -181,7 +181,7 @@ function makePerenualData(
   return { ...base, ...overrides };
 }
 
-// SMA-309 R2: renders the garden id it landed on — proves the back affordance
+// SMA-309: renders the garden id it landed on — proves the back affordance
 // returns to the RIGHT garden's planner, not just any planner route.
 function PlannerProbe() {
   const { id } = useParams<{ id: string }>();
@@ -197,7 +197,7 @@ function renderAtPlant(plant: Plant, entryState?: unknown) {
           <MemoryRouter
             initialEntries={[
               // A plain visit carries state null — exactly what a pasted or
-              // bookmarked /library URL has (SMA-309 R2).
+              // bookmarked /library URL has (SMA-309).
               { pathname: `/library/${plant.id}`, state: entryState ?? null },
             ]}
           >
@@ -604,10 +604,10 @@ describe('PlantDetail', () => {
   });
 });
 
-// SMA-309 R2 — the back-to-garden affordance rides router state (the
+// SMA-309 — the back-to-garden affordance rides router state (the
 // PlantsInGardenSection mechanism, now shared by the placement panel's link):
 // present when the visit carries the planner origin, absent on a direct visit.
-describe('PlantDetail back-to-garden affordance (SMA-309 R2)', () => {
+describe('PlantDetail back-to-garden affordance (SMA-309)', () => {
   it('offers the way back to the RIGHT garden when arriving with the planner origin', async () => {
     renderAtPlant(makePlant(), {
       from: 'planner',

@@ -68,10 +68,9 @@ function serveFormulas(formula: DashboardLevel, blocks: DashboardBlock[] | null)
   );
   vi.mocked(saveDashboardPreferences).mockImplementation(async ({ level, blocks: saved }) => {
     // The real server's refusal of a level that is not the account's formula
-    // (SMA-437, review of the v3, M11): `formula.stale`, the account's formula
-    // named — the tab that wrote it is stale. At 409 since SMA-457
-    // — a state conflict, like the switch's
-    // `formula.tooSmall`; the hook reads the code, never the status.
+    // (SMA-437): `formula.stale`, the account's formula named — the tab that
+    // wrote it is stale. At 409 since SMA-457 — a state conflict, like the
+    // switch's `formula.tooSmall`; the hook reads the code, never the status.
     if (level !== server.formula) {
       throw new HttpStatusError('Request failed (409)', 409, { status: 409, code: 'formula.stale', formula: server.formula });
     }
@@ -100,11 +99,11 @@ afterEach(() => {
   // automatic cleanup (vitest's `sequence.hooks = 'stack'`); the hook is
   // unmounted on the clock it ran on, and only then is the real one back.
   cleanup();
-  // The SINGLE owner of the timer mode (round 3, E″1). Timer mode is
-  // file-global state, so a test that installs fake timers must not be the one
-  // responsible for taking them down: an assertion that throws first would
-  // leave them installed for every later test in the file. Calling it here is
-  // safe whether or not a test ever installed them.
+  // The SINGLE owner of the timer mode. Timer mode is file-global state, so a
+  // test that installs fake timers must not be the one responsible for taking
+  // them down: an assertion that throws first would leave them installed for
+  // every later test in the file. Calling it here is safe whether or not a test
+  // ever installed them.
   vi.useRealTimers();
 });
 
@@ -190,8 +189,8 @@ describe('useDashboardPreferences — deferred saving (SMA-336)', () => {
     });
 
     expect(saveDashboardPreferences).toHaveBeenCalledTimes(1);
-    // The ordinary write is explicitly non-keepalive and CANCELLABLE since
-    // round 2 (E'6 / N4): a teardown write aborts the one it supersedes.
+    // The ordinary write is explicitly non-keepalive and CANCELLABLE: a
+    // teardown write aborts the one it supersedes.
     expect(saveDashboardPreferences).toHaveBeenCalledWith(
       { level: 'gardener', blocks: second },
       false,
@@ -277,7 +276,7 @@ describe('useDashboardPreferences — deferred saving (SMA-336)', () => {
     expect(result.current.capabilities).toEqual(capabilitiesFor('expert'));
   });
 
-  it('a switch the server refuses for a reason the hook cannot read (a bare 409) leaves the formula and the layout as they were, and says the refusal — never « not saved » (SMA-448, A1)', async () => {
+  it('a switch the server refuses for a reason the hook cannot read (a bare 409) leaves the formula and the layout as they were, and says the refusal — never « not saved » (SMA-448)', async () => {
     serveFormulas('gardener', presetFor('gardener'));
     vi.mocked(changeFormula).mockRejectedValue(new HttpStatusError('Request failed (409)', 409));
     const { result } = renderHook(() => useDashboardPreferences());
@@ -397,10 +396,10 @@ describe('useDashboardPreferences — deferred saving (SMA-336)', () => {
   });
 
   it('flushes the pending write when the page unmounts mid-debounce', async () => {
-    // Round 1 (E10): the one protection against losing the user's last drag on
-    // navigation, and a regression there is silent — no error, no failing
-    // assertion, just a lost layout. Real timers, so the debounce cannot fire
-    // on its own before the unmount.
+    // The one protection against losing the user's last drag on navigation, and
+    // a regression there is silent — no error, no failing assertion, just a
+    // lost layout. Real timers, so the debounce cannot fire on its own before
+    // the unmount.
     vi.mocked(fetchDashboardPreferences).mockResolvedValue(preferences());
     const { result, unmount } = renderHook(() => useDashboardPreferences());
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -414,7 +413,7 @@ describe('useDashboardPreferences — deferred saving (SMA-336)', () => {
 
     await waitFor(() => expect(saveDashboardPreferences).toHaveBeenCalledTimes(1));
     // The teardown write is keepalive: a plain fetch started at unload may be
-    // cancelled with the document (E12).
+    // cancelled with the document.
     expect(saveDashboardPreferences).toHaveBeenCalledWith(
       { level: 'gardener', blocks },
       true
@@ -422,8 +421,8 @@ describe('useDashboardPreferences — deferred saving (SMA-336)', () => {
   });
 
   it('flushes the pending write on pagehide, without waiting for the unmount', async () => {
-    // Round 1 (E12): an unmount cleanup never runs for a tab close or a
-    // cross-document navigation.
+    // An unmount cleanup never runs for a tab close or a cross-document
+    // navigation.
     vi.mocked(fetchDashboardPreferences).mockResolvedValue(preferences());
     const { result } = renderHook(() => useDashboardPreferences());
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -445,10 +444,10 @@ describe('useDashboardPreferences — deferred saving (SMA-336)', () => {
   });
 
   it('serializes the writes: a slow older PUT cannot land after a newer one', async () => {
-    // Round 1 (G8): the endpoint replaces the layout WHOLESALE, so two
-    // concurrent PUTs are a lost-update hazard — if the older one reaches the
-    // server last, the server keeps the older layout and the user's final
-    // arrangement is gone with no error shown.
+    // The endpoint replaces the layout WHOLESALE, so two concurrent PUTs are a
+    // lost-update hazard — if the older one reaches the server last, the server
+    // keeps the older layout and the user's final arrangement is gone with no
+    // error shown.
     vi.mocked(fetchDashboardPreferences).mockResolvedValue(preferences());
     const { result } = renderHook(() => useDashboardPreferences());
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -492,12 +491,12 @@ describe('useDashboardPreferences — deferred saving (SMA-336)', () => {
   });
 
   it('issues the teardown write AT ONCE, without waiting for the PUT in flight', async () => {
-    // Round 2 (E'6 / N4). Chaining the keepalive write behind an unsettled PUT
-    // only queues a microtask, and a microtask queued while the document
-    // unloads is not guaranteed to run: the request is never created, and
-    // `keepalive` protects a request that already left, not one never sent.
-    // The trigger is ordinary — drag, wait out the debounce, drag again, close
-    // the tab while the first PUT is still on the wire.
+    // Chaining the keepalive write behind an unsettled PUT only queues a
+    // microtask, and a microtask queued while the document unloads is not
+    // guaranteed to run: the request is never created, and `keepalive` protects
+    // a request that already left, not one never sent. The trigger is ordinary
+    // — drag, wait out the debounce, drag again, close the tab while the first
+    // PUT is still on the wire.
     vi.mocked(fetchDashboardPreferences).mockResolvedValue(preferences());
     const { result } = renderHook(() => useDashboardPreferences());
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -533,10 +532,10 @@ describe('useDashboardPreferences — deferred saving (SMA-336)', () => {
   });
 
   it('cancels the older writes the teardown write supersedes', async () => {
-    // The other half of N4: the endpoint replaces the layout WHOLESALE, so an
-    // older PUT landing after the teardown one restores the arrangement the
-    // user has just moved past. The one on the wire is aborted, the one still
-    // queued behind it is dropped.
+    // The endpoint replaces the layout WHOLESALE, so an older PUT landing after
+    // the teardown one restores the arrangement the user has just moved past.
+    // The one on the wire is aborted, the one still queued behind it is
+    // dropped.
     vi.mocked(fetchDashboardPreferences).mockResolvedValue(preferences());
     const { result } = renderHook(() => useDashboardPreferences());
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -588,12 +587,12 @@ describe('useDashboardPreferences — deferred saving (SMA-336)', () => {
   });
 
   it('a write queued before a teardown never leaves, even after the page comes back', async () => {
-    // Round 3 (N'2), the whole sequence in one test: an ordinary PUT in flight,
-    // a second one queued behind it, `pagehide`, then a back/forward-cache
-    // restoration and a fresh change. The shared flag this replaces had to be
-    // lowered for the restored page to save at all, and lowering it also freed
-    // the write still queued under the OLD layout — which then landed on top of
-    // the teardown write. An epoch captured per write cannot be un-superseded.
+    // The whole sequence in one test: an ordinary PUT in flight, a second one
+    // queued behind it, `pagehide`, then a back/forward-cache restoration and a
+    // fresh change. A shared flag would have to be lowered for the restored
+    // page to save at all, and lowering it would also free the write still
+    // queued under the OLD layout — which would then land on top of the
+    // teardown write. An epoch captured per write cannot be un-superseded.
     vi.mocked(fetchDashboardPreferences).mockResolvedValue(preferences());
     const { result } = renderHook(() => useDashboardPreferences());
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -625,10 +624,10 @@ describe('useDashboardPreferences — deferred saving (SMA-336)', () => {
       await vi.advanceTimersByTimeAsync(SAVE_DEBOUNCE_MS);
     });
     expect(saveDashboardPreferences).toHaveBeenCalledTimes(1);
-    // Round 4 (E'''3): the signal of the write that is ACTUALLY in flight. The
-    // mock ignores it and the test settles that request by hand further down,
-    // so without reading it the assertions below hold even with the abort
-    // removed — the one thing this test exists to pin.
+    // The signal of the write that is ACTUALLY in flight. The mock ignores it
+    // and the test settles that request by hand further down, so without
+    // reading it the assertions below hold even with the abort removed — the
+    // one thing this test exists to pin.
     const firstSignal = vi.mocked(saveDashboardPreferences).mock.calls[0]![2];
     expect(firstSignal?.aborted).toBe(false);
 
@@ -692,7 +691,7 @@ describe('useDashboardPreferences — deferred saving (SMA-336)', () => {
 // failed BEFORE the switch used to let it go on. `flush` owed nothing, the
 // chain swallowed the rejection, and the server archived the last layout it
 // held, not the one on screen — which was then gone, under « Saved ».
-describe('useDashboardPreferences — a switch never loses a layout that is not saved (SMA-448, S2)', () => {
+describe('useDashboardPreferences — a switch never loses a layout that is not saved (SMA-448)', () => {
   const moved = () => {
     const blocks = presetFor('gardener');
     blocks[0]!.size = 'small';
@@ -782,7 +781,7 @@ describe('useDashboardPreferences — a switch never loses a layout that is not 
 // a switch was on the wire was drawn, then replaced by the layout of the
 // formula entered, and written under the formula LEFT — refused by R8, so
 // « Changes not saved » after a switch that had succeeded.
-describe('useDashboardPreferences — no edit is taken while a switch is in flight (SMA-448, S5)', () => {
+describe('useDashboardPreferences — no edit is taken while a switch is in flight (SMA-448)', () => {
   it('an edit or a reset made while the switch is on the wire is refused: never drawn then lost, never written under the formula left', async () => {
     const server = serveFormulas('gardener', presetFor('gardener'));
     const switchOnServer = vi.mocked(changeFormula).getMockImplementation()!;
@@ -876,7 +875,7 @@ describe('useDashboardPreferences — no edit is taken while a switch is in flig
 // landed but reading the new layout back failed, the page kept the layout of
 // the formula LEFT under its name while the account stood at the new one, and
 // every later edit was refused by R8.
-describe('useDashboardPreferences — a switch whose read-back fails says so honestly (SMA-448, S6)', () => {
+describe('useDashboardPreferences — a switch whose read-back fails says so honestly (SMA-448)', () => {
   it('shows the load error — nothing of the formula left, nothing unsaved — and reload() brings the new formula', async () => {
     const server = serveFormulas('gardener', presetFor('gardener'));
     const { result } = renderHook(() => useDashboardPreferences());
@@ -909,15 +908,15 @@ describe('useDashboardPreferences — a switch whose read-back fails says so hon
   });
 });
 
-// SMA-448 (Alexandre's visual finding, 26/09) — what a switch that does not
-// go through says. A formula the server refused (409 `formula.tooSmall`) used to
-// show « Modifications non enregistrées » — false: nothing was unsaved, and
-// the server had sent its reasons. The three ends of a switch that does not
-// go through now each say the truth, and nothing else: the layout that could
-// not be written before the switch (S2) — « not saved »; the formula the
-// server refuses (A1) — the refusal and each reason served, for the panel;
-// the layout that could not be read back (S6) — the load error.
-describe('useDashboardPreferences — the three ends of a switch that does not go through each say the truth (SMA-448, A1)', () => {
+// SMA-448 (Alexandre, 26/09) — what a switch that does not go through says. A
+// formula the server refuses (409 `formula.tooSmall`) leaves nothing unsaved:
+// « Modifications non enregistrées » would be false, and the server sends its
+// reasons. The three ends of a switch that does not go through each say the
+// truth, and nothing else: the layout that could not be written before the
+// switch — « not saved »; the formula the server refuses — the refusal and each
+// reason served, for the panel; the layout that could not be read back — the
+// load error.
+describe('useDashboardPreferences — the three ends of a switch that does not go through each say the truth (SMA-448)', () => {
   const tooSmall = (formula: DashboardLevel, reasons: unknown[]) =>
     new HttpStatusError('Request failed (409)', 409, {
       status: 409,
@@ -932,7 +931,7 @@ describe('useDashboardPreferences — the three ends of a switch that does not g
     return blocks;
   };
 
-  it('S2 — a layout that cannot be written: « not saved », no refusal, no load error', async () => {
+  it('a layout that cannot be written: « not saved », no refusal, no load error', async () => {
     const server = serveFormulas('gardener', presetFor('gardener'));
     const { result } = renderHook(() => useDashboardPreferences());
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -951,7 +950,7 @@ describe('useDashboardPreferences — the three ends of a switch that does not g
     expect(result.current.blocks).toEqual(moved());
   });
 
-  it('A1 — a formula the server refuses: the refusal and each reason served, the indicator left as it was, no load error — the formula and the layout stay', async () => {
+  it('a formula the server refuses: the refusal and each reason served, the indicator left as it was, no load error — the formula and the layout stay', async () => {
     const server = serveFormulas('gardener', presetFor('gardener'));
     const { result } = renderHook(() => useDashboardPreferences());
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -986,7 +985,7 @@ describe('useDashboardPreferences — the three ends of a switch that does not g
     expect(result.current.blocks).toEqual(moved());
   });
 
-  it('S6 — a layout that cannot be read back: the load error, no refusal, nothing « not saved »', async () => {
+  it('a layout that cannot be read back: the load error, no refusal, nothing « not saved »', async () => {
     const server = serveFormulas('gardener', presetFor('gardener'));
     const { result } = renderHook(() => useDashboardPreferences());
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -1023,17 +1022,17 @@ describe('useDashboardPreferences — the three ends of a switch that does not g
     expect(result.current.saveState).toBe('idle');
   });
 
-  // SMA-448, lot F3, step L4 (R3-E1) — a refusal and a failure, each its
-  // own outcome: `refused` for a formula the server refused with its
-  // reasons, `failed` for everything else, whose refusal names the failure
-  // — a session that expired, a right the account lacks, a plain failure —
-  // so the page says the right thing and offers the right action.
+  // SMA-448, lot F3, step L4 — a refusal and a failure, each its own outcome:
+  // `refused` for a formula the server refused with its reasons, `failed` for
+  // everything else, whose refusal names the failure — a session that expired,
+  // a right the account lacks, a plain failure — so the page says the right
+  // thing and offers the right action.
   it.each([
     ['a 401', new HttpStatusError('Request failed (401)', 401), 'unauthorized'],
     ['a 403 the server did not explain', new HttpStatusError('Request failed (403)', 403), 'forbidden'],
     ['a 500', new HttpStatusError('Request failed (500)', 500), 'failed'],
     ['no server at all', new TypeError('Failed to fetch'), 'failed'],
-  ])('%s ends the switch as `failed`, naming the failure — the formula and the layout as they were, nothing unsaved (R3-E1)', async (_what, error, kind) => {
+  ])('%s ends the switch as `failed`, naming the failure — the formula and the layout as they were, nothing unsaved', async (_what, error, kind) => {
     serveFormulas('gardener', presetFor('gardener'));
     vi.mocked(changeFormula).mockRejectedValue(error);
     const { result } = renderHook(() => useDashboardPreferences());
@@ -1051,7 +1050,7 @@ describe('useDashboardPreferences — the three ends of a switch that does not g
     expect(saveDashboardPreferences).not.toHaveBeenCalled();
   });
 
-  it('a 409 `formula.tooSmall` ends the switch as `refused`, with its reasons (R3-E1)', async () => {
+  it('a 409 `formula.tooSmall` ends the switch as `refused`, with its reasons', async () => {
     serveFormulas('gardener', presetFor('gardener'));
     vi.mocked(changeFormula).mockRejectedValue(tooSmall('novice', [{ kind: 'gardens', have: 5, limit: 3 }]));
     const { result } = renderHook(() => useDashboardPreferences());
@@ -1096,15 +1095,15 @@ describe('useDashboardPreferences — the three ends of a switch that does not g
   });
 });
 
-// SMA-437, review of the v3, M11 — THE STALE TAB: the formula changed on
-// another device, and this tab still holds the layout of the formula it left.
-// Every write of that layout was refused (400, R8) as a plain failure —
-// « Modifications non enregistrées », and the next change met the same
-// refusal, forever — and a change of formula began by writing it (`persist`,
-// S2): refused too, the button seemed to do nothing. The server now names the
-// refusal (`formula.stale`), and the hook re-reads the formula and its layout
-// instead of retrying, and says why.
-describe('useDashboardPreferences — a tab whose formula changed elsewhere re-reads it (SMA-437, review of the v3, M11)', () => {
+// SMA-437 — THE STALE TAB: the formula changed on another device, and this tab
+// still holds the layout of the formula it left. Every write of that layout is
+// refused (R8): taken for a plain failure, the refusal would come back at every
+// change — « Modifications non enregistrées », forever —, and a change of
+// formula, which begins by writing the layout (`persist`), would end on it too:
+// the button would seem to do nothing. The server names the refusal
+// (`formula.stale`), and the hook re-reads the formula and its layout instead
+// of retrying, and says why.
+describe('useDashboardPreferences — a tab whose formula changed elsewhere re-reads it (SMA-437)', () => {
   const moved = () => {
     const blocks = presetFor('gardener');
     blocks[0]!.size = 'small';
@@ -1162,8 +1161,8 @@ describe('useDashboardPreferences — a tab whose formula changed elsewhere re-r
     await waitFor(() => expect(result.current.loading).toBe(false));
     server.formula = 'expert';
     server.current = null;
-    // A change still inside its pause: the switch writes it first (S2) — and
-    // meets the refusal there.
+    // A change still inside its pause: the switch writes it first — and meets
+    // the refusal there.
     act(() => result.current.setBlocks(moved()));
 
     let outcome: SwitchOutcome | undefined;
@@ -1207,11 +1206,10 @@ describe('useDashboardPreferences — a tab whose formula changed elsewhere re-r
     expect(result.current.blocks).toEqual(moved());
   });
 
-  // The adversarial re-read of the diff before the PR: what the refusal's
-  // handling claimed and no test pinned — the write still owed dropped, the
-  // re-read once per refusal — and the window it left open: a change made
-  // while the re-read was out was drawn on the layout being replaced and
-  // written under the formula left.
+  // What the handling of the refusal promises: the write still owed is dropped;
+  // a second refusal before the re-read lands adds nothing; and no change is
+  // taken while the re-read is out — it would be drawn on the layout being
+  // replaced and written under the formula left.
   it('a change still inside its pause when the refusal lands is dropped: never written under the formula left', async () => {
     const server = serveFormulas('gardener', presetFor('gardener'));
     const { result } = renderHook(() => useDashboardPreferences());
@@ -1400,14 +1398,14 @@ describe('useDashboardPreferences — a tab whose formula changed elsewhere re-r
 
   // SMA-457 — the moot arm of flush, for a SWITCH:
   // a change of formula asked while two writes are out waits in `persist`
-  // behind them (S2). The first refusal re-reads the page; the second write's
-  // refusal lands AFTER that read — moot for an edit (E7), not for the switch:
-  // it was asked from the formula LEFT, and the read that landed while it
-  // waited is the one that answers it ([P9]). ONE clock for the writes and
-  // the switch — the load generation: `persist` and `setLevel` end false /
-  // `stale` when it moved while they waited. Before: `persist` rewrote the
-  // fresh layout and returned true, and `setLevel` switched — the formula the
-  // other device had just chosen, overwritten by the stale tab's choice.
+  // behind them. The first refusal re-reads the page; the second write's
+  // refusal lands AFTER that read — moot for an edit, not for the switch: it
+  // was asked from the formula LEFT, and the read that landed while it waited
+  // is the one that answers it. ONE clock for the writes and the switch — the
+  // load generation: `persist` and `setLevel` end false / `stale` when it moved
+  // while they waited. Without it, `persist` would rewrite the fresh layout and
+  // return true, and `setLevel` would switch — the formula the other device has
+  // just chosen, overwritten by the stale tab's choice.
   it('a formula switch asked while two writes are in flight, the re-read landing before the second refusal: the switch ends stale — nothing switched, nothing rewritten, the fresh page kept', async () => {
     const server = serveFormulas('gardener', presetFor('gardener'));
     const { result } = renderHook(() => useDashboardPreferences());
@@ -1485,8 +1483,8 @@ describe('useDashboardPreferences — a tab whose formula changed elsewhere re-r
   });
 
   // The same window, the re-read FAILING while the switch waits: the page is
-  // on its load error (G1 keeps the notice closed), and the switch asked from
-  // the formula left ends stale there too — not « not saved », nothing was.
+  // on its load error (the notice kept closed), and the switch asked from the
+  // formula left ends stale there too — not « not saved », nothing was.
   it('a formula switch whose re-read FAILS while it waits: the switch ends stale — no error said, the page on its load error', async () => {
     const server = serveFormulas('gardener', presetFor('gardener'));
     const { result } = renderHook(() => useDashboardPreferences());

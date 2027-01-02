@@ -53,7 +53,7 @@ function sceneText(name: string): string {
   return text;
 }
 
-describe('the layout scenes are dated on a fixed instant, not on the wall clock (#8)', () => {
+describe('the layout scenes are dated on a fixed instant, not on the wall clock', () => {
   it('keys the calendar fixtures on the same month whichever month the suite runs in', async () => {
     const inMarch = await scenesAt(MARCH);
     const inNovember = await scenesAt(NOVEMBER);

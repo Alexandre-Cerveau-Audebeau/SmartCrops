@@ -48,19 +48,19 @@ import GardensDashboard from './GardensDashboard';
 import { fetchDashboardData, fetchDashboardPreferences, saveDashboardPreferences } from '../services/dashboardApi';
 import { capabilitiesFor, presetFor } from '../test/fixtures/formulas';
 
-// SMA-437 lot 1, PR B, round 1, É8 — A PAGE NEVER CONTRADICTS ITSELF: the Key
-// figures band reads the weather the page reads. Each tile that depends on the
-// weather says what the widget showing the same information says — « À faire
-// aujourd'hui » as `TodoBlock`, « Conseils » as `TipsBlock`, « Jardins
-// localisés » and « Villes » as the MÉTÉO column of the Gardens table, the
-// « ce mois-ci » lanes as `MonthBlock` — through the real `useDashboardWeather`
-// hook, in the five states the weather really takes on the page.
+// SMA-437 lot 1, PR B — A PAGE NEVER CONTRADICTS ITSELF: the Key figures band
+// reads the weather the page reads. Each tile that depends on the weather says
+// what the widget showing the same information says — « À faire aujourd'hui »
+// as `TodoBlock`, « Conseils » as `TipsBlock`, « Jardins localisés » and
+// « Villes » as the MÉTÉO column of the Gardens table, the « ce mois-ci » lanes
+// as `MonthBlock` — through the real `useDashboardWeather` hook, in the five
+// states the weather really takes on the page.
 //
-// Round 2, É8 — and what they say is TRUE: while the page's weather is in
-// FAILURE, no derived figure reads it. The last aggregate the hook keeps across
-// a failed refresh (E2 b of ③b) names the stored place in the location dialog
-// and the Weather gear panel; it is never counted — not by the band, not by
-// the To-do, Tips or This month widgets, which say « Météo indisponible ».
+// And what they say is TRUE: while the page's weather is in FAILURE, no derived
+// figure reads it. The last aggregate the hook keeps across a failed refresh
+// names the stored place in the location dialog and the Weather gear panel; it
+// is never counted — not by the band, not by the To-do, Tips or This month
+// widgets, which say « Météo indisponible ».
 
 /** The harness's scene: three gardens, sixteen varieties, 64 placements, every garden in Écully. */
 const DATA: DashboardData = {
@@ -213,9 +213,9 @@ const monthWidget = () => {
 };
 
 /**
- * Weather fetches whose answers the test releases by hand (`GardensDashboard.edit.test.tsx`,
- * round 4, F3): a failed refresh is a promise rejected inside `act`, and the
- * assertions run once its handler HAS run.
+ * Weather fetches whose answers the test releases by hand
+ * (`GardensDashboard.edit.test.tsx`): a failed refresh is a promise rejected inside `act`,
+ * and the assertions run once its handler HAS run.
  */
 function deferredWeather() {
   const pending: Array<{ reject: (error: unknown) => void }> = [];
@@ -304,8 +304,7 @@ afterEach(() => {
  * showing the same information says. The COUNTS agree in every state; « sans
  * la météo » is said wherever the page says its weather is missing — the
  * To-do widget's note (loading, failure) or its city invitation — and nowhere
- * else; and a count reads a forecast only where the page shows one (round 2,
- * É8).
+ * else; and a count reads a forecast only where the page shows one.
  */
 const MATRIX: Array<{
   state: WeatherState;
@@ -374,7 +373,7 @@ const MATRIX: Array<{
   },
 ];
 
-describe('the Key figures band reads the weather the page reads (SMA-437, PR B, round 1, É8)', () => {
+describe('the Key figures band reads the weather the page reads (SMA-437, PR B)', () => {
   it.each(MATRIX)('$state: « À faire aujourd’hui » as the To-do widget, « Conseils » as the Tips widget, « Jardins localisés » and « Villes » as the MÉTÉO column', async (row) => {
     await pageIn(row.state, ['todo', 'tips', 'located', 'cities']);
 
@@ -383,9 +382,9 @@ describe('the Key figures band reads the weather the page reads (SMA-437, PR B, 
     // The counts: the same on the band and on the widget, in every state.
     expect(numberIn(tile('todo').value), 'À faire aujourd’hui').toBe(todo.count);
     expect(numberIn(tile('tips').value), 'Conseils').toBe(tips.count);
-    // …and read from a forecast only where the page shows one (round 2, É8):
-    // after a failed refresh, the plans alone — the aggregate kept is counted
-    // neither by the band nor by the widgets.
+    // …and read from a forecast only where the page shows one: after a failed
+    // refresh, the plans alone — the aggregate kept is counted neither by the
+    // band nor by the widgets.
     const counted = countsThrough(row.forecastCounted ? weatherAll() : EMPTY_WEATHER_DATA);
     expect(todo.count, 'À faire aujourd’hui').toBe(counted.todo);
     expect(tips.count, 'Conseils').toBe(counted.tips);
@@ -409,7 +408,7 @@ describe('the Key figures band reads the weather the page reads (SMA-437, PR B, 
     expect(numberIn(tile('cities').value)).toBe(weatherColumn().cities);
   });
 
-  it('failed refresh, aggregate kept: the last aggregate is not counted on — by the band or by any widget (round 2, É8)', async () => {
+  it('failed refresh, aggregate kept: the last aggregate is not counted on — by the band or by any widget', async () => {
     await pageIn('failed refresh, aggregate kept', ['todo', 'tips', 'located', 'cities']);
     // Counted, the kept aggregate would make the To-do and Tips widgets count
     // more than the plans alone: the case is only a proof if it would.
@@ -431,7 +430,7 @@ describe('the Key figures band reads the weather the page reads (SMA-437, PR B, 
     expect(numberIn(tile('harvest').value), 'harvest').toBe(month.harvest);
   });
 
-  it('failed refresh, aggregate kept: the lanes read the browser’s month — not the month of a place the page no longer shows (round 2, É8)', async () => {
+  it('failed refresh, aggregate kept: the lanes read the browser’s month — not the month of a place the page no longer shows', async () => {
     // A place already in October while the browser is still in September
     // (UTC+14; the browser at 11:00 UTC on 30 September) — the month
     // `MonthBlock` would read from the aggregate the hook keeps, were it
@@ -468,14 +467,14 @@ describe('the Key figures band reads the weather the page reads (SMA-437, PR B, 
 });
 
 /**
- * Round 2, É8 — the widgets' notes are TRUE. Whenever the To-do widget says
- * « Météo indisponible — les arrosages ne sont pas planifiés pour l’instant »,
- * its list holds no watering and no cold task; whenever the Tips widget says
- * « Météo indisponible — les conseils d’arrosage ne peuvent pas être vérifiés
- * pour l’instant », it lists no watering tip. In every state of the matrix, on
- * Large cards, where the whole list is drawn.
+ * The widgets' notes are TRUE. Whenever the To-do widget says « Météo
+ * indisponible — les arrosages ne sont pas planifiés pour l’instant », its list
+ * holds no watering and no cold task; whenever the Tips widget says « Météo
+ * indisponible — les conseils d’arrosage ne peuvent pas être vérifiés pour
+ * l’instant », it lists no watering tip. In every state of the matrix, on Large
+ * cards, where the whole list is drawn.
  */
-describe('a widget that says the weather is unavailable counts nothing from it (SMA-437, PR B, round 2, É8)', () => {
+describe('a widget that says the weather is unavailable counts nothing from it (SMA-437, PR B)', () => {
   it.each(MATRIX)('$state: no watering or cold task under the To-do note, no watering tip under the Tips note', async (row) => {
     await pageIn(row.state, ['todo', 'tips', 'located', 'cities'], weatherAll(), 'large');
     const todoNote = widget('todo').querySelector('[data-todo-weather-note]');
@@ -581,7 +580,7 @@ describe('the Novice page reads the weather the page reads — a card that says 
     expect(document.querySelector('[data-weather-disclaimer]') !== null, 'the weather warning').toBe(row.forecastCounted);
   });
 
-  it('failed refresh, aggregate kept: the last aggregate feeds no card — « Sans météo » on each, the calendar tasks alone (round 2, É8, on the cards)', async () => {
+  it('failed refresh, aggregate kept: the last aggregate feeds no card — « Sans météo » on each, the calendar tasks alone (on the cards)', async () => {
     await noviceIn('failed refresh, aggregate kept');
     // Counted, the kept aggregate would put a watering task on two cards: the
     // case is only a proof if it would.

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LANGUAGE_STORAGE_KEY, readStoredLanguage } from './languageStorage';
 
-// SMA-393 R1 contract locks for the shared language reader: a stored supported
+// SMA-393 contract locks for the shared language reader: a stored supported
 // choice always wins, everything else — unsupported value, missing key, a
 // throwing localStorage — resolves to the French default.
 describe('readStoredLanguage (SMA-393)', () => {

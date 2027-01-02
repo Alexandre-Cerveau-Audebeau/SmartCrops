@@ -63,7 +63,7 @@ describe('freezeClock — `new Date()` and `Date.now()` answer the instant, noth
   });
 });
 
-describe('freezeClock — constructible AND callable, as the engine’s `Date` is (fix round 2, #10 — ledger `e8e83b2a`)', () => {
+describe('freezeClock — constructible AND callable, as the engine’s `Date` is', () => {
   // Over the real clock throughout: `instanceof` and the prototype are read
   // through no fake `Date`.
   const RealDate = Date;

@@ -22,15 +22,15 @@ vi.mock('../../../services/weatherApi', () => ({
 
 vi.mock('../../../services/profileApi', () => ({ fetchProfile: vi.fn() }));
 
-// SMA-336 PR 3b/5, round 1 (V20) — the five days were IN the DOM and INVISIBLE.
+// SMA-336 PR 3b/5 — the five days are SEEN, not only in the DOM.
 //
-// Measured by Alexandre on the Large card, night theme: `ul[data-weather-days]`
-// held its five complete rows, and a solid green rectangle stood where they
-// should have been. jsdom lays nothing out, so this file asserts what the
-// browser would compute from the DECLARATIONS Emotion emits — on the real
-// response of the server, under BOTH themes of the product (`createAppTheme`,
-// not MUI's bare default: `borderSubtle` and the night palette have to
-// resolve for the assertions to mean anything):
+// `ul[data-weather-days]` can hold its five complete rows while a solid
+// rectangle stands where they should be: MUI's sizing transform writes a 1 px
+// divider declared `height: 1` as `height: 100%`. jsdom lays nothing out, so
+// this file asserts what the browser would compute from the DECLARATIONS
+// Emotion emits — on the real response of the server, under BOTH themes of the
+// product (`createAppTheme`, not MUI's bare default: `borderSubtle` and the
+// night palette have to resolve for the assertions to mean anything):
 //
 //   1. every row is displayed, visible, opaque, at least 44 px high;
 //   2. no other child of the card's column claims the full height or grows —
@@ -38,10 +38,6 @@ vi.mock('../../../services/profileApi', () => ({ fetchProfile: vi.fn() }));
 //   3. the day label and the two temperatures read at WCAG AA (4,5:1) over the
 //      background they actually sit on;
 //   4. the units line and the provider credit are there, and readable too.
-//
-// Proof by failure: written red on `299eb63` — the 1 px divider above the days
-// was declared `height: 1`, which MUI's sizing transform writes as
-// `height: 100%` — then green.
 
 const gardens = ECULLY_GARDEN_IDS.map((id, index) =>
   gardenFixture({ id, name: ['Terrasse', 'Balcon sud', 'Potager du fond'][index]! })
@@ -118,7 +114,7 @@ function textColor(node: Element, card: Element, paper: Rgb): Rgb {
 
 const AA = 4.5;
 
-describe.each(['light', 'dark'] as const)('WeatherBlock — the five days are VISIBLE on the real response, %s theme (V20)', (mode) => {
+describe.each(['light', 'dark'] as const)('WeatherBlock — the five days are VISIBLE on the real response, %s theme', (mode) => {
   it('draws five rows, each displayed, visible, opaque and at least 44 px high', () => {
     const { card } = renderLarge(mode);
 

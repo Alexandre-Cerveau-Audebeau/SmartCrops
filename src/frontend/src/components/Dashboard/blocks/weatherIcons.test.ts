@@ -93,7 +93,7 @@ describe('weatherIcon — day and night', () => {
     expect(weatherIcon(1006, false)).toBe(CloudQueueIcon);
   });
 
-  it('a null isDay is « unknown », drawn as day — never as night (K3)', () => {
+  it('a null isDay is « unknown », drawn as day — never as night', () => {
     expect(weatherIcon(1000, null)).toBe(WbSunnyOutlinedIcon);
     expect(weatherIcon(1003, null)).toBe(WbCloudyOutlinedIcon);
   });

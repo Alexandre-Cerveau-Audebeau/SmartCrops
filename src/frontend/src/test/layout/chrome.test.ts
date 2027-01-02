@@ -31,7 +31,7 @@ afterEach(async () => {
   await terminateChildren();
 });
 
-describe('runProcess — a process past its delay is killed and the promise rejects (S1)', () => {
+describe('runProcess — a process past its delay is killed and the promise rejects', () => {
   it('rejects within the delay when the process never exits — named, and with no child left behind', async () => {
     const started = performance.now();
     let caught: TimedOutError | null = null;
@@ -84,7 +84,7 @@ describe('runProcess — a process past its delay is killed and the promise reje
 // `exited()` asked in the SAME turn as the spawn waited for an `exit` that
 // never came, and `trackChild` kept the child in its list until the suite's
 // `terminateChildren`.
-describe('exited and trackChild — a child that never started is let go (G1)', () => {
+describe('exited and trackChild — a child that never started is let go', () => {
   /** A binary no machine has: the spawn fails with `ENOENT`. */
   const MISSING = 'smartcrops-no-such-browser';
 
@@ -117,7 +117,7 @@ describe('exited and trackChild — a child that never started is let go (G1)', 
 // list. The refusal is injected under Node's own `kill()` (`refuseKills`: the
 // child's handle answers `EPERM`), on a real `node` that never exits, and each
 // test kills its child for real at the end — verified.
-describe('a kill the system refuses — the child is not let go while it runs (K1)', () => {
+describe('a kill the system refuses — the child is not let go while it runs', () => {
   /** What `promise` came to, or the time waited — never a pending test. */
   const outcome = (promise: Promise<unknown>, ms: number) =>
     Promise.race([
@@ -211,12 +211,12 @@ describe('a kill the system refuses — the child is not let go while it runs (K
     }
   }, 20_000);
 
-  // Fix round 3, reprise (disposition of 25/09, 21:55) — the verdict is the
-  // SYSTEM's: Node's state is a reflection, sometimes late. Under the whole
-  // suite's load, a page Chrome whose `exit` Node had not delivered failed the
-  // page suite as a survivor (pid 31004), no kill refused. The delivery is held
-  // back here (`withholdExit`) on a real `node` that terminateChildren really
-  // kills: the system no longer has it, Node still believes it runs.
+  // The verdict is the SYSTEM's: Node's state is a reflection, sometimes late.
+  // Read from Node alone, a Chrome whose `exit` is not delivered yet, under the
+  // whole suite's load, would fail the suite as a survivor, no kill refused.
+  // The delivery is held back here (`withholdExit`) on a real `node` that
+  // terminateChildren really kills: the system no longer has it, Node still
+  // believes it runs.
   it('terminateChildren lets go, without error, a child the system no longer has — even while Node has not told its exit', async () => {
     const child = trackChild(spawnChild(nodeBinary(), NEVER));
     const pid = child.pid!;
@@ -239,7 +239,7 @@ describe('a kill the system refuses — the child is not let go while it runs (K
   }, 20_000);
 });
 
-describe('decodeResults — what measureRun reads back is what the page encoded (#5)', () => {
+describe('decodeResults — what measureRun reads back is what the page encoded', () => {
   it('round-trips a payload of more than 200 KB through the same base64 the page writes', () => {
     const results = Array.from({ length: 29 }, (_, s) => ({
       scene: `scene-${s}`,
@@ -250,12 +250,12 @@ describe('decodeResults — what measureRun reads back is what the page encoded 
   });
 });
 
-// SMA-437 lot 1, PR B, S4 — the window-frame calibration is cached per folder,
-// but a REJECTED one was cached too: one Chrome that failed to start, and every
-// later run of the folder rejected on the same promise without calibrating
-// again. The calibration is injected so no Chrome is needed; the folder names
-// are this test's own, never a folder the harness measures in.
-describe('windowFrame — a rejected calibration is not kept (S4)', () => {
+// SMA-437 lot 1, PR B — the window-frame calibration is cached per folder, and
+// a REJECTED one must not be: one Chrome that failed to start, and every later
+// run of the folder would reject on the same promise without calibrating again.
+// The calibration is injected so no Chrome is needed; the folder names are this
+// test's own, never a folder the harness measures in.
+describe('windowFrame — a rejected calibration is not kept', () => {
   it('calibrates again after a rejection, and keeps the first calibration that succeeds', async () => {
     const folder = 'window-frame-test/rejected-then-calibrated';
     const calls: string[] = [];

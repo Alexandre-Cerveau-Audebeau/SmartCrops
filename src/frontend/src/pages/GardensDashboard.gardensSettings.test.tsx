@@ -157,8 +157,8 @@ afterEach(() => {
   // it unmounts — cleared first, the mocks recorded that write for the next
   // test. Unmounted here, it is cleared with them.
   cleanup();
-  // The clock a test simulated (T1, below) goes back to the engine's own —
-  // after the unmount, which runs on the clock the test ran on.
+  // The clock a test simulated goes back to the engine's own — after the
+  // unmount, which runs on the clock the test ran on.
   vi.useRealTimers();
   vi.clearAllMocks();
 });
@@ -180,8 +180,7 @@ describe('the Large list under its count (A-N4)', () => {
     // a real wait proves an absence only if the engine keeps time, and
     // may conclude too early under load. From the gestures on, only
     // `setTimeout` and `clearTimeout` — the debounce's two — are simulated:
-    // `Date` keeps the wall clock and the promises settle as they do (the
-    // clock of #286 is frozen on purpose, never by accident).
+    // `Date` keeps the wall clock and the promises settle as they do.
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 
     fireEvent.click(within(widget()).getByRole('button', { name: '+ 4 more gardens' }));

@@ -108,7 +108,7 @@ describe('footprintFits', () => {
     });
   });
 
-  it('enforces the positive-span invariant itself (R4): zero/negative spans are out-of-bounds', () => {
+  it('enforces the positive-span invariant itself: zero/negative spans are out-of-bounds', () => {
     // A 0-span rectangle would pass the bounds arithmetic, skip the cell
     // loop, and never overlap — the guard rejects it before any of that.
     expect(footprintFits(grid(4, 4), [], rect(1, 1, 0, 1))).toEqual({
@@ -186,7 +186,7 @@ describe('spacingToFootprintCells — the mockup anchors', () => {
     expect(spacingToFootprintCells(90, 'cm', '1m').cells).toBe(1);
   });
 
-  it('exactly-divisible ratios never round up to an extra cell (R3 epsilon)', () => {
+  it('exactly-divisible ratios never round up to an extra cell (epsilon)', () => {
     // Every exact multiple across the three legal cell sizes stays exact —
     // the epsilon absorbs any conversion dust without shifting real ratios.
     expect(spacingToFootprintCells(50, 'cm', '25cm').cells).toBe(2);
@@ -197,7 +197,7 @@ describe('spacingToFootprintCells — the mockup anchors', () => {
     expect(spacingToFootprintCells(100, 'inches', '50cm').cells).toBe(6);
   });
 
-  it('a ratio genuinely above an integer still ceils UP — the epsilon cannot swallow real overages (R4)', () => {
+  it('a ratio genuinely above an integer still ceils UP — the epsilon cannot swallow real overages', () => {
     // Boundary companion of the exact-multiple pins above: 100 cm at
     // 50 cm/cell is exactly 2, so 100.1 cm must take 3 cells. (The dictated
     // 45 cm/cell variant is not expressible — '45cm' is not a wire value.)
@@ -205,7 +205,7 @@ describe('spacingToFootprintCells — the mockup anchors', () => {
     expect(spacingToFootprintCells(25.1, 'cm', '25cm').cells).toBe(2);
   });
 
-  it('inches-derived non-terminating ratios stay stable under the epsilon (R3)', () => {
+  it('inches-derived non-terminating ratios stay stable under the epsilon', () => {
     // 18 in = 45.72 cm → /50 = 0.9144 → 1 (the lot-1 pin, unchanged).
     expect(spacingToFootprintCells(18, 'inches', '50cm').cells).toBe(1);
     // 33 in = 83.82 cm → /25 = 3.3528 → 4 — a mid-ratio value the epsilon

@@ -117,8 +117,8 @@ beforeEach(async () => {
   localStorage.clear();
   // SMA-393: store 'en' like a returning visitor — the fr default would win otherwise.
   localStorage.setItem('smartcrops-language', 'en');
-  // R1: reset the shared i18next singleton too (the Home.test idiom), so a
-  // test that flipped to French cannot leak its language into the next one.
+  // Reset the shared i18next singleton too (the Home.test idiom), so a test
+  // that flipped to French cannot leak its language into the next one.
   await i18n.changeLanguage('en');
 });
 
@@ -134,7 +134,7 @@ afterEach(() => {
 // Minimal consumer to flip the app language mid-test — same LanguageProvider
 // mechanics the planner itself uses (useLanguage().setLanguage). Both
 // directions are exposed so round-trip scenarios (fail FR → EN → back to FR)
-// can be driven (SMA-288 R2).
+// can be driven (SMA-288).
 function SwitchToFrench() {
   const { setLanguage } = useLanguage();
   return (
@@ -163,11 +163,10 @@ function renderPlanner() {
 }
 
 /**
- * SMA-15 R4 (declared adaptation, scope only): plant initials render in the
- * plant-block OVERLAY beside role="grid", inside their shared relative
- * wrapper — letter queries scope to that wrapper (`grid.parentElement`), so
- * the sidebar's avatar initials stay excluded exactly as `within(grid)` did.
- * Every assertion is unchanged; gridcell queries keep `within(grid)`.
+ * SMA-15: plant initials render in the plant-block OVERLAY beside role="grid",
+ * inside their shared relative wrapper — letter queries scope to that wrapper
+ * (`grid.parentElement`), so the sidebar's avatar initials stay excluded.
+ * Gridcell queries keep `within(grid)`.
  */
 const plantArea = (grid: HTMLElement) =>
   within(grid.parentElement as HTMLElement);
@@ -211,7 +210,7 @@ describe('GardenPlanner placement initials', () => {
     );
   });
 
-  it('drops the previous locale catalog on language switch — neutral while pending, never a stale-language name (5.2 R3)', async () => {
+  it('drops the previous locale catalog on language switch — neutral while pending, never a stale-language name (5.2)', async () => {
     vi.mocked(fetchGarden).mockResolvedValue(garden);
     vi.mocked(fetchLayout).mockResolvedValue(layout);
     // Per-call controllable promises: calls[0] = EN catalog, calls[1] = FR.
@@ -237,7 +236,7 @@ describe('GardenPlanner placement initials', () => {
     // Switch to FR while the FR response is DELAYED: the previous locale's
     // catalog must be dropped immediately — neutral cell, never the stale 'B'.
     fireEvent.click(screen.getByRole('button', { name: 'switch-to-fr' }));
-    // (a) Render-window pin (5.2 R4): synchronously after the switch — before
+    // (a) Render-window pin (5.2): synchronously after the switch — before
     // fetch #2 resolves — no render may show the previous locale's names.
     expect(plantArea(grid).queryByText('B')).toBeNull();
     // (b) Sidebar path: no stale-locale label there (nor in the plants
@@ -260,7 +259,7 @@ describe('GardenPlanner placement initials', () => {
     expect(plantArea(grid).queryByText('B')).toBeNull();
   });
 
-  it('a rejected second-locale request never resurrects the previous catalog (5.2 R4)', async () => {
+  it('a rejected second-locale request never resurrects the previous catalog (5.2)', async () => {
     vi.mocked(fetchGarden).mockResolvedValue(garden);
     vi.mocked(fetchLayout).mockResolvedValue(layout);
     const deferred: Array<{
@@ -316,8 +315,8 @@ describe('GardenPlanner placement initials', () => {
     expect(
       await screen.findByText("Couldn't load the plant catalog.")
     ).toBeInTheDocument();
-    // a11y live region (CR R1): the failure box itself announces (the
-    // planner's help banner is ALSO role="alert", so anchor via the text).
+    // a11y live region: the failure box itself announces (the planner's help
+    // banner is ALSO role="alert", so anchor via the text).
     expect(
       screen
         .getByText("Couldn't load the plant catalog.")
@@ -423,7 +422,7 @@ describe('GardenPlanner placement initials', () => {
     );
   });
 
-  it('returning to a previously failed language shows pending, not the stale error (SMA-288 R2)', async () => {
+  it('returning to a previously failed language shows pending, not the stale error (SMA-288)', async () => {
     vi.mocked(fetchGarden).mockResolvedValue(garden);
     vi.mocked(fetchLayout).mockResolvedValue(layout);
     const deferred: Array<{
@@ -501,7 +500,7 @@ describe('GardenPlanner placement initials', () => {
     expect(screen.queryByRole('button', { name: 'Réessayer' })).toBeNull();
   });
 
-  it('placement is inert while the catalog is unavailable — an armed selection cannot act invisibly (SMA-288 R3)', async () => {
+  it('placement is inert while the catalog is unavailable — an armed selection cannot act invisibly (SMA-288)', async () => {
     vi.mocked(fetchGarden).mockResolvedValue(garden);
     vi.mocked(fetchLayout).mockResolvedValue(layout);
     const resolvers: Array<(plants: Plant[]) => void> = [];
@@ -611,11 +610,11 @@ describe('GardenPlanner placement initials', () => {
     expect(call[3]).toMatchObject({ hemisphere: 'N', latitudeBand: 'mid' });
   });
 
-  it('shows the unknown-plant fallback once an EMPTY catalog has resolved (explicit loaded flag, 5.2 R2)', async () => {
+  it('shows the unknown-plant fallback once an EMPTY catalog has resolved (explicit loaded flag, 5.2)', async () => {
     // Length-based pending inference would leave a legitimately empty catalog
     // "pending" forever and suppress the fallback — explicit readiness (the
-    // catalog carries its language, derived at render since 5.2 R4) must let
-    // the placement degrade to the localized Unknown instead.
+    // catalog carries its language, derived at render) must let the placement
+    // degrade to the localized Unknown instead.
     vi.mocked(fetchGarden).mockResolvedValue(garden);
     vi.mocked(fetchLayout).mockResolvedValue(layout);
     vi.mocked(fetchPlants).mockResolvedValue([]);
@@ -657,10 +656,9 @@ describe('GardenPlanner exposure layer (SMA-17 5.3-D)', () => {
 
     fireEvent.click(screen.getByRole('switch', { name: 'Exposure' }));
     // 2×2 all-active outdoor grid, placement at (0,0): EVERY active cell
-    // tints 'full' (uniform, no blockers). Since SMA-15 R4 the plant is an
-    // inset overlay BLOCK and no longer paints its cell — the tint applies
-    // under it too and shows at the block's inset edges (declared contract
-    // update; pre-R4 the placement cell carried no tint attribute).
+    // tints 'full' (uniform, no blockers). The plant is an inset overlay BLOCK
+    // (SMA-15) and does not paint its cell — the tint applies under it too and
+    // shows at the block's inset edges.
     const cells = within(grid).getAllByRole('gridcell');
     expect(cells[0]).toHaveAttribute('data-exposure', 'full');
     expect(cells[1]).toHaveAttribute('data-exposure', 'full');
@@ -752,10 +750,10 @@ describe('GardenPlanner exposure layer (SMA-17 5.3-D)', () => {
   });
 });
 
-// R4 — the help banner's dismissal persists via the versioned localStorage
-// key (SMA-302 tracks the rotating-tips successor). localStorage hygiene:
-// the file-level beforeEach already clears it.
-describe('GardenPlanner help banner persistence (SMA-17 5.3-D R4)', () => {
+// The help banner's dismissal persists via the versioned localStorage key
+// (SMA-302 tracks the rotating-tips successor). localStorage hygiene: the
+// file-level beforeEach already clears it.
+describe('GardenPlanner help banner persistence (SMA-17 5.3-D)', () => {
   const COPY =
     'Click a plant in the sidebar, then click cells to place it. The Exposure layer shows per-cell sunlight — set the time and season in the toolbar.';
 
@@ -781,8 +779,8 @@ describe('GardenPlanner help banner persistence (SMA-17 5.3-D R4)', () => {
   });
 });
 
-// R4 — the meta chips: gardenType/orientation as soft pills, only when set.
-describe('GardenPlanner meta chips (SMA-17 5.3-D R4)', () => {
+// The meta chips: gardenType/orientation as soft pills, only when set.
+describe('GardenPlanner meta chips (SMA-17 5.3-D)', () => {
   it('renders type and facing chips when set, omits them when unset', async () => {
     vi.mocked(fetchGarden).mockResolvedValue({
       ...garden,
@@ -807,11 +805,10 @@ describe('GardenPlanner meta chips (SMA-17 5.3-D R4)', () => {
   });
 });
 
-// F3 lock (develop-store review on ef076f0), RELOCATED with the markup in
-// 5.3-D R2: Save/Cancel now live in the PAGE HEADER — while a save is in
-// flight, Cancel must be unavailable (a local restore would report "changes
-// discarded" while saveLayout still persists the submitted snapshot).
-describe('GardenPlanner header save/cancel gating (F3, relocated in R2)', () => {
+// Save/Cancel live in the PAGE HEADER — while a save is in flight, Cancel must
+// be unavailable (a local restore would report "changes discarded" while
+// saveLayout still persists the submitted snapshot).
+describe('GardenPlanner header save/cancel gating', () => {
   it('disables every Cancel and Save while a save is in flight', async () => {
     vi.mocked(fetchGarden).mockResolvedValue(garden);
     vi.mocked(fetchLayout).mockResolvedValue(layout);
@@ -845,8 +842,8 @@ describe('GardenPlanner header save/cancel gating (F3, relocated in R2)', () => 
     }
 
     resolveSave();
-    // R3 (CR accept): settle the pending save — the 'Saving...' state must
-    // fully clear before the test ends.
+    // Settle the pending save — the 'Saving...' state must fully clear before
+    // the test ends.
     await waitFor(() =>
       expect(
         screen.queryAllByRole('button', { name: 'Saving...' })
@@ -857,8 +854,8 @@ describe('GardenPlanner header save/cancel gating (F3, relocated in R2)', () => 
 });
 
 // SMA-193 (5.5 lot 1) — Place mode: spacing-driven footprints from a cell
-// click, the collision toast on rejection, and the Escape mode-preservation
-// pins from the pre-commit review.
+// click, the collision toast on rejection, and the Escape that preserves the
+// mode.
 describe('GardenPlanner Place mode + spacing footprints (SMA-193 5.5)', () => {
   // 4×4 empty layout at 50cm/cell: 90 cm spacing → ceil(90/50) = 2 → 2×2.
   const emptyLayout: GardenLayoutData = {
@@ -919,11 +916,11 @@ describe('GardenPlanner Place mode + spacing footprints (SMA-193 5.5)', () => {
     ).toHaveLength(4);
   });
 
-  it('Escape exits Place mode but REMEMBERS the plant; in shape-edit it preserves the mode (R3)', async () => {
+  it('Escape exits Place mode but REMEMBERS the plant; in shape-edit it preserves the mode', async () => {
     await renderArmed();
     // Armed → the Placer button is enabled. Escape exits to selection with
-    // the plant REMEMBERED (R3 grammar): the button STAYS enabled and
-    // re-entering works without re-arming from the sidebar.
+    // the plant REMEMBERED: the button STAYS enabled and re-entering works
+    // without re-arming from the sidebar.
     expect(screen.getByRole('button', { name: 'Place' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Place' })).toHaveAttribute(
       'aria-pressed',
@@ -948,8 +945,7 @@ describe('GardenPlanner Place mode + spacing footprints (SMA-193 5.5)', () => {
       ).toHaveLength(4)
     );
 
-    // Shape-edit ON, then Escape: the mode must SURVIVE (pre-5.5 behavior —
-    // the review's Escape/Cancel equivalence regression).
+    // Shape-edit ON, then Escape: the mode must SURVIVE.
     fireEvent.click(screen.getByRole('button', { name: 'Edit shape' }));
     expect(
       screen.getByRole('button', { name: 'Select all' })
@@ -961,9 +957,9 @@ describe('GardenPlanner Place mode + spacing footprints (SMA-193 5.5)', () => {
   });
 });
 
-// SMA-193 R2 — the REPLACE path recomputes the footprint (GitHub Major +
-// Extension convergence): a refused replace toasts and dispatches nothing.
-describe('GardenPlanner replace recompute (SMA-193 R2)', () => {
+// SMA-193 — the REPLACE path recomputes the footprint: a refused replace toasts
+// and dispatches nothing.
+describe('GardenPlanner replace recompute (SMA-193)', () => {
   it('replacing a 1×1 with a 2×2 that would collide shows the toast and keeps the original', async () => {
     vi.mocked(fetchGarden).mockResolvedValue(garden);
     vi.mocked(fetchLayout).mockResolvedValue({
@@ -1223,7 +1219,7 @@ describe('GardenPlanner pointer DnD (SMA-193 lot 2)', () => {
       ],
     });
     // Arm BASIL — not the courgette under the pointer. The move-drag must
-    // carry the PLACEMENT's plant, never the armed one (CR identity draft).
+    // carry the PLACEMENT's plant, never the armed one.
     const basilRow = await waitFor(() => {
       const el = screen
         .getAllByRole('button')
@@ -1341,8 +1337,8 @@ describe('GardenPlanner pointer DnD (SMA-193 lot 2)', () => {
     );
   });
 
-  // Lot 3 R2 (product ruling 22 Jul): Place mode opens WITHOUT an armed
-  // plant — the armless entry is move-only.
+  // Lot 3 (product ruling 22 Jul): Place mode opens WITHOUT an armed plant —
+  // the armless entry is move-only.
   it('the Placer button opens the mode with nothing armed', async () => {
     await renderDnd();
     const place = screen.getByRole('button', { name: 'Place' });
@@ -1402,9 +1398,9 @@ describe('GardenPlanner pointer DnD (SMA-193 lot 2)', () => {
     fireEvent.pointerDown(row, { clientX: 5, clientY: 5, pointerId: 1, isPrimary: true });
     fireEvent.pointerMove(document, { ...at(1, 1), pointerId: 1, isPrimary: true });
     fireEvent.pointerUp(document, { ...at(1, 1), pointerId: 1, isPrimary: true });
-    // CR R3: the browser fires a native click on the row right after
-    // pointerup — inside the one-tick swallow window it must NOT
-    // toggle-disarm the plant the drag just armed.
+    // The browser fires a native click on the row right after pointerup —
+    // inside the one-tick swallow window it must NOT toggle-disarm the plant
+    // the drag just armed.
     fireEvent.click(row);
     await waitFor(() =>
       expect(
@@ -1513,9 +1509,8 @@ describe('GardenPlanner footprint panel (SMA-193 lot 3)', () => {
       'aria-pressed',
       'true'
     );
-    // CR R3 hardening: aria-pressed alone no longer proves the arming since
-    // the armless entry (lot 3 R2) — the SIDEBAR ROW must show the
-    // placement's plant as armed.
+    // `aria-pressed` alone does not prove the arming: the mode can open armless
+    // (lot 3) — the SIDEBAR ROW must show the placement's plant as armed.
     const sidebarRow = screen
       .getAllByRole('button')
       .find((b) => within(b).queryAllByText('Cucurbita fixture').length > 0);
@@ -1568,8 +1563,8 @@ describe('GardenPlanner armed-plant visibility (SMA-18)', () => {
     const { row } = await renderArmedVisibility();
     fireEvent.click(row);
     expect(screen.getByTestId('armed-plant-indicator')).toBeInTheDocument();
-    // R2: the X exists in BOTH surfaces (same aria) — this test drives the
-    // sidebar chip's; the indicator's own X has its twin test below.
+    // The X exists in BOTH surfaces (same aria) — this test drives the sidebar
+    // chip's; the indicator's own X has its twin test below.
     fireEvent.click(
       within(screen.getByTestId('armed-plant-chip')).getByRole('button', {
         name: 'Disarm Cucurbita fixture',
@@ -1579,7 +1574,7 @@ describe('GardenPlanner armed-plant visibility (SMA-18)', () => {
     expect(screen.queryByTestId('armed-plant-indicator')).toBeNull();
   });
 
-  it('the indicator X disarms too, and lives OUTSIDE the status block (R2)', async () => {
+  it('the indicator X disarms too, and lives OUTSIDE the status block', async () => {
     const { row } = await renderArmedVisibility();
     fireEvent.click(row);
     const indicator = screen.getByTestId('armed-plant-indicator');
@@ -1596,7 +1591,7 @@ describe('GardenPlanner armed-plant visibility (SMA-18)', () => {
     expect(screen.queryByTestId('armed-plant-chip')).toBeNull();
   });
 
-  it('indicator grammar (SMA-288, R3): hidden while pending, Unknown on a ready catalog missing the armed id', async () => {
+  it('indicator grammar (SMA-288): hidden while pending, Unknown on a ready catalog missing the armed id', async () => {
     vi.mocked(fetchGarden).mockResolvedValue(garden);
     vi.mocked(fetchLayout).mockResolvedValue({
       ...layout,
@@ -1604,7 +1599,7 @@ describe('GardenPlanner armed-plant visibility (SMA-18)', () => {
       height: 4,
       placements: [],
     });
-    // Per-call controllable promises (the 5.2 R3 mechanism): calls[0] = EN
+    // Per-call controllable promises (the 5.2 mechanism): calls[0] = EN
     // catalog, calls[1] = FR after the locale switch.
     const resolvers: Array<(plants: Plant[]) => void> = [];
     vi.mocked(fetchPlants).mockImplementation(
@@ -1642,12 +1637,12 @@ describe('GardenPlanner armed-plant visibility (SMA-18)', () => {
     // on the ready catalog (SMA-288).
     const chip = screen.getByTestId('armed-plant-chip');
     expect(within(chip).getByText('Inconnue')).toBeInTheDocument();
-    // R4 (CR R3 5f2ffa16): the chip's badge mirrors the indicator's
-    // placeholder in the ready-but-missing state — 1×1? on BOTH surfaces.
+    // The chip's badge mirrors the indicator's placeholder in the
+    // ready-but-missing state — 1×1? on BOTH surfaces.
     expect(within(chip).getByText('1×1?')).toBeInTheDocument();
   });
 
-  it('the indicator carries the VISIBLE "Selected plant" prefix (R2)', async () => {
+  it('the indicator carries the VISIBLE "Selected plant" prefix', async () => {
     const { row } = await renderArmedVisibility();
     fireEvent.click(row);
     const indicator = screen.getByTestId('armed-plant-indicator');
@@ -1664,8 +1659,8 @@ describe('GardenPlanner armed-plant visibility (SMA-18)', () => {
     const indicator = screen.getByTestId('armed-plant-indicator');
     expect(within(indicator).getByText('Cucurbita fixture')).toBeInTheDocument();
     expect(within(indicator).getByText('2×2')).toBeInTheDocument();
-    // R2: the visible prefix survives the tab switch too — the meaning is
-    // on screen, not aria-only.
+    // The visible prefix survives the tab switch too — the meaning is on
+    // screen, not aria-only.
     expect(within(indicator).getByText('Selected plant')).toBeInTheDocument();
     expect(
       screen.getByRole('status', {
@@ -1740,9 +1735,9 @@ describe('GardenPlanner placement panel (SMA-309)', () => {
 
     const field = screen.getByLabelText('Notes');
     fireEvent.change(field, { target: { value: 'Watered on Tuesday' } });
-    // R3: the commit rides the BLUR (fireEvent.click fires no blur, so the
-    // synthetic path states it explicitly; the real pointer sequence is
-    // pinned by the userEvent test below).
+    // The commit rides the BLUR (fireEvent.click fires no blur, so the
+    // synthetic path states it explicitly; the real pointer sequence is pinned
+    // by the userEvent test below).
     fireEvent.blur(field);
     // The page's ONE dirty/Save cycle owns it — no auto-save.
     fireEvent.click(screen.getAllByRole('button', { name: 'Save' })[0]!);
@@ -1751,12 +1746,12 @@ describe('GardenPlanner placement panel (SMA-309)', () => {
     expect(payload.placements[0]!.notes).toBe('Watered on Tuesday');
   });
 
-  it('the REAL pointer sequence blurs before the click: Save right after typing still commits (R3)', async () => {
+  it('the REAL pointer sequence blurs before the click: Save right after typing still commits', async () => {
     vi.mocked(saveLayout).mockResolvedValue(undefined);
     await selectPlacement();
     // Pre-dirty through another edit (the override idiom): with a note as
     // the ONLY change, Save stays disabled until the field loses focus —
-    // typing alone commits nothing by design (declared R3 consequence).
+    // typing alone commits nothing by design.
     fireEvent.click(screen.getByRole('button', { name: /Adjust exposure/ }));
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Shade' }));
     // The draft is modified: a no-op override would fail here, by its name,
@@ -1774,27 +1769,26 @@ describe('GardenPlanner placement panel (SMA-309)', () => {
     expect(payload.placements[0]!.notes).toBe('Mulched on Friday');
   });
 
-  it('after an Undo the field shows the reverted note — nothing resurrects (R3)', async () => {
+  it('after an Undo the field shows the reverted note — nothing resurrects', async () => {
     await selectPlacement();
     const field = screen.getByLabelText('Notes');
     fireEvent.change(field, { target: { value: 'Ephemeral' } });
     fireEvent.blur(field);
     fireEvent.click(screen.getByRole('button', { name: 'Undo last action' }));
     // The reducer reverted placement.notes to null; the draft must follow —
-    // the pre-R3 gate kept 'Ephemeral' in the textarea, and the next
-    // keystroke resurrected it into the save payload.
+    // left in the textarea, 'Ephemeral' would be committed again by the next
+    // blur, and saved.
     expect(field).toHaveValue('');
   });
 
-  it('a committed note discarded by Cancel does not resurrect on re-select (R3)', async () => {
+  it('a committed note discarded by Cancel does not resurrect on re-select', async () => {
     const grid = await selectPlacement();
     const field = screen.getByLabelText('Notes');
     fireEvent.change(field, { target: { value: 'Draft to discard' } });
     fireEvent.blur(field);
-    // handleCancel clears the SELECTION too (5.5 review lineage) — the panel
-    // unmounts, so the Cancel scenario resolves through a clean remount (the
-    // in-place external-change resync is pinned at the unit level and by the
-    // Undo test above).
+    // handleCancel clears the SELECTION too — the panel unmounts, so the Cancel
+    // scenario resolves through a clean remount (the in-place external-change
+    // resync is pinned at the unit level and by the Undo test above).
     fireEvent.click(
       within(screen.getByTestId('dirty-bar')).getByRole('button', {
         name: 'Cancel',
@@ -1806,16 +1800,16 @@ describe('GardenPlanner placement panel (SMA-309)', () => {
     expect(screen.queryByTestId('dirty-bar')).toBeNull();
   });
 
-  it('Escape abandons an uncommitted draft — nothing commits, nothing resurrects (R3)', async () => {
+  it('Escape abandons an uncommitted draft — nothing commits, nothing resurrects', async () => {
     const grid = await selectPlacement();
     const field = screen.getByLabelText('Notes');
     // The field's FormControl takes its focused state from this focus: inside an act.
     await act(async () => field.focus());
     fireEvent.change(field, { target: { value: 'Typed then Escape' } });
     // No blur: Escape tears the panel down through the window keydown path.
-    // The uncommitted draft is ABANDONED by design (declared R3): a flush
-    // here would also fire on Cancel's unmount, where it would re-commit the
-    // just-discarded text onto the restored state.
+    // The uncommitted draft is ABANDONED by design: a flush here would also
+    // fire on Cancel's unmount, where it would re-commit the just-discarded
+    // text onto the restored state.
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByText('Selected placement')).toBeNull();
     // Nothing was committed: the page is clean and a re-select starts from
@@ -2013,13 +2007,13 @@ describe('GardenPlanner redo', () => {
   });
 });
 
-// ── SMA-309 R2: the page keeps still ────────────────────────────────────────
+// ── SMA-309: the page keeps still ───────────────────────────────────────────
 // The unsaved-changes banner leaves the document flow for a viewport-anchored
 // bar (zero layout shift by construction, visible while scrolling), and the
 // transient save/removal/collision feedback moves onto the app's snackbar
 // mechanism — the Alerts themselves (severity, actions, announcement) are
 // unchanged, only their positioning is.
-describe('GardenPlanner floating unsaved-changes bar + toasts (SMA-309 R2)', () => {
+describe('GardenPlanner floating unsaved-changes bar + toasts (SMA-309)', () => {
   async function renderDirty() {
     vi.mocked(fetchGarden).mockResolvedValue(garden);
     vi.mocked(fetchLayout).mockResolvedValue(layout);
@@ -2124,7 +2118,7 @@ describe('GardenPlanner floating unsaved-changes bar + toasts (SMA-309 R2)', () 
     expect(saveLayout).toHaveBeenCalledTimes(1);
   });
 
-  it('dismissing a toast keeps its content mounted through the exit (R3, Critical)', async () => {
+  it('dismissing a toast keeps its content mounted through the exit', async () => {
     await renderDirty();
     fireEvent.click(
       within(screen.getByTestId('dirty-bar')).getByRole('button', {
@@ -2134,7 +2128,7 @@ describe('GardenPlanner floating unsaved-changes bar + toasts (SMA-309 R2)', () 
     const toast = await screen.findByText('Changes discarded');
     // Dismiss: `message` is null from this render on, but the DISPLAYED copy
     // must survive — the Grow exit clones its child, and an undefined child
-    // mid-transition is the crash CodeRabbit flagged.
+    // mid-transition would crash it.
     fireEvent.click(
       within(toast.closest('.MuiSnackbar-root') as HTMLElement).getByRole(
         'button',
@@ -2148,11 +2142,11 @@ describe('GardenPlanner floating unsaved-changes bar + toasts (SMA-309 R2)', () 
     );
   });
 
-  it('the toast rides ABOVE the bar while it is shown, and returns to its place without it (R5)', async () => {
+  it('the toast rides ABOVE the bar while it is shown, and returns to its place without it', async () => {
     vi.mocked(saveLayout).mockRejectedValue(new Error('boom'));
     await renderDirty();
     // Failed save: the bar STAYS (still dirty) and the error toast opens on
-    // top of the same bottom-centre anchor — the R4 Minor's exact scenario.
+    // top of the same bottom-centre anchor.
     fireEvent.click(
       within(screen.getByTestId('dirty-bar')).getByRole('button', {
         name: 'Save',
@@ -2188,7 +2182,7 @@ describe('GardenPlanner floating unsaved-changes bar + toasts (SMA-309 R2)', () 
     });
   });
 
-  it('the toast and the page make room for the bar\'s MEASURED height, and follow it (R5)', async () => {
+  it('the toast and the page make room for the bar\'s MEASURED height, and follow it', async () => {
     // jsdom lays nothing out: the bar gets its height by hand, on that one
     // element, and the observer of that element is called the way a browser
     // calls it. This pins the wiring from the measure to the toast's lift and
@@ -2236,7 +2230,7 @@ describe('GardenPlanner floating unsaved-changes bar + toasts (SMA-309 R2)', () 
     expect(page).toHaveStyle({ paddingBottom: '104px' });
   });
 
-  it('an error toast survives the Escape key and closes only through its X (R6)', async () => {
+  it('an error toast survives the Escape key and closes only through its X', async () => {
     vi.mocked(saveLayout).mockRejectedValue(new Error('boom'));
     await renderDirty();
     fireEvent.click(
@@ -2249,18 +2243,17 @@ describe('GardenPlanner floating unsaved-changes bar + toasts (SMA-309 R2)', () 
     // Library's waits do not advance it.
     vi.useFakeTimers();
     try {
-      // Dispatched on DOCUMENT, deliberately (declared adaptation): MUI's
-      // escape listener is document-level (useSnackbar registers on document)
-      // and the event bubbles on to the planner's own WINDOW handler — one
-      // keypress, BOTH consumers, exactly the coexistence the guard records.
-      // A window-targeted event would never reach the document listener and
-      // the test would pass without the fix.
+      // Dispatched on DOCUMENT, deliberately: MUI's escape listener is
+      // document-level (useSnackbar registers on document) and the event
+      // bubbles on to the planner's own WINDOW handler — one keypress, BOTH
+      // consumers, exactly the coexistence the guard records. A window-targeted
+      // event would never reach the document listener and the test would pass
+      // without the fix.
       fireEvent.keyDown(document, { key: 'Escape' });
-      // An IMMEDIATE presence assert would be vacuous: the R3 exit-survival
-      // keeps even a DISMISSED toast mounted through the Grow exit. The clock
-      // runs past that exit first (the X below shows a dismissed toast is gone
-      // by then), and the toast is still there (proven red against the
-      // clickaway-only guard).
+      // An IMMEDIATE presence assert would be vacuous: the exit-survival keeps
+      // even a DISMISSED toast mounted through the Grow exit. The clock runs
+      // past that exit first (the X below shows a dismissed toast is gone by
+      // then), and the toast is still there.
       await act(async () => {
         await vi.advanceTimersByTimeAsync(1_000);
       });
@@ -2281,7 +2274,7 @@ describe('GardenPlanner floating unsaved-changes bar + toasts (SMA-309 R2)', () 
     }
   });
 
-  it('an error toast persists past the auto-hide window and closes only on dismissal (R3)', async () => {
+  it('an error toast persists past the auto-hide window and closes only on dismissal', async () => {
     vi.mocked(saveLayout).mockRejectedValue(new Error('boom'));
     await renderDirty();
     vi.useFakeTimers();
@@ -2303,15 +2296,15 @@ describe('GardenPlanner floating unsaved-changes bar + toasts (SMA-309 R2)', () 
       });
       // A second advance, on purpose: a dismissal the clock fired above only
       // renders when that act returns, and a dismissed toast then stays
-      // mounted through its exit (the R6 test above). Each read from here on
-      // comes after that exit, or it would be vacuous.
+      // mounted through its exit (the Escape test above). Each read from here
+      // on comes after that exit, or it would be vacuous.
       await act(async () => {
         await vi.advanceTimersByTimeAsync(1_000);
       });
       expect(screen.getByText('Failed to save layout.')).toBeInTheDocument();
-      // A clickaway must not dismiss it either (workflow-caught): without the
-      // reason guard, the user's next click anywhere closed the failure
-      // unread through MUI's ClickAwayListener.
+      // A clickaway must not dismiss it either: without the reason guard, the
+      // user's next click anywhere would close the failure unread through MUI's
+      // ClickAwayListener.
       fireEvent.click(document.body);
       await act(async () => {
         await vi.advanceTimersByTimeAsync(1_000);
@@ -2342,10 +2335,10 @@ describe('GardenPlanner floating unsaved-changes bar + toasts (SMA-309 R2)', () 
 // PHONE is below both, TABLET below lg only, DESKTOP above both. No mock at
 // all reads as desktop, this suite's default, which is why the older describes
 // need none to keep their inline rail.
-// R3: the mock is listener-aware and returns a setter — moving the width
-// notifies MUI's useMediaQuery subscriptions, so a test can walk the
-// viewport across the breakpoint mid-run the way a resized window or a
-// rotating tablet does. Callers that never move it just ignore the return.
+// The mock is listener-aware and returns a setter — moving the width notifies
+// MUI's useMediaQuery subscriptions, so a test can walk the viewport across the
+// breakpoint mid-run the way a resized window or a rotating tablet does.
+// Callers that never move it just ignore the return.
 const PHONE = 390;
 const TABLET = 1024;
 const DESKTOP = 1280;
@@ -2695,7 +2688,7 @@ describe('SMA-18 mobile layout — bottom sheet, trigger, toolbar names', () => 
   });
 
   // From a tablet too: only there does the walk cross lg without crossing sm.
-  it.each([PHONE, TABLET])('closes the sheet when the layout returns to desktop from %i px (GitHub cf65425f)', async (start) => {
+  it.each([PHONE, TABLET])('closes the sheet when the layout returns to desktop from %i px', async (start) => {
     const mq = mockMatchMedia(start);
     await renderLoadedPlanner();
 
@@ -2761,11 +2754,11 @@ describe('SMA-18 mobile touch (lot 2)', () => {
     vi.unstubAllGlobals();
   });
 
-  // MOBILE coordinates (R4, GitHub Minor 2955d067): the touch tests run at
-  // the breakpoint they claim to cover — the mobile track, read from the
-  // numbers the page sizes its grid with (the lot-2 originals ran the 61px
-  // desktop track, proving the mechanism on geometry a finger never meets).
-  // Grid rect at (0,0) in jsdom, each cell hit 5px inside its track.
+  // MOBILE coordinates: the touch tests run at the breakpoint they claim to
+  // cover — the mobile track, read from the numbers the page sizes its grid
+  // with. The 61px desktop track would prove the mechanism on a geometry a
+  // finger never meets. Grid rect at (0,0) in jsdom, each cell hit 5px inside
+  // its track.
   const mobileTrack = CELL_PX.xs + GAP_PX.xs;
   const at = (row: number, col: number) => ({
     clientX: col * mobileTrack + 5,
@@ -2841,19 +2834,19 @@ describe('SMA-18 mobile touch (lot 2)', () => {
     expect(cells[1]).toHaveStyle({ backgroundColor: '#F1F7EE' });
   });
 
-  it('a second touch cannot hijack a live stroke: no new START, no polarity flip, its release does not end it (R4)', async () => {
+  it('a second touch cannot hijack a live stroke: no new START, no polarity flip, its release does not end it', async () => {
     const grid = await renderPaintableMobile();
     const cells = within(grid).getAllByRole('gridcell');
     // Finger 1 (the index) opens a DEACTIVATING stroke on (0,0).
     fireEvent.pointerDown(cells[0]!, { ...at(0, 0), pointerId: 1, isPrimary: true, pointerType: 'touch' });
     expect(cells[0]).toHaveStyle({ backgroundColor: '#ECEEEA' });
     // A second finger (the resting thumb) lands ON the just-painted cell.
-    // Pre-R4 this fired a real PAINT_START: the cell toggled back ACTIVE
-    // and the locked polarity flipped to "activate".
+    // Let through, it would fire a real PAINT_START: the cell back ACTIVE, and
+    // the locked polarity flipped to "activate".
     fireEvent.pointerDown(cells[0]!, { ...at(0, 0), pointerId: 2, isPrimary: false, pointerType: 'touch' });
     expect(cells[0]).toHaveStyle({ backgroundColor: '#ECEEEA' }); // no flip
-    // The thumb lifts. Pre-R4 the end handlers received no event at all,
-    // so ANY release anywhere ended the index's stroke right here.
+    // The thumb lifts. An end handler that did not read whose release it is
+    // would end the index's stroke right here.
     fireEvent.pointerUp(document, { ...at(0, 0), pointerId: 2, isPrimary: false, pointerType: 'touch' });
     // The index keeps painting: the stroke survived the intruder.
     fireEvent.pointerMove(document, { ...at(0, 1), pointerId: 1, isPrimary: true, pointerType: 'touch' });
@@ -2890,10 +2883,10 @@ describe('SMA-18 mobile touch (lot 2)', () => {
   });
 
   it('the grid root clamps touch-action in a paint mode and not in Selection (FIX B)', async () => {
-    // Deliberately the ONE desktop-breakpoint render left here (R4): this
-    // pins the touch-action CSS contract on the grid root, which does not
-    // vary with the breakpoint — no coordinates involved. Desktop COORDINATE
-    // coverage lives in the SMA-193 DnD suite (61px track throughout).
+    // Deliberately the ONE desktop-breakpoint render left here: this pins the
+    // touch-action CSS contract on the grid root, which does not vary with the
+    // breakpoint — no coordinates involved. Desktop COORDINATE coverage lives
+    // in the SMA-193 DnD suite (61px track throughout).
     const grid = await renderPaintable();
     // Selection mode: no clamp — a finger scrolls the grid.
     expect(grid).not.toHaveStyle({ touchAction: 'none' });
@@ -2979,18 +2972,18 @@ describe('SMA-18 mobile touch (lot 2)', () => {
       name: 'Selected placement',
     });
     // MUI's Modal consumes the press and calls onClose, which carries the
-    // full Escape grammar itself (R3) — here, in Selection mode, that is
-    // just clearing the selection.
+    // full Escape grammar itself — here, in Selection mode, that is just
+    // clearing the selection.
     fireEvent.keyDown(panelSheet, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
-  it('Escape on the sheet ALSO leaves Place mode, like the desktop key (R3, Extension fa53c9b5)', async () => {
+  it('Escape on the sheet ALSO leaves Place mode, like the desktop key', async () => {
     mockMatchMedia(PHONE);
     const placedCell = await renderWithPlacement();
 
-    // Armless Place mode (move-only entry, lot 3 R2 ruling) — the case the
-    // finding names: placeMode active, placePlantId null.
+    // Armless Place mode (move-only entry, lot 3): placeMode active,
+    // placePlantId null.
     fireEvent.click(screen.getByRole('button', { name: 'Place' }));
     expect(screen.getByRole('button', { name: 'Place' })).toHaveAttribute(
       'aria-pressed',
@@ -3004,9 +2997,9 @@ describe('SMA-18 mobile touch (lot 2)', () => {
     });
 
     // MUI consumes Escape before the window handler ever runs — the sheet's
-    // onClose must run the SAME grammar: close AND exit to Selection. The
-    // pre-R3 sheet only cleared the selection, so desktop and mobile
-    // diverged on half the gesture.
+    // onClose must run the SAME grammar: close AND exit to Selection. A sheet
+    // that only cleared the selection would part desktop and mobile on half the
+    // gesture.
     fireEvent.keyDown(panelSheet, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.getByRole('button', { name: 'Place' })).toHaveAttribute(
@@ -3155,16 +3148,16 @@ describe('SMA-18 mobile touch (lot 2)', () => {
   });
 });
 
-// ── SMA-18 lot 2 R2 — the in-grid undo/zoom row on phones ─────────────────
-// Alexandre's phone pass: reaching zoom meant scrolling up to the toolbar,
-// away from the very thing being zoomed. Below sm the undo/redo/zoom cluster
-// mounts INSIDE the grid card beside the compass (order: undo · redo ·
-// percentage · zoom out · zoom in · compass), anchored to the CARD like the
-// compass so it never scrolls away with the grid content. The toolbar's own
-// cluster is UNMOUNTED below sm — one control, one accessible name, at any
-// viewport. Both clusters are ONE shared component (UndoZoomCluster), so
-// handlers, bounds and names cannot drift.
-describe('SMA-18 lot 2 R2 — in-grid undo/zoom row (mobile)', () => {
+// ── SMA-18 lot 2 — the in-grid undo/zoom row on phones ────────────────────
+// On a phone, reaching zoom in the toolbar would mean scrolling up, away from
+// the very thing being zoomed. Below sm the undo/redo/zoom cluster mounts
+// INSIDE the grid card beside the compass (order: undo · redo · percentage ·
+// zoom out · zoom in · compass), anchored to the CARD like the compass so it
+// never scrolls away with the grid content. The toolbar's own cluster is
+// UNMOUNTED below sm — one control, one accessible name, at any viewport. Both
+// clusters are ONE shared component (UndoZoomCluster), so handlers, bounds and
+// names cannot drift.
+describe('SMA-18 lot 2 — in-grid undo/zoom row (mobile)', () => {
   afterEach(() => {
     // Unmount FIRST (SMA-452 § 13): the planner reads the stubbed
     // `matchMedia` until it is gone — only then is the stub dropped.
@@ -3626,7 +3619,7 @@ describe('GardenPlanner danger zone (SMA-18 lot 1)', () => {
   });
 });
 
-// ── SMA-18 lot 1 (review round): S1/S2 made observable ─────────────────────
+// ── SMA-18 lot 1: what the danger zone counts ──────────────────────────────
 // The body must count the DRAFT (not the saved layout) and infrastructure
 // BLOCKS (not painted cells): a two-cell fence is one item, and a placement
 // removed in the unsaved draft is already gone from the count.
@@ -3687,10 +3680,10 @@ describe('GardenPlanner danger zone — draft and block counts (SMA-18 lot 1)', 
     ).toBeInTheDocument();
   });
 
-  // Round 1 F3': the counts are a SNAPSHOT taken at opening — they hold
-  // through the closing fade (a count gated on the open flag would already
-  // read "0 infrastructure items" mid-transition), and a re-open reads the
-  // draft afresh at that moment.
+  // The counts are a SNAPSHOT taken at opening — they hold through the closing
+  // fade (a count gated on the open flag would already read "0 infrastructure
+  // items" mid-transition), and a re-open reads the draft afresh at that
+  // moment.
   it('snapshots the counts at opening: unchanged through the closing fade, re-read from the draft on re-open', async () => {
     vi.mocked(fetchGarden).mockResolvedValue(garden);
     vi.mocked(fetchLayout).mockResolvedValue({

@@ -5,11 +5,11 @@ import { createDashboardSortingStrategy } from './dashboardSortingStrategy';
 import { moveItem, packGrid, spanFor, translationFor, type GridItem } from '../../utils/dashboardLayoutGrid';
 import { presetFor } from '../../test/fixtures/formulas';
 
-// SMA-336 round 3 (V6). The render test in GardensDashboard.edit.test.tsx says
-// the drop preview never sits on a widget; this file says WHY it used to, by
-// putting the two strategies side by side on the same input. dnd-kit's own
-// strategy is called here as the counter-example, not as a dependency of the
-// fix — it is what the dashboard used until this round.
+// SMA-336. The render test in GardensDashboard.edit.test.tsx says the drop
+// preview never sits on a widget; this file says WHY dnd-kit's own strategy
+// would put it on one, by putting the two strategies side by side on the same
+// input. dnd-kit's is called here as the counter-example, not as a dependency
+// of the dashboard's.
 
 const CELL = 280;
 const ROW = 200;
@@ -17,7 +17,7 @@ const GAP = 20;
 
 /**
  * The mixed grid of the frozen design at four columns: a Small, a Large and
- * four Mediums, laid out by the same sparse packing the browser runs.
+ * two Mediums, laid out by the same sparse packing the browser runs.
  */
 const items: GridItem[] = [
   { key: 'weather', ...spanFor('small', 4) },
@@ -115,7 +115,7 @@ describe('the dashboard sorting strategy — mixed footprints, four columns', ()
     });
   });
 
-  it('never emits a scale factor other than 1 (round 2, V4)', () => {
+  it('never emits a scale factor other than 1', () => {
     const rects = rectsFor(items);
     for (let index = 0; index < items.length; index += 1) {
       const transform = dashboard({
@@ -155,12 +155,12 @@ describe('the dashboard sorting strategy — mixed footprints, four columns', ()
 // ── SMA-437 lot 1, PR A, step A4 (pre-flight D6) — rows of unequal heights.
 //
 // A Full-width row takes the height of its content (A-N10), so the rows of the
-// grid are no longer one height. The pre-flight measured the model of round 3
-// against Chrome on 776 (widget, place) couples: 544 wrong, up to 744 px on the
-// desktop — it read ONE row height off the first measured widget, and when
-// that widget was the band, every row was taken for 180 px. The rects below
-// are laid out BY HAND (pinned rows of 273 px, the band's own height, the
-// 20 px gutter), never through the model under test.
+// grid are no longer one height. The pre-flight measured a model of one row
+// height against Chrome on 776 (widget, place) couples: 544 wrong, up to 744 px
+// on the desktop — it read that height off the first measured widget, and when
+// that widget was the band, every row was taken for 180 px. The rects below are
+// laid out BY HAND (pinned rows of 273 px, the band's own height, the 20 px
+// gutter), never through the model under test.
 
 /** The desktop of the pre-flight: a 1 152 px grid, 273 px cells and rows. */
 const DESK = { cell: 273, row: 273, gap: 20 };
@@ -235,7 +235,7 @@ describe('the dashboard sorting strategy — a Full-width row of its own height 
   });
 
   it.each([4, 2])(
-    'without a Full width, translates exactly as the model of round 3 did — the 30 couples of the Gardener preset at %i columns',
+    'without a Full width, translates exactly as the model of one row height does — the 30 couples of the Gardener preset at %i columns',
     (columns) => {
       // The preset's six visible widgets, as served — read, no longer copied
       // here: Weather M, Gardens L, Tips M, This month
@@ -262,7 +262,7 @@ describe('the dashboard sorting strategy — a Full-width row of its own height 
           const target = packGrid(moveItem(gardener, active, over), columns);
           const moved = translations(gardener, rects, columns, active, over);
           for (const item of gardener) {
-            // Round 3's model: one row height for every row.
+            // The model of one row height: the same for every row.
             const before = translationFor(placed.get(item.key)!, target.get(item.key)!, DESK.cell, DESK.row, DESK.gap);
             expect(moved[item.key], `${item.key}, ${active} → ${over}`).toEqual(before);
           }
@@ -273,14 +273,14 @@ describe('the dashboard sorting strategy — a Full-width row of its own height 
   );
 });
 
-// ── SMA-437 lot 1, PR B, S3 — the grid measured once per hover.
+// ── SMA-437 lot 1, PR B — the grid measured once per hover.
 //
 // dnd-kit calls the strategy once per item on every drag-over, with the same
 // `rects`: the measured grid and the row heights are the same for every one of
 // those calls. Read per call, a hover over N widgets read N² rects; read once
 // per hover, N. The results are the ones the tests above pin, unchanged.
 
-describe('the dashboard sorting strategy — the grid measured once per hover (SMA-437, PR B, S3)', () => {
+describe('the dashboard sorting strategy — the grid measured once per hover (SMA-437, PR B)', () => {
   const expert = [bandItem('band'), ...['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8'].map(largeItem)];
   const rectsWithBand = (band: number) => [
     rectAt(0, 0, 4, band),

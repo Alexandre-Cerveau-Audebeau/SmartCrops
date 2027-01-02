@@ -1,7 +1,6 @@
 /**
  * WCAG 2 § 1.4.3 contrast arithmetic, shared by the tests that hold a colour to
- * the AA floor (SMA-336 round 7, S40 — `dashboardTokens.test.ts`; PR 3b/5
- * round 1, V20 — `WeatherBlock.visibility.test.tsx`).
+ * the AA floor (SMA-336).
  *
  * A module under `src/test/` rather than helpers exported from a test file:
  * importing from a `*.test.ts` would run that file's suite as a side effect —

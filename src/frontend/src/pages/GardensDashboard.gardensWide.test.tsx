@@ -175,8 +175,8 @@ afterEach(() => {
   // had failed before its save. Unmounted here, the write lands while the mocks
   // are in place, and is cleared with them.
   cleanup();
-  // The clock a test simulated (T1, below) goes back to the engine's own —
-  // after the unmount, which runs on the clock the test ran on.
+  // The clock a test simulated goes back to the engine's own — after the
+  // unmount, which runs on the clock the test ran on.
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
@@ -431,7 +431,7 @@ const EXPERT_PRESET = [
 ];
 const keysAndSizes = (blocks: readonly DashboardBlock[]) => blocks.map((block) => `${block.key} ${block.size}`);
 
-describe('the Expert preset puts the Gardens widget in the Full width (PR #300, fix round 1, P1 — Alexandre, 29/09)', () => {
+describe('the Expert preset puts the Gardens widget in the Full width (Alexandre, 29/09)', () => {
   it('an account arriving at the Expert formula reads its preset: the Gardens widget in the Full width, its seven columns — every other widget in its size', async () => {
     serve('expert', 'large');
     // No layout of its own: the preset, as the server serves it.

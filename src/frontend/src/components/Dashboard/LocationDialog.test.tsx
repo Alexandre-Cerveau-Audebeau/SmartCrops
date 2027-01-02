@@ -120,7 +120,7 @@ describe('LocationDialog — titles and controls', () => {
   });
 });
 
-describe('LocationDialog — the door to CHANGE or REMOVE a location (round 1, V21)', () => {
+describe('LocationDialog — the door to CHANGE or REMOVE a location', () => {
   it('states the place the profile default holds, and offers « Remove »', () => {
     renderDialog({ kind: 'profile', current: 'Ecully', canRemove: true });
 
@@ -180,10 +180,10 @@ describe('LocationDialog — the door to CHANGE or REMOVE a location (round 1, V
     expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
   });
 
-  it('says the place is still loading — and offers nothing to remove — while the aggregate is in flight (round 2, D4)', () => {
-    // Extension 7d3f6056 / 458cd620: opened before the aggregate landed, the
-    // dialog printed « No place saved yet. » — the sentence of an account
-    // WITHOUT a default — over a place it simply did not know yet.
+  it('says the place is still loading — and offers nothing to remove — while the aggregate is in flight', () => {
+    // Opened before the aggregate lands, the dialog must not say « No place
+    // saved yet. » — the sentence of an account WITHOUT a default — of a place
+    // it simply does not know yet.
     renderDialog({ kind: 'profile', loading: true });
 
     expect(screen.getByText('Loading the current place…')).toBeInTheDocument();
@@ -191,11 +191,11 @@ describe('LocationDialog — the door to CHANGE or REMOVE a location (round 1, V
     expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
   });
 
-  it('says the weather is unavailable — never « no place saved » — when the aggregate could not be read, and keeps « Use » open (round 3, E2 a)', () => {
-    // GitHub 4009816076: on a failed weather request the dialog printed « No
-    // place saved yet. » and hid Remove over a place that may well exist. The
-    // line now says what happened; Remove stays hidden WITH that reason; the
-    // field and « Use » stay: one can re-locate during an outage.
+  it('says the weather is unavailable — never « no place saved » — when the aggregate could not be read, and keeps « Use » open', () => {
+    // On a failed weather request the place may well exist: « No place saved
+    // yet. » would be false. The line says what happened; Remove stays hidden
+    // WITH that reason; the field and « Use » stay: one can re-locate during an
+    // outage.
     renderDialog({ kind: 'profile', unavailable: true });
 
     expect(screen.getByText('Weather unavailable — the saved place could not be checked.')).toBeInTheDocument();

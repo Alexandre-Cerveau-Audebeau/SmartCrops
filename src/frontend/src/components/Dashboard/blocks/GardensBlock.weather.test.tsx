@@ -99,11 +99,10 @@ describe('GardensBlock — the MÉTÉO column (PR 3b/5)', () => {
     expect(onLocate).toHaveBeenCalledWith('g2');
   });
 
-  it('a LOCATED cell is a button that opens the dialog pre-targeted on its garden (V21 c)', () => {
-    // Round 1, V21: PR 3b/5 opened the dialog from an UNLOCATED cell only; a
-    // garden already located had no door to an override or to « Revenir à la
-    // ville du profil ». The whole cell — pill and place — is the door now,
-    // named with the garden since several rows carry it.
+  it('a LOCATED cell is a button that opens the dialog pre-targeted on its garden', () => {
+    // A garden already located needs a door too — to an override, or to
+    // « Revenir à la ville du profil »: the whole cell, pill and place, is that
+    // door, named with the garden since several rows carry it.
     const onLocate = vi.fn();
     const [terrasse, balcon] = renderTable(
       { status: 'ready', byGarden: new Map([['g1', locationFixture()], ['g2', locationFixture({ current: null })]]) },
@@ -160,7 +159,7 @@ describe('GardensBlock — the MÉTÉO column (PR 3b/5)', () => {
     const dash = within(terrasse!).getByText('—');
     expect(dash).toBeInTheDocument();
     expect(within(terrasse!).queryByText(/°/)).toBeNull();
-    // The dash is for the eye; the ear gets the column's own words (round 1, G1).
+    // The dash is for the eye; the ear gets the column's own words.
     expect(dash).toHaveAttribute('aria-hidden', 'true');
     expect(within(terrasse!).getByText('No weather')).toBeInTheDocument();
   });

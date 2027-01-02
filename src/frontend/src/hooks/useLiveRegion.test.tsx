@@ -150,7 +150,7 @@ describe('useLiveRegion — an INVISIBLE region, emptied after five seconds (the
 // place sous le doigt » —; a confirmation that stays shown follows his
 // decision on « Enregistré ». It stays until the next sentence replaces it,
 // or until its panel closes and takes the region with it.
-describe('useLiveRegion — a VISIBLE note stays until the next sentence (PR #303, fix round 1, R1)', () => {
+describe('useLiveRegion — a VISIBLE note stays until the next sentence', () => {
   it('keeps its sentence: six seconds on, the note still says it — no emptying is even set', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     render(<Surface text="“Tips” hidden." visible />);

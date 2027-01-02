@@ -36,8 +36,8 @@ export async function fetchPlantById(id: string, signal?: AbortSignal): Promise<
 }
 
 // ── SMA-255 T4 — faceted finder ────────────────────────────────────────────
-// The Library's single data path since T4: text search + structured filters +
-// facet counts + REAL server pagination over the Typesense index, hydrated
+// The Library's single data path: text search + structured filters + facet
+// counts + REAL server pagination over the Typesense index, hydrated
 // server-side into the same PlantListItemResponse items as /api/plants.
 
 export interface FindPlantsParams {

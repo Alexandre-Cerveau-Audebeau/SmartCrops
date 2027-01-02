@@ -283,7 +283,7 @@ describe('the planner — the city of a garden, in « Réglages » and at its fi
     expect(within(section()).getByRole('button', { name: 'Change the location' })).toBeEnabled();
   });
 
-  it('the first setup carries LOCATION too (fix round 1, R2), between the orientation and the hemisphere: « loading » until the aggregate lands, then the place the garden reads, and the door — never the danger zone', async () => {
+  it('the first setup carries LOCATION too, between the orientation and the hemisphere: « loading » until the aggregate lands, then the place the garden reads, and the door — never the danger zone', async () => {
     const weather = deferred<DashboardWeatherData>();
     vi.mocked(fetchDashboardWeather).mockReturnValue(weather.promise);
     vi.mocked(fetchLayout).mockResolvedValue(NO_PLAN);
@@ -425,7 +425,7 @@ describe('the planner — a city set from « Réglages » and the exposure it wr
     expect(vi.mocked(updateGarden).mock.calls[0]![3]).toMatchObject({ hemisphere: 'N', latitudeBand: 'mid' });
   });
 
-  it('at the first setup too (fix round 1, R2): a southern city set from LOCATION re-reads the garden, the hemisphere shown turns « Southern », and the first setup’s « Save » sends it', async () => {
+  it('at the first setup too: a southern city set from LOCATION re-reads the garden, the hemisphere shown turns « Southern », and the first setup’s « Save » sends it', async () => {
     const reread = deferred<Garden>();
     vi.mocked(fetchLayout).mockResolvedValue(NO_PLAN);
     vi.mocked(fetchGarden).mockResolvedValueOnce(GARDEN).mockReturnValueOnce(reread.promise);

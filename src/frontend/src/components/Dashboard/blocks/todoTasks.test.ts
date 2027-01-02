@@ -101,7 +101,7 @@ describe('todoTasks — watering tonight', () => {
     expect(todoTasks([terrasse], varieties, lyon([dryToday({ chanceOfRain: 29, totalPrecipMm: 0.9 })]))).toHaveLength(1);
   });
 
-  it('an unknown chance of rain (K3) leaves the rainfall to decide; both unknown → nothing is invented', () => {
+  it('an unknown chance of rain leaves the rainfall to decide; both unknown → nothing is invented', () => {
     expect(todoTasks([terrasse], varieties, lyon([dryToday({ chanceOfRain: null, totalPrecipMm: 0 })]))).toHaveLength(1);
     expect(todoTasks([terrasse], varieties, lyon([dryToday({ chanceOfRain: null, totalPrecipMm: 2 })]))).toEqual([]);
     expect(todoTasks([terrasse], varieties, lyon([dryToday({ chanceOfRain: null, totalPrecipMm: null })]))).toEqual([]);
@@ -132,15 +132,15 @@ describe('todoTasks — watering tonight', () => {
     expect(todoTasks([sages], varieties, lyon([dryToday()]))).toEqual([]);
   });
 
-  it('no watering task when days[0] is not the place’s OWN date — a stale aggregate read after its midnight (G2)', () => {
-    // GitHub 4008082494: the same dry Saturday, but the place's clock says
-    // Sunday 00:30 — « ce soir » would name an evening that has ended.
+  it('no watering task when days[0] is not the place’s OWN date — a stale aggregate read after its midnight', () => {
+    // The same dry Saturday, but the place's clock says Sunday 00:30 — « ce
+    // soir » would name an evening that has ended.
     expect(todoTasks([terrasse], varieties, lyon([dryToday()], '2026-09-13 00:30'))).toEqual([]);
     // An unknown clock is trusted, as before.
     expect(todoTasks([terrasse], varieties, lyon([dryToday()], null as unknown as string), clock())).toHaveLength(1);
   });
 
-  it('a STALE place still plans, and every one of its tasks says so (G2, chosen over « no task »)', () => {
+  it('a STALE place still plans, and every one of its tasks says so (chosen over « no task »)', () => {
     const stale = weatherFixture(
       [locationFixture({ status: 'stale', days: [dryToday({ minTempC: 9 })] })],
       [linkFixture({ gardenId: 'g1' })]
@@ -181,7 +181,7 @@ describe('todoTasks — the cold, two rules (Q9)', () => {
     expect(TODO_RULES.cold.marginC).toBe(3);
   });
 
-  it('rule (a) fires ONLY under the 12 °C ceiling, whatever a plant tolerates (O1)', () => {
+  it('rule (a) fires ONLY under the 12 °C ceiling, whatever a plant tolerates', () => {
     // The case Alexandre read: a tropical plant tolerating 15 °C, a 17 °C
     // evening — « Protéger du froid — 1 plante connue sensible, 17° ce soir »
     // was exact and useless. Above the ceiling nothing is asked.
@@ -245,11 +245,10 @@ describe('todoTasks — the cold, two rules (Q9)', () => {
   });
 });
 
-describe('todoTasks — a day before the place’s own today plans NOTHING (round 2, D1)', () => {
-  // Extension 19db11e4: the G2 guard of round 1 kept « Arroser ce soir » off a
-  // finished day, but the cold and frost loops still picked yesterday FIRST when
-  // a stale aggregate is read after the place's midnight. Friday 11th, −1° or
-  // 9°, is over on Saturday 12th at 00:30.
+describe('todoTasks — a day before the place’s own today plans NOTHING', () => {
+  // A stale aggregate read after the place's midnight still holds yesterday
+  // FIRST: no task may be planned on a day that is over. Friday 11th, −1° or 9°,
+  // is over on Saturday 12th at 00:30.
   const yesterdayFrost = [
     dayFixture({ date: '2026-09-11', minTempC: -1, chanceOfRain: 90 }),
     dayFixture({ date: '2026-09-12', minTempC: 14, chanceOfRain: 90 }),
@@ -345,10 +344,10 @@ describe('todoTasks — order and identity', () => {
     expect(tasks[2]).toMatchObject({ gardenName: 'Balcon sud', count: 1 });
   });
 
-  it('the id is a digest of the CONTENT: another day, count or minimum is another task (E9 / E10)', () => {
-    // Extension 3faf2a17 / dc027747: with `kind:garden` alone, a refresh that
-    // moved the cold to Wednesday kept the id, and the box ticked for Tuesday
-    // stayed ticked for a task that no longer said the same thing.
+  it('the id is a digest of the CONTENT: another day, count or minimum is another task', () => {
+    // With `kind:garden` alone, a refresh that moves the cold to Wednesday
+    // would keep the id, and the box ticked for Tuesday would stay ticked for a
+    // task that no longer says the same thing.
     const idOf = (days: WeatherDay[]) => todoTasks([terrasse], varieties, lyon(days)).map((t) => t.id);
 
     const tuesday = idOf([dayFixture({ date: '2026-09-15', minTempC: 9, chanceOfRain: 90 })]);
@@ -358,8 +357,7 @@ describe('todoTasks — order and identity', () => {
 
     expect(tuesday).toEqual(['cold:g1:2026-09-15:3:8:9']);
     expect(wednesday).not.toEqual(tuesday);
-    // Turned round in round 2 (D2 — GitHub 4009200258 / Extension 81f75cfb): 7°
-    // and 9° are the same three basils under 8°, but the sentence PRINTS the
+    // 7° and 9° are the same three basils under 8°, but the sentence PRINTS the
     // minimum (« 9° mardi soir »), and a box ticked at 9° must not stay ticked
     // once the night reads 7°.
     expect(colder).not.toEqual(tuesday);
@@ -373,8 +371,8 @@ describe('todoTasks — order and identity', () => {
 // ── SMA-336 PR 4a/5 — the calendar tasks (§ D, T8, Q10, Q11) ───────────────
 //
 // They read the catalog, not the forecast: a garden with no city prunes too,
-// which is why the loop no longer leaves an unlocated garden before the rules
-// (constat 18). September 2026 is the month every case below is read in.
+// which is why the loop does not leave an unlocated garden before the rules.
+// September 2026 is the month every case below is read in.
 
 const thyme = varietyFixture({
   plantId: 'thyme',
@@ -445,9 +443,9 @@ describe('todoTasks — « Tailler » and « Semer » (PR 4a/5)', () => {
     });
   });
 
-  it('an UNLOCATED garden prunes — and waters nothing (constat 18)', () => {
-    // The whole point of splitting the loop: before PR 4a/5 this garden left
-    // `todoTasks` before any rule ran.
+  it('an UNLOCATED garden prunes — and waters nothing', () => {
+    // The whole point of splitting the loop: the calendar tasks are derived
+    // BEFORE the weather gate, so a garden with no location still prunes.
     const garden = gardenOf('g2', 'Balcon sud', [['thyme', 2], ['basil', 3]]);
 
     const tasks = todoTasks([garden], calendarVarieties, EMPTY_WEATHER_DATA, clock());
@@ -517,7 +515,7 @@ describe('todoTasks — « Tailler » and « Semer » (PR 4a/5)', () => {
     ]);
   });
 
-  it('dates a task in the GARDEN’s month — its place’s ZONE, not the browser’s (Q10, round 1 C1)', () => {
+  it('dates a task in the GARDEN’s month — its place’s ZONE, not the browser’s (Q10)', () => {
     const septemberThyme = varietyFixture({
       plantId: 'thyme',
       commonName: 'Thyme',
@@ -545,7 +543,7 @@ describe('todoTasks — « Tailler » and « Semer » (PR 4a/5)', () => {
     ).toEqual([]);
   });
 
-  it('dates every garden from ONE instant, not one reading each (round 2, C6)', () => {
+  it('dates every garden from ONE instant, not one reading each', () => {
     // The rule `blockMonth` now keeps, applied here: two gardens of one list
     // read the browser clock once between them. Read per garden, a list of
     // « today's tasks » could name two different todays — one 31 August, one
@@ -590,7 +588,7 @@ describe('todoTasks — « Tailler » and « Semer » (PR 4a/5)', () => {
     ]);
   });
 
-  it('the id carries the month AND the varieties (E9 / E10)', () => {
+  it('the id carries the month AND the varieties', () => {
     const one = gardenOf('g1', 'Terrasse', [['thyme', 1]]);
     const two = gardenOf('g1', 'Terrasse', [['thyme', 1], ['rosemary', 1]]);
     const idOf = (garden: typeof one, browser?: () => Date) =>
@@ -605,7 +603,7 @@ describe('todoTasks — « Tailler » and « Semer » (PR 4a/5)', () => {
     expect(idOf(two)).toEqual(['prune:g1:2026-09:thyme|rosemary']);
   });
 
-  it('…and it carries the ORDER the sentence lists them in (round 1, C5)', () => {
+  it('…and it carries the ORDER the sentence lists them in', () => {
     const thymeFirst = gardenOf('g1', 'Terrasse', [['thyme', 1], ['rosemary', 1]]);
     const rosemaryFirst = gardenOf('g1', 'Terrasse', [['rosemary', 1], ['thyme', 1]]);
     const taskOf = (garden: typeof thymeFirst) =>

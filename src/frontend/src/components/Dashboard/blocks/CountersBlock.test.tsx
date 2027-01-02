@@ -122,7 +122,7 @@ describe('CountersBlock', () => {
     expect(widget.getByText('2 varieties')).toBeInTheDocument();
   });
 
-  it('draws that chip FILLED and green, as the artboard has it (A10-5)', () => {
+  it('draws that chip FILLED and green, as the artboard has it', () => {
     // `Main.dc.html` l. 145 — `<span class="pill ok num">128 plantes</span>`,
     // `.pill.ok { background: var(--chip-ok-bg); color: var(--chip-ok-tx) }`.
     // Counters is the one header chip the artboards paint green; Gardens and
@@ -209,9 +209,9 @@ describe('CountersBlock', () => {
       // and the option is off.
       expect(widget.queryByRole('img')).toBeNull();
       expect(document.querySelectorAll('[data-widget="counters"] img')).toHaveLength(0);
-      // A PLAIN dot, no letter (round 6, partie E1): `Main.dc.html` l. 158,
+      // A PLAIN dot, no letter: `Main.dc.html` l. 158,
       // `.dot { width: 14px; height: 14px; border-radius: 50% }` filled with
-      // the plant's hue. The widget drew the planner's lettered avatar.
+      // the plant's hue.
       const pastille = widgetNode().querySelector('[data-variety-dot]')!;
       expect(pastille).toHaveStyle({ backgroundColor: getPlantColor('p-1') });
       expect(pastille.textContent).toBe('');
@@ -341,11 +341,11 @@ describe('CountersBlock', () => {
   });
 });
 
-describe('CountersBlock — the edible split survives the cut (round 1, E6)', () => {
+describe('CountersBlock — the edible split survives the cut', () => {
   /**
    * Five ornamentals, then four edibles — the aggregate's order, by count, and
-   * NINE varieties for a Medium card that shows eight. One row has to go, and
-   * which one is the whole finding.
+   * NINE varieties for a Medium card that shows eight. One row has to go: an
+   * ornamental one, never an edible one.
    */
   const ornamentalsFirst = [
     ...Array.from({ length: 5 }, (_, i) =>
@@ -429,9 +429,8 @@ describe('CountersBlock — the edible split survives the cut (round 1, E6)', ()
     // STATED, not hidden — it is the consequence of putting edibles first, and
     // it is what the frozen design's own Medium card draws (Main.dc.html shows
     // eight edible varieties and « +18 variétés » on a fixture that holds seven
-    // ornamentals). Flagged for arbitration in the round-1 report: the widget
-    // cannot both cut ornamentals first and keep their heading on a card that
-    // fits eight rows.
+    // ornamentals). The widget cannot both cut ornamentals first and keep their
+    // heading on a card that fits eight rows.
     const eightEdible = [
       ...Array.from({ length: 8 }, (_, i) =>
         variety({
@@ -458,13 +457,12 @@ describe('CountersBlock — the edible split survives the cut (round 1, E6)', ()
   });
 });
 
-describe('CountersBlock — the density lock (V9, _spec.md § 4)', () => {
+describe('CountersBlock — the density lock (_spec.md § 4)', () => {
   const many = Array.from({ length: 26 }, (_, i) =>
     variety({ plantId: `p-${i}`, commonName: `Plant ${i}`, count: 26 - i })
   );
 
-  /** Rows actually drawn. (The `grid` query that used to ride along was read
-      by nobody, and rested on MUI's class token and nesting — round 7, S03.) */
+  /** Rows actually drawn. */
   function listShape(size: 'medium' | 'large') {
     const widget = renderBlock({ size, varieties: many });
     const rows = many
@@ -518,7 +516,7 @@ describe('CountersBlock — the density lock (V9, _spec.md § 4)', () => {
   });
 });
 
-describe('CountersBlock — the garden chips actually filter (round 1, E7)', () => {
+describe('CountersBlock — the garden chips actually filter', () => {
   const gardens = [garden('g1', 'Terrasse'), garden('g2', 'Balcon')];
   const varieties = [
     variety({ plantId: 'p-1', commonName: 'Basil', gardenIds: ['g1'] }),
@@ -605,11 +603,11 @@ describe('CountersBlock — the garden chips actually filter (round 1, E7)', () 
     // Without `onOptionsChange` the chips carry no handler, so they must not
     // pretend to be a single-select the user can operate.
     //
-    // WIDENED by round 3 (E″4 / G″3): a stored garden is set here, so the row
-    // has a selection to draw and deliberately does not. `tabindex` alone left
-    // the two halves of the affordance in place — the filled variant and
-    // `aria-pressed="true"` — which is a single-select drawn over nothing for
-    // the eye and announced as a pressed toggle to a screen reader.
+    // A stored garden is set here, so the row has a selection to draw and
+    // deliberately does not. Read alone, `tabindex` would let the two halves of
+    // the affordance through — the filled variant and `aria-pressed="true"` — a
+    // single-select drawn over nothing for the eye and announced as a pressed
+    // toggle to a screen reader.
     const widget = renderBlock({
       gardens,
       varieties,
@@ -646,10 +644,10 @@ describe('CountersBlock — the garden chips actually filter (round 1, E7)', () 
   });
 });
 
-// ROUND 6 (partie A) — the filter reaches every figure the widget states. Each
-// case below picks a garden whose figure DIFFERS from the page-wide one, so a
-// site that still read the aggregate would print the wrong number.
-describe('CountersBlock — the garden filter reaches every figure (round 6, A)', () => {
+// The filter reaches every figure the widget states. Each case below picks a
+// garden whose figure DIFFERS from the page-wide one, so a site that still read
+// the aggregate would print the wrong number.
+describe('CountersBlock — the garden filter reaches every figure', () => {
   // Basil once on the terrace and twice on the balcony; thyme twice on the
   // terrace only. Page-wide: 5 placements, 2 varieties. On the balcony: 2
   // placements, 1 variety, basil « × 2 ».
@@ -708,9 +706,9 @@ describe('CountersBlock — the garden filter reaches every figure (round 6, A)'
   });
 
   it('each row counts the placements of the selected garden, not the page’s', () => {
-    // GitHub, hors diff, `CountersBlock.tsx:195`: the aggregate groups
-    // placements by plant across every garden, so basil read « × 3 » on a
-    // widget filtered to a balcony that holds two.
+    // The aggregate groups placements by plant across every garden, so its
+    // figure for basil is « × 3 »; the balcony this widget is filtered to holds
+    // two.
     const widget = onBalcony();
 
     expect(widget.getByText('Basil')).toBeInTheDocument();
@@ -720,8 +718,8 @@ describe('CountersBlock — the garden filter reaches every figure (round 6, A)'
   });
 
   it('the Small card states the selected garden’s placements and varieties', () => {
-    // Extension #4-7: the filter is stored on the block, so it survives a
-    // resize — and the Small card printed the page totals over it.
+    // The filter is stored on the block, so it survives a resize: the Small
+    // card states the filtered figures, never the page totals.
     const widget = onBalcony({ size: 'small' });
 
     expect(widget.getByText('2')).toBeInTheDocument();
@@ -762,9 +760,8 @@ describe('CountersBlock — the garden filter reaches every figure (round 6, A)'
   });
 });
 
-// ROUND 6 (Extension #5-6) — « +N » collapses again when the list it was
-// opened against changes.
-describe('CountersBlock — the density lock survives a resize and a filter change (round 6)', () => {
+// « +N » collapses again when the list it was opened against changes.
+describe('CountersBlock — the density lock survives a resize and a filter change', () => {
   const many = Array.from({ length: 26 }, (_, index) =>
     variety({ plantId: `p-${index}`, commonName: `Variety ${index}`, gardenIds: ['g1', 'g2'] })
   );
@@ -801,8 +798,8 @@ describe('CountersBlock — the density lock survives a resize and a filter chan
   const rows = () => widgetNode().querySelectorAll('[data-variety-row]').length;
 
   it('a Medium card expanded then resized to Large is capped again at ten lines', () => {
-    // A bare boolean survived the resize: 26 rows on a card whose lock is ten
-    // data lines — the V9 defect over again, one size later.
+    // A bare boolean would survive the resize: 26 rows on a card whose lock is
+    // ten data lines.
     const { rerender } = mount('medium', null);
     expect(rows()).toBe(8);
 
@@ -823,7 +820,7 @@ describe('CountersBlock — the density lock survives a resize and a filter chan
     expect(rows()).toBe(19);
   });
 
-  // ROUND 7 (S28 — Extension #7-9) — the « +N » is a two-way control.
+  // The « +N » is a two-way control.
   it('an expanded list offers « Show fewer », which caps it again in place', () => {
     // `setExpandedFor` was the only writer and the button left with `hidden`:
     // an expanded Large card scrolled inside the widget for the rest of the
@@ -843,9 +840,8 @@ describe('CountersBlock — the density lock survives a resize and a filter chan
   });
 });
 
-// ROUND 7 — the 🟡 Minor inline of `556f0d0` (`CountersBlock.tsx` L142): the
-// expansion is keyed on the DATA too.
-describe('CountersBlock — « +N » collapses again when the data under it is replaced (round 7)', () => {
+// The expansion is keyed on the DATA too.
+describe('CountersBlock — « +N » collapses again when the data under it is replaced', () => {
   const list = () =>
     Array.from({ length: 26 }, (_, index) =>
       variety({ plantId: `p-${index}`, commonName: `Variety ${index}`, gardenIds: ['g1'] })
@@ -887,8 +883,8 @@ describe('CountersBlock — « +N » collapses again when the data under it is r
   });
 });
 
-// ROUND 6 (Extension #5-7) — one glyph per widget, from the one table.
-describe('CountersBlock — the empty state draws the widget’s own glyph (round 6)', () => {
+// One glyph per widget, from the one table.
+describe('CountersBlock — the empty state draws the widget’s own glyph', () => {
   it('reads BLOCK_ICONS.counters rather than restating a glyph', () => {
     const widget = renderBlock({ varieties: [] });
 
@@ -900,10 +896,9 @@ describe('CountersBlock — the empty state draws the widget’s own glyph (roun
   });
 });
 
-// ROUND 6 (partie D / E1) — the ornamental heading and the row, at the
-// artboard's own measurements.
-describe('CountersBlock — the N5 finishes and the row (round 6)', () => {
-  it('draws the ornamental heading as `.sec-t` — 800 / 0.06em (N5-3)', () => {
+// The ornamental heading and the row, at the artboard's own measurements.
+describe('CountersBlock — the finishes and the row', () => {
+  it('draws the ornamental heading as `.sec-t` — 800 / 0.06em', () => {
     const widget = renderBlock({
       varieties: [
         variety({ plantId: 'p-1', commonName: 'Basil', plantType: 'Herb' }),
@@ -917,7 +912,7 @@ describe('CountersBlock — the N5 finishes and the row (round 6)', () => {
     expect(rules).toContain('letter-spacing:0.06em');
   });
 
-  it('lays the row out as `Main.dc.html` draws it — 10 px gap, name 600, count 700 (E1)', () => {
+  it('lays the row out as `Main.dc.html` draws it — 10 px gap, name 600, count 700', () => {
     const widget = renderBlock();
 
     const row = widget.getByText('Basil').parentElement!;
@@ -926,7 +921,7 @@ describe('CountersBlock — the N5 finishes and the row (round 6)', () => {
     expect(rulesFor(widget.getByText('× 4')).replace(/\s+/g, '')).toContain('font-weight:700');
   });
 
-  it('draws the photo avatar at the artboard’s 26 px (E1)', () => {
+  it('draws the photo avatar at the artboard’s 26 px', () => {
     renderBlock({
       options: { photos: true },
       varieties: [variety({ imageUrl: 'https://bs.plantnet.org/habit.jpg' })],
@@ -939,11 +934,11 @@ describe('CountersBlock — the N5 finishes and the row (round 6)', () => {
   });
 });
 
-// ROUND 6 (N6-1 / N6-3) — the filter row and the grid, at `A3Expert`'s measures.
-describe('CountersBlock — the filter row and the grid (round 6, N6)', () => {
+// The filter row and the grid, at `A3Expert`'s measures.
+describe('CountersBlock — the filter row and the grid', () => {
   const two = [garden('g1', 'Terrasse'), garden('g2', 'Balcon')];
 
-  it('draws the filter chips 30 px high, the selected one in the primary colour (N6-1)', () => {
+  it('draws the filter chips 30 px high, the selected one in the primary colour', () => {
     // `<span class="pill" style="height: 30px; padding: 0 13px; background:
     // var(--prim); color: var(--on-prim)">Tous les jardins</span>` and
     // `<span class="pill type" style="height: 30px; padding: 0 13px">` for the
@@ -964,7 +959,7 @@ describe('CountersBlock — the filter row and the grid (round 6, N6)', () => {
     }
   });
 
-  it('spaces the two columns 24 px apart (N6-3)', () => {
+  it('spaces the two columns 24 px apart', () => {
     const widget = renderBlock({
       varieties: [
         variety({ plantId: 'p-1', commonName: 'Basil' }),

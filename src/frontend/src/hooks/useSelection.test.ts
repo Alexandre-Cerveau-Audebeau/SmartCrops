@@ -65,7 +65,7 @@ describe('useSelection', () => {
 
     // The selected placement is removed (e.g. dropped by a shrink). Both the
     // derived object AND the stored id must clear — a stale id would silently
-    // re-select a later placement reusing it (develop-store review F1/F2).
+    // re-select a later placement reusing it.
     rerender({ placements: [placement('srv-1')] });
     expect(result.current.selectedPlacement).toBeNull();
     expect(result.current.selectedPlacementId).toBeNull();
@@ -75,7 +75,7 @@ describe('useSelection', () => {
     expect(result.current.selectedPlacement?.id).toBe('srv-1');
   });
 
-  it('a reintroduced placement with a previously-selected id does not auto-reselect (SMA-288 R2 pin)', () => {
+  it('a reintroduced placement with a previously-selected id does not auto-reselect (SMA-288 pin)', () => {
     const { result, rerender } = renderHook(
       ({ placements }: { placements: PlannerPlacement[] }) =>
         useSelection(placements),

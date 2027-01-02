@@ -7,7 +7,7 @@ import { ExportPlanPopover } from './ExportPlanPopover';
 // SMA-18 lot 3 — « Exporter le plan » panel (États mockup "Popover export").
 
 // The PDF hint is asserted by its visible text (SMA-175: no data-testid where
-// the established selector already works — CodeRabbit #266 round 2).
+// the established selector already works).
 const PDF_HINT_EN = 'In the print dialog, choose “Save as PDF”.';
 const PDF_HINT_FR =
   "Dans la boîte d'impression, choisissez « Enregistrer au format PDF ».";
@@ -73,7 +73,7 @@ describe('ExportPlanPopover (SMA-18 lot 3)', () => {
         name: 'Include the Exposure layer and legend',
       })
     ).toBeChecked();
-    // Round 1 (orchestrator): the print-dialog reminder under the PDF option.
+    // The print-dialog reminder under the PDF option.
     expect(within(dialog).getByText(PDF_HINT_EN)).toBeInTheDocument();
     expect(
       within(dialog).getByRole('button', { name: 'Export' })
@@ -92,8 +92,8 @@ describe('ExportPlanPopover (SMA-18 lot 3)', () => {
     expect(
       within(dialog).getByRole('radio', { name: /PDF \(A4 landscape\)/ })
     ).not.toBeChecked();
-    // PNG selected: the box no longer promises a legend (round 1, F3) and
-    // the PDF hint is gone.
+    // PNG selected: the box no longer promises a legend and the PDF hint is
+    // gone.
     expect(within(dialog).queryByText(PDF_HINT_EN)).toBeNull();
     fireEvent.click(
       within(dialog).getByRole('checkbox', {
@@ -160,9 +160,9 @@ describe('ExportPlanPopover (SMA-18 lot 3)', () => {
     ).toBeChecked();
   });
 
-  // CodeRabbit #266 round 1 (F3): the PNG stage renders the grid alone, so
-  // the box's label follows the selected format — the legend is promised for
-  // PDF only. The print-dialog hint (V2) travels with the PDF option.
+  // The PNG stage renders the grid alone, so the box's label follows the
+  // selected format — the legend is promised for PDF only. The print-dialog
+  // hint travels with the PDF option.
   it('the layer box follows the format: legend promised for PDF only, print-dialog hint under PDF', () => {
     renderPopover();
     const dialog = screen.getByRole('dialog', { name: 'Export the plan' });

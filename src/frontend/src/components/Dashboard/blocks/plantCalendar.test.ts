@@ -221,10 +221,10 @@ describe('the month — of a garden, of the block (Q10)', () => {
     expect(monthOfGarden(north, sydney(), turn)).toEqual({ year: 2026, month: 9 });
   });
 
-  it('…and it is the month the clock is in NOW, never the one the aggregate was fetched in (round 1, C1)', () => {
+  it('…and it is the month the clock is in NOW, never the one the aggregate was fetched in', () => {
     // The photograph says 31 August and the place is stale; the instant is
-    // 1 September, 10:00 UTC — noon in Paris. Before the fix the whole widget
-    // and both calendar tasks read the photograph and said August.
+    // 1 September, 10:00 UTC — noon in Paris. Read from the photograph, the
+    // month would be August in the whole widget and in both calendar tasks.
     const stale = lyon(['g1'], { localTime: '2026-08-31 18:00', status: 'stale' });
     const firstOfSeptember = () => new Date(Date.UTC(2026, 8, 1, 10, 0));
     expect(placeMonthOf('g1', stale, firstOfSeptember)).toEqual({ year: 2026, month: 9 });
@@ -249,7 +249,7 @@ describe('the month — of a garden, of the block (Q10)', () => {
     expect(placeMonthOf('g1', dangling, may)).toBeNull();
   });
 
-  it('reads the instant ONCE for the whole calculation, not once per garden (round 2, C6)', () => {
+  it('reads the instant ONCE for the whole calculation, not once per garden', () => {
     // Two gardens of the SAME place, and a clock that advances between two
     // readings the way a real one does: 31 August 23:59:59 in Paris, then
     // 1 September 00:00:00. Read per garden, the two answered two months, the
@@ -269,7 +269,7 @@ describe('the month — of a garden, of the block (Q10)', () => {
     expect(reads).toBe(1);
   });
 
-  it('…and the fallback is read from that same instant, never a later one (C6)', () => {
+  it('…and the fallback is read from that same instant, never a later one', () => {
     // Two zones that genuinely disagree — Sydney has turned the page, Honolulu
     // is most of a day behind — so falling back is right. What must not happen
     // is falling back onto a DIFFERENT instant from the one the gardens read.
@@ -294,7 +294,7 @@ describe('the month — of a garden, of the block (Q10)', () => {
     expect(reads).toBe(1);
   });
 
-  it('answers the same zone alike every time, and remembers the ones it cannot read (round 2, F3)', () => {
+  it('answers the same zone alike every time, and remembers the ones it cannot read', () => {
     // The formatter is cached per zone now. What is pinned is the CONTRACT the
     // cache must not break: one zone's answer is never another's, and a zone
     // the runtime refuses answers null on every call rather than throwing on
@@ -421,7 +421,7 @@ describe('monthCalendar — the month for every placed variety (T9)', () => {
     });
   });
 
-  it('orders the grid by NAME, blind to case and to accents (V28)', () => {
+  it('orders the grid by NAME, blind to case and to accents', () => {
     const pruneOne = varietyFixture({ plantId: 'a', commonName: 'Sage', count: 1, gardenIds: ['g1'], pruningMonths: 'September' });
     const harvestFive = varietyFixture({ plantId: 'b', commonName: 'Tomato', count: 5, gardenIds: ['g1'], harvestSeason: 'Fall' });
     const idleNine = varietyFixture({ plantId: 'c', commonName: 'Zinnia', count: 9, gardenIds: ['g1'], pruningMonths: 'March' });
@@ -449,7 +449,7 @@ describe('monthCalendar — the month for every placed variety (T9)', () => {
     expect(q13.map((entry) => entry.activeLane)).toEqual(['prune', 'prune', 'sow', 'harvest', null, null]);
   });
 
-  it('…and the alphabet is the LANGUAGE’s, with accents and capitals folded in (V28)', () => {
+  it('…and the alphabet is the LANGUAGE’s, with accents and capitals folded in', () => {
     const entry = (plantId: string, commonName: string) => ({
       variety: varietyFixture({ plantId, commonName }),
       lanes: { prune: [], sow: [], flower: [], harvest: [] },

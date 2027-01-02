@@ -42,7 +42,7 @@ vi.mock('../services/gardenLayoutApi', () => ({
   saveLayout: vi.fn(),
 }));
 // The rasterizer is a third-party boundary jsdom cannot run — mocked; the
-// real PNG/PDF output belongs to the visual pass.
+// real PNG/PDF output is checked by eye.
 vi.mock('html-to-image', () => ({ toPng: vi.fn() }));
 
 // SMA-448, lot F3: the planner reads the formulas' catalogue for its bounds
@@ -214,9 +214,9 @@ const follows = (a: Element, b: Element) =>
   (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 
 describe('GardenPlanner export (SMA-18 lot 3)', () => {
-  // CodeRabbit #266 round 1 (F4): `t` changes identity on a locale switch;
-  // the completion callbacks and the job's file name / document title must
-  // not follow it, or the stage effects restart mid-export.
+  // `t` changes identity on a locale switch; the completion callbacks and the
+  // job's file name / document title must not follow it, or the stage effects
+  // restart mid-export.
   it('a language switch mid-export leaves the PNG job alone: one capture, one download', async () => {
     let resolveCapture!: (dataUrl: string) => void;
     vi.mocked(toPng).mockReturnValue(
@@ -283,10 +283,10 @@ describe('GardenPlanner export (SMA-18 lot 3)', () => {
     ).toBeNull();
   });
 
-  // CodeRabbit #266 round 1 (F6): the draft can vanish mid-export — Cancel
-  // on an unsaved first setup dispatches DISCARD_DRAFT (grid null). The job
-  // ends in the same render, the stage unmounts and the panel is neither
-  // stuck on "Exporting…" nor left floating without its anchor.
+  // The draft can vanish mid-export — Cancel on an unsaved first setup
+  // dispatches DISCARD_DRAFT (grid null). The job ends in the same render, the
+  // stage unmounts and the panel is neither stuck on "Exporting…" nor left
+  // floating without its anchor.
   it('a draft discarded mid-export ends the job, unmounts the stage and closes the panel', async () => {
     vi.mocked(fetchLayout).mockResolvedValue({
       ...layout,

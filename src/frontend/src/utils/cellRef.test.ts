@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { cellRef, colToLetter } from './cellRef';
 
-// Moved verbatim from placementGeometry.test.ts (review round 1 of SMA-18
-// lot 1) together with the two formatters — same contract, new home.
+// The two formatters of `cellRef.ts` (SMA-18 lot 1): a column's letter, and a
+// cell's spreadsheet reference.
 describe('cell references (collision toast copy)', () => {
   it.each([
     [0, 'A'],

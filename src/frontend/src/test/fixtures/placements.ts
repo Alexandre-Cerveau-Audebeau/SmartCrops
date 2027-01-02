@@ -1,7 +1,7 @@
 import type { PlacementData } from '../../services/gardenLayoutApi';
 
 /**
- * SMA-336 round 4 (C5 — E‴4) — ONE builder for the `PlacementData` fixture.
+ * SMA-336 — ONE builder for the `PlacementData` fixture.
  *
  * `StatsBlock.test.tsx`, `gardenStats.test.ts` and `gardenPreview.test.ts` each
  * declared an equivalent builder for the same eight-field interface, so adding a
@@ -27,10 +27,10 @@ export const placement = (over: Partial<PlacementData> = {}): PlacementData => (
 /**
  * One 1 x 1 plant on a cell.
  *
- * Round 3 (E″9) is why it exists: the occupancy figures derive from the PLAN
- * now, so a test that wants an occupied cell has to place a plant on it rather
- * than declare a count on the transport. The id carries the coordinates so two
- * placements of the same fixture never collide.
+ * The occupancy figures derive from the PLAN, so a test that wants an occupied
+ * cell has to place a plant on it rather than declare a count on the transport.
+ * The id carries the coordinates so two placements of the same fixture never
+ * collide.
  */
 export const at = (startRow: number, startCol: number): PlacementData =>
   placement({ id: `pl-${startRow}-${startCol}`, startRow, startCol });

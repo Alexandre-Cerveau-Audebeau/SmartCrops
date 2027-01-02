@@ -22,7 +22,7 @@ import { PlanPngCapture } from './PlanPngCapture';
 // SMA-18 lot 3 — the PNG stage: the grid alone, off-screen, day palette,
 // html-to-image at 2× on a transparent background, then the Profile-style
 // download. html-to-image is mocked at the module boundary (a third-party
-// rasterizer jsdom cannot run); the real PNG is checked in the visual pass.
+// rasterizer jsdom cannot run); the real PNG is checked by eye.
 
 vi.mock('html-to-image', () => ({ toPng: vi.fn() }));
 
@@ -104,9 +104,9 @@ function renderCapture(
 }
 
 describe('PlanPngCapture (SMA-18 lot 3)', () => {
-  // CodeRabbit #266 round 1 (F1): html-to-image awaits its resource fetches
-  // without a timeout — the capture is raced against a bound so a stalled
-  // request reaches the failure path instead of locking the export forever.
+  // html-to-image awaits its resource fetches without a timeout — the capture
+  // is raced against a bound so a stalled request reaches the failure path
+  // instead of locking the export forever.
   it('gives up on a capture that never settles: failure after the bound, nothing downloaded', async () => {
     vi.mocked(toPng).mockReturnValue(new Promise<string>(() => {}));
     const { onDone } = renderCapture({ timeoutMs: 40 });

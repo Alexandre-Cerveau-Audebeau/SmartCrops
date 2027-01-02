@@ -38,7 +38,7 @@ describe('CellData.exposureOverride serialization (sparse)', () => {
     expect(serializeCellsJson(grid)).toBeNull();
   });
 
-  it('drops a malformed exposureOverride at the parsing boundary (CR 01158dd3)', () => {
+  it('drops a malformed exposureOverride at the parsing boundary', () => {
     // Persisted JSON is untrusted: "sunny" is not an ExposureCategory and must
     // be dropped (tolerate-and-drop, the parser's established malformed-input
     // behavior) — never enter CellData as a fake category.

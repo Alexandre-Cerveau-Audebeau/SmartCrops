@@ -131,7 +131,7 @@ const RELAY_STEP = 2;
 interface LevelRun {
   /** The top of the page, before anything. */
   top: PageMeasure;
-  /** The plantings of the Gardens widget's thumbnails at the top — contained, their inset in px (U2's control). */
+  /** The plantings of the Gardens widget's thumbnails at the top — contained, their inset in px (a control). */
   plantings: PlantingMeasure[];
   /** Out of Edit mode: the scroll position the header's buttons cross the line, and the page just before it, just after it, and back before it. */
   relay: { expected: number; before: PageMeasure; after: PageMeasure; back: PageMeasure };
@@ -186,15 +186,14 @@ const relayOf = (m: PageMeasure) => m.headerRow.docBottom - lineOf(m);
 /**
  * One run of the Novice page: the language, the theme and the wall clock the
  * page is told; grouped by viewport below, one Chrome per viewport. The
- * scenes' harness measured the page on a tree rebuilt beside it; the page is
- * measured here, as the app mounts it — the Extension's finding.
+ * page is measured here as the app mounts it, never on a rebuilt tree.
  */
 interface NoviceRun {
   /** `fr@360`… */
   id: string;
   lang: 'fr' | 'en';
   theme: 'light' | 'dark';
-  /** The wall clock the page is told the machine has; inert while `freeze.ts` freezes the harness's instant over it (#8). */
+  /** The wall clock the page is told the machine has; inert while `freeze.ts` freezes the harness's instant over it. */
   clockMs?: number;
 }
 
@@ -202,7 +201,7 @@ interface NoviceView extends PageView {
   runs: NoviceRun[];
 }
 
-/** A day in another month and another year: the wall clock one run is told (#8). */
+/** A day in another month and another year: the wall clock one run is told. */
 const ANOTHER_DAY = Date.UTC(2027, 1, 3, 15, 30, 0);
 
 const french = (id: string): NoviceRun => ({ id, lang: 'fr', theme: 'light' });
@@ -211,8 +210,8 @@ const french = (id: string): NoviceRun => ({ id, lang: 'fr', theme: 'light' });
  * The five widths of the brief — 360, 390, 600, 1 024, 1 280 — and 768, the
  * portrait tablet the bar's scenarios use: the phones, the tablet's lower
  * edge, the portrait and the landscape tablets, the desktop. At 360: the twin
- * run (determinism, #4), English (language parity), the night, and the page
- * told another day (#8); at 1 280: the night.
+ * run (determinism), English (language parity), the night, and the page told
+ * another day; at 1 280: the night.
  */
 const NOVICE_VIEWS: NoviceView[] = [
   {
@@ -246,8 +245,8 @@ const noviceCases = new Map<string, Map<string, NoviceMeasure>>();
 /**
  * The readiness probe: what `navigate` rejected with when the gardens'
  * aggregate answered 500 — the page shows its load error, and the launcher
- * must say so rather than measure it (the Extension's second draw,
- * `11595896…`). Null when it resolved: the defect the probe exists to see.
+ * must say so rather than measure it. Null when it resolved: the defect the
+ * probe exists to see.
  */
 let noviceLoadFailure: string | null = null;
 
@@ -326,9 +325,9 @@ const CHOICE_VIEWS: ChoiceView[] = [
   { id: '1280x720', width: 1280, height: 720, mobile: false, runs: [{ id: 'fr@1280x720', lang: 'fr', theme: 'light' }] },
   { id: '1440x900', width: 1440, height: 900, mobile: false, runs: [{ id: 'fr@1440x900', lang: 'fr', theme: 'light' }] },
 ];
-/** The windows of A2: where the buttons are measured against the fold. */
+/** The windows where the buttons are measured against the fold. */
 const FOLD_RUNS = ['fr@1280x720', 'fr@1440x900'];
-/** Every run with its viewport's width and its view's id — the key a failed view is recorded under (S4). */
+/** Every run with its viewport's width and its view's id — the key a failed view is recorded under. */
 const CHOICE_RUNS: Array<ChoiceRun & { vw: number; viewId: string }> = CHOICE_VIEWS.flatMap((view) =>
   view.runs.map((run) => ({ ...run, vw: view.width, viewId: view.id }))
 );
@@ -370,7 +369,7 @@ const SCREEN_GONE = '!document.querySelector("[data-formula-choice-dialog]")';
  */
 const SCROLLED_BEFORE_CHIP = 16;
 
-/** The screen as it closes (D2): reopened from the chip on a page scrolled a little, closed by its button; mandatory, closed by the first choice. */
+/** The screen as it closes: reopened from the chip on a page scrolled a little, closed by its button; mandatory, closed by the first choice. */
 interface ChoiceClosing {
   chip: { clear: boolean; before: ScrollMeasure; open: ScrollMeasure; closed: ScrollMeasure };
   mandatory: { open: ScrollMeasure; closed: ScrollMeasure };
@@ -399,8 +398,8 @@ async function runChoiceView(view: ChoiceView): Promise<Map<string, Map<string, 
       }
       byRun.set(run.id, byScene);
     }
-    // D2 — the screen as it closes, once per view, after its scenes: its
-    // failure recorded on its own, the scenes measured above kept.
+    // The screen as it closes, once per view, after its scenes: its failure
+    // recorded on its own, the scenes measured above kept.
     try {
       choiceClosings.set(view.id, await runChoiceClosing(session, view.runs[0]!));
     } catch (error) {
@@ -1628,7 +1627,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
       expect(hiddenFaults(levelOf(id, level).top)).toEqual([]);
     });
 
-    it.each(CASES)('$id $level: the Gardens widget’s thumbnails, contained — every planting inset by `plantInsetPx` of its cell, in whole px, exactly: nothing of the cover’s share reaches them (U2, control)', ({ id, level }) => {
+    it.each(CASES)('$id $level: the Gardens widget’s thumbnails, contained — every planting inset by `plantInsetPx` of its cell, in whole px, exactly: nothing of the cover’s share reaches them (control)', ({ id, level }) => {
       // The other use of `TemplatePreview` on a page: the 48 × 40 and 40 × 34
       // thumbnails of the Gardens widget, drawn unscaled at 2 and 3 px a cell
       // — a cell too small to keep an inset (`TINY_CELL_PX`), so the box is
@@ -1803,7 +1802,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
   // every atom against every other — and card by card: zero overlap, zero
   // clipped text, zero spill, nothing beyond; the one ellipsis a source
   // allows is the garden name (SMA-436), the task and the plants wrap.
-  describe('the Novice page, as the app mounts it (SMA-448, lot F2, N5 — PR #296, fix round 1, S1)', () => {
+  describe('the Novice page, as the app mounts it (SMA-448, lot F2, N5)', () => {
     const pageOf = (run: NoviceRun, name: string): NoviceMeasure => {
       const measure = noviceCases.get(run.id)?.get(name);
       if (!measure) throw new Error(`No measurement for the Novice scene ${name} in ${run.id}`);
@@ -1837,9 +1836,8 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
     });
 
     it.each(NOVICE_RUNS.map((run) => run.id))('%s: measures the gardens’ zone as the page’s body — every card inside it, the warning outside it', (id) => {
-      // The Extension's second draw (`04a18a9d…`): measured as one card, the
-      // page's `body` was its LAST child — the warning, when it showed. It is
-      // the gardens' zone now, whatever follows it.
+      // Measured as one card, the page's `body` is the gardens' zone, whatever
+      // follows it — never its LAST child, which is the warning when one shows.
       const run = noviceRunOf(id);
       for (const scene of NOVICE_SCENES) {
         const page = pageOf(run, scene.name);
@@ -1884,9 +1882,9 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
       }
     });
 
-    it.each(NOVICE_RUNS.map((run) => run.id))('%s: the plan fills its band from edge to edge, cropped — every card, at every width (V1, Alexandre 27/09, V3-00 B)', (id) => {
-      // Alexandre's finding on 8a9b1b9: the plan « en tout petit et centrée
-      // au milieu », where the mock-up's touches every edge of its slot.
+    it.each(NOVICE_RUNS.map((run) => run.id))('%s: the plan fills its band from edge to edge, cropped — every card, at every width (Alexandre 27/09, V3-00 B)', (id) => {
+      // Alexandre, 27/09: the plan « en tout petit et centrée au milieu »,
+      // where the mock-up's touches every edge of its slot.
       const run = noviceRunOf(id);
       for (const scene of NOVICE_SCENES) {
         for (const card of pageOf(run, scene.name).cards) {
@@ -1899,11 +1897,11 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
       }
     });
 
-    it.each(NOVICE_RUNS.map((run) => run.id))('%s: every planting keeps its shape under the crop — its box is its cells’ area inset by 7 % of ONE cell on each side, whatever it spans: 1 × 3, 1 × 7, 7 × 1, 4 × 4 and the 1 × 1 (U2, GitHub 4115367541)', (id) => {
-      // GitHub `4115367541`: a percentage margin resolves on the grid AREA's
-      // inline size — a planting wider than tall lost its height with its
-      // span, to nothing from 1 × 7. The greenhouse of `novice-5` carries the
-      // four elongated shapes; every card's 1 × 1 are the control.
+    it.each(NOVICE_RUNS.map((run) => run.id))('%s: every planting keeps its shape under the crop — its box is its cells’ area inset by 7 % of ONE cell on each side, whatever it spans: 1 × 3, 1 × 7, 7 × 1, 4 × 4 and the 1 × 1', (id) => {
+      // A percentage margin resolves on the grid AREA's inline size — under
+      // one, a planting wider than tall would lose its height with its span, to
+      // nothing from 1 × 7. The greenhouse of `novice-5` carries the four
+      // elongated shapes; every card's 1 × 1 are the control.
       const run = noviceRunOf(id);
       const spans = new Set<string>();
       for (const scene of NOVICE_SCENES) {
@@ -1918,9 +1916,9 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
       expect([...spans].sort()).toEqual(expect.arrayContaining(['1x1', '1x3', '1x7', '4x4', '7x1']));
     });
 
-    it('aligns the feet of the cards of one row: the cards of a row share one height, and their feet one top and one bottom (V3-00, `flex: 1` — S3)', () => {
-      // GitHub `4112917722`: the heights alone let a foot sit lower than its
-      // row's while the cards still stretched to one height.
+    it('aligns the feet of the cards of one row: the cards of a row share one height, and their feet one top and one bottom (V3-00, `flex: 1`)', () => {
+      // The heights alone would let a foot sit lower than its row's while the
+      // cards still stretch to one height.
       for (const run of NOVICE_RUNS) {
         for (const scene of NOVICE_SCENES.filter((candidate) => candidate.count > 1)) {
           const rows = new Map<number, Array<{ id: string; h: number; footTop: number; footBottom: number }>>();
@@ -1940,9 +1938,9 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
       }
     });
 
-    it.each(NOVICE_RUNS.map((run) => run.id))('%s: no two cards meet — their boxes compared two by two, as the grid’s are (S3)', (id) => {
-      // GitHub `4112917722`: `measureCard` skips a pair of painted boxes
-      // — two cards could overlap without a text of theirs meeting.
+    it.each(NOVICE_RUNS.map((run) => run.id))('%s: no two cards meet — their boxes compared two by two, as the grid’s are', (id) => {
+      // `measureCard` skips a pair of painted boxes — two cards could overlap
+      // without a text of theirs meeting.
       const run = noviceRunOf(id);
       for (const scene of NOVICE_SCENES) {
         expect(pageOf(run, scene.name).cardOverlaps, `${id} ${scene.name}`).toEqual([]);
@@ -1959,7 +1957,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
       }
     });
 
-    it('keeps every text at 14 px or more — the chips, the pills and the missing-data marks alone at 13 (V11): a 13 px text outside them is refused (S2)', () => {
+    it('keeps every text at 14 px or more — the chips, the pills and the missing-data marks alone at 13 (V11): a 13 px text outside them is refused', () => {
       for (const run of NOVICE_RUNS) {
         for (const scene of NOVICE_SCENES) {
           const page = pageOf(run, scene.name);
@@ -1969,14 +1967,14 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
       }
     });
 
-    it('reads the same measurements twice: two identical runs agree on every scene, box for box (#4)', () => {
+    it('reads the same measurements twice: two identical runs agree on every scene, box for box', () => {
       const twin = noviceCases.get('fr@360-twin');
       for (const [name, page] of noviceCases.get('fr@360') ?? []) {
         expect(twin?.get(name), name).toEqual(page);
       }
     });
 
-    it('does not follow the machine’s date: told another day, the same run measures the same, box for box (#8)', () => {
+    it('does not follow the machine’s date: told another day, the same run measures the same, box for box', () => {
       const other = noviceCases.get('fr@360-clock');
       for (const [name, page] of noviceCases.get('fr@360') ?? []) {
         expect(other?.get(name), name).toEqual(page);
@@ -1992,7 +1990,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
       }
     });
 
-    it('never takes a page showing its load error for ready: the gardens answered 500, and `navigate` says so at once (the Extension’s second draw, `11595896…`)', () => {
+    it('never takes a page showing its load error for ready: the gardens answered 500, and `navigate` says so at once', () => {
       expect(noviceLoadFailure).toContain('failed before it was ready');
       expect(noviceLoadFailure).toContain('data-novice-error');
     });
@@ -2127,7 +2125,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
     // soient visibles dès le début dans la vue desktop » — measured against
     // the fold of a common laptop's window (1 280 × 720, the browser's bar
     // deducted) and of a larger one (1 440 × 900), in every situation.
-    it.each(FOLD_RUNS)('%s: the three « Choisir » / « Garder » buttons are seen entirely without scrolling, in every situation (A2)', (id) => {
+    it.each(FOLD_RUNS)('%s: the three « Choisir » / « Garder » buttons are seen entirely without scrolling, in every situation', (id) => {
       for (const name of SCENE_NAMES) {
         const screen = choiceOf(id, name);
         const fold = screen.viewportHeight;
@@ -2138,13 +2136,11 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
       }
     });
 
-    // SMA-448 (Alexandre, 01/10: « Oui on peut la
-    // rendre plus visible, ça me va bien »): the line of the Terms in the
-    // colour of the lead it follows — no longer the secondary grey, in
-    // which a visual pass once missed it —, « les lire » as it was. Read on
-    // what is painted behind it, by day and by night, on every screen that
-    // draws it.
-    it('the line of the Terms on every mandatory screen: in the colour of the lead it follows, by day and by night, read at 4.5:1 or more — and none from the chip (L1)', () => {
+    // SMA-448 (Alexandre, 01/10: « Oui on peut la rendre plus visible, ça me va
+    // bien »): the line of the Terms is in the colour of the lead it follows,
+    // never in the secondary grey. Read on what is painted behind it, by day and
+    // by night, on every screen that draws it.
+    it('the line of the Terms on every mandatory screen: in the colour of the lead it follows, by day and by night, read at 4.5:1 or more — and none from the chip', () => {
       const LEADS = { fr: 'Trois façons de jardiner avec SmartCrops.', en: 'Three ways to garden with SmartCrops.' } as const;
       for (const run of CHOICE_RUNS) {
         for (const scene of CHOICE_SCENES) {
@@ -2162,14 +2158,14 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
       }
     });
 
-    // SMA-448 (Alexandre's visual pass, 01/10: « il
-    // y a 2 scrollbars sur le côté de l'écran quand ce dialog container
-    // s'ouvre […] on peut voir la page de fond scroller quand on scrolle plus
-    // bas que le maximum ou plus haut que le max »): while the screen is
-    // open, ONE thing scrolls — its container —, the page under it does not,
-    // and a wheel at either end of the screen stays there. In every
-    // situation: the first visit and the others mandatory, and the chip.
-    it.each(CHOICE_RUNS.map((run) => run.id))('%s: one scroll while the screen is open — its container, the wheel held at its ends —, the page under it locked, in every situation (D2)', (id) => {
+    // SMA-448 (Alexandre, 01/10: « il y a 2 scrollbars sur le côté de l'écran
+    // quand ce dialog container s'ouvre […] on peut voir la page de fond
+    // scroller quand on scrolle plus bas que le maximum ou plus haut que le
+    // max »): while the screen is open, ONE thing scrolls — its container —,
+    // the page under it does not, and a wheel at either end of the screen stays
+    // there. In every situation: the first visit and the others mandatory, and
+    // the chip.
+    it.each(CHOICE_RUNS.map((run) => run.id))('%s: one scroll while the screen is open — its container, the wheel held at its ends —, the page under it locked, in every situation', (id) => {
       for (const name of SCENE_NAMES) {
         const { scroll } = choiceOf(id, name);
         const label = `${id} ${name}: ${JSON.stringify(scroll)}`;
@@ -2181,7 +2177,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
       }
     });
 
-    it.each(CHOICE_VIEWS.map((view) => view.id))('%s: the page given back once the screen is gone — scrollable again, where it stood: reopened from the chip on a page scrolled a little and closed by its button; mandatory, closed by the first choice (D2)', (viewId) => {
+    it.each(CHOICE_VIEWS.map((view) => view.id))('%s: the page given back once the screen is gone — scrollable again, where it stood: reopened from the chip on a page scrolled a little and closed by its button; mandatory, closed by the first choice', (viewId) => {
       const closing = choiceClosings.get(viewId);
       if (!closing) throw new Error(`No closing of the choice screen at ${viewId}: ${String(failures.get(`choice-closing-${viewId}`) ?? failures.get(`choice-${viewId}`) ?? 'not run')}`);
       const { chip, mandatory } = closing;
@@ -2202,7 +2198,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
     // must give the page back to the panel's lock — still locked — and the
     // panel, once closed, to the reader; from « Voir les formules », the page
     // comes back once the screen is gone. Where it stood, each time.
-    it.each(CHOICE_VIEWS.map((view) => view.id))('%s: the two doors where another overlay holds the page — the Customize panel left open under the screen, and « Voir les formules » of a refused creation —: one scroll while the screen is open, the page given back where it stood once the last overlay is gone (D2)', (viewId) => {
+    it.each(CHOICE_VIEWS.map((view) => view.id))('%s: the two doors where another overlay holds the page — the Customize panel left open under the screen, and « Voir les formules » of a refused creation —: one scroll while the screen is open, the page given back where it stood once the last overlay is gone', (viewId) => {
       const closing = choiceClosings.get(viewId);
       if (!closing) throw new Error(`No closing of the choice screen at ${viewId}: ${String(failures.get(`choice-closing-${viewId}`) ?? failures.get(`choice-${viewId}`) ?? 'not run')}`);
       const { panel, create } = closing;
@@ -2220,7 +2216,7 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
     // the comparison comes from its MEANING, never from its text. Read from
     // the text, « No limit » — the best value of its row — was drawn in the
     // muted tone of a « No », and the two languages looked different.
-    it('colours the comparison by meaning, not by text: « No limit » / « Sans limite » in the tone of a yes, unlike a « No » / « Non »; a figure in neither (S3)', () => {
+    it('colours the comparison by meaning, not by text: « No limit » / « Sans limite » in the tone of a yes, unlike a « No » / « Non »; a figure in neither', () => {
       const WORDS = {
         'en@1280': { yes: 'Yes', no: 'No', unlimited: 'No limit', figure: 'Up to 3' },
         'fr@1280': { yes: 'Oui', no: 'Non', unlimited: 'Sans limite', figure: 'Jusqu’à 3' },
@@ -2247,10 +2243,10 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
     });
   });
 
-  // SMA-448, lot F3, step L7 — THE REFUSALS said on the real pages (R3-E1):
-  // the creation's dialog, at the five widths; the planner's shape mode at
-  // the Novice's limit and its save refused, at the desktop widths.
-  describe('the refusals said on the real pages (SMA-448, lot F3, L7 — R3-E1)', () => {
+  // SMA-448, lot F3, step L7 — THE REFUSALS said on the real pages: the
+  // creation's dialog, at the five widths; the planner's shape mode at the
+  // Novice's limit and its save refused, at the desktop widths.
+  describe('the refusals said on the real pages (SMA-448, lot F3, L7)', () => {
     const refusalOf = (id: string) => {
       const measured = refusalCases.get(id);
       if (!measured) throw new Error(`No measurement for the creation refusals at ${id}: ${String(failures.get(`refusal-${id}`) ?? 'not run')}`);
@@ -2318,16 +2314,16 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
   });
 
   // SMA-477 — THE PLANNER'S TOAST OVER ITS UNSAVED-CHANGES BAR, on the real
-  // page. Since R5 the toast is lifted above the bar by the bar's measured
-  // height + 32 px, and from 600 px it was not: MUI's Snackbar re-sets its
-  // root's `bottom` under `@media (min-width:600px)`, a rule emotion writes
-  // AFTER the class's plain declarations, so the lift held on a phone only
-  // and the toast lay 24 px from the bottom, over the bar. jsdom applies no
-  // `@media` rule that carries a feature: the unit suite could not see it,
-  // and cannot see its fix. Read here in the engine, in the state the
-  // refusals' scenario already reaches — a plan modified, its save refused:
-  // the bar up, the error staying — at 1 024 and 1 280 px, and at a phone's
-  // true 360 px in the « Réglages » session of that width.
+  // page. The toast is lifted above the bar by the bar's measured height +
+  // 32 px. From 600 px, MUI's Snackbar re-sets its root's `bottom` under
+  // `@media (min-width:600px)`, a rule emotion writes AFTER the class's plain
+  // declarations: lifted by a plain declaration alone, the toast would lie
+  // 24 px from the bottom there, over the bar. jsdom applies no `@media` rule
+  // that carries a feature: the unit suite can see neither that nor its fix.
+  // Read here in the engine, in the state the refusals' scenario already
+  // reaches — a plan modified, its save refused: the bar up, the error staying
+  // — at 1 024 and 1 280 px, and at a phone's true 360 px in the « Réglages »
+  // session of that width.
   describe('the planner’s toast over its unsaved-changes bar, on the real page (SMA-477)', () => {
     const toastOf = (id: string): ToastOverBarMeasure => {
       const measured = toastOverBarCases.get(id);
@@ -2761,13 +2757,13 @@ describe.skipIf(!CHROME)('the compact action bar on the whole page, in a real en
       });
     });
 
-    // Fix round 1, R2 (Alexandre's decision: the city was not offered at the
-    // creation of a garden) — THE FIRST SETUP of a garden without a plan, on
-    // the same page: the same section, its door to the same dialog, measured
-    // by the same means and held to the same checks, by day and by night, in
-    // French and in English, at the five widths. Measured in the same Chrome
-    // as « Réglages », after it — no bound of its own.
-    describe('at the first setup of a garden too (SMA-454, fix round 1, R2)', () => {
+    // Alexandre's decision, the city offered at the creation of a garden too —
+    // THE FIRST SETUP of a garden without a plan, on the same page: the same
+    // section, its door to the same dialog, measured by the same means and held
+    // to the same checks, by day and by night, in French and in English, at the
+    // five widths. Measured in the same Chrome as « Réglages », after it — no
+    // bound of its own.
+    describe('at the first setup of a garden too (SMA-454)', () => {
       const setupOf = (viewId: string, caseId: string): PlannerLocationRun => {
         const measured = plannerSetupCases.get(viewId)?.get(caseId);
         if (!measured) throw new Error(`No measurement of the first setup ${caseId} at ${viewId}: ${String(failures.get(`planner-setup-${viewId}`) ?? failures.get(`planner-location-${viewId}`) ?? 'not run')}`);
@@ -3757,7 +3753,7 @@ describe.skipIf(!CHROME)('the Weather widget by formula, as the app mounts it (S
     }
   });
 
-  /** The six hour labels of the head — « 14 h », « 2 PM » — are 13 px by the frozen artboard (SMA-336, `DASHBOARD_WEATHER.hourLabel`): before lot F4, and not its to change. */
+  /** The six hour labels of the head — « 14 h », « 2 PM » — are 13 px by the frozen artboard (SMA-336, `DASHBOARD_WEATHER.hourLabel`). */
   const isHourLabel = (label: string) => /^"\d{1,2} (h|AM|PM)"$/.test(label);
 
   it('keeps every text at 14 px or more — the chips and the pills alone at 13 (V11), and the head’s six hour labels, 13 px since SMA-336', () => {
@@ -4031,7 +4027,7 @@ describe.skipIf(!CHROME)('the Weather widget by formula, as the app mounts it (S
     // its sentence, the note folded, and « Réinitialiser » under it moved up
     // with no gesture. The note now stays until the next sentence or until
     // the drawer closes; the button stays with it.
-    it.each(WEATHER_VIEWS.map((view) => view.id))('%s: « Réinitialiser » never moves by itself — just after a switch and six seconds later, the note still says it and the button stands where it stood (PR #303, fix round 1, R1)', (viewId) => {
+    it.each(WEATHER_VIEWS.map((view) => view.id))('%s: « Réinitialiser » never moves by itself — just after a switch and six seconds later, the note still says it and the button stands where it stood', (viewId) => {
       const stay = panelStays.get(viewId);
       if (!stay) throw new Error(`No note-stays scenario at ${viewId}: ${String(panelFailures.get(`panel-${viewId}`) ?? 'not run')}`);
       const [top] = stay.reset;

@@ -11,9 +11,9 @@ import {
 import type { LightSlot } from '../types/Garden';
 
 // SMA-17 5.3-C — the exposure engine contract. Constants the engraved model
-// left open are implemented and pinned here as ratified (SMA-17 harvest
-// #176; v32 §0.3.25): the shadow-length table, the 4 non-mockup aggregation
-// combos, and the indoor lightSchedule thresholds.
+// left open are implemented and pinned here as ratified (SMA-17; v32 §0.3.25):
+// the shadow-length table, the 4 non-mockup aggregation combos, and the indoor
+// lightSchedule thresholds.
 
 type LightSlotInput = LightSlot;
 

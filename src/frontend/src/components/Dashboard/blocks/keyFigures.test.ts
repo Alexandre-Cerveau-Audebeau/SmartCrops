@@ -281,11 +281,11 @@ describe('the figures that read the weather, when it is missing (arbitrage 4)', 
   const calendarOnly = todoTasks(sceneGardens, sceneVarieties, EMPTY_WEATHER_DATA, CLOCK).length;
 
   // The weather the page hands its figures in each state: nothing while the
-  // first load is out; nothing after ANY failure (round 2, É8) — the last
-  // aggregate `useDashboardWeather` keeps across a failed refresh (E2 b of ③b)
-  // names the stored place, and the page's one `displayWeather` never passes
-  // it to a figure. The real hook and its kept aggregate are put to the test
-  // on the page (`GardensDashboard.keyfigures.weather.test.tsx`).
+  // first load is out; nothing after ANY failure — the last aggregate
+  // `useDashboardWeather` keeps across a failed refresh names the stored place,
+  // and the page's one `displayWeather` never passes it to a figure. The real
+  // hook and its kept aggregate are put to the test on the page
+  // (`GardensDashboard.keyfigures.weather.test.tsx`).
   it('while the weather loads: the value WITHOUT it, and a sub-line that says so', () => {
     const input = scene(EMPTY_WEATHER_DATA, { weatherStatus: 'loading' });
     expect(calendarOnly).toBeGreaterThan(0);

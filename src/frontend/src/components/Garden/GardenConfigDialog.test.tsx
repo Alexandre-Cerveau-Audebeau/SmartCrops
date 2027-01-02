@@ -65,7 +65,7 @@ describe('GardenConfigDialog (SMA-17, §12)', () => {
   // SMA-454 — the hemisphere's help says what is true now:
   // the garden's city fills it in (no « future geolocation API »), and the
   // choice here is for a garden without one.
-  it('says where the hemisphere comes from — the garden’s city, and a choice here without one —, in English and in French (SMA-454, fix round 1, R3)', async () => {
+  it('says where the hemisphere comes from — the garden’s city, and a choice here without one —, in English and in French (SMA-454)', async () => {
     renderDialog();
     expect(screen.getByText("Filled in from the garden's city; without a city, choose it here.")).toBeInTheDocument();
     cleanup();
@@ -137,7 +137,7 @@ describe('GardenConfigDialog (SMA-17, §12)', () => {
     expect(config.lightSchedule).toEqual([{ start: '08:00', end: '12:00' }]);
   });
 
-  it('filters null/malformed lightSchedule entries at hydration instead of crashing (SMA-17 R6)', () => {
+  it('filters null/malformed lightSchedule entries at hydration instead of crashing (SMA-17)', () => {
     // Legacy stored JSON can deserialize to [null] — the dialog must open and
     // render only the well-shaped slot, never dereference slot.start on null.
     const { onConfirm } = renderDialog({
@@ -209,7 +209,7 @@ describe('GardenConfigDialog (SMA-17, §12)', () => {
     expect(onConfirm.mock.calls[0]![0]).toEqual({ cols: 50, rows: 8, cellSize: '50cm' });
   });
 
-  it('keeps grid dimensions integer-only: decimals are truncated (SMA-17 R6)', () => {
+  it('keeps grid dimensions integer-only: decimals are truncated (SMA-17)', () => {
     const { onConfirm } = renderDialog();
 
     fireEvent.change(screen.getByLabelText('Columns'), {
@@ -228,7 +228,7 @@ describe('GardenConfigDialog (SMA-17, §12)', () => {
     });
   });
 
-  it('disables Save when an indoor slot is invalid, and never confirms (CR b16df5ac)', () => {
+  it('disables Save when an indoor slot is invalid, and never confirms', () => {
     const { onConfirm } = renderDialog();
     fireEvent.click(screen.getByRole('radio', { name: 'Indoor' }));
     fireEvent.click(screen.getByRole('button', { name: /Add a time slot/i }));

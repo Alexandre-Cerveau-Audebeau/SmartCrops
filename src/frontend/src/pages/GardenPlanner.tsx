@@ -518,11 +518,11 @@ export default function GardenPlanner() {
 
   // Derived exposure grid (5.3-D, the derived-at-render pattern): NOT stored —
   // recomputed from the draft grid + garden config when a dep changes. Two
-  // engine calls since 5.4: the AGGREGATE categories (the §3 tints + overrides,
-  // unchanged), plus the MOMENT view whose shadowed set becomes the §9 "Ombre
-  // portée" hatch overlay — that is what the moment preset visibly moves now
-  // that blockers are real. Indoor gardens skip the moment call: their light is
-  // schedule-driven, nothing casts.
+  // engine calls: the AGGREGATE categories (the §3 tints + overrides) and, when
+  // something casts a shadow, the MOMENT view, whose shadowed set becomes the
+  // §9 "Ombre portée" hatch overlay — that is what the moment preset visibly
+  // moves. Indoor gardens skip the moment call: their light is schedule-driven,
+  // nothing casts.
   //
   // SMA-309 (cost note): computed ONLY when someone reads it — the layer is
   // visible (it paints), or a placement is selected (the panel states the

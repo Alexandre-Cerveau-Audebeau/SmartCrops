@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { emittedRules, emotionClass } from './dashboardDom';
 
-// ROUND 7 (S42 — Extension #8-16) — the probe reads the node's OWN rules.
+// The probe reads the node's OWN rules.
 describe('emittedRules — anchored on the selector, not on a substring', () => {
   afterEach(() => {
     document.head.innerHTML = '';

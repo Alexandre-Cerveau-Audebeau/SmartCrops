@@ -11,7 +11,7 @@ vi.mock('../hooks/useAuth', () => ({
   useAuth: () => ({ register: mockRegister }),
 }));
 
-describe('Register — no session after registration (SMA-320 R1)', () => {
+describe('Register — no session after registration (SMA-320)', () => {
   beforeEach(async () => {
     mockRegister.mockReset();
     await i18next.changeLanguage('en');

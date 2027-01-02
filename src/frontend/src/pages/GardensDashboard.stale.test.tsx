@@ -50,14 +50,12 @@ import {
 } from '../services/dashboardApi';
 import { HttpStatusError } from '../services/httpStatusError';
 
-// SMA-437, review of the v3, M11 — THE STALE TAB, on the page: the dashboard
-// open at the desk (Gardener) while the phone goes Expert. Back at the desk,
-// without a reload, a widget moved sent the Gardener's layout: refused 400 by
-// R8, « Modifications non enregistrées », and the next change met the same
-// refusal; the choice screen then began by writing that layout too — refused,
-// the button seemed to do nothing. Now the refusal is named
-// (`formula.stale`), the page re-reads the formula and its layout, and says
-// why; a choice made from the stale tab ends on that re-read, the screen
+// SMA-437 — THE STALE TAB, on the page: the dashboard open at the desk
+// (Gardener) while the phone goes Expert. Back at the desk, without a reload, a
+// widget moved sends the Gardener's layout, and the choice screen begins by
+// writing that layout too: the server refuses either by R8, and names the
+// refusal (`formula.stale`). The page re-reads the formula and its layout, and
+// says why; a choice made from the stale tab ends on that re-read, the screen
 // closed over the fresh page.
 
 const SAID = 'Your formula was changed from another tab or device: the page has been refreshed.';
@@ -132,7 +130,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-describe('a tab whose formula changed on another device (SMA-437, review of the v3, M11)', () => {
+describe('a tab whose formula changed on another device (SMA-437)', () => {
   it('a layout write refused as stale: the page re-reads the formula and its layout — the Expert’s page —, says why, and retries nothing', async () => {
     const server = serve('gardener');
     renderPage();
@@ -172,8 +170,8 @@ describe('a tab whose formula changed on another device (SMA-437, review of the 
     server.formula = 'expert';
     // A change whose write is HELD on the wire (SMA-452 § 12): whether its
     // pause ends before or after the choice below, the choice writes it
-    // first (S2) and waits for it — and the refusal is released inside
-    // `act`, where the test decides, never where a timer races the screen.
+    // first and waits for it — and the refusal is released inside `act`, where
+    // the test decides, never where a timer races the screen.
     const write = deferred<void>();
     vi.mocked(saveDashboardPreferences).mockReturnValueOnce(write.promise);
     fireEvent.click(screen.getByRole('button', { name: 'Hide Tips' }));
@@ -203,10 +201,9 @@ describe('a tab whose formula changed on another device (SMA-437, review of the 
     return await screen.findByRole('dialog', { name: 'Customize' });
   }
 
-  // The adversarial re-read of the diff before the PR: the panel stayed live
-  // over the re-read, and a change made then was drawn on the layout being
-  // replaced and written under the formula left; and the panel's closing on
-  // a choice that ended `stale` was claimed, not pinned.
+  // While the page re-reads itself, the panel takes no change: one made then
+  // would be drawn on the layout being replaced and written under the formula
+  // left. And a choice that ends `stale` closes the panel with the screen.
   it('while the page re-reads itself, the Customize panel takes no change — its controls disabled, as during a switch — and comes back live on the fresh page', async () => {
     const server = serve('gardener');
     renderPage();
@@ -259,7 +256,7 @@ describe('a tab whose formula changed on another device (SMA-437, review of the 
     const panel = await openCustomize();
     server.formula = 'expert';
     // A change whose write is HELD (as above): the choice writes it first
-    // (S2) and meets the refusal there — released inside `act`.
+    // and meets the refusal there — released inside `act`.
     const write = deferred<void>();
     vi.mocked(saveDashboardPreferences).mockReturnValueOnce(write.promise);
     fireEvent.click(within(panel).getByRole('switch', { name: 'Show — Tips' }));

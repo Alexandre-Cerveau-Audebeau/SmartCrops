@@ -196,10 +196,10 @@ describe('the band’s gear — four emplacements, « Toujours quatre »', () =>
     expect(await savedFigures()).toEqual(['free', 'varieties', 'occupancy', 'todo']);
   });
 
-  // SMA-437 lot 1, PR B, round 1, S1 — ▼ of the FIRST emplacement: the move
-  // React makes by moving the focused row itself, in the page's own Popover and
-  // through its re-render (`patchBlock`). jsdom drops the focus of a moved node
-  // as Chrome does; what the page must leave is the focus back on ▼.
+  // SMA-437 lot 1, PR B — ▼ of the FIRST emplacement: the move React makes by
+  // moving the focused row itself, in the page's own Popover and through its
+  // re-render (`patchBlock`). jsdom drops the focus of a moved node as Chrome
+  // does; what the page must leave is the focus back on ▼.
   it('▼ moves a figure down a place, says the new place, keeps the focus — and writes the order', async () => {
     const panel = await openPanel();
     simulateTheClock();
@@ -213,11 +213,10 @@ describe('the band’s gear — four emplacements, « Toujours quatre »', () =>
     expect(await savedFigures()).toEqual(['occupancy', 'free', 'varieties', 'todo']);
   });
 
-  // SMA-437 lot 1, PR B, round 1, S2 — the rule learned in #278: a live region
-  // is announced when text CHANGES inside it, not when it is inserted already
-  // filled. So the panel's region is mounted once, outside both views, born
-  // empty, and stays mounted; what it says is written into it after the return
-  // from the catalogue.
+  // SMA-437 lot 1, PR B — a live region is announced when text CHANGES inside
+  // it, not when it is inserted already filled. So the panel's region is
+  // mounted once, outside both views, born empty, and stays mounted; what it
+  // says is written into it after the return from the catalogue.
   it('says the swap through ONE region, mounted empty and kept across the catalogue — the text arrives by a mutation after the return', async () => {
     const panel = await openPanel();
     const region = said(panel);
@@ -359,7 +358,7 @@ describe('the band’s gear — four emplacements, « Toujours quatre »', () =>
   // The band's note is on screen too, so it stays until the next
   // sentence replaces it or the panel closes with it — never emptied 5 s
   // after it was said.
-  it('keeps the note on screen: six seconds after ▲, it still says the new place (PR #303, fix round 1, R1)', async () => {
+  it('keeps the note on screen: six seconds after ▲, it still says the new place', async () => {
     const panel = await openPanel();
     // The page loaded and the panel open, its values in: from here, the
     // timers the region would be emptied by are simulated.
@@ -373,7 +372,7 @@ describe('the band’s gear — four emplacements, « Toujours quatre »', () =>
     expect(said(panel)).toHaveTextContent('“Varieties” moves to 2nd place.');
   });
 
-  it('takes the note away with the panel: « Done » closes it; opened again, its region is born empty (PR #303, fix round 1, R1)', async () => {
+  it('takes the note away with the panel: « Done » closes it; opened again, its region is born empty', async () => {
     const panel = await openPanel();
     const region = said(panel);
     fireEvent.click(within(panel).getByRole('button', { name: 'Move “Varieties” up' }));
@@ -404,12 +403,11 @@ describe('the band’s gear — four emplacements, « Toujours quatre »', () =>
   });
 });
 
-// SMA-437, review of the v3, M2 — the band's « Create Garden » door ends the
-// Edit mode FIRST, as the header's (#291) and the Gardens widget's (F5-a) do:
-// two identical buttons of one page, one behaviour. The layout and the gardens
-// HELD, then landed inside `act` (SMA-452 § 12): the empty band is drawn when
-// the reads below are made.
-describe('the band’s « Create Garden » door (SMA-437, review of the v3, M2)', () => {
+// SMA-437 — the band's « Create Garden » door ends the Edit mode FIRST, as the
+// header's and the Gardens widget's (F5-a) do: two identical buttons of one
+// page, one behaviour. The layout and the gardens HELD, then landed inside
+// `act` (SMA-452 § 12): the empty band is drawn when the reads below are made.
+describe('the band’s « Create Garden » door (SMA-437)', () => {
   it('in Edit mode, ends the mode FIRST, then opens the dialog — like the header’s and the Gardens widget’s', async () => {
     localStorage.setItem('smartcrops-language', 'en');
     const layout = deferred<DashboardPreferences>();

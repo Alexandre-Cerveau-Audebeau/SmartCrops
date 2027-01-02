@@ -113,12 +113,12 @@ describe('ReorderableList — ▲ ▼ at the keyboard', () => {
     expect(said()).toHaveTextContent('« Cases libres » passe en 2ᵉ place.');
   });
 
-  // SMA-437 lot 1, PR B, round 1, S1 — ▼ keeps the focus on ▼. On ▼, React
-  // moves the FOCUSED row itself in the DOM (its keyed reconciliation moves the
-  // row that falls behind), the engine drops the focus of the moved node — jsdom
-  // as Chrome — and React's commit gives it back to the element focused before
-  // it. These tests pin that end state; the harness reads it in Chrome, bare
-  // and in a Popover (`test/layout/focusProbe.tsx`).
+  // SMA-437 lot 1, PR B — ▼ keeps the focus on ▼. On ▼, React moves the FOCUSED
+  // row itself in the DOM (its keyed reconciliation moves the row that falls
+  // behind), the engine drops the focus of the moved node — jsdom as Chrome —
+  // and React's commit gives it back to the element focused before it. These
+  // tests pin that end state; the harness reads it in Chrome, bare and in a
+  // Popover (`test/layout/focusProbe.tsx`).
   it('▼ moves the row down one place — and the focus stays on ▼', async () => {
     localStorage.setItem('smartcrops-language', 'fr');
     render(<Harness />);

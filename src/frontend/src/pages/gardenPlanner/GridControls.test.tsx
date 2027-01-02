@@ -4,9 +4,9 @@ import i18n from '../../i18n/i18n';
 import type { Moment, Season } from '../../utils/exposure';
 import { GridControls } from './GridControls';
 
-// R2 (SMA-17 5.3-D): GridControls is now the TOOLBAR CARD only — the garden
-// title and the Réglages/Annuler/Enregistrer actions moved to the page
-// header, so the F3 save/cancel gating pin lives in GardenPlanner.test.tsx.
+// SMA-17 5.3-D: GridControls is the TOOLBAR CARD only — the garden title and
+// the Réglages/Annuler/Enregistrer actions are in the page header, so the
+// save/cancel gating is pinned in GardenPlanner.test.tsx.
 
 // SMA-393: the no-stored-choice default is now French — pin English as a returning EN visitor would.
 beforeEach(async () => {
@@ -37,9 +37,9 @@ function renderControls(
   return render(
     <GridControls
       hasGrid
-      // R3: the breakpoint decision is the PAGE's (threaded prop) — the
-      // default exercises the desktop toolbar, where the undo/zoom cluster
-      // mounts here rather than in the grid card; R4 adds the mobile case.
+      // The breakpoint decision is the PAGE's (threaded prop) — the default
+      // exercises the desktop toolbar, where the undo/zoom cluster mounts here
+      // rather than in the grid card; the mobile case has its own test below.
       isMobile={overrides.isMobile ?? false}
       shapeEditMode={overrides.shapeEditMode ?? false}
       onShapeEditToggle={overrides.onShapeEditToggle ?? vi.fn()}
@@ -66,11 +66,11 @@ function renderControls(
   );
 }
 
-// SMA-17 5.3-D R2 — the undo arrow: its inert state comes from the history
-// stack (canUndo), and a click on the live arrow calls onUndo. Inert, it
-// carries `aria-disabled`, never `disabled`, as the redo arrow does: it stays
-// in the tab order.
-describe('GridControls undo (SMA-17 5.3-D R2)', () => {
+// SMA-17 5.3-D — the undo arrow: its inert state comes from the history stack
+// (canUndo), and a click on the live arrow calls onUndo. Inert, it carries
+// `aria-disabled`, never `disabled`, as the redo arrow does: it stays in the
+// tab order.
+describe('GridControls undo (SMA-17 5.3-D)', () => {
   it('is aria-disabled, and not disabled, while the history is empty', () => {
     renderControls({ canUndo: false });
     const undo = screen.getByRole('button', { name: 'Undo last action' });
@@ -101,10 +101,10 @@ describe('GridControls undo (SMA-17 5.3-D R2)', () => {
     expect(onUndo).not.toHaveBeenCalled();
   });
 
-  // R4 (Extension 141b7798): the component-level leg of the invariant the
-  // page tests already pin (the R2 one-control-per-name and
-  // breakpoint-crossing tests) — below sm the toolbar's undo/zoom cluster
-  // must not mount here at all (its home is the in-grid row).
+  // The component-level leg of the invariant the page tests already pin (the
+  // one-control-per-name and breakpoint-crossing tests) — below sm the
+  // toolbar's undo/zoom cluster must not mount here at all (its home is the
+  // in-grid row).
   it('does not mount the toolbar undo/zoom cluster on mobile', () => {
     renderControls({ isMobile: true });
     // The toolbar IS there: an empty render would pass the absences below.
@@ -320,9 +320,9 @@ describe('GridControls exposure row (SMA-17 5.3-D)', () => {
   });
 });
 
-// SMA-193 (5.5 lot 3 R2) — the Placer mode button opens WITHOUT an armed
-// plant (product ruling 22 Jul: armless entry = move-only mode; deliberate
-// divergence from the Infrastructures button's armed gate).
+// SMA-193 (5.5 lot 3) — the Placer mode button opens WITHOUT an armed plant
+// (product ruling 22 Jul: armless entry = move-only mode; deliberate divergence
+// from the Infrastructures button's armed gate).
 describe('GridControls Placer button (SMA-193 5.5)', () => {
   const modeHandlers = () => ({
     onSelectionMode: vi.fn(),

@@ -89,7 +89,7 @@ describe('GardenGrid tokens re-skin + exposure layer', () => {
     }
   });
 
-  it('forwards the clicked cell element as the popover anchor (R3, CR accept)', () => {
+  it('forwards the clicked cell element as the popover anchor', () => {
     const onCellClick = vi.fn();
     render(
       <ThemeProvider theme={createTheme()}>
@@ -101,7 +101,7 @@ describe('GardenGrid tokens re-skin + exposure layer', () => {
     expect(onCellClick).toHaveBeenCalledWith(0, 0, cell);
   });
 
-  it('exposes a valid ARIA hierarchy: the grid contains only rows, cells sit inside them (R5, CR accept)', () => {
+  it('exposes a valid ARIA hierarchy: the grid contains only rows, cells sit inside them', () => {
     renderGrid();
     const gridEl = screen.getByRole('grid');
     const rows = within(gridEl).getAllByRole('row');
@@ -112,7 +112,7 @@ describe('GardenGrid tokens re-skin + exposure layer', () => {
     expect(within(rows[1]!).getAllByRole('gridcell')).toHaveLength(2);
   });
 
-  it('shape-edit buttons keep gridcell semantics with one-based aria-colindex (R6, CR accept)', () => {
+  it('shape-edit buttons keep gridcell semantics with one-based aria-colindex', () => {
     render(
       <ThemeProvider theme={createTheme()}>
         <GardenGrid grid={grid} shapeEditMode />
@@ -128,7 +128,7 @@ describe('GardenGrid tokens re-skin + exposure layer', () => {
     expect(cells[0]!.tagName).toBe('BUTTON');
   });
 
-  it('matches the visible axes in cell a11y: one-based indices, letter columns (R3, CR accept)', () => {
+  it('matches the visible axes in cell a11y: one-based indices, letter columns', () => {
     renderGrid({ exposure });
     const cells = screen.getAllByRole('gridcell');
     expect(cells[0]).toHaveAttribute('aria-rowindex', '1');
@@ -222,9 +222,9 @@ describe('GardenGrid infrastructure regions (SMA-15 5.4)', () => {
     );
   });
 
-  // R4 (mockup §5): EVERY plant is the same inset rounded overlay block —
-  // never a full-cell fill, never a circle. Default cellSizePx 44, desktop
-  // gap 3, inset 5 → a 1×1 block is 34px at (5,5); a 2×2 block is 81px.
+  // Mockup §5: EVERY plant is the same inset rounded overlay block — never a
+  // full-cell fill, never a circle. Default cellSizePx 44, desktop gap 3, inset
+  // 5 → a 1×1 block is 34px at (5,5); a 2×2 block is 81px.
   const renderPlants = (
     cells: CellData[][],
     placements: Array<{ plantId: string; startRow: number; startCol: number; spanRows: number; spanCols: number; plantName?: string }>
@@ -235,7 +235,7 @@ describe('GardenGrid infrastructure regions (SMA-15 5.4)', () => {
       </ThemeProvider>
     );
 
-  it('a plant on a BARE cell is an inset rounded block with an OPAQUE fill (unified shape, R4)', () => {
+  it('a plant on a BARE cell is an inset rounded block with an OPAQUE fill (unified shape)', () => {
     const { container } = renderPlants(
       [[{ active: true }]],
       [{ plantId: 'p1', startRow: 0, startCol: 0, spanRows: 1, spanCols: 1, plantName: 'Tomato' }]
@@ -255,7 +255,7 @@ describe('GardenGrid infrastructure regions (SMA-15 5.4)', () => {
     expect(block).toHaveTextContent('T');
   });
 
-  it('a plant on an INFRASTRUCTURE keeps the same shape with a TRANSLUCENT fill; the region still renders (R4 + R3)', () => {
+  it('a plant on an INFRASTRUCTURE keeps the same shape with a TRANSLUCENT fill; the region still renders', () => {
     const { container } = renderPlants(
       [[
         { active: true, infrastructure: 'trellis' },
@@ -274,7 +274,7 @@ describe('GardenGrid infrastructure regions (SMA-15 5.4)', () => {
     expect(block).toHaveTextContent('T');
   });
 
-  it('a plant-on-infrastructure cell announces BOTH to assistive tech (R5, CR accept)', () => {
+  it('a plant-on-infrastructure cell announces BOTH to assistive tech', () => {
     renderPlants(
       [[{ active: true, infrastructure: 'trellis' }]],
       [{ plantId: 'p1', startRow: 0, startCol: 0, spanRows: 1, spanCols: 1, plantName: 'Tomato' }]
@@ -327,12 +327,11 @@ describe('GardenGrid infrastructure regions (SMA-15 5.4)', () => {
   });
 });
 
-// SMA-14 R2 (GitHub Minor) — a soil and an exposure tint are visible AT THE
-// SAME TIME (tint = background, trame on top), so both are announced; the
-// same test applied to infra found the trellis (translucent in BOTH
-// palettes) equally double-signalled, while opaque types stay type-only.
-// The tint-only label is pinned by the existing axes test above.
-describe('GardenGrid combined announcements (SMA-14 R2)', () => {
+// SMA-14 — a soil and an exposure tint are visible AT THE SAME TIME (tint =
+// background, trame on top), so both are announced; the trellis, translucent in
+// BOTH palettes, is announced with its tint too, while the opaque types stay
+// type-only. The tint-only label is pinned by the existing axes test above.
+describe('GardenGrid combined announcements (SMA-14)', () => {
   const comboGrid: CellData[][] = [
     [{ active: true, soil: 'clay' }, { active: true, soil: 'clay' }],
     [
@@ -378,7 +377,7 @@ describe('GardenGrid combined announcements (SMA-14 R2)', () => {
     expect(cells[3]).toHaveAccessibleName('Wall — row 2, column B');
   });
 
-  it('a planted cell with soil announces both; without soil it keeps its label (R3)', () => {
+  it('a planted cell with soil announces both; without soil it keeps its label', () => {
     render(
       <ThemeProvider theme={createTheme()}>
         <GardenGrid
@@ -399,7 +398,7 @@ describe('GardenGrid combined announcements (SMA-14 R2)', () => {
     expect(cells[1]).toHaveAccessibleName('Basil at row 1, column B');
   });
 
-  it('no pastille is emitted for a soil cell inside a drag target (R4)', () => {
+  it('no pastille is emitted for a soil cell inside a drag target', () => {
     render(
       <ThemeProvider theme={createTheme()}>
         <GardenGrid
@@ -420,7 +419,7 @@ describe('GardenGrid combined announcements (SMA-14 R2)', () => {
         />
       </ThemeProvider>
     );
-    // Target feedback wins outright — the R1 trame ruling's twin (R4).
+    // Target feedback wins outright, as it does over the trame.
     expect(document.querySelector('[data-soil-pastille="clay"]')).toBeNull();
     // The uncovered soil cell keeps its dot.
     expect(

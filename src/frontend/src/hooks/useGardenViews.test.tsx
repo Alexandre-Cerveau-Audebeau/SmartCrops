@@ -11,7 +11,7 @@ import StatsBlock from '../components/Dashboard/blocks/StatsBlock';
 import type { DashboardGardenData } from '../types/DashboardData';
 
 /**
- * SMA-336 PR 2/5, round 1 (E10 / G4 / E22) — the MEASUREMENT behind the memo.
+ * SMA-336 PR 2/5 — the MEASUREMENT behind the memo.
  *
  * The claim is that the exposure engine runs once per garden per load, whatever
  * happens on the page afterwards and however many widgets want the answer. It is

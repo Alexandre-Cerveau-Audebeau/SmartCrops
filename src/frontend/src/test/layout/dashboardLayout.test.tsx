@@ -27,28 +27,24 @@ import {
  * in a real engine.
  *
  * jsdom lays nothing out: every rect it answers is zero, so the design-freeze
- * suites can pin what the CSS DECLARES and never what it DRAWS. The visual
- * pass of 20/09 found four defects the declarations could not see — six hour
- * slots printed on one another, an invitation over a tip, « +N tâches → » over
- * the last task, month labels over month labels — and the pre-flight measured
- * them with this harness before fixing them. It stays, so they cannot return.
+ * suites can pin what the CSS DECLARES and never what it DRAWS. Six hour slots
+ * printed on one another, an invitation over a tip, « +N tâches → » over the
+ * last task, month labels over month labels: the declarations cannot see such
+ * defects, and this suite exists to catch them.
  *
  * How: `harness.tsx` is bundled ONCE with Vite into a single script (no
  * server, no new dependency — `vite` is what builds the app), written into a
  * `file://` page with the app's own Inter faces, and opened in Chrome headless
- * with `--dump-dom` (`chrome.mjs`). The page mounts the thirty scenes of
- * `scenes.tsx` through the real `DashboardGrid`, one after the other, and
- * measures each card with `measure.ts`; the dump is one `<pre>` of results.
- * Six runs, in parallel: French at 360 and 390 px (the two phone widths of
- * the visual pass; the phone is emulated on the `#page` width because
- * headless Chrome opens no window under 500 px, and 500 is still under the
- * 600 px breakpoint), French at 1280 px (the desktop — its 24 scenes at zero
- * on `5282852` are pinned here, and the four this lot corrected), English at
- * 360, where « 2 PM » is wider than « 14 h » — and, for the harness's own
- * guards, French at 360 a SECOND time, identical,
- * and French at 360 with the wall clock told another day. Day and night were
- * measured identical on 290 runs by the pre-flight, so the light theme alone
- * runs.
+ * with `--dump-dom` (`chrome.mjs`). The page mounts the scenes of `scenes.tsx`
+ * through the real `DashboardGrid`, one after the other, and measures each card
+ * with `measure.ts`; the dump is one `<pre>` of results. Six runs, in parallel:
+ * French at 360 and 390 px (the two phone widths; the phone is emulated on the
+ * `#page` width because headless Chrome opens no window under 500 px, and 500
+ * is still under the 600 px breakpoint), French at 1280 px (the desktop),
+ * English at 360, where « 2 PM » is wider than « 14 h » — and, for the
+ * harness's own guards, French at 360 a SECOND time, identical, and French at
+ * 360 with the wall clock told another day. Day and night were measured
+ * identical on 290 runs by the pre-flight, so the light theme alone runs.
  *
  * What it asserts, scene by scene, at every width: NO visible overlap between
  * two atoms of a card, NOTHING clipped by the card or by an `overflow:
@@ -79,33 +75,32 @@ import {
  *
  * SMA-437, lot V39, PR B, step T0 — a third tablet run, French at 768 px (the
  * portrait tablet, between the two), and the header's actions zone measured
- * UNDER THE HEADER'S REAL LAYOUT, beside the page's title (finding E3 of
- * #291): where « Terminé » stands from 600 px up, state for state.
+ * UNDER THE HEADER'S REAL LAYOUT, beside the page's title: where « Terminé »
+ * stands from 600 px up, state for state.
  *
  * Chrome: `CHROME_BIN`, else the usual names on the PATH, else the usual
  * install paths. Without Chrome the suite is SKIPPED on a workstation and
  * FAILS on CI (`CI` is set there): the workflow's own step checks the browser
  * first, and a layout suite that skips on CI would guard nothing. Every run is
- * bounded (S1): a browser past its delay is killed, and every browser still
- * running is killed before the temp folder goes, whether the setup passed or
- * threw.
+ * bounded: a browser past its delay is killed, and every browser still running
+ * is killed before the temp folder goes, whether the setup passed or threw.
  */
 
 const PHONE_WIDTHS = [360, 390] as const;
 /**
- * The tablet runs (SMA-437, D19): the lower edge of the two-column grid, and a
- * landscape tablet — and, since lot V39's T0, a portrait tablet between them.
- * In all three the header's zone has its own line under the title.
+ * The tablet runs (SMA-437, D19): the lower edge of the two-column grid, a
+ * portrait tablet (lot V39, T0) and a landscape one. In all three the header's
+ * zone has its own line under the title.
  */
 const TABLET_WIDTHS = [600, 768, 1024] as const;
 const DESKTOP_WIDTH = 1280;
-/** A day in another month and another year: the wall clock the sixth run is told (#8). */
+/** A day in another month and another year: the wall clock the sixth run is told. */
 const ANOTHER_DAY = Date.UTC(2027, 1, 3, 15, 30, 0);
 
 const RUNS: LayoutRun[] = [
   { id: 'fr@360', lang: 'fr', vw: 360 },
   // The twin of `fr@360`: the same language, the same width — the
-  // determinism guard compares the two, box for box (#4).
+  // determinism guard compares the two, box for box.
   { id: 'fr@360-twin', lang: 'fr', vw: 360 },
   { id: 'fr@390', lang: 'fr', vw: 390 },
   ...TABLET_WIDTHS.map((vw) => ({ id: `fr@${vw}`, lang: 'fr' as const, vw })),
@@ -113,7 +108,7 @@ const RUNS: LayoutRun[] = [
   { id: 'en@360', lang: 'en', vw: 360 },
   // `fr@360` again, with the page told the machine's clock says February
   // 2027: the harness freezes its own instant over it, so the measurements
-  // must be the same (#8).
+  // must be the same.
   { id: 'fr@360-clock', lang: 'fr', vw: 360, clockMs: ANOTHER_DAY },
 ];
 
@@ -137,7 +132,7 @@ const results = new Map<string, Map<string, SceneMeasure>>();
 const probes = new Map<string, Map<string, SceneMeasure>>();
 /** The grid scenes' measurements, by run then by scene name (SMA-437, D19). */
 const grids = new Map<string, Map<string, GridMeasure>>();
-/** Where the reorderable list leaves the focus, by run then by case (SMA-437 lot 1, PR B, round 1, S1). */
+/** Where the reorderable list leaves the focus, by run then by case (SMA-437 lot 1, PR B). */
 const focusCases = new Map<string, Map<string, FocusMeasure>>();
 /** The header's actions zone, by run then by scene name (SMA-437, lot V39). */
 const actionsCases = new Map<string, Map<string, ActionsMeasure>>();
@@ -579,10 +574,10 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
      * The ellipses the product NAMES, and only those (V5; the mock-ups'
      * `data-ellipsis-ok`): a variety's name in a Counts column; a garden's
      * name in a Counts filter chip (MUI's `Chip`); a variety's name in This
-     * month's name column (the tooltip of V32); a garden's name in the
-     * Statistics' 160 px column, from 600 px under 900 — the one-line form
-     * and the phone wrap it; and a widget's title yielding to its chip
-     * (`.hd-t`, `DashboardBlock`), which the Large does as well on a phone.
+     * month's name column (its tooltip says it whole); a garden's name in the
+     * Statistics' 160 px column, from 600 px under 900 — the one-line form and
+     * the phone wrap it; and a widget's title yielding to its chip (`.hd-t`,
+     * `DashboardBlock`), which the Large does as well on a phone.
      */
     const TITLES = ['Statistiques', 'Statistics', 'Compteurs par variété', 'Counts by variety', 'Ce mois-ci', 'This month'];
     const admitted = (cut: { text: string; where: string }, vw: number) =>
@@ -663,13 +658,13 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
     });
   });
 
-  // THE BARS OF THIS MONTH IN THE FULL WIDTH,
-  // CENTRED IN THEIR ROW (Alexandre, 29/09: « Je suis ok avec ton point 3 »;
-  // P-S4-2 reversed). A plant with one bar saw it on its lane's own slot — a
-  // pruning on the top one —, nearer the name above than its own. Each row's
-  // bars now stand centred on its name, one bar or four, at every width of the
-  // Full width; the Large keeps its four lanes in their places.
-  describe('This month in the Full width — each row’s bars centred on its name (PR #301, fix round 1, R3)', () => {
+  // THE BARS OF THIS MONTH IN THE FULL WIDTH, CENTRED IN THEIR ROW (Alexandre,
+  // 29/09: « Je suis ok avec ton point 3 »): each row's bars stand centred on
+  // its name, one bar or four, at every width of the Full width; the Large
+  // keeps its four lanes in their places. On its lane's own slot, a plant's
+  // only bar — a pruning on the top one — would stand nearer the name above
+  // than its own.
+  describe('This month in the Full width — each row’s bars centred on its name', () => {
     const MONTH_WIDE = LAYOUT_SCENES.filter((scene) => scene.key === 'month' && scene.size === 'wide').map((scene) => scene.name);
     /** A few pixels: the half pixels two centred boxes may round to — never the 10 px of a lane. */
     const CENTRED_WITHIN_PX = 2;
@@ -711,7 +706,7 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
       }
     });
 
-    it('sees the hole it exists to see: the preset of PR #300 leaves four cells empty right of the Weather at 1 280 px — 566 × 566 px, between two cards — and none on two columns or one', () => {
+    it('sees the hole it exists to see: the preset with the Weather in Large before the Gardens leaves four cells empty right of the Weather at 1 280 px — 566 × 566 px, between two cards — and none on two columns or one', () => {
       for (const run of RUNS) {
         const { cells } = gridOf(run, 'grid-expert-hole-probe');
         if (run.vw < 1200) {
@@ -730,7 +725,7 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
     // The Gardener preset too, since To-do takes
     // the Large: the half row four columns left at the end of its page is
     // gone, read in the engine as the Expert's grid is.
-    it.each(RUNS.map((run) => run.id))('%s: the Gardener preset leaves no cell empty either — no half row at the end of the page — at rest and in Edit mode (PR #301, fix round 1, R2)', (id) => {
+    it.each(RUNS.map((run) => run.id))('%s: the Gardener preset leaves no cell empty either — no half row at the end of the page — at rest and in Edit mode', (id) => {
       const run = runOf(id);
       for (const name of ['grid-gardener', 'grid-gardener-edit']) {
         const { cells } = gridOf(run, name);
@@ -810,19 +805,19 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
       }
     });
 
-    it.each(PHONE_WIDTHS)('gives each garden name 130 px at least on the Medium row at %i px (N1, arbitrage 5)', (width) => {
+    it.each(PHONE_WIDTHS)('gives each garden name 130 px at least on the Medium row at %i px (arbitrage 5)', (width) => {
       const scene = sceneOf(runOf(`fr@${width}`), 'gardens-medium');
       expect(scene.gardenNameWidths).toHaveLength(3);
       for (const nameWidth of scene.gardenNameWidths) expect(nameWidth).toBeGreaterThanOrEqual(130);
     });
 
-    it('draws the six hour slots at 360 px with room for each (V36, arbitrage 1)', () => {
+    it('draws the six hour slots at 360 px with room for each (arbitrage 1)', () => {
       const scene = sceneOf(runOf('fr@360'), 'weather-medium');
       expect(scene.card.h).toBeGreaterThan(300);
       expect(scene.scrollers).toEqual([]);
     });
 
-    it('shows the ten calendar rows and the twelve month initials at 360 px (V38, arbitrage 2)', () => {
+    it('shows the ten calendar rows and the twelve month initials at 360 px (arbitrage 2)', () => {
       const scene = sceneOf(runOf('fr@360'), 'month-large');
       expect(scene.scrollers.filter((s) => s.axis.includes('y'))).toEqual([]);
       expect(scene.ellipsized.filter((e) => e.where.startsWith('month-axis'))).toEqual([]);
@@ -896,12 +891,12 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
       }
     });
 
-    it('lets the days yield WHOLE rows to the partial invitation (constat 12): two of five hidden, none cut', () => {
+    it('lets the days yield WHOLE rows to the partial invitation: two of five hidden, none cut', () => {
       const scene = sceneOf(desktop, 'weather-large-partial');
       expect(scene.hiddenRows).toBe(2);
     });
 
-    it('caps the four two-line tasks of the long-named gardens by measure (V34, arbitrage 3): one row hidden, « +N » whole', () => {
+    it('caps the four two-line tasks of the long-named gardens by measure (arbitrage 3): one row hidden, « +N » whole', () => {
       const scene = sceneOf(desktop, 'todo-medium-long');
       expect(scene.hiddenRows).toBe(1);
     });
@@ -910,14 +905,15 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
       // Five tasks, four listed: three one-line rows of 30 px (the disc) and
       // « Protéger du froid — 3 plantes sensibles sous 8° (Terrasse), 9° mardi
       // soir » on two lines, 158 px with the gaps for the 150 the list has
-      // beside « +N ». On 5282852 the fourth ran 8 px into the gap under the
-      // list; clipped by D4 it would be cut, so the measure hides it whole.
+      // beside « +N ». Drawn all the same, the fourth would run 8 px into the
+      // gap under the list; clipped by D4 it would be cut, so the measure hides
+      // it whole.
       expect(sceneOf(desktop, 'todo-medium').hiddenRows).toBe(1);
       expect(sceneOf(desktop, 'todo-medium-partial').hiddenRows).toBe(0);
       expect(sceneOf(desktop, 'weather-large').hiddenRows).toBe(0);
     });
 
-    it('measures the Medium tips too (#2): two tips that fit whole hide nothing, on the short and the long garden names', () => {
+    it('measures the Medium tips too: two tips that fit whole hide nothing, on the short and the long garden names', () => {
       expect(sceneOf(desktop, 'tips-medium').hiddenRows).toBe(0);
       expect(sceneOf(desktop, 'tips-medium-long').hiddenRows).toBe(0);
     });
@@ -1029,13 +1025,13 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
     });
   });
 
-  // SMA-437 lot 1, PR B, round 1, S1 — the reorderable list's promise, « ▲ ▼
-  // keep the focus on themselves », read where a keyboard user lives: in a
-  // browser, bare and inside the Popover the Key figures gear draws it in.
-  // jsdom cannot tell: it drops the focus of a moved node as Chrome does, and
-  // React gives it back after its commit — the question is what the engine,
-  // the Popover's trap and dnd-kit leave in the end (`focusProbe.tsx`).
-  describe('the reorderable list leaves the focus on the control pressed (SMA-437 lot 1, PR B, round 1, S1)', () => {
+  // SMA-437 lot 1, PR B — the reorderable list's promise, « ▲ ▼ keep the focus
+  // on themselves », read where a keyboard user lives: in a browser, bare and
+  // inside the Popover the Key figures gear draws it in. jsdom cannot tell: it
+  // drops the focus of a moved node as Chrome does, and React gives it back
+  // after its commit — the question is what the engine, the Popover's trap and
+  // dnd-kit leave in the end (`focusProbe.tsx`).
+  describe('the reorderable list leaves the focus on the control pressed (SMA-437 lot 1, PR B)', () => {
     const caseOf = (run: LayoutRun, probe: string): FocusMeasure => {
       const measure = focusCases.get(run.id)?.get(probe);
       if (!measure) throw new Error(`No focus measurement ${probe} in ${run.id}`);
@@ -1167,8 +1163,8 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
     // zone's row — « Personnaliser » and « Créer un jardin » after it. The
     // same distance in both modes keeps its right edge at « Modifier »'s; the
     // label alone changes the width, on the left. The harness mounts the zone
-    // outside the header (E3, PR B), hence the distance to the row's end and
-    // not to the header's edge.
+    // outside the header, hence the distance to the row's end and not to the
+    // header's edge.
     it(`fr@${DESKTOP_WIDTH}: keeps the right edge of « Terminé » at the right edge of « Modifier », state for state (A-7 amended 25/09)`, () => {
       const run = runOf(`fr@${DESKTOP_WIDTH}`);
       /** The toggle's right edge, from the end of the zone's row. */
@@ -1271,13 +1267,12 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
   });
 
   // SMA-437, lot V39, PR B, step T0 — the arrangement of the tablet, decided
-  // on 25/09 as the first step of this PR (SMA-437, 13:02), then carried up
-  // to 1 199 px (option (a) of the T0 report, Alexandre, 25/09): the zone on
-  // its own line under the title while the grid has two columns, the pair
-  // anchored so that « Terminé » no longer moves when the indicator speaks,
-  // in every state. Measured UNDER THE HEADER'S REAL LAYOUT (finding E3 of #291's round
-  // 1): the zone beside the page's title, or under it, where the header puts
-  // it — never in a frame of its own.
+  // on 25/09 (SMA-437, 13:02), then carried up to 1 199 px (option (a) of the
+  // T0 report, Alexandre, 25/09): the zone on its own line under the title
+  // while the grid has two columns, the pair anchored so that « Terminé » no
+  // longer moves when the indicator speaks, in every state. Measured UNDER THE
+  // HEADER'S REAL LAYOUT: the zone beside the page's title, or under it, where
+  // the header puts it — never in a frame of its own.
   describe('the header — the actions zone under the header’s real layout (SMA-437, lot V39, T0)', () => {
     /** The runs of 600 px and more — the phone has its own arrangement, pinned above. */
     const WIDE_IDS = RUNS.filter((run) => run.vw >= 600).map((run) => run.id);
@@ -1361,7 +1356,7 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
   });
 
   describe('the harness itself', () => {
-    it('reads the same measurements twice: two identical runs agree on every scene, box for box (#4)', () => {
+    it('reads the same measurements twice: two identical runs agree on every scene, box for box', () => {
       // Guards the harness: a card measured differently on two identical
       // runs would make every assertion above a coin toss. `fr@360-twin` is
       // `fr@360` again — the whole measurement is compared, not a width.
@@ -1371,7 +1366,7 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
       }
     });
 
-    it('does not follow the machine’s date: told another day, the same run measures the same, box for box (#8)', () => {
+    it('does not follow the machine’s date: told another day, the same run measures the same, box for box', () => {
       // The page is told the wall clock says 3 February 2027; the harness
       // freezes its own instant over it (`freeze.ts`), so the fixtures'
       // months, the calendar's column and the relative dates do not move.
@@ -1391,7 +1386,7 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
       }
     });
 
-    it('counts what the CARD cuts inside a scrolling zone as clipped by the card, never as the zone’s fold (#11)', () => {
+    it('counts what the CARD cuts inside a scrolling zone as clipped by the card, never as the zone’s fold', () => {
       // The probe: a 200 px card whose zone runs 60 px past its edge. A line
       // 170 px down the zone fits the zone and is cut by the card; a line past
       // the zone's fold is cut by both, and scrolling the zone to its end
@@ -1412,7 +1407,7 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
       }
     });
 
-    it('still lets a scrolling zone keep its lines under its fold: the fold probe has no hard clip (rule 5, #11)', () => {
+    it('still lets a scrolling zone keep its lines under its fold: the fold probe has no hard clip (rule 5)', () => {
       // The same lines in a zone that fits the card: cut by the zone alone,
       // brought back by a scroll — a fold, not a loss.
       for (const run of RUNS) {
@@ -1425,7 +1420,7 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
       }
     });
 
-    it('reads each scroll axis on its own: a hidden axis beside a scrolling one is a hard clip, not a fold (#12)', () => {
+    it('reads each scroll axis on its own: a hidden axis beside a scrolling one is a hard clip, not a fold', () => {
       // `overflow-x: hidden; overflow-y: auto`: the wide line is cut on the
       // right by the zone, for good — no scroll brings its end into view —
       // while the lines under the fold come back with a scroll. Read with one
@@ -1461,7 +1456,7 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
       }
     });
 
-    it('holds the card as a hard boundary whatever its computed overflow: a card that scrolls still counts its cuts as hard clips (SMA-446, #13)', () => {
+    it('holds the card as a hard boundary whatever its computed overflow: a card that scrolls still counts its cuts as hard clips (SMA-446)', () => {
       // The probe: the widgets' 200 px card declared `overflow: auto` — a
       // card that would scroll whole, which no card may: a ZONE scrolls
       // inside the card (rule 5), the card itself never does — over a zone
@@ -1537,7 +1532,7 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
       }
     });
 
-    it('measures the CSS rule the scenes rely on: `overflow-y: auto` declared alone computes `overflow-x` to `auto` in the engine (#12)', () => {
+    it('measures the CSS rule the scenes rely on: `overflow-y: auto` declared alone computes `overflow-x` to `auto` in the engine', () => {
       // Every scrolling zone of the widgets declares `overflowY: 'auto'` and
       // nothing for the other axis. CSS Overflow 3 computes that axis to
       // `auto`, so both scroll and the per-axis reading classifies those zones

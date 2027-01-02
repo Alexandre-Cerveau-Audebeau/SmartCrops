@@ -9,8 +9,8 @@ import RequestFailureAlert from './RequestFailureAlert';
 // deletion of a garden share, pinned on its own — the two sentences every
 // surface shares, the caller's own fallback, and the way back on a 401 alone.
 // The dialogs' suites pin the same contract through the dialogs
-// (RenameGardenDialog.test.tsx, DeleteGardenDialog.test.tsx — M3), unchanged
-// by the extraction.
+// (RenameGardenDialog.test.tsx, DeleteGardenDialog.test.tsx), unchanged by the
+// extraction.
 
 const FALLBACK = 'Nothing happened. Please try again.';
 
@@ -36,7 +36,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe('RequestFailureAlert — a request that did not go through, said for what it is (SMA-457, PR #319, fix round 1, S3)', () => {
+describe('RequestFailureAlert — a request that did not go through, said for what it is (SMA-457)', () => {
   it('a session that expired — unauthorized — says so, « Sign in again » beside the words, never the fallback', () => {
     const alert = renderAlert('unauthorized');
 

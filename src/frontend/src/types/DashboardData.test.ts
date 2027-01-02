@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_DASHBOARD_DATA } from './DashboardData';
 
-describe('EMPTY_DASHBOARD_DATA (round 1, E20)', () => {
+describe('EMPTY_DASHBOARD_DATA', () => {
   it('is frozen, and so are the three containers a widget could write into', () => {
     // Shallow freezing would leave every hazard the freeze exists for: what a
     // widget would push into or sort is the arrays, not the wrapper.
@@ -11,7 +11,7 @@ describe('EMPTY_DASHBOARD_DATA (round 1, E20)', () => {
     expect(Object.isFrozen(EMPTY_DASHBOARD_DATA.totals)).toBe(true);
   });
 
-  it('freezes every top-level container, whatever the shape holds (round 6, #4-19)', () => {
+  it('freezes every top-level container, whatever the shape holds', () => {
     // Derived from the value rather than from a hard-coded trio: a container
     // added to `DashboardData` is covered the day it arrives.
     for (const [key, value] of Object.entries(EMPTY_DASHBOARD_DATA)) {

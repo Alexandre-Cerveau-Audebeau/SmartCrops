@@ -32,9 +32,9 @@ function renderFitted(
 /**
  * The declarations emotion emitted for `element`'s own class, as written.
  * jsdom's `getComputedStyle` drops what its parser does not know — the
- * container query units of the cover's inset (U2) — and `toHaveStyle` would
- * then compare an empty expectation with an empty value: the rule is read
- * from the stylesheet instead.
+ * container query units of the cover's inset — and `toHaveStyle` would then
+ * compare an empty expectation with an empty value: the rule is read from the
+ * stylesheet instead.
  */
 function emittedRule(element: HTMLElement): string {
   const own = [...element.classList].find((name) => name.startsWith('css-'));
@@ -149,7 +149,7 @@ describe('TemplatePreview drawing a real garden (SMA-336 PR 2/5)', () => {
     expect(plants[0]).toHaveStyle({ margin: '2px' });
   });
 
-  it('keeps the 2 px inset on a planting that spans several cells — in px, not a share: the span changes nothing, contained (U2, control)', () => {
+  it('keeps the 2 px inset on a planting that spans several cells — in px, not a share: the span changes nothing, contained (control)', () => {
     const wide = gardenToPreview(null, 10, 4, [
       {
         id: 'pl-1',
@@ -186,14 +186,13 @@ describe('TemplatePreview drawing a real garden (SMA-336 PR 2/5)', () => {
   });
 });
 
-// ROUND 8 — the overflow half of the canvas finding (Extension #9-16, raised
-// in round 7 § 5): `fitPreview` floors the cell at 1 px, so a plan with more
-// columns or rows than the box has pixels was drawn PAST the box the caller
-// gave — 100 × 100 px in a 48 px thumbnail — and `width: fit-content` let the
-// overrun move the card and the table row. The grid is unchanged (same tracks,
-// same one node per cell — `TemplatePreview.cost.test.tsx` still pins the
-// counts); it is drawn scaled into a box of the scaled size.
-describe('TemplatePreview — a fitted plan stays in its box (round 8)', () => {
+// `fitPreview` floors the cell at 1 px, so a plan with more columns or rows
+// than the box has pixels would be drawn PAST the box the caller gives —
+// 100 × 100 px in a 48 px thumbnail — and `width: fit-content` would let the
+// overrun move the card and the table row. The grid keeps its tracks and its
+// one node per cell (`TemplatePreview.cost.test.tsx` pins the counts); it is
+// drawn scaled into a box of the scaled size.
+describe('TemplatePreview — a fitted plan stays in its box', () => {
   const hundred = () => gardenToPreview(null, 100, 100, []);
 
   it('a 40 × 30 plan in the 34 × 26 table thumbnail occupies 34 × 26 px, not 40 × 30', () => {
@@ -242,7 +241,7 @@ describe('TemplatePreview — a fitted plan stays in its box (round 8)', () => {
   });
 });
 
-describe('TemplatePreview covering its frame (SMA-448, PR #296, fix round 1, V1)', () => {
+describe('TemplatePreview covering its frame (SMA-448)', () => {
   it('draws fluid tracks, both minimum sizes at 100 %, centred — the frame crops the rest; the ratio is proven in Chrome', () => {
     const { preview, cells } = renderFitted(
       <TemplatePreview template={gardenToPreview(null, 10, 8, [])} fitTo={{ cover: true }} />
@@ -261,11 +260,11 @@ describe('TemplatePreview covering its frame (SMA-448, PR #296, fix round 1, V1)
     expect(cells).toHaveLength(80);
   });
 
-  it('gives a planting a share of ONE cell, not a fixed inset: 7 % — two pixels at 28 px, nothing at a cell too small to keep one — in container units of the grid, a size container, never a percentage (U2)', () => {
-    // GitHub `4115367541`: `margin: 7%` resolved on the inline size of the
-    // planting's grid AREA, its top and bottom included — a 1 × 7 planting
-    // kept no height. The geometry is proven in Chrome (`pageLayout`, the
-    // greenhouse of `novice-5`); this pins the rule as emitted.
+  it('gives a planting a share of ONE cell, not a fixed inset: 7 % — two pixels at 28 px, nothing at a cell too small to keep one — in container units of the grid, a size container, never a percentage', () => {
+    // `margin: 7%` would resolve on the inline size of the planting's grid
+    // AREA, its top and bottom included — a 1 × 7 planting would keep no
+    // height. The geometry is proven in Chrome (`pageLayout`, the greenhouse of
+    // `novice-5`); this pins the rule as emitted.
     const { preview, plants } = renderFitted(<TemplatePreview template={bigGarden()} fitTo={{ cover: true }} />);
 
     expect(plants).toHaveLength(1);
@@ -343,7 +342,7 @@ describe('TemplatePreview cell colours (SMA-336 PR 2/5)', () => {
   });
 });
 
-describe('TemplatePreview — the two plan kinds are separate (round 1, E21)', () => {
+describe('TemplatePreview — the two plan kinds are separate', () => {
   it('refuses a name resolver on a fitted plan, at COMPILE time', () => {
     // The hazard being made unrepresentable: `resolvePlantId` maps a scientific
     // name to a catalog id, and a fitted plan's colour key is a plant ID. Handed
@@ -353,11 +352,10 @@ describe('TemplatePreview — the two plan kinds are separate (round 1, E21)', (
     // — so this is a type error, and `tsc` in `npm run build` is what runs it.
     const plan = gardenToPreview(null, 2, 2, []);
 
-    // ONE line (round 6, Extension #5-12): TypeScript may report the union
-    // mismatch on the offending attribute rather than on the tag, and a
-    // `@ts-expect-error` that no longer covers the diagnostic line turns into
-    // TS2578 in `tsc -b`. On a single line the directive covers it wherever
-    // the compiler anchors it.
+    // ONE line: TypeScript may report the union mismatch on the offending
+    // attribute rather than on the tag, and a `@ts-expect-error` that no longer
+    // covers the diagnostic line turns into TS2578 in `tsc -b`. On a single
+    // line the directive covers it wherever the compiler anchors it.
     // prettier-ignore
     // @ts-expect-error a fitted plan carries plant IDs; there is no name to resolve
     const rejected = <TemplatePreview template={plan} fitTo={{ maxW: 40, maxH: 40 }} resolvePlantId={(name: string) => name} />;

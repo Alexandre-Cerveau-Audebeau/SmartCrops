@@ -15,7 +15,7 @@ import {
 // keys, DISTINCT and KNOWN, or the band falls back to the four of 23/09. The
 // document is persisted JSON this build may not have written, so every value
 // is checked and nothing is trusted — and, like `countersOptions`, the keys
-// another build owns are CARRIED, never dropped (Extension #4-11).
+// another build owns are CARRIED, never dropped.
 
 const DEFAULTS = ['free', 'occupancy', 'varieties', 'todo'];
 

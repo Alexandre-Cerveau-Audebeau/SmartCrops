@@ -12,12 +12,12 @@ vi.mock('../../services/gardenApi', () => ({ updateGarden: vi.fn() }));
 import RenameGardenDialog from './RenameGardenDialog';
 import { updateGarden } from '../../services/gardenApi';
 
-// SMA-437, review of the v3, M3 — R3-E1 applied to the rename dialog, shared
-// by the Gardens widget and the Novice page (lot F2): a rename that did not go
-// through is named for what it is — a session that expired and the way to
-// sign in again, a right the account lacks, a failure and its retry — the
-// dialog open and the typed values kept in every case. No suite of its own
-// existed: the widget's and the page's cover the rename that goes through.
+// SMA-437 — the rename dialog, shared by the Gardens widget and the Novice page
+// (lot F2): a rename that did not go through is named for what it is — a
+// session that expired and the way to sign in again, a right the account lacks,
+// a failure and its retry — the dialog open and the typed values kept in every
+// case. No suite of its own existed: the widget's and the page's cover the
+// rename that goes through.
 
 const GARDEN = gardenFixture({ id: 'g1', name: 'Casa Lolo', description: 'Sous le tilleul' });
 
@@ -59,7 +59,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe('RenameGardenDialog — refused or failed, said truthfully (SMA-437, review of the v3, M3 — R3-E1)', () => {
+describe('RenameGardenDialog — refused or failed, said truthfully (SMA-437)', () => {
   it('opens on the garden’s own values, and a rename that went through closes and reports', async () => {
     vi.mocked(updateGarden).mockResolvedValue({ id: 'g1', name: 'Casa Lola' } as Garden);
     const { onClose, onRenamed } = renderDialog();

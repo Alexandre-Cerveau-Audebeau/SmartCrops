@@ -61,8 +61,8 @@ describe('RemovePlacementDialog (SMA-18 lot 1)', () => {
   it('spells a footprint as rows×cols and a first–last cell range (2 rows × 3 cols at F3 → 2×3, F3–H4)', async () => {
     await renderDialog({ spanRows: 2, spanCols: 3 });
 
-    // rows × cols — the panel's footprint-line order (product decision,
-    // review round 1): 2 rows down (3 → 4), 3 columns across (F → H).
+    // rows × cols — the panel's footprint-line order (product decision): 2 rows
+    // down (3 → 4), 3 columns across (F → H).
     expect(screen.getByText(/\(2×3, cells F3–H4\)/)).toBeInTheDocument();
   });
 
@@ -112,8 +112,8 @@ describe('RemovePlacementDialog (SMA-18 lot 1)', () => {
     await waitFor(() => expect(cancel).toHaveFocus());
     // user-event synthesises the browser's Enter activation of the focused
     // button (keydown → keypress → click) UNLESS the keydown was
-    // default-prevented: the dialog no longer intercepts it (review round 1,
-    // the DeleteGardenDialog rule), so Cancel's own click lands.
+    // default-prevented: the dialog no longer intercepts it (the
+    // DeleteGardenDialog rule), so Cancel's own click lands.
     await user.keyboard('{Enter}');
 
     expect(onCancel).toHaveBeenCalledTimes(1);

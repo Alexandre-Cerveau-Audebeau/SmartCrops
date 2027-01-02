@@ -90,13 +90,13 @@ describe('plannerReducer', () => {
     expect(s.lastSaved).toBeNull();
   });
 
-  it('SETUP_CONFIRMED establishes a FRESH layout: placements/snapshot RESET and painting/shape-edit disarmed (F5/F8, SMA-17)', () => {
-    // F5/F8 flip (SMA-17): a first setup is a fresh layout — placements: [] and
-    // lastSaved: null, so the reducer contract no longer depends on setup being
-    // reachable only from an empty layout. Editing an existing garden goes
-    // through RESIZED (cells preserved, out-of-bounds filtered), never here.
-    // Start from a state mid-shape-edit with a paint drag armed so the reset of
-    // the transient editing fields (CR 496d6f2a) is observable.
+  it('SETUP_CONFIRMED establishes a FRESH layout: placements/snapshot RESET and painting/shape-edit disarmed (SMA-17)', () => {
+    // SMA-17: a first setup is a fresh layout — placements: [] and lastSaved:
+    // null, so the reducer contract no longer depends on setup being reachable
+    // only from an empty layout. Editing an existing garden goes through
+    // RESIZED (cells preserved, out-of-bounds filtered), never here. Start from
+    // a state mid-shape-edit with a paint drag armed so the reset of the
+    // transient editing fields is observable.
     let base = plannerReducer(hydrated(), {
       type: 'SET_SHAPE_EDIT_MODE',
       enabled: true,
@@ -359,7 +359,7 @@ describe('plannerReducer', () => {
     expect(s.isDirty).toBe(true);
   });
 
-  it('REPLACE_PLACEMENT expands the footprint when the new spans fit (R2)', () => {
+  it('REPLACE_PLACEMENT expands the footprint when the new spans fit', () => {
     // srv-1 sits 1×1 at (1,1) in a 3×3 all-active grid: 2×2 at the same
     // anchor fits (rows 1-2 × cols 1-2) — the spans are REPLACED.
     const s = plannerReducer(hydrated(), {
@@ -569,10 +569,10 @@ describe('plannerReducer', () => {
     expect(s.isDirty).toBe(false);
   });
 
-  // ── develop-store review absorption (ef076f0): F7 — placements cannot sit
-  // on inactive cells; F6 — painting disarms on every context change. ──────
+  // ── Placements cannot sit on inactive cells; painting disarms on every
+  // context change. ────────────────────────────────────────────────────────
 
-  it('painting a cell inactive evicts the placement occupying it and reports the removal (F7)', () => {
+  it('painting a cell inactive evicts the placement occupying it and reports the removal', () => {
     let s = plannerReducer(hydrated(), {
       type: 'SET_SHAPE_EDIT_MODE',
       enabled: true,
@@ -585,7 +585,7 @@ describe('plannerReducer', () => {
     expect(s.removedSeq).toBe(before + 1);
   });
 
-  it('PAINT_ENTER with inactive polarity evicts swept placements; active polarity never drops (F7)', () => {
+  it('PAINT_ENTER with inactive polarity evicts swept placements; active polarity never drops', () => {
     let s = plannerReducer(hydrated(), {
       type: 'SET_SHAPE_EDIT_MODE',
       enabled: true,
@@ -614,7 +614,7 @@ describe('plannerReducer', () => {
     expect(a.removedSeq).toBe(seqBefore);
   });
 
-  it('SET_ALL_CELLS(false) clears every placement and reports; SET_ALL_CELLS(true) drops nothing (F7)', () => {
+  it('SET_ALL_CELLS(false) clears every placement and reports; SET_ALL_CELLS(true) drops nothing', () => {
     const off = plannerReducer(hydrated(), {
       type: 'SET_ALL_CELLS',
       active: false,
@@ -631,7 +631,7 @@ describe('plannerReducer', () => {
     expect(on.removedSeq).toBe(0);
   });
 
-  it('hydration, restore, discard and shape-edit-off all disarm an in-flight paint drag (F6)', () => {
+  it('hydration, restore, discard and shape-edit-off all disarm an in-flight paint drag', () => {
     let painting = plannerReducer(hydrated(), {
       type: 'SET_SHAPE_EDIT_MODE',
       enabled: true,
@@ -670,7 +670,7 @@ describe('plannerReducer', () => {
     expect(modeOff.paintAction).toBeNull();
   });
 
-  it('PAINT_ENTER is inert once shape-edit mode is disabled mid-drag (F6)', () => {
+  it('PAINT_ENTER is inert once shape-edit mode is disabled mid-drag', () => {
     let s = plannerReducer(hydrated(), {
       type: 'SET_SHAPE_EDIT_MODE',
       enabled: true,
@@ -770,9 +770,9 @@ describe('plannerReducer exposure layer (SMA-17 5.3-D)', () => {
   });
 });
 
-// SMA-17 5.3-D R2 — undo: draft-content history (cells + placements), pushed
-// by content-mutating actions only, capped, popped by UNDO.
-describe('plannerReducer undo history (SMA-17 5.3-D R2)', () => {
+// SMA-17 5.3-D — undo: draft-content history (cells + placements), pushed by
+// content-mutating actions only, capped, popped by UNDO.
+describe('plannerReducer undo history (SMA-17 5.3-D)', () => {
   it('starts empty and is cleared by HYDRATE (new garden context)', () => {
     expect(initialPlannerState.past).toHaveLength(0);
     let s = plannerReducer(hydrated(), {
@@ -809,8 +809,8 @@ describe('plannerReducer undo history (SMA-17 5.3-D R2)', () => {
     s = plannerReducer(s, { type: 'TOGGLE_EXPOSURE' });
     s = plannerReducer(s, { type: 'SET_EXPOSURE_MOMENT', moment: 'evening' });
     expect(s.past).toHaveLength(2); // view state never pushes
-    // (2,2): active and unoccupied — R5's eligibility guard makes overrides
-    // on painted-inactive cells or the placement cell legitimate no-ops.
+    // (2,2): active and unoccupied — the eligibility guard makes an override on
+    // a painted-inactive cell a legitimate no-op.
     s = plannerReducer(s, {
       type: 'SET_CELL_EXPOSURE_OVERRIDE',
       row: 2,
@@ -861,7 +861,7 @@ describe('plannerReducer undo history (SMA-17 5.3-D R2)', () => {
     expect(s.grid![0][0].exposureOverride).toBe('full');
     expect(s.isDirty).toBe(true);
     // Undo the override → pristine hydrated content, placement intact — and
-    // CLEAN again (R6: save-state restored with the content, never forced).
+    // CLEAN again (the save state is restored with the content, never forced).
     s = plannerReducer(s, { type: 'UNDO' });
     expect(s.grid![0][0]).not.toHaveProperty('exposureOverride');
     expect(s.placements).toHaveLength(1);
@@ -921,8 +921,8 @@ describe('plannerReducer undo history (SMA-17 5.3-D R2)', () => {
   });
 });
 
-// R3 (CR accepts): the first-setup undo dead-end and the PAINT_ENTER no-op.
-describe('plannerReducer undo hardening (SMA-17 5.3-D R3)', () => {
+// The first-setup undo dead-end and the PAINT_ENTER no-op.
+describe('plannerReducer undo hardening (SMA-17 5.3-D)', () => {
   it('the very FIRST setup pushes nothing — undo cannot strand a null grid', () => {
     const s = plannerReducer(initialPlannerState, {
       type: 'SETUP_CONFIRMED',
@@ -953,8 +953,8 @@ describe('plannerReducer undo hardening (SMA-17 5.3-D R3)', () => {
   });
 });
 
-// R5 (CR accepts): override guards — idempotence + cell eligibility.
-describe('plannerReducer override guards (SMA-17 5.3-D R5)', () => {
+// Override guards — idempotence + cell eligibility.
+describe('plannerReducer override guards (SMA-17 5.3-D)', () => {
   it('re-applying the SAME override (or Auto on an already-auto cell) is a no-op', () => {
     const base = hydrated();
     // Auto on a cell that has no override: nothing to clear.
@@ -1016,9 +1016,9 @@ describe('plannerReducer override guards (SMA-17 5.3-D R5)', () => {
   });
 
   it('SMA-309: an override on an OCCUPIED cell now APPLIES (the panel path)', () => {
-    // R5 mirrored the cell-click opening rule at the reducer boundary, which
-    // made the detail panel's control — offered for the SELECTED placement's
-    // anchor, occupied by definition — a silent no-op. SMA-309 lifts that half.
+    // The cell-click opening rule, mirrored at the reducer boundary, would make
+    // the detail panel's control — offered for the SELECTED placement's anchor,
+    // occupied by definition — a silent no-op (SMA-309).
     const s = plannerReducer(initialPlannerState, {
       type: 'HYDRATE_FROM_LAYOUT',
       width: 2,
@@ -1132,9 +1132,8 @@ describe('plannerReducer SET_PLACEMENT_NOTES (SMA-309)', () => {
     expect(undone.placements[0].notes).toBeNull();
   });
 
-  // R3 (Extension c36be778 ⊃ GitHub e82c4da2): the reducer boundary owns the
-  // wire/DB contract — trim, whitespace-only → null, clamp to the exported
-  // NOTES_MAX_LENGTH the panel's input reads.
+  // The reducer boundary owns the wire/DB contract — trim, whitespace-only →
+  // null, clamp to the exported NOTES_MAX_LENGTH the panel's input reads.
   it('whitespace-only text normalises to the same null the empty string maps to', () => {
     const s = hydrated();
     expect(
@@ -1182,10 +1181,10 @@ describe('plannerReducer SET_PLACEMENT_NOTES (SMA-309)', () => {
   });
 });
 
-// R6 (CR accept, ROOT fix): undo snapshots carry the save context — undoing
-// restores lastSaved + isDirty with the content, so undo can neither
-// fabricate dirtiness nor strand a saved garden.
-describe('plannerReducer undo save-state (SMA-17 5.3-D R6)', () => {
+// Undo snapshots carry the save context — undoing restores lastSaved + isDirty
+// with the content, so undo can neither fabricate dirtiness nor strand a saved
+// garden.
+describe('plannerReducer undo save-state (SMA-17 5.3-D)', () => {
   /** MARK_SAVED on the CURRENT revision (what a successful save does). */
   const save = (s: PlannerState): PlannerState =>
     plannerReducer(s, {
@@ -1248,14 +1247,14 @@ describe('plannerReducer undo save-state (SMA-17 5.3-D R6)', () => {
     // opens on a garden with NO saved layout (hydration no-layout branch or
     // Cancel's no-snapshot discard), so a saved garden cannot reach
     // SETUP_CONFIRMED today — the generic snapshot mechanism still covers it
-    // with no dead handling (Extension 033e3378).
+    // with no dead handling.
     let s = plannerReducer(hydrated(), {
       type: 'SETUP_CONFIRMED',
       cols: 4,
       rows: 4,
       cellSize: '25cm',
     });
-    expect(s.lastSaved).toBeNull(); // fresh-layout invariant kept (F5/F8)
+    expect(s.lastSaved).toBeNull(); // fresh-layout invariant kept
     s = plannerReducer(s, { type: 'UNDO' });
     expect(s.lastSaved).not.toBeNull(); // restored WITH the content
     expect(s.isDirty).toBe(false); // the hydrated state was clean
@@ -1310,7 +1309,7 @@ describe('plannerReducer infrastructure paint (SMA-15 5.4)', () => {
     expect(s.infraType).toBe('wall'); // remembered, not painted with
   });
 
-  it('HYDRATE_FROM_LAYOUT opens the next garden in SELECTION mode (R5, CR accept)', () => {
+  it('HYDRATE_FROM_LAYOUT opens the next garden in SELECTION mode', () => {
     // Paint in garden A with an armed type, then hydrate garden B: B must
     // not open as a paint surface with A's type still driving the cells.
     let s = plannerReducer(armed(), { type: 'PAINT_START', row: 0, col: 0 });
@@ -1350,7 +1349,7 @@ describe('plannerReducer infrastructure paint (SMA-15 5.4)', () => {
 
   it('SETUP_CONFIRMED starts the fresh grid in SELECTION mode (infra mode reset too)', () => {
     // Arm on a draft, discard it, re-setup: the new grid must not open as a
-    // paint surface with the stale type still armed (workflow finding).
+    // paint surface with the stale type still armed.
     let s = plannerReducer(armed(), { type: 'DISCARD_DRAFT' });
     s = plannerReducer(s, {
       type: 'SETUP_CONFIRMED',
@@ -1436,8 +1435,8 @@ describe('plannerReducer infrastructure paint (SMA-15 5.4)', () => {
     s = plannerReducer(s, { type: 'PAINT_END' });
     s = plannerReducer(s, { type: 'UNDO' });
     expect(s.grid![0][0]).not.toHaveProperty('infrastructure');
-    // hydrated() was clean — undoing the only edit lands clean (R6 contract
-    // carried over to infra paint with zero snapshot changes).
+    // hydrated() was clean — undoing the only edit lands clean: an undo
+    // restores the save state with the content, infra paint included.
     expect(s.isDirty).toBe(false);
     expect(s.lastSaved).not.toBeNull();
   });
@@ -1472,9 +1471,9 @@ describe('plannerReducer Place mode (SMA-193 5.5)', () => {
     plannerReducer(hydrated(), { type: 'SET_PLACE_PLANT', plantId: 'basil' });
 
   it('SET_PLACE_PLANT arms the plant, enters the mode and leaves the others', () => {
-    // Arrange BOTH other modes as genuinely-true starting states (review
-    // pin): infra armed first, then shape-edit on top of it — arming the
-    // plant must flip each of them off in one dispatch.
+    // Arrange BOTH other modes as genuinely-true starting states: infra armed
+    // first, then shape-edit on top of it — arming the plant must flip each of
+    // them off in one dispatch.
     let s = plannerReducer(hydrated(), {
       type: 'SET_INFRA_TYPE',
       infraType: 'wall',
@@ -1500,8 +1499,7 @@ describe('plannerReducer Place mode (SMA-193 5.5)', () => {
 
   it('disarming the plant from ANOTHER mode exits only place (mode preserved)', () => {
     // The null-disarm can fire while another mode is active (armed values
-    // are remembered): it must not eject the user from that mode (5.5
-    // review — the Escape/Cancel equivalence root cause).
+    // are remembered): it must not eject the user from that mode.
     let s = plannerReducer(placing(), {
       type: 'SET_SHAPE_EDIT_MODE',
       enabled: true,
@@ -1512,7 +1510,7 @@ describe('plannerReducer Place mode (SMA-193 5.5)', () => {
     expect(s.placeMode).toBe(false);
   });
 
-  it('ENTER_SELECTION_MODE exits every mode, remembers armed values, disarms painting (R3)', () => {
+  it('ENTER_SELECTION_MODE exits every mode, remembers armed values, disarms painting', () => {
     // From shape-edit with an in-flight paint drag…
     let s = plannerReducer(hydrated(), {
       type: 'SET_SHAPE_EDIT_MODE',
@@ -1525,8 +1523,8 @@ describe('plannerReducer Place mode (SMA-193 5.5)', () => {
     expect(s.isPainting).toBe(false);
     expect(s.paintAction).toBeNull();
 
-    // …from infrastructure mode with an in-flight INFRA paint drag (the F6
-    // triple's third key, infraPaintValue, must disarm too — verify pin)…
+    // …from infrastructure mode with an in-flight INFRA paint drag
+    // (infraPaintValue, its own key of `disarmedPainting`, must disarm too)…
     s = plannerReducer(s, { type: 'SET_INFRA_TYPE', infraType: 'wall' });
     s = plannerReducer(s, { type: 'PAINT_START', row: 2, col: 2 });
     expect(s.infraPaintValue).toBe('wall');
@@ -1559,8 +1557,8 @@ describe('plannerReducer Place mode (SMA-193 5.5)', () => {
   });
 
   it('SET_PLACE_MODE enters WITHOUT an armed plant — move-only mode (product ruling 22 Jul)', () => {
-    // Lot 3 R2: the lot-1 guard is gone — the armless entry is legitimate
-    // (moving needs no armed plant). Other modes still exit through the gate.
+    // Lot 3: the armless entry is legitimate (moving needs no armed plant).
+    // Other modes still exit through the gate.
     let s = plannerReducer(hydrated(), {
       type: 'SET_SHAPE_EDIT_MODE',
       enabled: true,
@@ -1889,7 +1887,7 @@ describe('plannerReducer SET_PLACEMENT_FOOTPRINT (SMA-193 lot 3)', () => {
     expect(same.isDirty).toBe(false);
   });
 
-  it('rejects non-integer and non-positive spans at the boundary (CR R2 Major)', () => {
+  it('rejects non-integer and non-positive spans at the boundary', () => {
     // NaN skips every footprintFits comparison — without this guard a
     // corrupted footprint would persist into the layout.
     const s = hydrated();
@@ -1958,9 +1956,8 @@ describe('plannerReducer soil paint (SMA-14)', () => {
 
   it('SET_SOIL_MODE off keeps the type armed for re-entry', () => {
     // The positive enter path is the toolbar's ONLY dispatch — an inert
-    // reducer case would leave the enabled Sols button silently dead
-    // (adversarial pass, mutation-proven): asserting soilMode true after
-    // re-entry is what makes this describe bite.
+    // reducer case would leave the enabled Sols button silently dead: asserting
+    // soilMode true after re-entry is what makes this describe bite.
     let s = armed();
     s = plannerReducer(s, { type: 'SET_SOIL_MODE', enabled: false });
     expect(s.soilMode).toBe(false);
@@ -2008,7 +2005,7 @@ describe('plannerReducer soil paint (SMA-14)', () => {
     expect(back[0][0]).not.toHaveProperty('soil');
   });
 
-  // ── R3: the eraser ────────────────────────────────────────────────────────
+  // ── The eraser ────────────────────────────────────────────────────────────
 
   it('arming the ERASER enters soil mode; a drag clears cells of ANY type', () => {
     // Paint two DIFFERENT soils…
@@ -2064,7 +2061,7 @@ describe('plannerReducer soil paint (SMA-14)', () => {
     expect(s.grid).toBe(before.grid);
   });
 
-  // ── R3: fill the whole garden ─────────────────────────────────────────────
+  // ── Fill the whole garden ─────────────────────────────────────────────────
 
   it('SET_ALL_SOIL fills every ACTIVE cell in ONE history entry, skipping inactive ones', () => {
     // Deactivate one cell first (shape-edit), then arm and fill.
@@ -2120,13 +2117,12 @@ describe('plannerReducer soil paint (SMA-14)', () => {
   });
 });
 
-// SMA-14 R3 — the GitHub Major, requalified by the harvest: the two draft
-// lifecycle actions spread only disarmedPainting since their birth, so ALL
-// FOUR modes (shape-edit, infra, place, soil) survived a Cancel/Discard and
-// the next pointer action mutated the freshly restored layout. They now
-// adopt the SMA-303 "always lands in SELECTION mode" contract that HYDRATE
-// and SETUP_CONFIRMED already honour.
-describe('plannerReducer lifecycle mode reset (SMA-14 R3)', () => {
+// SMA-14 — the two draft lifecycle actions honour the SMA-303 "always lands in
+// SELECTION mode" contract, as HYDRATE and SETUP_CONFIRMED do. Were they to
+// spread only disarmedPainting, ALL FOUR modes (shape-edit, infra, place, soil)
+// would survive a Cancel/Discard, and the next pointer action would mutate the
+// freshly restored layout.
+describe('plannerReducer lifecycle mode reset (SMA-14)', () => {
   it('RESTORE_LAST_SAVED lands back in SELECTION mode — all four flags off', () => {
     let s = plannerReducer(hydrated(), {
       type: 'SET_SOIL_TYPE',

@@ -49,11 +49,11 @@ import {
 } from '../services/dashboardApi';
 import { HttpStatusError } from '../services/httpStatusError';
 
-// SMA-448, lot F3, step L4 (R3-E1) — A REFUSAL AND A FAILURE, EACH ITS OWN
-// TRUTH, on the creation of a garden and on the change of formula: a formula's
-// refusal says its reasons with a door to the choice of formula; a 401 says the
-// session has expired and how to sign in again; a 403 the server did not
-// explain says the right is missing; a failure proposes to try again.
+// SMA-448, lot F3, step L4 — A REFUSAL AND A FAILURE, EACH ITS OWN TRUTH, on
+// the creation of a garden and on the change of formula: a formula's refusal
+// says its reasons with a door to the choice of formula; a 401 says the session
+// has expired and how to sign in again; a 403 the server did not explain says
+// the right is missing; a failure proposes to try again.
 
 function servePreferences(level: DashboardLevel) {
   vi.mocked(fetchDashboardPreferences).mockResolvedValue({
@@ -129,7 +129,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-describe('the creation of a garden — refused or failed, said truthfully (SMA-448, lot F3, L4 — R3-E1)', () => {
+describe('the creation of a garden — refused or failed, said truthfully (SMA-448, lot F3, L4)', () => {
   it('a fourth garden refused by the formula: the dialog says the limit and the count, and « See the formulas » opens the choice of formula', async () => {
     vi.mocked(createGarden).mockRejectedValue(gardenLimit());
 
@@ -179,7 +179,7 @@ describe('the creation of a garden — refused or failed, said truthfully (SMA-4
   });
 });
 
-describe('the change of formula — a session that expired, said where the user chose (R3-E1)', () => {
+describe('the change of formula — a session that expired, said where the user chose', () => {
   it('in the chooser of the Novice page: the region says the session expired, and « Sign in again » is offered', async () => {
     servePreferences('novice');
     vi.mocked(fetchFormulas).mockResolvedValue(catalogFor('novice', { gardenCount: 1 }));

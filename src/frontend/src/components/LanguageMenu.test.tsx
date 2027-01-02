@@ -170,7 +170,7 @@ describe('LanguageMenu (SMA-208 / SMA-56)', () => {
     ).toBe('14');
     medium.unmount();
 
-    // Small variant (drawer pill row, SMA-352 R2).
+    // Small variant (drawer pill row, SMA-352).
     render(
       <LanguageProvider>
         <LanguageMenu size="small" />

@@ -7,7 +7,7 @@ import { LanguageProvider } from '../contexts/LanguageContext';
 import { deferred } from '../test/responses';
 import type { AuthUser } from '../types/Auth';
 
-// importOriginal (R3): the real module also exports the DELETE_TIMEOUT /
+// importOriginal: the real module also exports the DELETE_TIMEOUT /
 // DELETE_FAILED sentinels the dialog compares against — a plain factory would
 // replace them with undefined and silently break the comparisons under test.
 vi.mock('../services/profileApi', async (importOriginal) => ({
@@ -62,9 +62,9 @@ function renderProfileAs(user: AuthUser) {
   );
 }
 
-// Routed variant (R3): tests that assert "the user actually LEFT the page"
-// need a real route to land on — navigation is unobservable when the page is
-// mounted outside any Route.
+// Routed variant: tests that assert "the user actually LEFT the page" need a
+// real route to land on — navigation is unobservable when the page is mounted
+// outside any Route.
 function renderProfileWithRoutesAs(user: AuthUser) {
   vi.mocked(fetchMe).mockResolvedValue(user);
   return render(
@@ -156,16 +156,15 @@ describe('Danger zone (SMA-341)', () => {
     fireEvent.click(confirmButton);
     await waitFor(() => expect(deleteAccount).toHaveBeenCalledWith('USER@example.com'));
     // The core success path of the erasure flow: the client session is cleared
-    // after the backend confirmed the deletion — nothing else pins it (R2).
+    // after the backend confirmed the deletion — nothing else pins it.
     await waitFor(() => expect(logout).toHaveBeenCalledTimes(1));
   });
 
   it('still navigates home when logout rejects after a successful deletion', async () => {
-    // FIX 3 (R2)'s guarantee, now pinned (R3): a logout rejection must not
-    // strand the user — navigation always completes. The hanging-logout
-    // variant is NOT asserted here: authApi is module-mocked, so the 10 s
-    // bound lives inside a fetch these tests replace — fake timers would
-    // exercise the mock, not the bound.
+    // A logout rejection must not strand the user — navigation always
+    // completes. The hanging-logout variant is NOT asserted here: authApi is
+    // module-mocked, so the 10 s bound lives inside a fetch these tests replace
+    // — fake timers would exercise the mock, not the bound.
     vi.mocked(logout).mockRejectedValueOnce(new Error('relay down'));
     renderProfileWithRoutesAs(baseUser);
     await screen.findByText('My Profile');
@@ -177,9 +176,9 @@ describe('Danger zone (SMA-341)', () => {
   });
 
   it('treats a deletion timeout as assumed completion with a single sign-out exit', async () => {
-    // R3: an abort of the 10 s bound is INDETERMINATE — the dialog must tell
-    // the user the deletion may have completed (never "failed") and its only
-    // exit signs them out.
+    // An abort of the 10 s bound is INDETERMINATE — the dialog must tell the
+    // user the deletion may have completed (never "failed") and its only exit
+    // signs them out.
     vi.mocked(deleteAccount).mockRejectedValueOnce(new Error(DELETE_TIMEOUT));
     renderProfileWithRoutesAs(baseUser);
     await screen.findByText('My Profile');
@@ -194,7 +193,7 @@ describe('Danger zone (SMA-341)', () => {
   });
 
   it('shows the generic deletion error when deleteAccount fails without a backend detail', async () => {
-    // The third sentinel branch (R4): DELETE_FAILED must render the localized
+    // The third sentinel branch: DELETE_FAILED must render the localized
     // generic copy — never the sentinel string itself — and keep the dialog
     // open for a retry.
     vi.mocked(deleteAccount).mockRejectedValueOnce(new Error(DELETE_FAILED));
@@ -221,10 +220,11 @@ describe('Danger zone (SMA-341)', () => {
   });
 
   it('export button downloads the file returned by the API', async () => {
-    // jsdom has no createObjectURL — stub the global via vi.stubGlobal (R2: a
-    // plain assignment would outlive the test, since vi.clearAllMocks clears
-    // call history but never undoes an assignment). The subclass keeps `new
-    // URL(...)` working for anything else that runs while the stub is live.
+    // jsdom has no createObjectURL — stub the global via vi.stubGlobal (a plain
+    // assignment would outlive the test, since vi.clearAllMocks clears call
+    // history but never undoes an assignment). The subclass keeps
+    // `new URL(...)` working for anything else that runs while the stub is
+    // live.
     const createObjectURL = vi.fn(() => 'blob:mock-url');
     const revokeObjectURL = vi.fn();
     vi.stubGlobal(
@@ -256,11 +256,11 @@ describe('Danger zone (SMA-341)', () => {
       const anchor = clickSpy.mock.contexts[0] as HTMLAnchorElement;
       expect(anchor.download).toBe('smartcrops-export-2026-08-01.json');
       expect(createObjectURL).toHaveBeenCalledTimes(1);
-      // The SAME Blob the API returned reached createObjectURL (R3) — the call
-      // count alone would pass with any blob.
+      // The SAME Blob the API returned reached createObjectURL — the call count
+      // alone would pass with any blob.
       expect(createObjectURL).toHaveBeenCalledWith(exportBlob);
-      // The revoke is deferred a tick (R2) so the click can start consuming
-      // the blob URL first — hence the waitFor.
+      // The revoke is deferred a tick so the click can start consuming the blob
+      // URL first — hence the waitFor.
       await waitFor(() => expect(revokeObjectURL).toHaveBeenCalledWith('blob:mock-url'));
     } finally {
       clickSpy.mockRestore();

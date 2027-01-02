@@ -1,12 +1,12 @@
 import type { DashboardWeatherData } from '../../types/DashboardWeather';
 
 /**
- * SMA-336 PR 3b/5, round 1 (V20) — the REAL answer of
- * `GET /api/dashboard/weather?lang=fr` for an account of three gardens on the
- * profile default « Ecully », captured on 2026-09-14 at 20:36 local time and
- * copied here VERBATIM (`weather-response.json`, 7 707 bytes): five days, the
- * 24 hourly slots on the first two days only and `hours: []` on the three
- * others, no alert, `isDay: false` on the current conditions.
+ * SMA-336 PR 3b/5 — the REAL answer of `GET /api/dashboard/weather?lang=fr` for
+ * an account of three gardens on the profile default « Ecully », captured on
+ * 2026-09-14 at 20:36 local time and copied here VERBATIM
+ * (`weather-response.json`, 7 707 bytes): five days, the 24 hourly slots on the
+ * first two days only and `hours: []` on the three others, no alert,
+ * `isDay: false` on the current conditions.
  *
  * Beside the synthetic Lyon of `weather.ts`, not instead of it: the synthetic
  * fixture says what the widget SHOULD draw on the artboard's week, this one

@@ -27,7 +27,7 @@ const RESULTS_ID = 'layout-results';
  */
 export const CHROME_RUN_TIMEOUT_MS = 60_000;
 
-/** After a kill, how long a child has to exit on its own before the kill is forced (`SIGKILL`) — and, once forced, before a child still running is given up on (K1). */
+/** After a kill, how long a child has to exit on its own before the kill is forced (`SIGKILL`) — and, once forced, before a child still running is given up on. */
 const KILL_GRACE_MS = 2_000;
 
 /** `CHROME_BIN`, then the usual names and places; null when none exists. */
@@ -58,8 +58,8 @@ export function makeOutDir() {
 
 /**
  * Removes the folder, retried; never throws. After `terminateChildren()`, in
- * a `finally`: tried even when a browser outlived its kills (K1) — the files
- * that browser holds then stay behind, and the error that named it stands.
+ * a `finally`: tried even when a browser outlived its kills — the files that
+ * browser holds then stay behind, and the error that named it stands.
  */
 export function removeOutDir(outDir) {
   try {
@@ -155,12 +155,11 @@ body{margin:0;background:#fafcf8;color:#1b2a22;font-family:Inter,system-ui,sans-
 }
 
 /**
- * The flags every Chrome of the harness is started with. Fix round 1 set them;
- * SMA-437 (pre-flight D19) adds `--force-prefers-reduced-motion`: the Edit
- * mode rocks every card by half a degree (`SortableWidget`'s wobble), and a
- * card measured mid-rock is a card measured at an angle — the product's own
- * reduced-motion rendering stills it, and nothing else of the dashboard reads
- * that preference.
+ * The flags every Chrome of the harness is started with. SMA-437 (pre-flight
+ * D19) adds `--force-prefers-reduced-motion`: the Edit mode rocks every card by
+ * half a degree (`SortableWidget`'s wobble), and a card measured mid-rock is a
+ * card measured at an angle — the product's own reduced-motion rendering stills
+ * it, and nothing else of the dashboard reads that preference.
  */
 export const CHROME_FLAGS = [
   '--headless=new',
@@ -198,8 +197,8 @@ export function windowFrame(binary, outDir, calibrate = calibrateFrame) {
   if (!frames.has(outDir)) {
     const frame = calibrate(binary, outDir);
     frames.set(outDir, frame);
-    // A rejected calibration is not kept (SMA-437 lot 1, PR B, S4): the caller
-    // still sees the rejection, and the next run of the folder calibrates again.
+    // A rejected calibration is not kept (SMA-437 lot 1, PR B): the caller still
+    // sees the rejection, and the next run of the folder calibrates again.
     frame.catch(() => {
       if (frames.get(outDir) === frame) frames.delete(outDir);
     });
@@ -229,7 +228,7 @@ async function calibrateFrame(binary, outDir) {
 /** The children `runProcess` spawned or `trackChild` was handed that have not exited yet. */
 const running = new Set();
 
-/** The last kill the system refused, per child — what `terminateChildren` reports of a child it could not end (K1). */
+/** The last kill the system refused, per child — what `terminateChildren` reports of a child it could not end. */
 const refusals = new WeakMap();
 
 /** The pids of the children still running — empty once every run has ended or been killed. */
@@ -271,11 +270,11 @@ export function spawnChild(binary, args = []) {
 }
 
 /**
- * For the tests of K1 only: the kills of the tracked child `pid` are refused —
- * the first `count`, every one by default — as the system refuses to kill a
- * process that is not ours: its handle answers `EPERM`, and Node's own
- * `kill()` emits `error` while the child runs on. Returns what lifts the
- * refusal and kills the child for real, resolved once it has exited.
+ * For the tests only: the kills of the tracked child `pid` are refused — the
+ * first `count`, every one by default — as the system refuses to kill a process
+ * that is not ours: its handle answers `EPERM`, and Node's own `kill()` emits
+ * `error` while the child runs on. Returns what lifts the refusal and kills the
+ * child for real, resolved once it has exited.
  */
 export function refuseKills(pid, count = Infinity) {
   const child = trackedChild(pid);
@@ -294,11 +293,11 @@ export function refuseKills(pid, count = Infinity) {
 }
 
 /**
- * For the tests of K1 only: the end of the tracked child `pid` is kept from
- * Node — its handle's `onexit` is held back, so its `exitCode` stays null and
- * no `exit` or `close` is emitted — while the system ends it as it would.
- * Returns what delivers the held end (or, if none came, kills the child for
- * real), resolved once Node has seen the child exit.
+ * For the tests only: the end of the tracked child `pid` is kept from Node —
+ * its handle's `onexit` is held back, so its `exitCode` stays null and no
+ * `exit` or `close` is emitted — while the system ends it as it would. Returns
+ * what delivers the held end (or, if none came, kills the child for real),
+ * resolved once Node has seen the child exit.
  */
 export function withholdExit(pid) {
   const child = trackedChild(pid);
@@ -338,9 +337,9 @@ function endsOf(child) {
  * Resolves once the child has exited — or never started; forces the kill
  * (`SIGKILL`) after the grace when a plain kill was not enough, and gives up
  * one grace later: a child whose kills the system refused still runs when
- * this resolves, still tracked, and `terminateChildren` reports it (K1). The
- * page launcher's `close()` waits on it too, so both launchers end a Chrome
- * the same way.
+ * this resolves, still tracked, and `terminateChildren` reports it. The page
+ * launcher's `close()` waits on it too, so both launchers end a Chrome the same
+ * way.
  */
 export function exited(child) {
   return new Promise((resolve) => {
@@ -395,7 +394,7 @@ export function runProcess(binary, args, { timeoutMs, label }) {
       });
     }, timeoutMs);
     child.on('error', (error) => {
-      // A spawn that failed ends the run; a kill the system refused does not — the child runs on, tracked (K1).
+      // A spawn that failed ends the run; a kill the system refused does not — the child runs on, tracked.
       if (child.pid !== undefined) return;
       clearTimeout(timer);
       reject(error);
@@ -412,7 +411,7 @@ export function runProcess(binary, args, { timeoutMs, label }) {
  * Tracks a child spawned elsewhere — the page launcher's Chrome, whose pipes
  * `runProcess` does not open — until it exits or fails to start, so
  * `terminateChildren` ends it too when a suite fails half-way. A child already
- * gone is not tracked. A kill the system refuses does not untrack it (K1): its
+ * gone is not tracked. A kill the system refuses does not untrack it: its
  * `error` is heard here — Node throws one no one hears — and kept for the
  * report of `terminateChildren`.
  */
@@ -431,8 +430,8 @@ export function trackChild(child) {
  * verdict on a child Node has not heard end is the SYSTEM's: gone — its `exit`
  * not delivered yet, Node's state lagging — it is let go without error; still
  * there after its kill and the forced `SIGKILL` — kills the system refused —,
- * it is not let go (K1): it stays in the list, and the call REJECTS with an
- * error that names its pid and both states, Node's and the system's.
+ * it is not let go: it stays in the list, and the call REJECTS with an error
+ * that names its pid and both states, Node's and the system's.
  */
 export async function terminateChildren() {
   const children = [...running];
@@ -471,7 +470,7 @@ export function decodeResults(base64) {
  * width is the window's viewport — the window is opened wider by the frame
  * {@link windowFrame} calibrated (SMA-437). The page is told the wall clock —
  * `run.clockMs`, else this process's `Date.now()` — and freezes its own
- * instant over it unless `run.freeze` is false (#8). Bounded by
+ * instant over it unless `run.freeze` is false. Bounded by
  * {@link CHROME_RUN_TIMEOUT_MS}: past it the browser is killed and the error
  * names the run and the last scene it reached.
  */

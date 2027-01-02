@@ -4,10 +4,12 @@ import { useReconnect } from '../hooks/useReconnect';
 
 /**
  * SMA-448, lot F3, step L4 — « Se reconnecter », the one action a surface
- * offers once a request answered 401: ends the session and leads to the login
- * page (`useReconnect`). The same button wherever a session can expire under a
- * gesture — the creation of a garden, the save of a plan, the change of formula
- * — so the way back is the same everywhere.
+ * offers once a request answered 401: `logout`, then the login page
+ * (`useReconnect`). Server-side, ending the session is an attempt, not a
+ * guarantee: a failure is logged, not thrown. Client-side, the user is cleared
+ * in every case. The same button wherever a session can expire under a gesture
+ * — the creation of a garden, the save of a plan, the change of formula — so
+ * the way back is the same everywhere.
  */
 export default function ReconnectButton() {
   const { t } = useTranslation();

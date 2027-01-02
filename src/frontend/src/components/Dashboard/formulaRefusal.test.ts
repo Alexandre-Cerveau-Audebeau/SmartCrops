@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import i18n from '../../i18n/i18n';
 import { formulaRefusalText } from './formulaRefusal';
 
-// SMA-448, lot F3, step L4 (R3-E1) — a refusal and a failure, each its own
-// truth: the reasons the server served; a session that expired, said as
-// such; a right the account lacks; a failure a retry may cure.
+// SMA-448, lot F3, step L4 — a refusal and a failure, each its own truth: the
+// reasons the server served; a session that expired, said as such; a right the
+// account lacks; a failure a retry may cure.
 
 beforeEach(async () => {
   await i18n.changeLanguage('en');

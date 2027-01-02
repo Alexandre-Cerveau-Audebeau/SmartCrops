@@ -18,7 +18,7 @@ import { placementCoverage } from './gardenStats';
 // and the two sizing rules the frozen design fixes (48 px on a card, 2 px in
 // the comparison table).
 
-describe('coverPlantInset — a share of ONE cell, in container units (PR #296, fix round 2, U2)', () => {
+describe('coverPlantInset — a share of ONE cell, in container units', () => {
   it('writes the cell from the grid’s content box less the gaps between the tracks, by the tracks — cqh for the rows, cqw for the columns', () => {
     expect(coverPlantInset(8, 10, 1)).toBe('calc((100cqh - 7px) / 8 * 0.07) calc((100cqw - 9px) / 10 * 0.07)');
   });
@@ -148,12 +148,12 @@ describe('gardenToPreview', () => {
   });
 });
 
-// ROUND 6 (partie B) — the drawing path clips like the counting path.
-describe('gardenToPreview — a footprint never leaves the plan (round 6, B)', () => {
-  // `placementCoverage` clips (round 3, E″9) so the occupancy figures derive
-  // from a bounded mask; the adapter copied the stored coordinates verbatim,
-  // and `TemplatePreview` turned an out-of-grid track into implicit CSS grid
-  // tracks that grew the thumbnail past the box it was fitted to.
+// The drawing path clips like the counting path.
+describe('gardenToPreview — a footprint never leaves the plan', () => {
+  // `placementCoverage` clips so the occupancy figures derive from a bounded
+  // mask; an adapter that copied the stored coordinates verbatim would have
+  // `TemplatePreview` turn an out-of-grid track into implicit CSS grid tracks,
+  // and grow the thumbnail past the box it is fitted to.
 
   it('cuts a footprint that overflows to the RIGHT at the plan’s edge', () => {
     // Anchored at column 3 of 4, three wide: only one column is inside.
@@ -318,10 +318,9 @@ describe('fitPreview', () => {
   });
 });
 
-// ROUND 8 — the overflow half of the canvas finding (Extension #7-16 / #8-9 /
-// #9-16), raised in round 7 § 5 and never examined by the six refusals. The
-// one-pixel floor is honest about the cell and silent about the box: a plan
-// with more columns or rows than the box has pixels was drawn PAST the box.
+// The one-pixel floor is honest about the cell and silent about the box: alone,
+// it would draw PAST the box any plan with more columns or rows than the box
+// has pixels.
 describe('fitPreviewBox — the thumbnail stays in its box', () => {
   it('a 40 × 30 plan in the 34 × 26 table thumbnail: 40 × 30 px before, 34 × 26 now', () => {
     // Measured before the fix: {1, 0} drew 40 × 30 px, 6 px too wide and 4 px
@@ -340,8 +339,8 @@ describe('fitPreviewBox — the thumbnail stays in its box', () => {
   });
 
   it('the 100 × 100 layout ceiling in a 48 × 48 thumbnail: 100 × 100 px before, 48 × 48 now', () => {
-    // The finding's own case: « renders a 100 × 100-pixel grid » in a 48 px
-    // bound — 52 px past it on each side. Ten thousand nodes still, at 0.48.
+    // A 100 × 100-pixel grid in a 48 px bound would stand 52 px past it on each
+    // axis. Ten thousand nodes still, at 0.48.
     const box = fitPreviewBox(100, 100, 48, 48);
 
     expect(box).toEqual({
@@ -431,9 +430,9 @@ describe('plantInsetPx', () => {
     expect(plantInsetPx(3)).toBe(0);
     expect(plantInsetPx(2)).toBe(0);
     expect(plantInsetPx(1)).toBe(0);
-    // AT the threshold too (round 1, G9): 4 − 2 − 2 = 0 is the same erasure,
-    // and the strict comparison let it through at exactly the size the rule was
-    // written for.
+    // AT the threshold too: 4 − 2 − 2 = 0 is the same erasure, and a strict
+    // comparison would let it through at exactly the size the rule is written
+    // for.
     expect(plantInsetPx(TINY_CELL_PX)).toBe(0);
   });
 });

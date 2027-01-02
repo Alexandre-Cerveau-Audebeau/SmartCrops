@@ -9,11 +9,11 @@ import {
 import { capabilitiesFor, presetFor } from '../test/fixtures/formulas';
 import type { DashboardBlock } from '../types/Dashboard';
 
-// SMA-336 round 1 (E17) — the service boundary is the last place an untrusted
-// body can be turned into the typed layout the app relies on. `fetchJson`
-// returns the parsed body as `T` with NO runtime check, so a block key this
-// build does not know reaches BLOCK_ICONS, yields undefined, and rendering
-// <Icon /> throws in the Customize gallery or in a widget.
+// SMA-336 — the service boundary is the last place an untrusted body can be
+// turned into the typed layout the app relies on. `fetchJson` returns the
+// parsed body as `T` with NO runtime check, so a block key this build does not
+// know reaches BLOCK_ICONS, yields undefined, and rendering <Icon /> throws in
+// the Customize gallery or in a widget.
 
 // gardenApi.test.ts pattern: stub global fetch, restore after each test.
 function mockFetch(body: unknown, status = 200) {
@@ -49,12 +49,10 @@ const AGGREGATE = {
 };
 
 /**
- * The wire records, ONCE, and UNTYPED on purpose (round 7, S01 — Extension
- * #6-17, #7-23, #8-15, the one finding all three closing runs made): two
- * `describe`s below each spelled them out, so a field added to the wire record
- * cost two edits in this one file. They stay plain object literals rather than
- * `gardenFixture` from `src/test/fixtures/dashboard.ts`: these suites `delete`
- * keys and assign wrong types on purpose, which the typed builder would reject.
+ * The wire records, ONCE for the `describe`s below, and UNTYPED on purpose:
+ * plain object literals rather than `gardenFixture` from
+ * `src/test/fixtures/dashboard.ts`. These suites `delete` keys and assign wrong
+ * types on purpose, which the typed builder would reject.
  */
 const GARDEN = {
   id: 'g1',
@@ -179,11 +177,10 @@ describe('fetchDashboardPreferences — normalization (SMA-336)', () => {
     ]);
   });
 
-  // SMA-437 lot 1, PR A, step A5 (pre-flight D4, constat 14) — a block with
-  // a size this build does not know used to be DROPPED whole: the widget
-  // vanished from the page, and even Gardens, which can never be hidden,
-  // could. The server brings such a size back to the preset's; so does the
-  // client now, in place.
+  // SMA-437 lot 1, PR A, step A5 (pre-flight D4) — a block with a size this
+  // build does not know is not DROPPED whole: the widget would vanish from the
+  // page, and even Gardens, which can never be hidden, could. The server brings
+  // such a size back to the preset's; so does the client, in place.
   it('brings a size it does not know back to the preset’s, in place, instead of dropping the block', async () => {
     mockFetch({
       schemaVersion: 1,
@@ -422,9 +419,9 @@ describe('fetchDashboardPreferences — normalization (SMA-336)', () => {
   });
 
   it('omits `options` rather than inventing a null one', async () => {
-    // Round 2 (E'7). A structural difference from the preset would make every
-    // block read as « adjusted » and re-send a layout the user never changed —
-    // `isAdjusted` compares the normalized blocks against `presetFor`.
+    // A structural difference from the preset would make every block read as
+    // « adjusted » and re-send a layout the user never changed — `isAdjusted`
+    // compares the normalized blocks against `presetFor`.
     mockFetch({
       schemaVersion: 1,
       level: 'gardener',
@@ -441,8 +438,8 @@ describe('fetchDashboardPreferences — normalization (SMA-336)', () => {
   });
 
   it('refuses an ARRAY as `options` — `typeof` alone lets one through', async () => {
-    // Round 2 (N5): assigned to Record<string, unknown>, an array comes back out
-    // on the next write, where the endpoint binds a Dictionary and rejects it.
+    // Assigned to Record<string, unknown>, an array comes back out on the next
+    // write, where the endpoint binds a Dictionary and rejects it.
     mockFetch({
       schemaVersion: 1,
       level: 'gardener',
@@ -461,9 +458,9 @@ describe('fetchDashboardPreferences — normalization (SMA-336)', () => {
   });
 
   it('keeps the FIRST of two blocks sharing a key', async () => {
-    // Round 2 (E'8): `key` is the identity React, SortableContext and the
-    // `indexOf` of handleDragEnd all sort by. Two blocks under one key make the
-    // grid reorder the wrong slot.
+    // `key` is the identity React, SortableContext and the `indexOf` of
+    // handleDragEnd all sort by. Two blocks under one key make the grid reorder
+    // the wrong slot.
     mockFetch({
       schemaVersion: 1,
       level: 'gardener',
@@ -651,7 +648,7 @@ describe('saveDashboardPreferences (SMA-336)', () => {
     });
   });
 
-  it('sets keepalive for the page-teardown write (round 1, E12)', async () => {
+  it('sets keepalive for the page-teardown write', async () => {
     const fetchSpy = mockFetch(null, 204);
 
     await saveDashboardPreferences(
@@ -663,10 +660,10 @@ describe('saveDashboardPreferences (SMA-336)', () => {
   });
 
   it('forwards the caller signal so a superseded write can be cancelled', async () => {
-    // Round 2 (E'6 / N4): the teardown write aborts the ordinary one it
-    // replaces, which only works if the signal reaches `fetchJson`. Asserted by
-    // ABORTING it — `fetchJson` builds its own controller and would hand fetch
-    // an AbortSignal either way, so the instance proves nothing.
+    // The teardown write aborts the ordinary one it replaces, which only works
+    // if the signal reaches `fetchJson`. Asserted by ABORTING it — `fetchJson`
+    // builds its own controller and would hand fetch an AbortSignal either way,
+    // so the instance proves nothing.
     const fetchSpy = mockFetch(null, 204);
     const controller = new AbortController();
     controller.abort();
@@ -682,7 +679,7 @@ describe('saveDashboardPreferences (SMA-336)', () => {
   });
 });
 
-describe('fetchDashboardData — the aggregate boundary (round 1, E19 / G8)', () => {
+describe('fetchDashboardData — the aggregate boundary', () => {
   it('returns a well-formed aggregate untouched', async () => {
     mockFetch(AGGREGATE);
 
@@ -730,11 +727,10 @@ describe('fetchDashboardData — the aggregate boundary (round 1, E19 / G8)', ()
   });
 
   it('an unknown extra key still passes', async () => {
-    // The line drawn on purpose, and moved by round 3 (E″8): every field the
-    // page DEREFERENCES is required now, on the records as well as on the three
-    // containers — but nothing is rebuilt, so a field a newer server adds
-    // travels through untouched. Round 4 walks placement elements too, so the
-    // forward-compatibility rule holds at every depth the check reaches.
+    // The line drawn on purpose: every field the page DEREFERENCES is required,
+    // on the records as well as on the three containers, placement elements
+    // included — but nothing is rebuilt, so a field a newer server adds travels
+    // through untouched, at every depth the check reaches.
     const withExtra = { ...AGGREGATE, somethingNewer: 42 };
     mockFetch(withExtra);
 
@@ -742,7 +738,7 @@ describe('fetchDashboardData — the aggregate boundary (round 1, E19 / G8)', ()
   });
 });
 
-// ── Round 3 (E″8): validate the RECORDS, not only their containers ───────────
+// ── Validate the RECORDS, not only their containers ─────────────────────────
 
 describe('fetchDashboardData — a garden record is checked before it is trusted', () => {
 
@@ -764,11 +760,11 @@ describe('fetchDashboardData — a garden record is checked before it is trusted
     await expect(fetchDashboardData('en')).resolves.toEqual(body);
   });
 
-  it('rejects the garden the finding names — a plan, and no config', async () => {
+  it('rejects the garden the page would crash on — a plan, and no config', async () => {
     // The crash this prevents: `deriveGardenView` enters its planned branch on
-    // positive width and height, then reads `garden.config.orientation` on the
-    // next line. Round 1 narrowed to `DashboardData` — which promises a config
-    // — while only ever checking that `gardens` was an array.
+    // positive width and height, and reads `garden.config.orientation` there.
+    // Narrowing to `DashboardData` — which promises a config — on the sole
+    // check that `gardens` is an array would let it through.
     const body = full();
     delete (body.gardens[0] as Record<string, unknown>).config;
     mockFetch(body);
@@ -814,8 +810,7 @@ describe('fetchDashboardData — a garden record is checked before it is trusted
     await expect(fetchDashboardData('en')).rejects.toThrow(/aggregate/i);
   });
 
-  // ROUND 4 (C1 — E‴5 / G‴2): the nested records, checked at the depth the page
-  // actually reads them.
+  // The nested records, checked at the depth the page actually reads them.
   it.each([
     ['config as {}', { config: {} }],
     ['orientation as a number', { config: { ...GARDEN.config, orientation: 1 } }],
@@ -823,8 +818,8 @@ describe('fetchDashboardData — a garden record is checked before it is trusted
     ['hemisphere missing', { config: { orientation: 'S', gardenType: null, lightSchedule: null, latitudeBand: 'mid' } }],
     ['latitudeBand as a boolean', { config: { ...GARDEN.config, latitudeBand: true } }],
   ])('rejects an incomplete configuration — %s', async (_label, patch) => {
-    // `{}` used to narrow to `GardenConfig`: round 3 checked that `config` was
-    // an object and nothing about what it held.
+    // `{}` must not narrow to `GardenConfig`: that `config` is an object says
+    // nothing about what it holds.
     const body = full();
     Object.assign(body.gardens[0]!, patch);
     mockFetch(body);
@@ -877,9 +872,9 @@ describe('fetchDashboardData — a garden record is checked before it is trusted
     notes: null,
   };
 
-  it('rejects the placement the finding names — [null] on a garden with a plan', async () => {
-    // Verbatim from the finding: « For a garden with a plan, `[null]` reaches
-    // `placementCoverage` and throws when it reads `placement.startRow`. »
+  it('rejects the placement the page would crash on — [null] on a garden with a plan', async () => {
+    // For a garden with a plan, `[null]` would reach `placementCoverage`, which
+    // throws when its clip reads `placement.startRow`.
     const body = full();
     Object.assign(body.gardens[0]!, { placements: [null] });
     mockFetch(body);
@@ -910,7 +905,7 @@ describe('fetchDashboardData — a garden record is checked before it is trusted
     ['startRow as a string', { startRow: '0' }],
     ['spanCols as null', { spanCols: null }],
     ['id as a number', { id: 7 }],
-    // ROUND 7 (S43 — Extension #7-28): the four numbers index the grid.
+    // The four numbers index the grid.
     ['startRow as a fraction', { startRow: 0.5 }],
     ['spanRows as a negative', { spanRows: -1 }],
   ])('rejects a malformed placement — %s', async (_label, patch) => {
@@ -931,11 +926,11 @@ describe('fetchDashboardData — a garden record is checked before it is trusted
     await expect(fetchDashboardData('en')).resolves.toEqual(body);
   });
 
-  // ROUND 7 (S43 — Extension #7-28): a dimension is a whole, non-negative
-  // number, or null. `typeof` let `height: 2.5` through, and the readers then
-  // disagreed on what it meant — `parseCellsJson` built three rows,
-  // `placementCoverage` two, and `freeExposureFrom` dereferenced `taken[2]`
-  // and threw, after the load had succeeded.
+  // A dimension is a whole, non-negative number, or null. `typeof` would let
+  // `height: 2.5` through, and the readers would disagree on what it means —
+  // `parseCellsJson` builds three rows, `placementCoverage` two, and
+  // `freeExposureFrom` would read `taken[2]` and throw, after the load had
+  // succeeded.
   it.each([
     ['height as a fraction', { height: 2.5 }],
     ['width as a fraction', { width: 3.999 }],
@@ -959,10 +954,9 @@ describe('fetchDashboardData — a garden record is checked before it is trusted
     await expect(fetchDashboardData('en')).resolves.toEqual(body);
   });
 
-  // ROUND 8 (GitHub 3994206417): the three garden COUNTS are whole,
-  // non-negative numbers too. S43 held the dimensions and the placements to
-  // that rule and left the counts at `typeof`, so `-1` and `1.5` reached the
-  // count and occupancy displays.
+  // The three garden COUNTS are whole, non-negative numbers too, like the
+  // dimensions and the placements: left at `typeof`, `-1` and `1.5` would reach
+  // the count and occupancy displays.
   it.each([
     ['placementCount', -1],
     ['placementCount', 1.5],
@@ -1001,9 +995,8 @@ describe('fetchDashboardData — a garden record is checked before it is trusted
   });
 });
 
-// ROUND 6 (Extension #5-17 / #4-18 / #4-17) — the variety row is checked as
-// completely as the garden row has been since rounds 3 and 4.
-describe('fetchDashboardData — a variety row is checked before it is trusted (round 6)', () => {
+// The variety row is checked as completely as the garden row.
+describe('fetchDashboardData — a variety row is checked before it is trusted', () => {
 
   const withVariety = (over: Record<string, unknown>) => ({
     gardens: [{ ...GARDEN }],
@@ -1031,7 +1024,7 @@ describe('fetchDashboardData — a variety row is checked before it is trusted (
     await expect(fetchDashboardData('en')).rejects.toThrow(/aggregate/i);
   });
 
-  it('rejects a gardenIds element that is not a string (Extension #4-18)', async () => {
+  it('rejects a gardenIds element that is not a string', async () => {
     // `gardenIds.includes(activeGarden)` is the per-garden filter; a numeric
     // element passes `Array.isArray` and silently drops the variety from a
     // filtered widget.
@@ -1095,7 +1088,7 @@ describe('fetchDashboardData — a variety row is checked before it is trusted (
     await expect(fetchDashboardData('en')).rejects.toThrow(/aggregate/i);
   });
 
-  it('names the levels it rejects at, not only the three containers (Extension #4-17)', async () => {
+  it('names the levels it rejects at, not only the three containers', async () => {
     mockFetch(withVariety({ commonName: 3 }));
 
     await expect(fetchDashboardData('en')).rejects.toThrow(
@@ -1103,8 +1096,8 @@ describe('fetchDashboardData — a variety row is checked before it is trusted (
     );
   });
 
-  // Moved from the garden-record `describe` (round 7, S48 — Extension #8-14):
-  // a reader who greps for variety validation finds one place.
+  // Here, not in the garden-record `describe`: a reader who greps for variety
+  // validation finds one place.
   it.each(['plantId', 'scientificName', 'count', 'cells', 'gardenIds'])(
     'rejects a variety with no %s',
     async (field) => {
@@ -1116,8 +1109,8 @@ describe('fetchDashboardData — a variety row is checked before it is trusted (
     }
   );
 
-  // ROUND 8 (GitHub 3994206417): `count` and `cells` are whole, non-negative
-  // numbers — a « −1 plant » or « 1.5 cells » is nothing the server produces.
+  // `count` and `cells` are whole, non-negative numbers — a « −1 plant » or
+  // « 1.5 cells » is nothing the server produces.
   it.each([
     ['count', -1],
     ['count', 1.5],
@@ -1150,8 +1143,8 @@ describe('fetchDashboardData — the totals block is checked before it is truste
     await expect(fetchDashboardData('en')).rejects.toThrow(/aggregate/i);
   });
 
-  // ROUND 8 (GitHub 3994206417): the four totals are whole, non-negative
-  // numbers, like every other count of the aggregate.
+  // The four totals are whole, non-negative numbers, like every other count of
+  // the aggregate.
   it.each([
     ['gardenCount', -1],
     ['gardenCount', 1.5],
@@ -1181,7 +1174,7 @@ describe('fetchDashboardData — the totals block is checked before it is truste
   });
 });
 
-// ── Round 7 (S39 — Extension #7-24): the validators are keyed by `keyof` ──────
+// ── The validators are keyed by `keyof` ──────────────────────────────────────
 //
 // The record predicates narrow to the wire types, and a hand-listed run of
 // `typeof` checks let a field added to a type travel unverified while every
@@ -1190,10 +1183,10 @@ describe('fetchDashboardData — the totals block is checked before it is truste
 // `tsc -b` (part of `npm run build`, which includes `src/` whole) is what runs
 // it: an `@ts-expect-error` with nothing to expect is itself an error.
 //
-// Round 8 (Extension #9-18) — the check is typed by the FIELD, not only keyed
-// by it: each entry is a `Check<T[K]>`, a type guard for that field's own
-// type. The two predicates below are inferred as guards (`value is number`,
-// `value is string`), which is what lets the mismatch be a build error.
+// The check is typed by the FIELD, not only keyed by it: each entry is a
+// `Check<T[K]>`, a type guard for that field's own type. The two predicates
+// below are inferred as guards (`value is number`, `value is string`), which is
+// what lets the mismatch be a build error.
 describe('matches — a validator that the compiler holds to the type', () => {
   const isNumber = (value: unknown) => typeof value === 'number';
   const isText = (value: unknown) => typeof value === 'string';
@@ -1210,15 +1203,15 @@ describe('matches — a validator that the compiler holds to the type', () => {
     expect(surplus({ a: 1 })).toBe(false);
   });
 
-  it('a check that narrows to the wrong type for its field is a build error (round 8)', () => {
-    // The pairing #9-18 names — `count: isString` — compiled under
-    // `Record<keyof T, Check>`. It no longer does.
+  it('a check that narrows to the wrong type for its field is a build error', () => {
+    // A mispaired check — `count: isString` — would compile under
+    // `Record<keyof T, Check>`; typed by the field, it does not.
     // @ts-expect-error — `a` is a number; a string guard cannot stand for it.
     const mispaired = matches<{ a: number }>({ a: isText });
     expect(mispaired({ a: 1 })).toBe(false);
   });
 
-  it('narrows the value it accepts — `matches<T>` is itself a `Check<T>` (round 8)', () => {
+  it('narrows the value it accepts — `matches<T>` is itself a `Check<T>`', () => {
     const isPoint = matches<{ x: number; y: number }>({ x: isNumber, y: isNumber });
     const value: unknown = { x: 1, y: 2 };
 

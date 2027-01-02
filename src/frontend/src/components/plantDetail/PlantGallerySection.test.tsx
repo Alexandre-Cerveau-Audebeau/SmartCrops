@@ -5,8 +5,8 @@ import i18n from '../../i18n/i18n';
 import type { PlantImage } from '../../types/Plant';
 import PlantGallerySection from './PlantGallerySection';
 
-// G1 (CodeRabbit) — isolate locale state so the English assertions never depend
-// on another suite having switched language (mirrors PlantLibrary/Navbar tests).
+// Isolate locale state so the English assertions never depend on another suite
+// having switched language (mirrors PlantLibrary/Navbar tests).
 beforeEach(async () => {
   localStorage.clear();
   await i18n.changeLanguage('en');

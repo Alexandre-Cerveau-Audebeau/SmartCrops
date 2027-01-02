@@ -61,7 +61,7 @@ import {
 // stored and round-tripped without ever writing to it.
 
 // One placed edible variety per garden — the overrides that carry meaning
-// for the options tests stay here (round 6, Extension #4-6).
+// for the options tests stay here.
 const garden = (id: string, name: string): DashboardGardenData =>
   gardenFixture({
     id,
@@ -97,12 +97,10 @@ const VARIETIES = [
   variety('p-2', 'Aubergine', ['g2']),
 ];
 
-// Totals DERIVED, never restated (round 7, S18 — Extension #6-15): the fixture
-// used to say four placements over two gardens holding one each, and
-// `resolveCountersFigures` reads both sides. FROZEN for the reason
-// `EMPTY_DASHBOARD_DATA` is: one reference reaches every test in this file and
-// every widget of the page it renders, and nothing else enforced that no test
-// writes into it.
+// Totals DERIVED, never restated: `resolveCountersFigures` reads both sides,
+// the totals and the gardens. FROZEN for the reason `EMPTY_DASHBOARD_DATA` is:
+// one reference reaches every test in this file and every widget of the page it
+// renders, and nothing else would enforce that no test writes into it.
 const data: DashboardData = Object.freeze(
   dashboardFixture(Object.freeze(GARDENS) as DashboardGardenData[], {
     varieties: Object.freeze(VARIETIES) as DashboardVarietyData[],
@@ -187,8 +185,8 @@ async function openCountersOptions() {
   fireEvent.click(
     screen.getByRole('button', { name: 'Counts by variety options' })
   );
-  // A `dialog` since round 1 (G6): the settings surface is a Popover now, not
-  // a Menu, so its content stops being treated as a MenuList.
+  // A `dialog`: the settings surface is a Popover, not a Menu, so its content
+  // is not treated as a MenuList.
   return await screen.findByRole('dialog');
 }
 
@@ -205,7 +203,7 @@ describe('the Counters widget options (artboard A8)', () => {
     expect(within(menu).queryByText('No option for this widget yet.')).toBeNull();
   });
 
-  it('opens each option on its own glyph (round 4, A7)', async () => {
+  it('opens each option on its own glyph', async () => {
     // `.pop-r` starts on a 22 px icon: `PhotoCameraOutlined` for the photos
     // switch and `YardOutlined` for the garden filter, both matched
     // path-for-path against the artboard. Without them a switch and a whole
@@ -244,7 +242,7 @@ describe('the Counters widget options (artboard A8)', () => {
     );
   });
 
-  it('writes the RESOLVED garden back, never a dead id (round 6, #4-8 / #5-8)', async () => {
+  it('writes the RESOLVED garden back, never a dead id', async () => {
     // The select already showed « All gardens » for a stored id no garden
     // answers to; the switch handler spread the parsed document and persisted
     // the dead id again on every toggle. The document a reader gets back now
@@ -276,7 +274,7 @@ describe('the Counters widget options (artboard A8)', () => {
     ['still loading', () => new Promise<DashboardData>(() => {})],
     ['failed', () => Promise.reject(new Error('boom'))],
   ])(
-    'keeps the STORED garden while the aggregate is %s (round 7, S13 — Extension #6-5)',
+    'keeps the STORED garden while the aggregate is %s',
     async (_state, answer) => {
       // Edit mode opens on the LAYOUT being loaded, not on the aggregate, so the
       // gear is reachable while `gardens` is the hook's empty list — during the
@@ -364,13 +362,13 @@ describe('the Counters widget options (artboard A8)', () => {
   });
 });
 
-// ── G6: the settings surface stopped being a Menu.
+// ── The settings surface is a Popover, not a Menu.
 //
 // `CountersOptionsPanel` holds a switch and a select — form controls, not
 // `MenuItem`s — and `Menu` wraps its children in a `MenuList`, which owns the
-// arrow keys and adds character typeahead. Inside it, Up and Down moved the
-// menu's focus instead of operating the control under it.
-describe('the widget settings surface is a Popover, not a Menu (round 1, G6)', () => {
+// arrow keys and adds character typeahead. Inside it, Up and Down would move
+// the menu's focus instead of operating the control under it.
+describe('the widget settings surface is a Popover, not a Menu', () => {
   it('is not a menu, and its controls are not menu items', async () => {
     const panel = await openCountersOptions();
 
@@ -386,9 +384,9 @@ describe('the widget settings surface is a Popover, not a Menu (round 1, G6)', (
     const panel = await openCountersOptions();
 
     expect(panel).toHaveAttribute('role', 'dialog');
-    // Named by its OWN two title lines through `aria-labelledby` (round 6,
-    // Extension #5-5), not by an `aria-label` repeating the widget name the
-    // `h3` inside already renders — one source of truth for the panel's name.
+    // Named by its OWN two title lines through `aria-labelledby`, not by an
+    // `aria-label` repeating the widget name the `h3` inside already renders —
+    // one source of truth for the panel's name.
     expect(panel).toHaveAccessibleName('Counts by variety Widget options');
     expect(panel).not.toHaveAttribute('aria-label');
   });

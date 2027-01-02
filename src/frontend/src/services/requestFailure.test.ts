@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { HttpStatusError } from './httpStatusError';
 import { problemOf, requestFailureKind } from './requestFailure';
 
-// SMA-448, lot F3, step L4 (R3-E1): a refusal and a failure, each its own
-// word — and the action each calls for.
+// SMA-448, lot F3, step L4: a refusal and a failure, each its own word — and
+// the action each calls for.
 
 describe('requestFailureKind', () => {
   it('a 401 is a session that expired', () => {

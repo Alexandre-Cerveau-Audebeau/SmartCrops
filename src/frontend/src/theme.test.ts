@@ -15,10 +15,10 @@ import { getPlannerTokens } from './theme/plannerTokens';
 // green text on — hover and selection tints included, composited the way MUI
 // derives them — with the formula of the standard, not a literal.
 //
-// Proof by failure: written red on `7e64b79` (production), then green on
-// `#297B4D` — the same hue and saturation, darker (decision of 24/09, option C).
-// The night palette is out of scope (SMA-450); its two guards only pin that
-// this fix leaves it where it was.
+// `#2E8B57` fails 4,5:1 on each of the day surfaces asserted here; `#297B4D`,
+// the same hue and saturation, darker, passes it on all of them (decision of
+// 24/09, option C). The night palette is out of scope (SMA-450): its two guards
+// hold its green to the same ratio.
 
 const AA = 4.5;
 

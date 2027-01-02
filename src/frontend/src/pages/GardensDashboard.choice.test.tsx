@@ -391,7 +391,7 @@ describe('the choice screen, shown once (SMA-448, lot F3, L5 — N18)', () => {
   // the page does not contradict itself, the comparison's weather row tells
   // the Gardener's one city from the Expert's several. True once lot F4 is
   // delivered: a prerequisite of the promotion of the v3.
-  describe('the Expert offer and the comparison’s weather row (A3)', () => {
+  describe('the Expert offer and the comparison’s weather row', () => {
     const featuresOf = (level: DashboardLevel) => [...offer(level).querySelectorAll('[data-offer-features] li')].map((line) => line.textContent);
     const rowOf = (table: HTMLElement, label: string) => {
       const row = [...table.querySelectorAll('tbody tr')].find((candidate) => candidate.querySelector('th')?.textContent === label);
@@ -439,7 +439,7 @@ describe('the choice screen, shown once (SMA-448, lot F3, L5 — N18)', () => {
   // SMA-448: the tone of a cell comes
   // from its meaning — the English « No limit » is the best value of its row,
   // not a « No » —, declared on the cell for the harness to read its colour.
-  describe('the comparison declares the tone of each cell by its meaning, never by its text (S3)', () => {
+  describe('the comparison declares the tone of each cell by its meaning, never by its text', () => {
     const cellOf = (table: HTMLElement, label: string, column: number) => {
       const row = [...table.querySelectorAll('tbody tr')].find((candidate) => candidate.querySelector('th')?.textContent === label);
       const cell = row?.querySelectorAll('td')[column];
