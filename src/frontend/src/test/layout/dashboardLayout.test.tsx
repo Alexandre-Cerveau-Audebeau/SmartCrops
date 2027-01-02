@@ -1267,13 +1267,12 @@ describe.skipIf(!CHROME)('dashboard layout in a real engine (SMA-336 mobile lot,
   });
 
   // SMA-437, lot V39, PR B, step T0 — the arrangement of the tablet, decided
-  // on 25/09 as the first step of this PR (SMA-437, 13:02), then carried up
-  // to 1 199 px (option (a) of the T0 report, Alexandre, 25/09): the zone on
-  // its own line under the title while the grid has two columns, the pair
-  // anchored so that « Terminé » no longer moves when the indicator speaks,
-  // in every state. Measured UNDER THE HEADER'S REAL LAYOUT: the zone beside
-  // the page's title, or under it, where the header puts it — never in a frame
-  // of its own.
+  // on 25/09 (SMA-437, 13:02), then carried up to 1 199 px (option (a) of the
+  // T0 report, Alexandre, 25/09): the zone on its own line under the title
+  // while the grid has two columns, the pair anchored so that « Terminé » no
+  // longer moves when the indicator speaks, in every state. Measured UNDER THE
+  // HEADER'S REAL LAYOUT: the zone beside the page's title, or under it, where
+  // the header puts it — never in a frame of its own.
   describe('the header — the actions zone under the header’s real layout (SMA-437, lot V39, T0)', () => {
     /** The runs of 600 px and more — the phone has its own arrangement, pinned above. */
     const WIDE_IDS = RUNS.filter((run) => run.vw >= 600).map((run) => run.id);
