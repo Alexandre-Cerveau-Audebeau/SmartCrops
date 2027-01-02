@@ -151,10 +151,10 @@ describe('useRowBudget — whole rows that fit the measured list (SMA-336 mobile
     expect(budget()).toBe('Infinity');
   });
 
-  // Fix round 1, #6 (ledger `74b0ff36`): a row REPLACED at a constant count —
-  // a task whose content digest, and so its key, changed on a refresh — is
-  // a new element the observer never saw, and the list's own box does not
-  // move. The budget must follow the rows that are actually in the DOM.
+  // A row REPLACED at a constant count — a task whose content digest, and so
+  // its key, changed on a refresh — is a new element the observer never saw,
+  // and the list's own box does not move. The budget must follow the rows that
+  // are actually in the DOM.
   it('recomputes when a row is swapped for a taller one at the same count — the new element is observed too', async () => {
     const { rerender } = render(
       <KeyedList listHeight={100} rows={[{ key: 'a', height: 30 }, { key: 'b', height: 30 }, { key: 'c', height: 30 }]} gap={0} />

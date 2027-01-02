@@ -150,7 +150,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-describe('every door leads to the choice screen, and none changes the formula itself (SMA-448, PR #297, fix round 1, A1)', () => {
+describe('every door leads to the choice screen, and none changes the formula itself (SMA-448)', () => {
   it.each(['novice', 'gardener', 'expert'] as const)('%s: the chip of the header', async (level) => {
     serve(level);
     await renderLoaded();
@@ -246,14 +246,13 @@ describe('every door leads to the choice screen, and none changes the formula it
   });
 });
 
-// SMA-437, review of the v3, M4 — the Novice page has no Customize panel and
-// no Edit mode: a switch that lands there closes both, so the way back to a
-// grid formula starts at rest. Hidden by its condition alone, the panel kept
-// `panelOpen` true and came back by itself with the grid — the symptom R2-E1
-// fixed for the load error —, and the Edit mode came back with it. Every
-// response that decides a step is HELD, then landed inside `act` (SMA-452
-// § 12): the reads that follow are proofs, without a bound.
-describe('a round trip through the Novice page leaves the Customize panel closed and the Edit mode off (SMA-437, review of the v3, M4)', () => {
+// SMA-437 — the Novice page has no Customize panel and no Edit mode: a switch
+// that lands there closes both, so the way back to a grid formula starts at
+// rest. Hidden by its condition alone, the panel would keep `panelOpen` true
+// and come back by itself with the grid, and the Edit mode with it. Every
+// response that decides a step is HELD, then landed inside `act` (SMA-452 §
+// 12): the reads that follow are proofs, without a bound.
+describe('a round trip through the Novice page leaves the Customize panel closed and the Edit mode off (SMA-437)', () => {
   const NAMES = { novice: 'Novice', gardener: 'Gardener', expert: 'Expert' } as const;
 
   /** The layout the server reads back once the account stands at `level`. */

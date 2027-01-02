@@ -15,8 +15,8 @@ import { saveGardenOrder } from '../services/gardenSettingsApi';
 // SMA-448, lot F5-a — the account's custom order (A-N5): applied at once,
 // written after the pause the layout takes, said in the panel's own region;
 // a failed write keeps the user's order and the next move retries — and is
-// named for what it is (SMA-437, review of the v3, M3: R3-E1). ONE write on
-// the wire at a time, always the latest list.
+// named for what it is (SMA-437). ONE write on the wire at a time, always the
+// latest list.
 
 const ranked = (id: string, sortOrder: number | null, createdAt: string) =>
   gardenFixture({ id, name: id, sortOrder, createdAt });
@@ -130,10 +130,10 @@ describe('useGardenOrder', () => {
     expect(vi.mocked(saveGardenOrder).mock.calls[1]![0]).toEqual(['n', 'a', 'b']);
   });
 
-  // SMA-437, review of the v3, M3 — R3-E1 applied to the order: a write that
-  // did not go through is named for what it is, so the panel never promises a
-  // retry to a session that is gone, nor to a formula without the order.
-  describe('why the write failed, named for what it is (SMA-437, review of the v3, M3 — R3-E1)', () => {
+  // SMA-437 — a write that did not go through is named for what it is, so the
+  // panel never promises a retry to a session that is gone, nor to a formula
+  // without the order.
+  describe('why the write failed, named for what it is (SMA-437)', () => {
     /** One move, written after the pause and refused with `error`: the hook once the refusal landed. */
     async function writeRefusedWith(error: unknown) {
       const failed = deferred<void>();
@@ -204,7 +204,7 @@ describe('useGardenOrder', () => {
     expect(saveGardenOrder).toHaveBeenCalledTimes(1);
   });
 
-  it('writes ONE list at a time, always the latest — the first response held back, the server still ends on the newest order (PR #299, fix round 1, C)', async () => {
+  it('writes ONE list at a time, always the latest — the first response held back, the server still ends on the newest order', async () => {
     // A server that applies a list when its response is RELEASED, whatever
     // the client did with the request meanwhile: an abort stops a fetch, not
     // a transaction the server already accepted.

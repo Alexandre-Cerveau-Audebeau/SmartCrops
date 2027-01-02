@@ -94,10 +94,10 @@ const gardenWith = (
 ): DashboardGardenData =>
   gardenFixture({
     name: 'Casa Lolo',
-    // The PLAN and the counters state the same thing (round 7, S36 —
-    // Extension #7-20): `varieties` 1 × 1 placements on the first row of the
-    // 4 × 3 fixture, so a row never reads « 3 plants » beside « 0 % ». `at`
-    // places on row 0, so `varieties` stays within the fixture's width of 4.
+    // The PLAN and the counters state the same thing: `varieties` 1 × 1
+    // placements on the first row of the 4 × 3 fixture, so a row never reads
+    // « 3 plants » beside « 0 % ». `at` places on row 0, so `varieties` stays
+    // within the fixture's width of 4.
     placements: Array.from({ length: varieties }, (_, index) => at(0, index)),
     placementCount: varieties,
     varietyCount: varieties,
@@ -106,8 +106,8 @@ const gardenWith = (
     ...over,
   });
 
-// The aggregate around them comes from the shared `dashboardFixture` (round 7,
-// S02): totals derived from the gardens, once, for the three page suites.
+// The aggregate around them comes from the shared `dashboardFixture`: totals
+// derived from the gardens, once, for the three page suites.
 
 /**
  * The Gardener's preset with the Gardens widget at `size` — the Medium list
@@ -371,8 +371,8 @@ describe('Gardens widget delete flow (SMA-18 lot 1, moved by SMA-336)', () => {
 
     await waitFor(() => expect(deleteGarden).toHaveBeenCalledWith('g1'));
     // The list is re-fetched (the initial load + the post-delete refresh) —
-    // and so is the weather (round 1, G11): its aggregate lists EVERY garden,
-    // and the widget would otherwise keep counting the deleted one.
+    // and so is the weather: its aggregate lists EVERY garden, and the widget
+    // would otherwise keep counting the deleted one.
     await waitFor(() => expect(fetchDashboardData).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(fetchDashboardWeather).toHaveBeenCalledTimes(2));
     expect(await screen.findByText('Garden deleted')).toBeInTheDocument();
@@ -463,7 +463,7 @@ describe('Gardens widget delete flow (SMA-18 lot 1, moved by SMA-336)', () => {
       expect(screen.getByText('state:null')).toBeInTheDocument()
     );
     // …and ONLY the state went: the replace kept the query and the fragment
-    // (review round 1 — a future filter / sort / deep link must survive).
+    // (a future filter / sort / deep link must survive).
     expect(screen.getByText('url:/gardens?sort=name#top')).toBeInTheDocument();
   });
 
@@ -476,9 +476,9 @@ describe('Gardens widget delete flow (SMA-18 lot 1, moved by SMA-336)', () => {
   });
 });
 
-// ── SMA-336 round 1 (E9 / G4): the rename error belongs to the dialog it is
-// raised in, and leaves with it.
-describe('Gardens widget rename errors (SMA-336 round 1)', () => {
+// ── SMA-336: the rename error belongs to the dialog it is raised in, and
+// leaves with it.
+describe('Gardens widget rename errors (SMA-336)', () => {
   beforeEach(() => {
     localStorage.setItem('smartcrops-language', 'en');
     vi.mocked(updateGarden).mockReset();
@@ -520,8 +520,8 @@ describe('Gardens widget rename errors (SMA-336 round 1)', () => {
     await waitFor(() =>
       expect(screen.queryByRole('dialog', { name: 'Edit garden' })).toBeNull()
     );
-    // Before round 1 the message stayed on the card until the next successful
-    // rename — a reported failure with no subject left to explain it.
+    // Left on the card until the next successful rename, the message would be a
+    // reported failure with no subject left to explain it.
     expect(
       screen.queryByText('An error occurred. Please try again.')
     ).toBeNull();
@@ -546,10 +546,10 @@ describe('Gardens widget rename errors (SMA-336 round 1)', () => {
   });
 
   it('refuses to close while the rename is in flight, and reports its failure', async () => {
-    // Round 2 (E'5 / N2). Save is disabled during the request, but Cancel, the
-    // backdrop and Escape still reached `closeEditDialog`: the Dialog unmounted
-    // with the Alert inside it, and a rename that then failed was reported
-    // nowhere. Same close contract as the page's create dialog.
+    // Save is disabled during the request; were Cancel, the backdrop and Escape
+    // still able to close the Dialog, it would unmount with the Alert inside
+    // it, and a rename that then fails would be reported nowhere. Same close
+    // contract as the page's create dialog.
     let reject: (reason: Error) => void = () => {};
     vi.mocked(updateGarden).mockImplementation(
       () => new Promise((_, rejectIt) => (reject = rejectIt))
@@ -593,10 +593,9 @@ describe('Gardens widget rename errors (SMA-336 round 1)', () => {
   });
 
   it('says it is working while the close is blocked', async () => {
-    // Round 3 (N'1): round 2 made the dialog refuse to close during a rename,
-    // and left it mute — Cancel still looked live, Save was merely greyed out,
-    // and nothing said the dialog was waiting. Same pending shape as
-    // DeleteGardenDialog: Cancel disabled, fields disabled, spinner on Save.
+    // The dialog refuses to close during a rename, and says it is working:
+    // Cancel disabled, fields disabled, spinner on Save — the same pending
+    // shape as DeleteGardenDialog.
     let resolve: (value: { id: string; name: string }) => void = () => {};
     vi.mocked(updateGarden).mockImplementation(
       () => new Promise((resolveIt) => (resolve = resolveIt))
@@ -645,13 +644,13 @@ describe('Gardens widget rename errors (SMA-336 round 1)', () => {
   });
 });
 
-// ── SMA-336 round 4 (E'''2): a dialog that refuses to close has to SAY so out
-// loud. `aria-busy` sits on a DISABLED button, which assistive technology does
-// not announce, and the spinner is `aria-hidden` — so the pending shape of
-// round 3 reached a screen-reader user through nothing at all. Each dialog now
-// carries a live region, mounted at all times and empty when idle so the
-// announcement is not lost together with the insertion.
-describe('Gardens dialogs speak their pending state (SMA-336 round 4)', () => {
+// ── SMA-336: a dialog that refuses to close has to SAY so out loud.
+// `aria-busy` sits on a DISABLED button, which assistive technology does not
+// announce, and the spinner is `aria-hidden` — so the pending shape alone would
+// reach a screen-reader user through nothing at all. Each dialog carries a live
+// region, mounted at all times and empty when idle so the announcement is not
+// lost together with the insertion.
+describe('Gardens dialogs speak their pending state (SMA-336)', () => {
   beforeEach(() => {
     localStorage.setItem('smartcrops-language', 'en');
     vi.mocked(updateGarden).mockReset();
@@ -696,8 +695,8 @@ describe('Gardens dialogs speak their pending state (SMA-336 round 4)', () => {
   });
 
   it('the create dialog announces that it is creating, and disarms Cancel', async () => {
-    // The create dialog has carried the same in-flight close guard since round
-    // 2 and said nothing about it: Cancel stayed live and silently did nothing.
+    // The create dialog carries the same in-flight close guard, and says so:
+    // left live, Cancel would silently do nothing.
     let resolve: (value: { id: string; name: string }) => void = () => {};
     vi.mocked(createGarden).mockImplementation(
       () => new Promise((resolveIt) => (resolve = resolveIt))
@@ -737,15 +736,15 @@ describe('Gardens dialogs speak their pending state (SMA-336 round 4)', () => {
         screen.queryByRole('dialog', { name: 'Create a new garden' })
       ).toBeNull()
     );
-    // Both aggregates follow a creation (round 1, G11): the new garden has to
-    // enter the weather widget's « N/M localisé » total and the To-do block.
+    // Both aggregates follow a creation: the new garden has to enter the
+    // weather widget's « N/M localisé » total and the To-do block.
     await waitFor(() => expect(fetchDashboardData).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(fetchDashboardWeather).toHaveBeenCalledTimes(2));
   });
 });
 
-// ── SMA-18 lot 1 (review round): the dialog through its close transition, and
-// the toast through a second deletion.
+// ── SMA-18 lot 1: the dialog through its close transition, and the toast
+// through a second deletion.
 describe('Gardens widget delete flow — transitions (SMA-18 lot 1, moved by SMA-336)', () => {
   beforeEach(() => {
     localStorage.setItem('smartcrops-language', 'en');
@@ -849,33 +848,27 @@ describe('Gardens widget delete flow — transitions (SMA-18 lot 1, moved by SMA
   });
 });
 
-// ── V10 / V18: the description is back on the page, and on a line of its own.
+// ── The description is on the page, and on a line of its own.
 //
-// « Mes Jardins » printed it on every card — clamped to two lines, with a
-// « See more » toggle above 80 characters (MyGardens.tsx, deleted by #267). The
-// widget carried it on the wire from the first commit of this lot and edited it
-// in the rename dialog, and showed it nowhere: a regression against the page it
-// replaced, on a field the user can still write.
-//
-// Round 4 (A5) brought it back as the truncated TAIL of the dimensions line, to
-// hold the identity cell to the three children `Main.dc.html` draws. On a
-// 106-130 px column that produced « Modifié il y a 11 h · Blablablaaaa Test »:
-// two facts sharing one line and the identity losing. Alexandre's amendment of
-// 11/09 to § 5 of the design contract — « deux sous-lignes, PLUS une troisième
-// ligne réservée à la description lorsqu'elle existe » — gives it a line of its
-// own, and these tests move with it.
-describe('Gardens widget — the garden description (V10, V18)', () => {
+// The widget carries it on the wire and edits it in the rename dialog: a field
+// the user can write is shown. As the truncated TAIL of the dimensions line it
+// would read, on a 106-130 px column, « Modifié il y a 11 h · Blablablaaaa
+// Test »: two facts sharing one line and the identity losing. Alexandre's
+// amendment of 11/09 to § 5 of the design contract — « deux sous-lignes, PLUS
+// une troisième ligne réservée à la description lorsqu'elle existe » — gives it
+// a line of its own.
+describe('Gardens widget — the garden description', () => {
   const described = (description: string | null) =>
     dashboardWith([gardenWith(3, { description })]);
 
   /** The identity cell's stack — the name, the sub-lines, the chip row. */
-  // A `th` since round 7 (S31): the identity cell is the row's header.
+  // A `th`: the identity cell is the row's header.
   const identityStack = (node: Element) =>
     node.closest('th')!.firstElementChild!;
 
   beforeEach(() => localStorage.setItem('smartcrops-language', 'en'));
 
-  it('gets a line of its OWN, under the date (V18)', async () => {
+  it('gets a line of its OWN, under the date', async () => {
     vi.mocked(fetchDashboardData).mockResolvedValue(
       described('Le coin sud, refait au printemps.')
     );
@@ -900,7 +893,7 @@ describe('Gardens widget — the garden description (V10, V18)', () => {
     ['light', 'rgba(0,0,0,0.87)', 'rgba(0,0,0,0.6)'],
     ['dark', '#e8eef4', '#9faab6'],
   ])(
-    'is dimmer than the date it sits under, in %s (V18)',
+    'is dimmer than the date it sits under, in %s',
     async (mode, primary, secondary) => {
       // « Une couleur plus discrète que la date, pour qu'elle ne prime pas sur
       // l'identité. » The step is taken UPWARD on the date rather than downward
@@ -909,12 +902,12 @@ describe('Gardens widget — the garden description (V10, V18)', () => {
       // the 4.5:1 that 13 px text owes (§ 7 of the design contract).
       // `text.disabled` is 2.9:1 and the product's own `mutedText` 2.0:1.
       //
-      // Under the PRODUCT theme, in BOTH modes (round 6, Extension #4-13): the
-      // light pair agreed with `renderPage()` only because MUI's default palette
-      // is light, and the dark pair — `#E8EEF4` over `#9FAAB6` — was never
-      // measured on the face where the step is hardest to hold. The expected
-      // values are the theme's `text.primary` / `text.secondary`, which is the
-      // semantic step the amendment states rather than two literals.
+      // Under the PRODUCT theme, in BOTH modes: the light pair would agree with
+      // `renderPage()` only because MUI's default palette is light, and the dark
+      // pair — `#E8EEF4` over `#9FAAB6` — is where the step is hardest to hold.
+      // The expected values are the theme's `text.primary` / `text.secondary`,
+      // which is the semantic step the amendment states rather than two
+      // literals.
       vi.mocked(fetchDashboardData).mockResolvedValue(
         described('Le coin sud, refait au printemps.')
       );
@@ -936,7 +929,7 @@ describe('Gardens widget — the garden description (V10, V18)', () => {
     }
   );
 
-  it('is truncated to one line, and capped so it cannot widen the column (V18)', async () => {
+  it('is truncated to one line, and capped so it cannot widen the column', async () => {
     // « Limiter un peu plus la description visible à l'écran », and « plutôt que
     // d'impacter toutes les autres lignes si jamais une seule a une description
     // longue ». A `white-space: nowrap` line hands its WHOLE text to a table
@@ -959,7 +952,7 @@ describe('Gardens widget — the garden description (V10, V18)', () => {
     expect(rules).toContain('overflow:hidden');
   });
 
-  it('costs a LINE only to the row that has one (V18)', async () => {
+  it('costs a LINE only to the row that has one', async () => {
     // The point of the amendment. Each row of a table takes its own height, so
     // the described garden's row grows and the other one does not — which is
     // what Alexandre asked for instead of « impacter toutes les autres lignes ».
@@ -976,7 +969,7 @@ describe('Gardens widget — the garden description (V10, V18)', () => {
     renderPage();
     await screen.findByText('Balcon');
 
-    // The identity cell is the row's `th` since round 7 (S31).
+    // The identity cell is the row's `th`.
     const stacks = [...gardensWidget().querySelectorAll('tbody tr')].map(
       (row) => row.querySelector('th')!.firstElementChild!
     );
@@ -1089,11 +1082,10 @@ describe('Gardens widget — the garden description (V10, V18)', () => {
   });
 });
 
-// ── Round 2 ───────────────────────────────────────────────────────────────────
-// V8, V11, V12 and the Medium description tooltip. jsdom lays nothing out and
-// scrolls nothing, so the layout defects are asserted on the DECLARATIONS a
-// browser resolves and on the STRUCTURE that makes them true — a measured width
-// would be zero here and would prove nothing either way.
+// ── The frozen actions column, the thumbnail, the two buttons, the tooltip ───
+// jsdom lays nothing out and scrolls nothing, so the layout is asserted on the
+// DECLARATIONS a browser resolves and on the STRUCTURE that makes them true — a
+// measured width would be zero here and would prove nothing either way.
 
 
 /** The Gardens table's actions cells: the header cell first, then one per row. */
@@ -1138,7 +1130,7 @@ async function renderMedium() {
 }
 
 /**
- * The same Medium list under the PRODUCT theme, in either mode (round 5, C3).
+ * The same Medium list under the PRODUCT theme, in either mode.
  *
  * `renderPage` carries no `ThemeProvider`, so a token only resolves there
  * because MUI's default palette happens to be light. A dark-mode assertion needs
@@ -1150,9 +1142,8 @@ async function renderMediumIn(mode: 'light' | 'dark') {
 }
 
 /**
- * Any level, either mode, under the product theme (round 6, Extension #4-13):
- * the V18 contrast assertion needs the Large table, which the Medium list
- * does not draw.
+ * Any level, either mode, under the product theme: the contrast assertion of
+ * the description needs the Large table, which the Medium list does not draw.
  */
 async function renderIn(
   level: 'gardener' | 'expert',
@@ -1180,14 +1171,14 @@ async function renderIn(
   await screen.findAllByText('Casa Lolo');
 }
 
-// ROUND 4 (A4) — the Medium row is `A2Novice.dc.html` again.
+// The Medium row is `A2Novice.dc.html`'s.
 //
 // The artboard gives it five things in this order: a 48 x 40 thumbnail, the
 // name, the type chip, a GREEN « 50 plantes » pill pushed to the right, and the
-// chevron. The implementation had put the count on a second line under the name
-// — « 3 plantes · 3 var. » — which is a sub-line the artboard does not draw,
-// and which made the row taller than the 44 px it is laid out at.
-describe('Gardens Medium row — the artboard’s own five elements (A4)', () => {
+// chevron. The count on a second line under the name — « 3 plantes · 3 var. » —
+// would be a sub-line the artboard does not draw, and would make the row taller
+// than the 44 px it is laid out at.
+describe('Gardens Medium row — the artboard’s own five elements', () => {
   beforeEach(() => {
     localStorage.setItem('smartcrops-language', 'en');
     vi.mocked(fetchDashboardData).mockResolvedValue(
@@ -1201,12 +1192,11 @@ describe('Gardens Medium row — the artboard’s own five elements (A4)', () =>
   ])(
     'puts the count in the green pill at the end of the row, in %s',
     async (mode, background, text) => {
-      // ROUND 5 (C3). The pill reads `okBg` and `okText` from
-      // `useDashboardTokens()`, and the test covered the light branch only — so
-      // a dark-token mapping regression passed it. Both faces now, under the
-      // real application theme: `.pill.ok` is the artboards' `--chip-ok-bg` /
-      // `--chip-ok-tx`, and the night pair is a different pair, not a filtered
-      // version of the day one.
+      // The pill reads `okBg` and `okText` from `useDashboardTokens()`. Both
+      // faces, under the real application theme: on the light one alone, a
+      // dark-token mapping regression would pass. `.pill.ok` is the artboards'
+      // `--chip-ok-bg` / `--chip-ok-tx`, and the night pair is a different
+      // pair, not a filtered version of the day one.
       await renderMediumIn(mode as 'light' | 'dark');
       const widget = within(gardensWidget());
 
@@ -1220,7 +1210,7 @@ describe('Gardens Medium row — the artboard’s own five elements (A4)', () =>
     }
   );
 
-  it('draws the widget’s header chip FILLED, not as an outline (A10-5)', async () => {
+  it('draws the widget’s header chip FILLED, not as an outline', async () => {
     // `Main.dc.html` l. 146 — `<span class="pill n num">3 jardins</span>`,
     // `.pill.n { background: var(--pill-bg); color: var(--pill-tx) }`. Every
     // header chip of the eight widgets is filled in the artboards; Gardens and
@@ -1250,11 +1240,11 @@ describe('Gardens Medium row — the artboard’s own five elements (A4)', () =>
   });
 
   it('draws the thumbnail in the artboard’s 48 x 40 box, not a 48 square', async () => {
-    // ROUND 5 (C2) — this test used to exercise NOTHING. jsdom lays nothing
-    // out, so `getBoundingClientRect` returned a zero rect and both bounds
-    // passed for any box at all; and the 4 × 3 fixture was width-limited, so
-    // even a real browser would have given the same cell for a 48 x 40 box and
-    // for a 48 square.
+    // On the DECLARATIONS, not on a rectangle: jsdom lays nothing out, so
+    // `getBoundingClientRect` is a zero rect here, and bounds read on it would
+    // pass for any box at all. And a 4 × 3 fixture is width-limited: even a
+    // real browser would give the same cell for a 48 x 40 box and for a 48
+    // square.
     //
     // A 4 × 6 fixture is HEIGHT-limited, which is the half the box was added
     // for: `fitPreview` measures (48 − 5) / 4 = 10.75 by width against
@@ -1279,11 +1269,10 @@ describe('Gardens Medium row — the artboard’s own five elements (A4)', () =>
   });
 });
 
-// ROUND 5 — the three Gardens deviations of the A10 list.
-describe('Gardens rows — the artboard’s own measurements (round 5)', () => {
+describe('Gardens rows — the artboard’s own measurements', () => {
   beforeEach(() => localStorage.setItem('smartcrops-language', 'en'));
 
-  it('lays a 1 px rule BETWEEN the Medium rows, and none under the last (A10-2)', async () => {
+  it('lays a 1 px rule BETWEEN the Medium rows, and none under the last', async () => {
     // `A2Novice.dc.html` writes `<div class="dv"></div>` between each pair of
     // rows — `.dv { height: 1px; background: var(--divider) }`. The widget drew
     // nothing at all, so three rows of a thumbnail, a name and two chips ran
@@ -1303,7 +1292,7 @@ describe('Gardens rows — the artboard’s own measurements (round 5)', () => {
     expect(rulesFor(rules[0]!).replace(/\s+/g, '')).toContain('height:1px');
   });
 
-  it('draws the table thumbnail in the artboard’s 40 x 30 box (A10-4)', async () => {
+  it('draws the table thumbnail in the artboard’s 40 x 30 box', async () => {
     // `Main.dc.html`: `<span class="tbox" style="width: 40px; height: 30px;">`
     // in the identity cell, where the widget had 34 x 26.
     //
@@ -1329,7 +1318,7 @@ describe('Gardens rows — the artboard’s own measurements (round 5)', () => {
     });
   });
 
-  it('picks the LAST-MODIFIED garden by instant, not by string (round 6, #4-9)', async () => {
+  it('picks the LAST-MODIFIED garden by instant, not by string', async () => {
     // `System.Text.Json` omits zero fractional seconds, so « 10:00:00Z » sorts
     // AFTER the later « 10:00:00.1Z » as a string. The Small card named the
     // wrong garden on exactly that pair.
@@ -1360,7 +1349,7 @@ describe('Gardens rows — the artboard’s own measurements (round 5)', () => {
     ).toBeInTheDocument();
   });
 
-  it('names the garden the Small card is about to open (A10-3)', async () => {
+  it('names the garden the Small card is about to open', async () => {
     // § 5 of the design contract: « un accès qui ne nomme pas sa destination
     // est un défaut ». The Small card showed a count, « Modifié il y a 4 mois »
     // and a chevron labelled « Ouvrir le dernier jardin modifié » — everything
@@ -1395,8 +1384,8 @@ describe('Gardens rows — the artboard’s own measurements (round 5)', () => {
   });
 });
 
-// ROUND 4 (part B) — the actions zone of § 4 of the design contract.
-describe('Gardens rows — the actions zone (round 4, part B)', () => {
+// The actions zone of § 4 of the design contract.
+describe('Gardens rows — the actions zone', () => {
   beforeEach(() => {
     localStorage.setItem('smartcrops-language', 'en');
     vi.mocked(fetchDashboardData).mockResolvedValue(
@@ -1451,7 +1440,7 @@ describe('Gardens rows — the actions zone (round 4, part B)', () => {
   });
 });
 
-describe('Gardens table — the actions column is frozen to the right (V8)', () => {
+describe('Gardens table — the actions column is frozen to the right', () => {
   beforeEach(() => {
     localStorage.setItem('smartcrops-language', 'en');
     vi.mocked(fetchDashboardData).mockResolvedValue(
@@ -1481,9 +1470,9 @@ describe('Gardens table — the actions column is frozen to the right (V8)', () 
   });
 
   it('declares its width, so the row is laid out around it', async () => {
-    // 80 px since round 3 (V14): round 2 declared 96 and drew about 103,
-    // because the cell also carried 8 px of padding on each side and a table
-    // cell takes the larger of its declaration and its content.
+    // 80 px, and no padding beyond the 2 px it counts: a table cell takes the
+    // larger of its declaration and its content, so more would draw the column
+    // wider than it declares.
     renderPage();
     await screen.findByText('Casa Lolo');
 
@@ -1500,17 +1489,15 @@ describe('Gardens table — the actions column is frozen to the right (V8)', () 
   ])(
     'fades into the row instead of drawing a rule down it, in %s',
     async (mode, rule, paper) => {
-      // ROUND 4, part B. Round 3 (V16) fixed the COLOUR of a 1 px vertical
-      // border here; § 4 of the design contract removes the border itself —
-      // « un fondu, pas une cloison ». Two of its rejections are the same
-      // defect seen twice: a continuous vertical rule is a separator no other
-      // surface of the product draws, and the hard edge it makes is what cut a
-      // word in half. 28 px of `transparent → card` does the one job the rule
-      // was doing, and does it by dimming the text rather than severing it.
+      // § 4 of the design contract asks for « un fondu, pas une cloison ». Two
+      // of its rejections are the same defect seen twice: a continuous vertical
+      // rule is a separator no other surface of the product draws, and the hard
+      // edge it makes cuts a word in half. 28 px of `transparent → card` does
+      // the one job the rule would do, and does it by dimming the text rather
+      // than severing it.
       //
       // The horizontal row rule stays — every other cell of the table draws it
-      // — and it still has to carry the token rather than `currentColor`,
-      // which is what V16 was about.
+      // — and it has to carry the token rather than `currentColor`.
       //
       // Rendered under the real application theme, deliberately: the page's
       // own test wrapper carries none, so `borderSubtle` would not resolve and
@@ -1599,7 +1586,7 @@ describe('Gardens table — the actions column is frozen to the right (V8)', () 
   });
 });
 
-describe('Gardens table — the plan thumbnail is in the identity cell (V11)', () => {
+describe('Gardens table — the plan thumbnail is in the identity cell', () => {
   beforeEach(() => {
     localStorage.setItem('smartcrops-language', 'en');
     vi.mocked(fetchDashboardData).mockResolvedValue(
@@ -1617,11 +1604,8 @@ describe('Gardens table — the plan thumbnail is in the identity cell (V11)', (
   });
 
   it('at Expert too, in the Full width', async () => {
-    // The defect, exactly, as it was: the thumbnail was tied to the HARVEST
-    // column being off, so it vanished the moment the Harvest widget joined the
-    // page. That condition transcribed a WIDTH arbitration of the frozen
-    // design, and V8's frozen actions column is what lifted it. The column
-    // itself is withdrawn since SMA-482 (D3); the thumbnail is at every formula.
+    // The thumbnail is at every formula and at both sizes of the table, tied to
+    // none of its columns.
     await renderExpert();
 
     expect(
@@ -1644,7 +1628,7 @@ describe('Gardens table — the plan thumbnail is in the identity cell (V11)', (
   });
 });
 
-describe('Gardens rows — rename and delete at EVERY size (V12)', () => {
+describe('Gardens rows — rename and delete at EVERY size', () => {
   beforeEach(() => {
     localStorage.setItem('smartcrops-language', 'en');
     vi.mocked(fetchDashboardData).mockResolvedValue(
@@ -1723,8 +1707,8 @@ describe('Gardens rows — rename and delete at EVERY size (V12)', () => {
       );
       expect(buttons).toEqual(['Edit Casa Lolo', 'Delete Casa Lolo']);
 
-      // The chevron closes the group. It is a LINK since round 3 (V15), so the
-      // last child is the anchor and the glyph sits inside it.
+      // The chevron closes the group. It is a LINK, so the last child is the
+      // anchor and the glyph sits inside it.
       const chevron = group!.lastElementChild!;
       expect(chevron.tagName).toBe('A');
       expect(chevron).toHaveAttribute('data-row-chevron');
@@ -1760,9 +1744,9 @@ describe('Gardens Medium row — the description, for zero pixels', () => {
 
   it('is reachable by the keyboard — the row link is the tab stop that carries it', async () => {
     // MUI's popper opens on KEYBOARD focus, which jsdom cannot produce:
-    // `:focus-visible` is false there even after a real `user-event` Tab (round
-    // 1 probed it). What a keyboard user gets is asserted instead — the link is
-    // in the tab order and carries the whole text.
+    // `:focus-visible` is false there even after a real `user-event` Tab. What
+    // a keyboard user gets is asserted instead — the link is in the tab order
+    // and carries the whole text.
     const text = 'Balcon plein sud, arrosage tous les deux jours.';
     vi.mocked(fetchDashboardData).mockResolvedValue(describedGarden(text));
 
@@ -1821,30 +1805,16 @@ describe('Gardens Medium row — the description, for zero pixels', () => {
   });
 });
 
-// ── The two smaller observations that came with V8 ────────────────────────────
-// Only ONE of them is a defect of its own. The MÉTÉO column reading « Bientô »
-// / « So » is the horizontal overflow itself, seen at the scrollport's edge:
-// the marker declares `white-space: nowrap` and an inline-block's own minimum
-// width, so nothing inside the cell truncates it — it was simply the last thing
-// on screen before the table ran off the card. It is answered by V8 (the row is
-// reachable, and the frozen column no longer forces a horizontal hunt for the
-// buttons), not by a change to the cell. The percentage is a real defect.
-
 describe('The occupancy figure never breaks in two', () => {
   beforeEach(() => localStorage.setItem('smartcrops-language', 'en'));
 
   it('declares nowrap, so « 10 % » stays on one line in an 84 px cell', async () => {
-    // The space between the figure and the sign is an ordinary one, so a
-    // squeezed OCCUPATION column was free to wrap there — and a percentage
-    // split over two lines is not a percentage. Asserted on the declaration:
-    // jsdom lays nothing out, so a measured line count would be zero here.
-    // A fixture that PRODUCES the figure the test is about (round 7, S09 —
-    // Extension #7-19 / #8-13): the twelve `cellsJson` entries it used to
-    // carry had no `row` / `col` and a `soil` no `SoilType` knows, so the
-    // parser dropped every one and the figure under test was « 0 % » — which
-    // still matched. Six of the twelve cells of the 4 × 3 fixture are taken by
-    // one 2 × 3 placement: « 50% », two digits and a sign, the width that
-    // wrapped.
+    // The figure stays on one line in a squeezed OCCUPATION column, whatever
+    // stands between it and its sign: a percentage split over two lines is not
+    // a percentage. Asserted on the declaration: jsdom lays nothing out, so a
+    // measured line count would be zero here. A fixture that PRODUCES the
+    // figure the test is about: six of the twelve cells of the 4 × 3 fixture
+    // are taken by one 2 × 3 placement — « 50% », two digits and a sign.
     vi.mocked(fetchDashboardData).mockResolvedValue(
       dashboardWith([
         gardenWith(3, {
@@ -1856,19 +1826,18 @@ describe('The occupancy figure never breaks in two', () => {
     renderPage();
     await screen.findAllByText('Casa Lolo');
 
-    // « 50% » in English since round 7 (S46): the sign follows the figure the
-    // way the language writes it.
+    // « 50% » in English: the sign follows the figure the way the language
+    // writes it.
     const figure = within(gardensWidget()).getByText('50%');
     expect(rulesFor(figure)).toContain('white-space:nowrap');
   });
 });
 
-// ── Round 3 (V15): the chevron opens the garden ──────────────────────────────
-// It never did. It carried `pointerEvents: 'none'`, so a click went through it;
-// on the Medium row that went unnoticed while it still sat INSIDE the row link,
-// and round 2 moved it out to put the two buttons before it. On the Large table
-// it was inert from the first commit.
-describe('Gardens rows — the chevron opens the garden (V15)', () => {
+// ── The chevron opens the garden ────────────────────────────────────────────
+// It is a link of its own: every other link of the row stops before the
+// actions, so an inert glyph — `pointerEvents: 'none'` — would let a click go
+// through to nothing.
+describe('Gardens rows — the chevron opens the garden', () => {
   beforeEach(() => {
     localStorage.setItem('smartcrops-language', 'en');
     vi.mocked(fetchDashboardData).mockResolvedValue(
@@ -1978,12 +1947,11 @@ describe('Gardens rows — the chevron opens the garden (V15)', () => {
   );
 });
 
-// ROUND 6 (partie D) — the finishes of the N5 list, at the artboards' own
-// measurements.
-describe('Gardens rows — the N5 finishes (round 6, partie D)', () => {
+// The finishes, at the artboards' own measurements.
+describe('Gardens rows — the finishes', () => {
   beforeEach(() => localStorage.setItem('smartcrops-language', 'en'));
 
-  it('gives the Medium type chip the glyph `A2Novice` draws for its type (N5-1)', async () => {
+  it('gives the Medium type chip the glyph `A2Novice` draws for its type', async () => {
     // `<span class="pill type"><svg class="ic" width="14">…</svg>Terrasse</span>`
     // — the path matches `Deck`; `.pill.type .ic { color: var(--prim) }`.
     vi.mocked(fetchDashboardData).mockResolvedValue(
@@ -1999,10 +1967,10 @@ describe('Gardens rows — the N5 finishes (round 6, partie D)', () => {
     expect(chip.querySelector('svg[data-testid="DeckIcon"]')).not.toBeNull();
   });
 
-  // ONE render per test (round 7, S17 — Extension #6-14): the two artboards
-  // used to share one `it` through a mid-test `cleanup()`, so a Medium
-  // regression hid a table one and the failure named one test for two things.
-  it('gives the Medium « Ornamental » chip its 13 px glyph (N5-1)', async () => {
+  // ONE render per test: sharing one `it` through a mid-test `cleanup()`, the
+  // two artboards would let a Medium regression hide a table one, and the
+  // failure would name one test for two things.
+  it('gives the Medium « Ornamental » chip its 13 px glyph', async () => {
     // `A2Novice`: `<span class="pill orn"><svg class="ic" width="13">…</svg>
     // Ornemental</span>`, matched `FilterVintageOutlined`.
     vi.mocked(fetchDashboardData).mockResolvedValue(
@@ -2014,7 +1982,7 @@ describe('Gardens rows — the N5 finishes (round 6, partie D)', () => {
     expect(rulesFor(medium).replace(/\s+/g, '')).toContain('height:26px');
   });
 
-  it('writes the table « Ornamental » chip bare, 24 px high (N5-2)', async () => {
+  it('writes the table « Ornamental » chip bare, 24 px high', async () => {
     // `Main.dc.html`'s table writes the same chip without a glyph (`.tbl .pill
     // { height: 24px }`). The Gardener preset is the Large table, which the
     // outer `beforeEach` already serves.
@@ -2028,7 +1996,7 @@ describe('Gardens rows — the N5 finishes (round 6, partie D)', () => {
     expect(rulesFor(table).replace(/\s+/g, '')).toContain('height:24px');
   });
 
-  it('draws the column headers as `.tbl .th` (N5-4)', async () => {
+  it('draws the column headers as `.tbl .th`', async () => {
     // `font-weight: 800; letter-spacing: 0.02em; line-height: 1.25; padding:
     // 0 10px 10px 0; align-self: end`.
     vi.mocked(fetchDashboardData).mockResolvedValue(dashboardWith([gardenWith(3)]));
@@ -2045,7 +2013,7 @@ describe('Gardens rows — the N5 finishes (round 6, partie D)', () => {
     expect(rules).toContain('vertical-align:bottom');
   });
 
-  it('stacks the Medium rows in a plain column, 6 px of air each, the link at the bottom (N5-8)', async () => {
+  it('stacks the Medium rows in a plain column, 6 px of air each, the link at the bottom', async () => {
     vi.mocked(fetchDashboardData).mockResolvedValue(dashboardWith([gardenWith(3)]));
     await renderMedium();
 
@@ -2062,7 +2030,7 @@ describe('Gardens rows — the N5 finishes (round 6, partie D)', () => {
     expect(rules).not.toContain('space-evenly');
   });
 
-  it('sets the garden name’s line-height to 1.25 (N5-10)', async () => {
+  it('sets the garden name’s line-height to 1.25', async () => {
     vi.mocked(fetchDashboardData).mockResolvedValue(dashboardWith([gardenWith(3)]));
     await renderMedium();
 
@@ -2071,13 +2039,12 @@ describe('Gardens rows — the N5 finishes (round 6, partie D)', () => {
   });
 });
 
-// ROUND 7 — the four table and Small-card findings of the three closing
-// Extension runs (S30, S31, S35, S45), each a thing a user or a screen reader
-// meets.
-describe('Gardens rows — the closing findings (round 7)', () => {
+// Four things of the table and of the Small card, each one a user or a screen
+// reader meets.
+describe('Gardens rows — the table and the Small card', () => {
   beforeEach(() => localStorage.setItem('smartcrops-language', 'en'));
 
-  it('names the comparison table after its widget (S35 — Extension #8-5)', async () => {
+  it('names the comparison table after its widget', async () => {
     // Column headers and no name: a screen reader reaching the table from the
     // rotor announced an unnamed table, with nothing to say whose it is.
     vi.mocked(fetchDashboardData).mockResolvedValue(dashboardWith([gardenWith(3)]));
@@ -2089,7 +2056,7 @@ describe('Gardens rows — the closing findings (round 7)', () => {
     ).toBeInTheDocument();
   });
 
-  it('makes the identity cell the row’s header, so every cell is read with its garden (S31 — Extension #7-12)', async () => {
+  it('makes the identity cell the row’s header, so every cell is read with its garden', async () => {
     vi.mocked(fetchDashboardData).mockResolvedValue(
       dashboardWith([
         gardenWith(3, { id: 'g1', name: 'Casa Lolo' }),
@@ -2109,7 +2076,7 @@ describe('Gardens rows — the closing findings (round 7)', () => {
     expect(rulesFor(headers[0]!).replace(/\s+/g, '')).toContain('font-weight:400');
   });
 
-  it('declares the 44 px row minimum as a `height`, which a table cell honours (S45 — Extension #8-7)', async () => {
+  it('declares the 44 px row minimum as a `height`, which a table cell honours', async () => {
     // CSS leaves `min-height` on a table cell undefined and browsers ignore
     // it, so the touch-target minimum was declared and never enforced.
     vi.mocked(fetchDashboardData).mockResolvedValue(dashboardWith([gardenWith(3)]));
@@ -2125,7 +2092,7 @@ describe('Gardens rows — the closing findings (round 7)', () => {
     expect(rules).not.toContain('min-height:44px');
   });
 
-  it('a wire `updatedAt` it cannot read is the OLDEST garden, never the last modified (S30 — Extension #7-11)', async () => {
+  it('a wire `updatedAt` it cannot read is the OLDEST garden, never the last modified', async () => {
     // The seed branch accepted a first garden whose `updatedAt` parsed to
     // `NaN`, and every later `>` against `NaN` is false: that garden was named
     // for good, whatever the others' timestamps.
@@ -2157,14 +2124,13 @@ describe('Gardens rows — the closing findings (round 7)', () => {
   });
 });
 
-// ROUND 8 — Extension #9-12: the guard S30 gave the SORT, extended to the
-// three places that DISPLAY the date. `new Date('not a date')` is an
-// `Invalid Date`; every branch of `formatRelativeDate` then compares `NaN`,
-// falls through, and answers « now » — so the card, the MODIFIED column and
-// the Expert sub-line stated « Modified now » for a timestamp they could not
-// read. Each site now draws the missing-data mark in the place the date would
-// have been, and never the word « now ».
-describe('Gardens — an unreadable `updatedAt` is never displayed as « now » (round 8)', () => {
+// The guard of the SORT, extended to the three places that DISPLAY the date.
+// `new Date('not a date')` is an `Invalid Date`; every branch of
+// `formatRelativeDate` then compares `NaN`, falls through, and answers « now »:
+// the card, the MODIFIED column and the Expert sub-line would state « Modified
+// now » for a timestamp they cannot read. Each site draws the missing-data mark
+// in the place the date would have been, never the word « now ».
+describe('Gardens — an unreadable `updatedAt` is never displayed as « now »', () => {
   beforeEach(() => localStorage.setItem('smartcrops-language', 'en'));
 
   const unreadable = () =>
@@ -2219,7 +2185,7 @@ describe('Gardens — an unreadable `updatedAt` is never displayed as « now » 
 
   it('the sub-line under the name, at Expert', async () => {
     // Expert: the Full width, whose table has no MODIFIED column — « Modified
-    // … » sits under the garden's name (round 4, A5) — the third display site.
+    // … » sits under the garden's name — the third display site.
     vi.mocked(fetchDashboardData).mockResolvedValue(dashboardWith([unreadable()]));
 
     await renderExpert();
@@ -2235,8 +2201,8 @@ describe('Gardens — an unreadable `updatedAt` is never displayed as « now » 
 // on a PHONE is `A9NovicePhone.dc.html` l. 292-299 — a 40 × 34 thumbnail, the
 // name on a line of its own over its type chip (no glyph), the count pill, the
 // chevron — with the pencil and the bin of amendment A3 kept at their place.
-// Measured on `5282852` at 360 px, the name had 12 px (« T. », « B », « P. »);
-// the pixels after this step are the layout harness's. Here, the shape.
+// Measured at 360 px in the desktop's form, the name has 12 px (« T. », « B »,
+// « P. »); the pixels of this one are the layout harness's. Here, the shape.
 describe('Gardens Medium row on a phone — the A9 line, the actions kept (mobile lot, step 6)', () => {
   /** The page believes it is under 600px: `useMediaQuery(down('sm'))` answers true. */
   const stubPhone = () => stubMatchMedia(PHONE);

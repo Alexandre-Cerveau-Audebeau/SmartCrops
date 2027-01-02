@@ -3,15 +3,15 @@ import { contrast, hex, over, type Rgb } from '../test/contrast';
 import { createAppTheme } from '../theme';
 import { getDashboardTokens } from './dashboardTokens';
 
-// ROUND 7 (S40 — Extension #7-25) — the ornamental chip's text reads at AA.
+// The ornamental chip's text reads at AA.
 //
-// `--orn-tx` `#A34D74` on `--orn-bg` `#F8E3EC` measured 4,44:1: under the
-// 4,5:1 floor WCAG 2 (1.4.3) sets for text below 18 pt, which 13 px chip text
-// is. The token is the ONE place every ornamental chip reads its colour from,
-// so the ratio is asserted on the token, in both modes, with the formula of the
-// standard rather than a literal that would pass for the wrong reason. The
-// arithmetic lives in `src/test/contrast.ts` since PR 3b/5 round 1 (V20), so
-// the weather widget's visibility test reads the same formula.
+// The artboards' `--orn-tx` `#A34D74` on `--orn-bg` `#F8E3EC` measures 4,44:1:
+// under the 4,5:1 floor WCAG 2 (1.4.3) sets for text below 18 pt, which 13 px
+// chip text is. The token is the ONE place every ornamental chip reads its
+// colour from, so the ratio is asserted on the token, in both modes, with the
+// formula of the standard rather than a literal that would pass for the wrong
+// reason. The arithmetic lives in `src/test/contrast.ts`, so the weather
+// widget's visibility test reads the same formula.
 
 // SMA-336 PR 3b/5 — the weather palette, transcribed from `A5MeteoTailles.dc.html`.
 describe('the weather tokens (PR 3b/5)', () => {
@@ -74,13 +74,13 @@ describe('the weather tokens (PR 3b/5)', () => {
    * sowing green, which the frozen design takes from the plant detail timeline
    * (`_spec.md` § 5) and which that page already ships, measures 2.20:1.
    *
-   * It is not amended here: unlike `ornText` and `rainText` (round 7, S40),
-   * which the suite darkened because they are TEXT under the 4.5:1 floor,
-   * these four colour 4 px bars and 12 px legend squares, and no surface of
-   * this widget prints a word in them (the MonthBlock suite pins that). The
-   * meaning never rests on the hue: every lane is named in the legend and
-   * again in each row's spoken sentence. The figure is recorded so a future
-   * reader can weigh the trade rather than rediscover it.
+   * It is not amended here: unlike `ornText` and `rainText`, which the suite
+   * darkened because they are TEXT under the 4.5:1 floor, these four colour
+   * 4 px bars and 12 px legend squares, and no surface of this widget prints a
+   * word in them (the MonthBlock suite pins that). The meaning never rests on
+   * the hue: every lane is named in the legend and again in each row's spoken
+   * sentence. The figure is recorded so a future reader can weigh the trade
+   * rather than rediscover it.
    */
   it('records what each lane measures over its card — the sowing green is the low one', () => {
     const light = getDashboardTokens('light');

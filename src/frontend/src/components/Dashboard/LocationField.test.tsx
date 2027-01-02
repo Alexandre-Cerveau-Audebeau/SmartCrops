@@ -258,7 +258,7 @@ describe('LocationField — what it shows', () => {
     expect(screen.getByText('Searching…')).toBeInTheDocument();
   });
 
-  it('is labelled « Ville » in French, with the example and the help (Q5, settled by the measure — V22)', () => {
+  it('is labelled « Ville » in French, with the example and the help (Q5, settled by the measure)', () => {
     localStorage.setItem('smartcrops-language', 'fr');
     render(
       <LanguageProvider>
@@ -276,7 +276,7 @@ describe('LocationField — what it shows', () => {
     );
   });
 
-  it('carries the example and the help in English too, and sends the typed text AS IS — no country added in secret (V22)', async () => {
+  it('carries the example and the help in English too, and sends the typed text AS IS — no country added in secret', async () => {
     const input = renderField();
 
     expect(input.placeholder).toBe('Écully, France');

@@ -81,12 +81,12 @@ describe('useDashboardWeather (SMA-336 PR 3b/5)', () => {
     expect(result.current.refreshing).toBe(false);
   });
 
-  it('a FAILED replacement KEEPS the last known weather and raises loadError (round 3, E2 b)', async () => {
-    // GitHub 4009816076: clearing the aggregate on a failed re-fetch made the
-    // location dialog — live on the aggregate since D4 — say « no place saved »
-    // over a place the page had read a minute ago. The last known aggregate
-    // stays, the way the server cache serves « stale »; `loadError` says the
-    // refresh failed, and the surfaces that draw figures branch on it first.
+  it('a FAILED replacement KEEPS the last known weather and raises loadError', async () => {
+    // Clearing the aggregate on a failed re-fetch would take from the location
+    // dialog, live on it, the name of a place the page read a minute ago. The
+    // last known aggregate stays, the way the server cache serves « stale »;
+    // `loadError` says the refresh failed, and the surfaces that draw figures
+    // branch on it first.
     vi.mocked(fetchDashboardWeather).mockResolvedValueOnce(lyon());
     const { result } = renderHook(() => useDashboardWeather('fr'));
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -109,13 +109,13 @@ describe('useDashboardWeather (SMA-336 PR 3b/5)', () => {
     expect(result.current.data.locations).toHaveLength(1);
   });
 
-  describe('refetchAfterMutation() — the re-read that follows a location write (round 4, F1)', () => {
-    // Extension adeab24a / 6e4d5a7c: `refetch()` also ran after « Utiliser »,
-    // « Retirer » and « Revenir à la ville du profil » had been accepted by the
-    // server. When THAT re-read failed, E2 (b) kept the aggregate of BEFORE the
-    // write, and the gear panel and the dialog named the old place and offered
-    // « Retirer » on a default the server had already dropped. A re-read that
-    // follows a write marks the aggregate stale BEFORE the request goes out.
+  describe('refetchAfterMutation() — the re-read that follows a location write', () => {
+    // Once « Utiliser », « Retirer » or « Revenir à la ville du profil » is
+    // accepted by the server, a plain `refetch()` that failed would keep the
+    // aggregate of BEFORE the write: the gear panel and the dialog would name
+    // the old place and offer « Retirer » on a default the server has already
+    // dropped. A re-read that follows a write marks the aggregate stale BEFORE
+    // the request goes out.
     it('keeps the current weather on screen while the re-read is in flight — no blink', async () => {
       vi.mocked(fetchDashboardWeather).mockResolvedValueOnce(lyon());
       const { result } = renderHook(() => useDashboardWeather('fr'));
@@ -161,7 +161,8 @@ describe('useDashboardWeather (SMA-336 PR 3b/5)', () => {
       expect(result.current.data.locations.map((l) => l.name)).toEqual(['Annecy']);
       expect(result.current.loadError).toBe(false);
 
-      // The stale mark was lifted with the answer: E2 (b) applies again.
+      // The stale mark was lifted with the answer: a failed refresh keeps the
+      // last known weather again.
       act(() => result.current.refetch());
       await waitFor(() => expect(pending.length).toBe(2));
       await act(async () => {
@@ -224,8 +225,8 @@ describe('useDashboardWeather (SMA-336 PR 3b/5)', () => {
   });
 
   it('ignores a superseded response that lands after refetch() but before the effect re-runs', async () => {
-    // The synchronous invalidation `useGardens` earned (SMA-421 R1): the
-    // request id moves in the handler itself.
+    // The synchronous invalidation `useGardens` earned (SMA-421): the request
+    // id moves in the handler itself.
     const pending = deferred();
     const { result } = renderHook(() => useDashboardWeather('fr'));
     await waitFor(() => expect(pending.length).toBe(1));

@@ -138,7 +138,7 @@ describe('fetchDashboardWeather — the aggregate is accepted whole', () => {
     ['day.chanceOfSnow', (root: ReturnType<typeof aggregate>) => { root.locations[0]!.days[0]!.chanceOfSnow = null; }],
     ['hour.isDay', (root: ReturnType<typeof aggregate>) => { root.locations[0]!.days[0]!.hours[0]!.isDay = null; }],
     ['hour.chanceOfRain', (root: ReturnType<typeof aggregate>) => { root.locations[0]!.days[0]!.hours[0]!.chanceOfRain = null; }],
-  ])('accepts null on %s (PR 3a round 1, K3 — the provider did not say)', async (_field, edit) => {
+  ])('accepts null on %s (PR 3a — the provider did not say)', async (_field, edit) => {
     mockFetch(withEdit(edit));
 
     await expect(fetchDashboardWeather('fr')).resolves.toBeDefined();
@@ -181,7 +181,7 @@ describe('fetchDashboardWeather — the aggregate is accepted whole', () => {
 describe('fetchDashboardWeather — a malformed body is refused', () => {
   const MALFORMED = /Malformed weather aggregate/;
 
-  it('rejects an empty body — the 204 lesson (round 1, E19)', async () => {
+  it('rejects an empty body — the 204 lesson', async () => {
     mockEmptyBody();
 
     await expect(fetchDashboardWeather('fr')).rejects.toThrow(MALFORMED);
@@ -269,8 +269,8 @@ describe('searchLocations', () => {
     ['a pick without coordinates', [{ name: 'Lyon', region: null, country: 'France' }]],
     ['a pick with string coordinates', [{ ...pickFixture(), latitude: '45.76' }]],
     ['a pick without a name', [{ ...pickFixture(), name: undefined }]],
-    // Round 1, G10 — off the globe: the location endpoints hold ±90 / ±180,
-    // and a pick they would refuse is a malformed answer, not a valid choice.
+    // Off the globe: the location endpoints hold ±90 / ±180, and a pick they
+    // would refuse is a malformed answer, not a valid choice.
     ['a latitude past the pole', [pickFixture({ latitude: 120 })]],
     ['a latitude a fraction under −90', [pickFixture({ latitude: -90.5 })]],
     ['a longitude past the antimeridian', [pickFixture({ longitude: 250 })]],
@@ -293,7 +293,7 @@ describe('searchLocations', () => {
     await expect(searchLocations('Lyon')).resolves.toHaveLength(1);
   });
 
-  it('accepts the poles and the antimeridian themselves — the bounds are inclusive (G10)', async () => {
+  it('accepts the poles and the antimeridian themselves — the bounds are inclusive', async () => {
     mockFetch([
       pickFixture({ name: 'North', latitude: 90, longitude: 0 }),
       pickFixture({ name: 'South', latitude: -90, longitude: 180 }),

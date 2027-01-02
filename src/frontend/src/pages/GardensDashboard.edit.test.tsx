@@ -70,8 +70,8 @@ import {
 } from '../services/dashboardApi';
 
 // SMA-336 PR 2/5 — an empty aggregate: these tests are about the GRID, not the
-// data. The shape comes from the shared fixture (round 7, S02), so the three
-// dashboard suites cannot disagree about it.
+// data. The shape comes from the shared fixture, so the three dashboard suites
+// cannot disagree about it.
 
 /**
  * jsdom lays nothing out: every `getBoundingClientRect` is a zero rect, so
@@ -85,8 +85,8 @@ import {
  */
 const CELL = 280;
 const ROW = 200;
-// Round 4 (E'''5): the production gutter, not a copy of its current value —
-// the fixture geometry and the grid must move together.
+// The production gutter, not a copy of its current value — the fixture geometry
+// and the grid must move together.
 const GUTTER = DASHBOARD_SPACING.gutter;
 
 function stubGridGeometry(sizes?: Record<string, DashboardSize>) {
@@ -117,12 +117,12 @@ function stubGridGeometry(sizes?: Record<string, DashboardSize>) {
   Element.prototype.scrollIntoView = () => {};
   Element.prototype.getBoundingClientRect = function (this: Element) {
     const key = keyOf(this);
-    // Round 4 (N'''1): the GRID widgets only. During a drag, DashboardGrid
-    // renders the active block a second time inside `[data-drag-overlay]`,
-    // `data-widget` and all; a document-wide query therefore carries that key
-    // twice, and since `packGrid` keys its placements by a Map, the overlay's
-    // placement replaced the grid slot's. The mixed-size assertions then read
-    // a cell the production grid does not have.
+    // The GRID widgets only. During a drag, DashboardGrid renders the active
+    // block a second time inside `[data-drag-overlay]`, `data-widget` and all;
+    // a document-wide query would carry that key twice, and since `packGrid`
+    // keys its placements by a Map, the overlay's placement would replace the
+    // grid slot's: the mixed-size assertions would read a cell the production
+    // grid does not have.
     const order = renderedKeys();
     const index = key ? order.indexOf(key) : -1;
     if (index < 0) {
@@ -133,11 +133,11 @@ function stubGridGeometry(sizes?: Record<string, DashboardSize>) {
     }
     if (sizes) {
       // Four columns laid out by the SAME sparse packing the production code
-      // models (round 3, V6). Saying it plainly: this fixture and the sorting
-      // strategy share the placement model, so the render tests below pin that
-      // the STRATEGY composes translations which keep the target areas
-      // disjoint. Whether the model matches the browser is what the hand-written
-      // expectations of `dashboardLayoutGrid.test.ts` pin, independently.
+      // models. Saying it plainly: this fixture and the sorting strategy share
+      // the placement model, so the render tests below pin that the STRATEGY
+      // composes translations which keep the target areas disjoint. Whether the
+      // model matches the browser is what the hand-written expectations of
+      // `dashboardLayoutGrid.test.ts` pin, independently.
       const cell = placementFor(order).get(key!)!;
       const left = cell.col * (CELL + GUTTER);
       const top = cell.row * (ROW + GUTTER);
@@ -216,10 +216,10 @@ function stubPhoneGeometry(heights: Record<string, number>) {
 
 /**
  * The breakpoint the page believes it is at. `DashboardGrid` reads the column
- * count with `useMediaQuery` (round 3, V6), and jsdom ships no `matchMedia`:
- * without this stub MUI answers `false` to everything, the strategy packs for
- * ONE column while the geometry below lays four out, and the reflow assertions
- * would compare two different grids. Same stub shape as Navbar.test.tsx.
+ * count with `useMediaQuery`, and jsdom ships no `matchMedia`: without this
+ * stub MUI answers `false` to everything, the strategy packs for ONE column
+ * while the geometry below lays four out, and the reflow assertions would
+ * compare two different grids. Same stub shape as Navbar.test.tsx.
  */
 function stubColumns(columns: 1 | 2 | 4) {
   // Installed in `beforeEach` and NEVER removed in `afterEach`. With vitest's
@@ -287,7 +287,7 @@ const renderedKeys = () =>
 
 /**
  * The node `useSortable` writes its transform on: the grid cell. The card sits
- * one wrapper below it since round 1 (G6), the wrapper that carries the wobble.
+ * one wrapper below it, the wrapper that carries the wobble.
  */
 const sortableNode = (key: string) =>
   gridWidgets()
@@ -388,13 +388,12 @@ async function enterEditModeWithLanguageProbe() {
 
 /**
  * Weather fetches whose answers the test releases BY HAND — the pattern of
- * `useDashboardWeather.test.ts` (round 4, F3 — Extension 7291bfa1 / 273c65c4,
- * GitHub 4010193165). A test that models a failed refresh rejects the promise
- * itself, inside `act`, and asserts once the rejection handler HAS run —
- * instead of waiting for the request to START and trusting the microtask
+ * `useDashboardWeather.test.ts`. A test that models a failed refresh rejects
+ * the promise itself, inside `act`, and asserts once the rejection handler HAS
+ * run — instead of waiting for the request to START and trusting the microtask
  * order to have run the handler before the assertion. Installed as the mock's
- * implementation: a `mockResolvedValueOnce` queued before it still answers
- * the first call.
+ * implementation: a `mockResolvedValueOnce` queued before it still answers the
+ * first call.
  */
 function deferredWeather() {
   const resolvers: Array<{
@@ -640,12 +639,11 @@ describe('GardensDashboard — Edit mode chrome (SMA-336)', () => {
     expect(back).toBe(edit);
   });
 
-  // SMA-437, lot V39, step A3 (A-10.6 — the rule of #278, A-6) — a live
-  // region announces a CHANGE of its content, not the content it is inserted
-  // with. The save indicator's region was mounted only once it had something
-  // to say, already filled with « Saving… » (measured by the pre-flight with a
-  // MutationObserver): mounted once, born empty, the same node then carries
-  // each state — the idiom of the create dialog's region in the same page.
+  // SMA-437, lot V39, step A3 (A-10.6, A-6) — a live region announces a CHANGE
+  // of its content, not the content it is inserted with. Mounted only once it
+  // had something to say, the save indicator's region would come already filled
+  // with « Saving… »: mounted once, born empty, the same node carries each
+  // state — the idiom of the create dialog's region in the same page.
   it('mounts the save indicator’s status region EMPTY before any change, and the same node then says « Saving… » and « Saved » (A-10.6)', async () => {
     // The save HELD until the test lets it go (SMA-437):
     // « Saving… » is transient, and the region is checked again after
@@ -715,7 +713,7 @@ describe('GardensDashboard — Edit mode chrome (SMA-336)', () => {
     expect(screen.getByRole('group', { name: 'Size of Weather: Medium' })).toBeInTheDocument();
   });
 
-  it('stands each top control on the artboard’s own 26 px chip (A10-10)', async () => {
+  it('stands each top control on the artboard’s own 26 px chip', async () => {
     // `A6Modifier.dc.html` — `.hb { position: absolute; top: 6px; width: 26px;
     // height: 26px; border-radius: 50%; background: var(--surface); border:
     // 1px solid var(--card-bd) }` for the hide chip and the gear, and `.mv { top:
@@ -725,7 +723,7 @@ describe('GardensDashboard — Edit mode chrome (SMA-336)', () => {
     //
     // The GEOMETRY is what is asserted: this file renders without the product
     // theme, so `surfaceSubtle` and `borderSubtle` would not resolve here and
-    // an assertion on them would be about MUI's defaults (round 3, V16).
+    // an assertion on them would be about MUI's defaults.
     await enterEditMode();
 
     for (const name of ['Hide Weather', 'Weather options']) {
@@ -772,8 +770,8 @@ describe('GardensDashboard — Edit mode chrome (SMA-336)', () => {
     await enterEditMode();
 
     expect(screen.queryByRole('button', { name: 'Hide Gardens' })).toBeNull();
-    // Round 1 (E6 / G7): role="img" is what makes the aria-label reliably
-    // reach assistive technology — a generic div forbids an author name.
+    // role="img" is what makes the aria-label reliably reach assistive
+    // technology — a generic div forbids an author name.
     const lock = screen.getByRole('img', { name: "Gardens can’t be hidden" });
     expect(lock).toBeInTheDocument();
     expect(screen.getByLabelText("Gardens can’t be hidden")).toBe(lock);
@@ -789,11 +787,11 @@ describe('GardensDashboard — Edit mode chrome (SMA-336)', () => {
     expect(
       within(panel).getByText('No option for this widget yet.')
     ).toBeInTheDocument();
-    // A BUTTON, not a menu item (round 1, G6): the surface is a Popover now.
+    // A BUTTON, not a menu item: the surface is a Popover.
     expect(within(panel).getByRole('button', { name: 'Done' })).toBeInTheDocument();
   });
 
-  it('the Weather gear carries « Location… », which opens the location dialog on the profile default (round 1, V21 a)', async () => {
+  it('the Weather gear carries « Location… », which opens the location dialog on the profile default', async () => {
     await enterEditMode();
 
     fireEvent.click(screen.getByRole('button', { name: 'Weather options' }));
@@ -814,12 +812,11 @@ describe('GardensDashboard — Edit mode chrome (SMA-336)', () => {
     expect(within(dialog).queryByRole('button', { name: 'Remove' })).toBeNull();
   });
 
-  it('the Weather gear says a default EXISTS when every garden overrides it, not « no place saved » (round 2, D5)', async () => {
-    // Extension cdfbd4df / GitHub 4009200274: the profile default is named
-    // through a link that inherits it; when every garden carries its own
-    // override no link does, `profileCurrent` is null — and the panel printed
-    // the sentence of an account WITHOUT a default. The dialog had the third
-    // line since round 1 (V21); the panel now says the same.
+  it('the Weather gear says a default EXISTS when every garden overrides it, not « no place saved »', async () => {
+    // The profile default is named through a link that inherits it; when every
+    // garden carries its own override no link does, and `profileCurrent` is
+    // null: the sentence of an account WITHOUT a default would be false. The
+    // panel says what the dialog says: a default place is saved.
     vi.mocked(fetchDashboardData).mockResolvedValue(
       dashboardWith([gardenFixture({ id: 'g1', name: 'Terrasse' })])
     );
@@ -841,11 +838,11 @@ describe('GardensDashboard — Edit mode chrome (SMA-336)', () => {
     expect(within(panel).queryByText('No place saved yet.')).toBeNull();
   });
 
-  it('opened while the aggregate still loads, the dialog FILLS IN when it lands — a live target, not a snapshot (round 2, D4)', async () => {
-    // Extension 7d3f6056 / 458cd620: `openLocate(null)` photographed
-    // `profileCurrent` null and `profileLocated` false from EMPTY_WEATHER_DATA
-    // into `locateTarget`, and nothing refreshed it when the aggregate landed —
-    // the dialog said « no place saved » and hid Remove over a stored default.
+  it('opened while the aggregate still loads, the dialog FILLS IN when it lands — a live target, not a snapshot', async () => {
+    // The dialog reads its target live. A photograph taken as it opens would
+    // hold what EMPTY_WEATHER_DATA gives — `profileCurrent` null,
+    // `profileLocated` false —, and nothing would refresh it when the aggregate
+    // lands: the stored default never named, Remove never offered.
     let deliver!: (data: DashboardWeatherData) => void;
     vi.mocked(fetchDashboardWeather).mockImplementation(
       () =>
@@ -873,7 +870,7 @@ describe('GardensDashboard — Edit mode chrome (SMA-336)', () => {
     expect(within(dialog).queryByText('No place saved yet.')).toBeNull();
   });
 
-  it('while the aggregate loads, neither the gear panel nor the dialog claims that nothing is stored (round 2, D4)', async () => {
+  it('while the aggregate loads, neither the gear panel nor the dialog claims that nothing is stored', async () => {
     vi.mocked(fetchDashboardWeather).mockImplementation(
       () => new Promise<DashboardWeatherData>(() => undefined)
     );
@@ -891,10 +888,10 @@ describe('GardensDashboard — Edit mode chrome (SMA-336)', () => {
     expect(within(dialog).queryByRole('button', { name: 'Remove' })).toBeNull();
   });
 
-  it('a page whose weather request FAILED says the weather is unavailable — never « no place saved » (round 3, E2 a)', async () => {
-    // GitHub 4009816076: `useDashboardWeather` raised `loadError`, the page
-    // passed only `loading`, and both the gear panel and the dialog printed the
-    // sentence of an account WITHOUT a default over a place they could not read.
+  it('a page whose weather request FAILED says the weather is unavailable — never « no place saved »', async () => {
+    // The page hands the failure on beside the loading: told of `loading` alone,
+    // the gear panel and the dialog would both print the sentence of an account
+    // WITHOUT a default over a place they could not read.
     vi.mocked(fetchDashboardWeather).mockRejectedValue(new Error('provider down'));
     await enterEditMode();
 
@@ -917,13 +914,12 @@ describe('GardensDashboard — Edit mode chrome (SMA-336)', () => {
     expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeEnabled();
   });
 
-  it('a dialog open on an existing place KEEPS it when a PASSIVE re-fetch fails (round 3, E2 b)', async () => {
-    // The hook used to clear the aggregate on a failed replacement; live on
-    // the aggregate since D4, the dialog then flipped to « no place saved » in
-    // session. The last known aggregate now stays — for a refresh that follows
-    // no write. The failed re-fetch is a controlled promise, rejected inside
-    // `act` (round 4, F3 — GitHub 4010193165): the assertions run once the
-    // rejection handler HAS run, not while it may still be pending.
+  it('a dialog open on an existing place KEEPS it when a PASSIVE re-fetch fails', async () => {
+    // The last known aggregate stays when a refresh that follows no write
+    // fails: cleared, it would take the place's name and « Remove » from the
+    // dialog, live on it. The failed re-fetch is a controlled promise, rejected
+    // inside `act`: the assertions run once the rejection handler HAS run, not
+    // while it may still be pending.
     vi.mocked(fetchDashboardWeather).mockResolvedValueOnce(
       weatherFixture([locationFixture({ name: 'Ecully' })], [linkFixture({ gardenId: 'g1' })])
     );
@@ -951,11 +947,11 @@ describe('GardensDashboard — Edit mode chrome (SMA-336)', () => {
     expect(within(dialog).getByRole('button', { name: 'Retirer' })).toBeEnabled();
   });
 
-  it('after « Remove » SUCCEEDED, a failed re-read never names the old place nor offers « Remove » again (round 4, F1)', async () => {
-    // Extension adeab24a / 6e4d5a7c: E2 (b) kept the last known aggregate on
-    // ANY failed re-fetch — also the one that follows a write the server has
-    // already accepted. The panel then said « Current place: Ecully » and the
-    // reopened dialog offered « Remove » on a default that no longer existed.
+  it('after « Remove » SUCCEEDED, a failed re-read never names the old place nor offers « Remove » again', async () => {
+    // A failed re-fetch keeps the last known aggregate — but not the one that
+    // follows a write the server has already accepted: kept there, it would
+    // have the panel say « Current place: Ecully » and the reopened dialog
+    // offer « Remove » on a default that no longer exists.
     vi.mocked(fetchDashboardWeather).mockResolvedValueOnce(
       weatherFixture([locationFixture({ name: 'Ecully' })], [linkFixture({ gardenId: 'g1' })])
     );
@@ -997,11 +993,11 @@ describe('GardensDashboard — Edit mode chrome (SMA-336)', () => {
     expect(within(reopened).queryByRole('button', { name: 'Remove' })).toBeNull();
   });
 
-  it('while a replacement is in flight, the gear panel and the dialog say « loading » — not the settled state of the last aggregate (round 4, F2)', async () => {
-    // GitHub 4010193172: the hook's `loading` is false from the first answer
-    // on, and `refreshing` was not passed to the location surfaces — during a
-    // language switch, Retry or the re-read after « Utiliser », the panel and
-    // the dialog presented the LAST aggregate as settled, « Retirer » included.
+  it('while a replacement is in flight, the gear panel and the dialog say « loading » — not the settled state of the last aggregate', async () => {
+    // The hook's `loading` is false from the first answer on; `refreshing` says
+    // a replacement is out. Without it, during a language switch, Retry or the
+    // re-read after « Utiliser », the panel and the dialog would present the
+    // LAST aggregate as settled, « Retirer » included.
     vi.mocked(fetchDashboardWeather).mockResolvedValueOnce(
       weatherFixture([locationFixture({ name: 'Ecully' })], [linkFixture({ gardenId: 'g1' })])
     );
@@ -1020,8 +1016,8 @@ describe('GardensDashboard — Edit mode chrome (SMA-336)', () => {
     fireEvent.click(screen.getByText('switch-language-probe'));
     await waitFor(() => expect(pending.length).toBe(1));
 
-    // In flight: the D4 sentence (now in French) on both surfaces — not the
-    // place of the last aggregate, and nothing to remove yet.
+    // In flight: the loading sentence (now in French) on both surfaces — not
+    // the place of the last aggregate, and nothing to remove yet.
     expect(await within(dialog).findByText('Chargement du lieu actuel…')).toBeInTheDocument();
     expect(within(dialog).queryByText('Lieu actuel : Ecully')).toBeNull();
     expect(within(dialog).queryByRole('button', { name: 'Retirer' })).toBeNull();
@@ -1039,7 +1035,7 @@ describe('GardensDashboard — Edit mode chrome (SMA-336)', () => {
     expect(within(panel).getByText('Lieu actuel : Ecully')).toBeInTheDocument();
   });
 
-  it('names the widget on the panel itself, above the generic line (A7)', async () => {
+  it('names the widget on the panel itself, above the generic line', async () => {
     // `A8Options.dc.html`'s `.pop-h` carries two lines — the widget's name in
     // bold, then « Options du widget ». The panel opened on the generic line
     // alone, so a user who had just clicked one of eight identical gears had
@@ -1059,10 +1055,10 @@ describe('GardensDashboard — Edit mode chrome (SMA-336)', () => {
 });
 
 // SMA-437 (Alexandre, 05/10, validated on 26/11) — REWRITTEN: this describe
-// pinned the corner grip, the artboard's two diagonal strokes (round 4, A9),
-// on a button that changed the size on a click where the strokes said « drag
-// me ». The « − » and « + » of the size pill replace it, and nothing is left in
-// the card's bottom corner (D2).
+// pinned the corner grip, the artboard's two diagonal strokes, on a button that
+// changed the size on a click where the strokes said « drag me ». The « − » and
+// « + » of the size pill replace it, and nothing is left in the card's bottom
+// corner (D2).
 describe('GardensDashboard — the size pill in place of the corner grip (SMA-437)', () => {
   it('draws the grip’s two strokes nowhere: no element of the page carries their path, and every widget of more than one size has its pill', async () => {
     await enterEditMode('expert');
@@ -1254,10 +1250,10 @@ describe('GardensDashboard — keyboard reordering (SMA-336)', () => {
   });
 
   it('never puts the wobble on the node dnd-kit writes its transform to', async () => {
-    // Round 1 (G6). Keyframe declarations outrank a normal inline style in the
-    // cascade, so animating the SORTABLE node replaced the `transform` dnd-kit
-    // writes there and the dragged widget stopped following. The animation now
-    // belongs to an inner wrapper; the sortable node keeps the transform.
+    // Keyframe declarations outrank a normal inline style in the cascade:
+    // animating the SORTABLE node would replace the `transform` dnd-kit writes
+    // there, and the dragged widget would stop following. The animation belongs
+    // to an inner wrapper; the sortable node keeps the transform.
     await enterEditMode();
 
     // Mid-drag, so dnd-kit has actually written a transform: Gardens is the
@@ -1282,13 +1278,11 @@ describe('GardensDashboard — keyboard reordering (SMA-336)', () => {
   it('suppresses the wobble under prefers-reduced-motion', async () => {
     await enterEditMode();
 
-    // Through the shared probe (round 7, S34 — Extension #7-18): the last
-    // hand-rolled scan took « the last class » as the Emotion class, the exact
-    // heuristic the deleted helper documented as unsafe — MUI puts
-    // `MuiBox-root` before the `css-` class and may append a component class
-    // after it. `emittedRules` resolves the class by its prefix and throws when
-    // there is none, and the `some` keeps the proof that both declarations sit
-    // in the SAME emitted block.
+    // Through the shared probe: « the last class » is no safe guess at the
+    // Emotion class — MUI puts `MuiBox-root` before the `css-` class and may
+    // append a component class after it. `emittedRules` resolves the class by
+    // its prefix and throws when there is none, and the `some` keeps the proof
+    // that both declarations sit in the SAME emitted block.
     const inner = sortableNode('weather').firstElementChild as HTMLElement;
 
     expect(
@@ -1318,9 +1312,9 @@ describe('GardensDashboard — keyboard reordering (SMA-336)', () => {
   });
 
   it('keeps the dragging slot perceivable while the keyboard holds it', async () => {
-    // Round 2 (N3): `opacity: 0` on the slot applied to the whole subtree, the
-    // focused drag handle included — dnd-kit keeps DOM focus there for the
-    // length of a keyboard move, so the focus indicator went invisible with it.
+    // `opacity: 0` on the slot would apply to the whole subtree, the focused
+    // drag handle included — dnd-kit keeps DOM focus there for the length of a
+    // keyboard move, so the focus indicator would go invisible with it.
     await enterEditMode();
 
     const handle = screen.getByRole('button', { name: 'Move Weather' });
@@ -1403,8 +1397,8 @@ describe('GardensDashboard — keyboard reordering (SMA-336)', () => {
   });
 });
 
-// ── Round 2, V4: the neighbours of a dragged widget must MOVE, not deform.
-describe('GardensDashboard — drag transforms (SMA-336 round 2, V4)', () => {
+// ── The neighbours of a dragged widget must MOVE, not deform.
+describe('GardensDashboard — drag transforms (SMA-336)', () => {
   let restoreGeometry: () => void;
 
   // Footprints that DIFFER, which is the whole point: `rectSortingStrategy`
@@ -1441,10 +1435,11 @@ describe('GardensDashboard — drag transforms (SMA-336 round 2, V4)', () => {
   });
 
   it('translates a neighbour out of the way without scaling it', async () => {
-    // Before the fix the applied transform read
-    // `translate3d(...) scaleX(0.4827...) scaleY(0.4761...)`: a Large pushed
-    // aside by a Small was drawn shrunk to the Small's proportions until the
-    // drop. `CSS.Translate.toString` keeps the movement and drops the ratios.
+    // Written by `CSS.Transform.toString`, the ratios of dnd-kit's rect
+    // strategy would read `translate3d(...) scaleX(0.4827...)
+    // scaleY(0.4761...)`: a Large pushed aside by a Small, drawn shrunk to the
+    // Small's proportions until the drop. `CSS.Translate.toString` keeps the
+    // movement and drops the ratios.
     await enterEditMode('gardener', mixedBlocks());
 
     const handle = screen.getByRole('button', { name: 'Move Weather' });
@@ -1463,10 +1458,10 @@ describe('GardensDashboard — drag transforms (SMA-336 round 2, V4)', () => {
   });
 
   it('the dragged VISUAL is the DragOverlay, and it never deforms', async () => {
-    // Round 3 (N'3): the previous version of this test read the source slot,
-    // where dnd-kit may legitimately write nothing at all — an empty style has
-    // no `scale` in it either, so the assertion could pass on nothing. The
-    // dragged visual is the overlay, and that is what has to be checked.
+    // Read on the overlay, not on the source slot, where dnd-kit may
+    // legitimately write nothing at all — an empty style has no `scale` in it
+    // either, so the assertion could pass on nothing. The dragged visual is the
+    // overlay, and that is what has to be checked.
     await enterEditMode('gardener', mixedBlocks());
 
     const handle = screen.getByRole('button', { name: 'Move Weather' });
@@ -1489,9 +1484,9 @@ describe('GardensDashboard — drag transforms (SMA-336 round 2, V4)', () => {
     // transform itself with `CSS.Transform.toString`, so the string carries
     // `scaleX(1) scaleY(1)` rather than no scale at all — what must never
     // happen is a factor OTHER than 1.
-    // Round 4 (E'''4): collected, THEN asserted. `matchAll` on a style with no
-    // scale token yields nothing, so the loop this replaces passed without
-    // ever testing the contract it names.
+    // Collected, THEN asserted: `matchAll` on a style with no scale token
+    // yields nothing, and a loop over nothing would pass without ever testing
+    // the contract it names.
     const factors = [...style.matchAll(/scale[XY]\(([-\d.]+)\)/g)].map(
       ([, factor]) => Number(factor)
     );
@@ -1501,10 +1496,10 @@ describe('GardensDashboard — drag transforms (SMA-336 round 2, V4)', () => {
   });
 
   it('no widget is drawn on top of the drop preview', async () => {
-    // Round 3 (V6), the point of the whole exercise: the dashed frame is the
-    // active widget's own slot, translated to the cell the drop will give it.
-    // Since the target layout is packed, that area is free — so no other
-    // widget, wherever the reflow puts it, may be drawn over it.
+    // The point of the whole exercise: the dashed frame is the active widget's
+    // own slot, translated to the cell the drop will give it. Since the target
+    // layout is packed, that area is free — so no other widget, wherever the
+    // reflow puts it, may be drawn over it.
     await enterEditMode('gardener', mixedBlocks());
 
     const handle = screen.getByRole('button', { name: 'Move Weather' });
@@ -1641,8 +1636,9 @@ describe('GardensDashboard — one column on a phone sorts by the MEASURED heigh
   });
 
   it('still packs on a grid from two columns up — the phone list strategy is the one column’s alone', async () => {
-    // A control: the same page at four columns keeps the round-3 model, whose
-    // signature is a translation of a whole derived cell plus the gutter.
+    // A control: the same page at four columns keeps the dashboard's own
+    // packing strategy, whose signature is a translation of a whole derived
+    // cell plus the gutter.
     restoreGeometry();
     stubColumns(4);
     restoreGeometry = stubGridGeometry();

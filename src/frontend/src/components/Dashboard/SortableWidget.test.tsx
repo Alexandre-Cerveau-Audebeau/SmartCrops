@@ -113,10 +113,10 @@ describe('SortableWidget — the size pill follows the sizes of the formula (SMA
     expect(onResize).toHaveBeenCalledWith('larger');
   });
 
-  // SMA-437 (Alexandre's visual pass, 26/11) — hiding is a CROSS. The artboard
-  // drew a « − »; since the size pill, « − » makes a widget one size smaller,
-  // and two « − » on one card read as one gesture: « ce devrait être une croix
-  // pour supprimer, comme dans toutes les autres app ».
+  // SMA-437 (Alexandre, 26/11) — hiding is a CROSS. The artboard drew a « − »;
+  // since the size pill, « − » makes a widget one size smaller, and two « − »
+  // on one card read as one gesture: « ce devrait être une croix pour
+  // supprimer, comme dans toutes les autres app ».
   it('hides a widget by a cross, and leaves « − » to the size pill alone', () => {
     renderCell(tips, true);
 
@@ -129,15 +129,15 @@ describe('SortableWidget — the size pill follows the sizes of the formula (SMA
   });
 });
 
-// SMA-437 (Alexandre's visual pass, 26/11) — « pas très visible quand c'est
-// grisé en mode nuit ». A segment at the end of its scale has to READ as
-// greyed: its ink stands at 3:1 or more from the live glyph's, and stays
-// visible on the chip, 2.5:1 or more. By day the theme's disabled ink does it
-// (5.67:1 and 2.64:1). At night that ink is 50 % of white — 2.46:1 from the
-// live glyph, a segment that did not look inert —, so the night takes
-// `mutedText` (3.76:1 and 2.86:1). Read on the rules Emotion emits, like the
-// pill's make below; an inert control has no contrast floor of its own (WCAG
-// 1.4.3 exempts it), these two are the product's.
+// SMA-437 (Alexandre, 26/11) — « pas très visible quand c'est grisé en mode
+// nuit ». A segment at the end of its scale has to READ as greyed: its ink
+// stands at 3:1 or more from the live glyph's, and stays visible on the chip,
+// 2.5:1 or more. By day the theme's disabled ink does it (5.67:1 and 2.64:1).
+// At night that ink is 50 % of white — 2.46:1 from the live glyph, a segment
+// that did not look inert —, so the night takes `mutedText` (3.76:1 and
+// 2.86:1). Read on the rules Emotion emits, like the pill's make below; an
+// inert control has no contrast floor of its own (WCAG 1.4.3 exempts it), these
+// two are the product's.
 describe('SortableWidget — the inert segment reads as greyed, by day and at night (SMA-437)', () => {
   beforeEach(async () => {
     await i18next.changeLanguage('en');

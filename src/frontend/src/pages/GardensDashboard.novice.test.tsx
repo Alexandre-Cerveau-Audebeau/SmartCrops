@@ -501,8 +501,8 @@ describe('the Novice page — the provisional exit: the chip opens a choice of f
     await act(async () => catalogue.resolve(catalogFor('novice', { gardenCount: 3 })));
     expect(within(dialog).getByRole('button', { name: 'Keep Novice' })).toBeInTheDocument();
 
-    // Two regions, kept mounted (SMA-437 review, M5): the loading one, empty
-    // again once the offers landed, then the refusal's.
+    // Two regions, kept mounted (SMA-437): the loading one, empty again once
+    // the offers landed, then the refusal's.
     const regions = within(dialog).getAllByRole('status');
     expect(regions).toHaveLength(2);
     expect(regions[0]).toBe(dialog.querySelector('[data-formula-choice-status]'));
@@ -677,13 +677,10 @@ describe('the Novice page — at the keyboard and for a screen reader (SMA-448 l
     fireEvent.click(screen.getByRole('button', { name: 'Novice view — change formula' }));
     const dialog = await screen.findByRole('dialog', { name: 'Choose your formula' });
     // The catalogue first (SMA-452 § 12): while it loads, the loading region
-    // says « Loading the formulas… » — this read lost that race in the merge
-    // CI of `e640de7` and of `7e5069d`, when that region was inserted with
-    // its text; since M5 an effect empties it AFTER the commit drawing the
-    // offers, and a wait for them could still end before it. Held, then
-    // landed inside `act`. Both regions of the
-    // chooser, empty once the offers landed, and kept mounted (SMA-437
-    // review, M5).
+    // says « Loading the formulas… », and an effect empties it AFTER the commit
+    // drawing the offers, so a wait for them could end before it. Held, then
+    // landed inside `act`. Both regions of the chooser, empty once the offers
+    // landed, and kept mounted (SMA-437).
     await act(async () => catalogue.resolve(catalogFor('novice', { gardenCount: 3 })));
     expect(within(dialog).getByRole('button', { name: 'Keep Novice' })).toBeInTheDocument();
     const regions = within(dialog).getAllByRole('status');
@@ -709,7 +706,7 @@ describe('the Novice page — at the keyboard and for a screen reader (SMA-448 l
     expect(within(terrasse).getByRole('button', { name: 'Delete Terrasse' })).toBeInTheDocument();
   });
 
-  it('Escape closes the chooser — and does nothing while a switch is on the wire, when the choice takes no gesture (S5)', async () => {
+  it('Escape closes the chooser — and does nothing while a switch is on the wire, when the choice takes no gesture', async () => {
     serveFormulas('novice', null);
     await renderLoaded();
     const dialog = await openChooserFrom(screen.getByRole('button', { name: 'Novice view — change formula' }));

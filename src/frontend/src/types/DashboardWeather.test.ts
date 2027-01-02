@@ -5,7 +5,7 @@ import {
   isWeatherStatus,
 } from './DashboardWeather';
 
-describe('EMPTY_WEATHER_DATA (the E20 rule, applied to the weather aggregate)', () => {
+describe('EMPTY_WEATHER_DATA (the rule of EMPTY_DASHBOARD_DATA, applied to the weather aggregate)', () => {
   it('is frozen, and so are the two containers a widget could write into', () => {
     expect(Object.isFrozen(EMPTY_WEATHER_DATA)).toBe(true);
     expect(Object.isFrozen(EMPTY_WEATHER_DATA.locations)).toBe(true);

@@ -99,7 +99,7 @@ function renderPage(level: DashboardLevel, options: Record<string, unknown> | nu
     updatedAt: null,
   });
   // On its route, with the login page beside it: the way back « Sign in
-  // again » offers (SMA-437, review of the v3, M3) has somewhere to lead.
+  // again » offers (SMA-437) has somewhere to lead.
   render(
     <LanguageProvider>
       <UnitSystemProvider>
@@ -315,7 +315,7 @@ describe('the custom order (A-N5) — the Expert alone', () => {
     expect(saveDashboardPreferences).not.toHaveBeenCalled();
   });
 
-  it('says « Order saved. » once, for the write that finished last — a move made while a write is out waits its turn (PR #299, fix round 1, C)', async () => {
+  it('says « Order saved. » once, for the write that finished last — a move made while a write is out waits its turn', async () => {
     let releaseFirst!: () => void;
     const first = new Promise<void>((resolve) => {
       releaseFirst = resolve;
@@ -348,15 +348,14 @@ describe('the custom order (A-N5) — the Expert alone', () => {
     expect(region.textContent).toBe('Order saved.');
   });
 
-  // SMA-437, review of the v3, M3 — R3-E1 applied to the order's region: a
-  // write that did not go through is said for what it is — a failure and its
-  // retry, as before; a formula without the custom order; a session that
-  // expired, with the way to sign in again — never « the next change retries »
-  // to a user it would mislead. The pause before the write is advanced on a
-  // clock faked once the page and the panel are up (never before a find), and
-  // the refusal is flushed through the hook's promise chain before the region
-  // is read — no wait on a timer.
-  describe('a write that did not go through, said for what it is (SMA-437, review of the v3, M3 — R3-E1)', () => {
+  // SMA-437 — the order's region: a write that did not go through is said for
+  // what it is — a failure and its retry; a formula without the custom order; a
+  // session that expired, with the way to sign in again — never « the next
+  // change retries » to a user it would mislead. The pause before the write is
+  // advanced on a clock faked once the page and the panel are up (never before
+  // a find), and the refusal is flushed through the hook's promise chain before
+  // the region is read — no wait on a timer.
+  describe('a write that did not go through, said for what it is (SMA-437)', () => {
     /** One move, its write let out after the pause, and its refusal landed. */
     async function moveAndLetTheWriteFail(panel: HTMLElement) {
       vi.useFakeTimers();
@@ -462,7 +461,7 @@ describe('the custom order (A-N5) — the Expert alone', () => {
       return screen.getByRole('dialog', { name: 'Gardens Widget options' });
     }
 
-    it('closed and reopened after a 401: the fresh panel says the session expired, and « Sign in again » is there (SMA-457, PR #319, fix round 1 — S1)', async () => {
+    it('closed and reopened after a 401: the fresh panel says the session expired, and « Sign in again » is there (SMA-457)', async () => {
       vi.mocked(saveGardenOrder).mockRejectedValue(new HttpStatusError('Request failed (401)', 401));
       const panel = await openGardensOptions('expert', { sort: 'custom', count: 'all' });
       await moveAndLetTheWriteFail(panel);
@@ -476,7 +475,7 @@ describe('the custom order (A-N5) — the Expert alone', () => {
       expect(within(reopened).getByRole('button', { name: 'Sign in again' })).toBeInTheDocument();
     });
 
-    it('closed and reopened after a 503: the fresh panel says the next change retries, and offers no way to sign in again (S1)', async () => {
+    it('closed and reopened after a 503: the fresh panel says the next change retries, and offers no way to sign in again', async () => {
       vi.mocked(saveGardenOrder).mockRejectedValue(new HttpStatusError('Request failed (503)', 503));
       const panel = await openGardensOptions('expert', { sort: 'custom', count: 'all' });
       await moveAndLetTheWriteFail(panel);
@@ -488,7 +487,7 @@ describe('the custom order (A-N5) — the Expert alone', () => {
       expect(within(reopened).queryByRole('button', { name: 'Sign in again' })).toBeNull();
     });
 
-    it('closed and reopened after a write that LANDED: the fresh panel says nothing — the past stays unannounced (S1, the kept half of the rule)', async () => {
+    it('closed and reopened after a write that LANDED: the fresh panel says nothing — the past stays unannounced (the kept half of the rule)', async () => {
       const panel = await openGardensOptions('expert', { sort: 'custom', count: 'all' });
       const region = panel.querySelector('[data-gardens-options-said]') as HTMLElement;
       // The same gestures as `moveAndLetTheWriteFail`, the write let LAND: the proof it did is the sentence.

@@ -242,7 +242,7 @@ describe('CustomizePanel — the list of the formula’s widgets (A-16)', () => 
     expect(within(rowOf('stats')).getByRole('switch', { name: 'Show — Statistics' })).toBeChecked();
   });
 
-  it('takes no gesture while a switch of formula is in flight: the switches, the sizes, the handles and ▲ ▼ disabled (S5)', () => {
+  it('takes no gesture while a switch of formula is in flight: the switches, the sizes, the handles and ▲ ▼ disabled', () => {
     render(<Panel level="gardener" initial={presetFor('gardener')} switching />);
     const row = rowOf('tips');
     expect(within(row).getByRole('switch', { name: 'Show — Tips' })).toBeDisabled();
@@ -333,7 +333,7 @@ describe('CustomizePanel — the drawer at night (A-18)', () => {
 // gesture — « un bouton ne change jamais de place sous le doigt ». Where the
 // button stands is measured in Chrome (`pageLayout.test.tsx`); here, what
 // the region holds.
-describe('CustomizePanel — the note stays until the next sentence (PR #303, fix round 1, R1)', () => {
+describe('CustomizePanel — the note stays until the next sentence', () => {
   /** Six seconds: past the five after which the note used to be emptied. */
   const LATER = LIVE_REGION_CLEAR_MS + 1000;
 
@@ -380,9 +380,9 @@ describe('CustomizePanel — the note stays until the next sentence (PR #303, fi
 
     rerender(<Panel level="gardener" initial={initial} open={false} />);
     // The drawer's slide out, which MUI's transition ends on a timer; the
-    // proof it is gone is its region out of the document — MUI hides a
-    // closing drawer from the accessibility tree at once, and unmounts it
-    // only once the slide has run.
+    // proof it is gone is its region out of the document — a closing drawer
+    // stays in the accessibility tree, and mounted, until the slide has run:
+    // MUI unmounts it then.
     act(() => {
       vi.advanceTimersByTime(LATER);
     });

@@ -80,15 +80,14 @@ const garden = (
   over: Partial<DashboardGardenData> = {}
 ): DashboardGardenData => gardenFixture({ id, name, ...over });
 
-// The two sums DERIVED from the gardens (round 6, Extension #4-15): a builder
-// that pins them at zero can express an aggregate that contradicts its own
-// gardens. ONE builder for the three page suites since round 7 (S02) — see
-// `dashboardFixture`.
+// The two sums DERIVED from the gardens: a builder that pins them at zero can
+// express an aggregate that contradicts its own gardens. ONE builder for the
+// three page suites: `dashboardFixture`.
 
 /**
- * Round 1 (E14): `blocks` no longer carries a default value, so
- * `blocks === undefined` is a real question — the helper served `isPreset:
- * false` for every case, including the ones the tests name as presets.
+ * `blocks` carries no default value, so `blocks === undefined` is a real
+ * question: with one, the helper would serve `isPreset: false` for every case,
+ * including the ones the tests name as presets.
  */
 function servePreferences(level: DashboardLevel, blocks?: DashboardBlock[]) {
   vi.mocked(fetchDashboardPreferences).mockResolvedValue({
@@ -255,9 +254,8 @@ describe('GardensDashboard — grid from the stored preferences (SMA-336)', () =
     expect(
       screen.queryByRole('heading', { level: 2, name: 'Statistics' })
     ).toBeNull();
-    // By ROLE, not by text (round 3, E″7). « Harvest » is a widget title AND a
-    // column label of the Gardens table, so a page-wide text query answers on
-    // either — and this assertion means « the widget is off the grid ».
+    // By ROLE, not by text: the widget's own heading is what tells whether it
+    // is on the grid.
     expect(
       screen.queryByRole('heading', { level: 2, name: 'Harvest' })
     ).toBeNull();
@@ -289,13 +287,9 @@ describe('GardensDashboard — grid from the stored preferences (SMA-336)', () =
 
     // Gardens in Medium: one-line link rows, not the Large comparison table.
     //
-    // ADAPTED by round 2 (V12). This used to read the ABSENCE of the Delete
-    // button as the sign of a Medium widget, because the frozen design put
-    // rename and delete on the table only. That is exactly the defect V12
-    // names: Novice is the preset that shows this widget in Medium, so it was
-    // the one account with no way to rename or delete a garden at all. Both
-    // buttons are on both sizes now, and what separates the sizes is the
-    // table — which is what this asserts instead.
+    // Rename and delete are on both sizes, so the Delete button does not tell a
+    // Medium from a Large: what separates the sizes is the table — which is
+    // what this asserts.
     await screen.findByRole('link', { name: 'Open Casa Lolo' });
     const widget = document.querySelector('[data-widget="gardens"]')!;
     expect(widget.querySelector('table')).toBeNull();
@@ -322,10 +316,10 @@ describe('GardensDashboard — grid from the stored preferences (SMA-336)', () =
 
 describe('GardensDashboard — header (SMA-336)', () => {
   it('shows the page title, the WHOLE meta line and the level chip', async () => {
-    // ROUND 4 (A3). `Main.dc.html` writes three figures under the title —
-    // `<div class="meta">3 jardins · 128 plantes · 42,5 m²</div>` — and the
-    // page printed the first alone. The fixture garden is 4 × 3 at 50 cm, so
-    // 12 active cells at 0.25 m² make 3 m², and it holds no placement.
+    // `Main.dc.html` writes three figures under the title —
+    // `<div class="meta">3 jardins · 128 plantes · 42,5 m²</div>`. The fixture
+    // garden is 4 × 3 at 50 cm, so 12 active cells at 0.25 m² make 3 m², and it
+    // holds no placement.
     //
     // Scoped to the header: the Gardens widget's own chip carries the garden
     // count too, and both saying "1 garden" is the point, not an ambiguity.
@@ -348,10 +342,9 @@ describe('GardensDashboard — header (SMA-336)', () => {
     // The surface is DERIVED here (decision D9): the aggregate transports
     // plans, not areas, and `totals` carries no surface at all. Two gardens of
     // 4 × 3 at 50 cm make 6 m².
-    // The placement sits on a GARDEN and the totals follow (round 7, S19 —
-    // Extension #6-16): the fixture used to pin `placementCount: 1` over two
-    // gardens holding none, an aggregate the server never emits, on which the
-    // test passed even if the page derived the figure from the gardens.
+    // The placement sits on a GARDEN and the totals follow: a
+    // `placementCount: 1` pinned over two gardens holding none would be an
+    // aggregate the server never emits.
     vi.mocked(fetchDashboardData).mockResolvedValue(
       dashboardWith([
         garden('g1', 'Terrasse', { placementCount: 1, varietyCount: 1 }),
@@ -384,7 +377,7 @@ describe('GardensDashboard — header (SMA-336)', () => {
     expect(meta.textContent).toContain('1.01\u00a0ha');
   });
 
-  it('never lets a figure and its unit part at a line end: a NO-BREAK space before « m² » (SMA-437, pre-flight constat 19)', async () => {
+  it('never lets a figure and its unit part at a line end: a NO-BREAK space before « m² » (SMA-437, pre-flight)', async () => {
     // The contract (§ 5.3): « espace insécable […] avant m² ». The meta line
     // wrote an ordinary space, which a line may break at.
     renderPage();
@@ -407,7 +400,7 @@ describe('GardensDashboard — header (SMA-336)', () => {
     ).toBeInTheDocument();
   });
 
-  it('puts the artboard’s own glyph in front of the level chip (A10-11)', async () => {
+  it('puts the artboard’s own glyph in front of the level chip', async () => {
     // `Main.dc.html` writes `<span class="lvl"><svg class="ic" …/>Vue
     // Jardinier</span>`, and gives each of the four header elements a glyph;
     // this was the one without. The path matches `@mui/icons-material`'s `Tune`
@@ -422,7 +415,7 @@ describe('GardensDashboard — header (SMA-336)', () => {
     ).not.toBeNull();
   });
 
-  it('draws the level chip at `.lvl`’s 32 px, and the two buttons with the artboard’s glyphs (N5-5 / N5-6 / N5-7)', async () => {
+  it('draws the level chip at `.lvl`’s 32 px, and the two buttons with the artboard’s glyphs', async () => {
     // `.lvl { height: 32px; padding: 0 13px 0 10px; border-radius: 16px; gap:
     // 7px; font-size: 13px; font-weight: 600 }` — a `size="small"` chip was
     // 24 px. « Modifier » draws `EditOutlined`, « Créer un jardin » draws
@@ -442,7 +435,7 @@ describe('GardensDashboard — header (SMA-336)', () => {
     expect(create.querySelector('svg[data-testid="AddIcon"]')).not.toBeNull();
   });
 
-  it('keeps the four header glyphs distinct from one another (A10-11)', async () => {
+  it('keeps the four header glyphs distinct from one another', async () => {
     // The sliders of `Tune` belong to the level chip; the artboard puts the
     // four squares of `DashboardCustomizeOutlined` on « Personnaliser », and
     // the page had the two swapped. Restoring the chip's glyph without moving
@@ -526,7 +519,7 @@ describe('GardensDashboard — page states (SMA-336)', () => {
     expect(fetchDashboardPreferences).toHaveBeenCalledTimes(2);
   });
 
-  it('a widget’s Retry says a request is out, instead of taking a click that changes nothing (round 7, S33 — Extension #7-17)', async () => {
+  it('a widget’s Retry says a request is out, instead of taking a click that changes nothing', async () => {
     // The aggregate fails; the three data widgets show their error and a
     // Retry. `loading` never returns to `true` (a refetch keeps the figures —
     // or the error — on screen, SMA-288 / SMA-421) and `loadError` is cleared
@@ -605,8 +598,8 @@ describe('GardensDashboard — the widget shells still waiting for data (SMA-336
 
       renderPage();
 
-      // By ROLE: since PR 2/5 the Gardens table labels WEATHER and HARVEST
-      // columns, so those two words match a column header as well as a title.
+      // By ROLE: the title of the widget is its heading, whatever else on the
+      // page carries the word.
       expect(
         await screen.findByRole('heading', { level: 2, name: title })
       ).toBeInTheDocument();
@@ -678,8 +671,8 @@ describe('GardensDashboard — the widget shells still waiting for data (SMA-336
         'La météo a besoin de savoir où se trouvent vos jardins.'
       )
     ).toBeInTheDocument();
-    // Tips carries its own body since PR 4b/5 — its French empty sentence,
-    // where its « bientôt » shell used to be.
+    // Tips carries its own body — its French empty sentence, never a
+    // « bientôt » shell.
     expect(
       screen.getByText('Aucune plante placée — les conseils arrivent avec vos plantations.')
     ).toBeInTheDocument();
@@ -688,10 +681,10 @@ describe('GardensDashboard — the widget shells still waiting for data (SMA-336
   });
 });
 
-describe('GardensDashboard — invitation layout (SMA-336 round 1, V3)', () => {
+describe('GardensDashboard — invitation layout (SMA-336)', () => {
   it('gives the invitation an intrinsic height instead of stretching it', async () => {
-    // V3: the tinted panel used to fill a Large card top to bottom. It now
-    // takes the height of what it says and sits in the middle.
+    // The tinted panel takes the height of what it says and sits in the middle,
+    // instead of filling a Large card top to bottom.
     servePreferences('expert');
 
     renderPage();
@@ -706,18 +699,17 @@ describe('GardensDashboard — invitation layout (SMA-336 round 1, V3)', () => {
     expect(style.maxWidth).toBe('360px');
   });
 
-  it('stays compact on a phone, where the grid row is 200px at least (round 2, V5)', async () => {
-    // V3 held on a desktop and not on a phone, and the breakpoint-conditioned
-    // rule behind that is `DashboardGrid`'s `gridAutoRows: {xs: minmax(200px,
-    // auto), sm: 273px}`. A 200px card leaves about 128px of body once its
-    // 20px padding, its title row and its 12px gap are taken; the stacked
-    // panel — 44px disc ABOVE the sentence above « Bientôt disponible » —
-    // needed about 164px, so it overflowed and the card's `overflow: hidden`
-    // clipped a dashed frame edge to edge. The frozen artboards draw `.inv` as
-    // a ROW (disc beside the text): the same words then need about 119px. No
-    // media query is involved, which is what makes the rule hold at EVERY
-    // width — the mobile lot let the phone row GROW past 200px, it did not
-    // let a panel need it.
+  it('stays compact on a phone, where the grid row is 200px at least', async () => {
+    // On a phone the grid row is 200px at least (`DashboardGrid`'s
+    // `gridAutoRows`), and such a card leaves about 128px of body once its 20px
+    // padding, its title row and its 12px gap are taken. Stacked — a 44px disc
+    // ABOVE the sentence above « Bientôt disponible » —, the panel would need
+    // about 164px: it would overflow, and the card's `overflow: hidden` would
+    // clip a dashed frame edge to edge. The frozen artboards draw `.inv` as a
+    // ROW (disc beside the text): the same words need about 119px. No media
+    // query is involved, which is what makes the rule hold at EVERY width — the
+    // mobile lot lets the phone row GROW past 200px, it does not let a panel
+    // need it.
     servePreferences('gardener');
 
     renderPage();
@@ -767,9 +759,7 @@ describe('GardensDashboard — invitation layout (SMA-336 round 1, V3)', () => {
   });
 
   it('gives every garden one comparable row in the Large table', async () => {
-    // The V3 rule was written for the card grid: two gardens must not leave
-    // half a Large card empty. The Large body is the comparison table now, and
-    // the equivalent statement is stronger — one row per garden, each carrying
+    // The Large body is the comparison table: one row per garden, each carrying
     // the same labelled columns, so two gardens are actually comparable.
     vi.mocked(fetchDashboardData).mockResolvedValue(
       dashboardWith([garden('g1', 'Casa Lolo'), garden('g2', 'Le Potager')])
@@ -786,14 +776,14 @@ describe('GardensDashboard — invitation layout (SMA-336 round 1, V3)', () => {
     expect(table!.querySelectorAll('tbody tr')).toHaveLength(2);
     // SIX labelled columns plus the actions cell — the frozen design's own
     // arbitration, measured: seven labelled columns need 590 px and a Large
-    // card offers 516. WEATHER is among them because the Gardener preset shows
-    // the Weather widget; HARVEST is not, because it hides the Harvest one.
+    // card offers 516. WEATHER is among them, a setting of the widget's own,
+    // shown by default (SMA-482, D1); no HARVEST column until harvest data
+    // exists (SMA-482, D3).
     //
-    // Round 1 (E18): the RAW list, blanks included. The `.filter(Boolean)` this
-    // replaces discarded a seventh, empty `th` that the production headers
-    // array emitted — so the assertion read as « six columns and an Actions
-    // header » while the table declared one more column than any row filled.
-    // A blank header is exactly what this test has to be able to see.
+    // The RAW list, blanks included: a `.filter(Boolean)` would discard an
+    // empty `th`, and the assertion would read as « six columns and an Actions
+    // header » while the table declared one more column than any row fills. A
+    // blank header is exactly what this test has to be able to see.
     const headerTexts = [...table!.querySelectorAll('thead th')].map(
       (th) => th.textContent?.trim() ?? ''
     );
@@ -808,9 +798,8 @@ describe('GardensDashboard — invitation layout (SMA-336 round 1, V3)', () => {
     ]);
 
     // The ACTIONS header is screen-reader-only — it names a column of icon
-    // buttons — and it uses MUI's shared `visuallyHidden` since round 1 (E11 /
-    // G3) instead of a local copy of the same six declarations. Still hidden by
-    // clip, still announced.
+    // buttons — and it uses MUI's shared `visuallyHidden`: hidden by clip,
+    // still announced.
     const actionsHeader = [...table!.querySelectorAll('thead th')].at(-1)!;
     expect(actionsHeader.textContent).toBe('Actions');
     const label = actionsHeader.querySelector('span')!;
@@ -821,13 +810,12 @@ describe('GardensDashboard — invitation layout (SMA-336 round 1, V3)', () => {
     expect(hidden.width).toBe('1px');
     expect(hidden.height).toBe('1px');
 
-    // And the invariant the blank header broke (round 1, E9 / G2): every body
-    // row fills exactly as many cells as the head declares columns. Without it
-    // the ACTIONS header sat one column right of the actions cells, and
-    // assistive technology announced « Modified » over the edit and delete
-    // buttons.
-    // Cells, not `td`s: the identity cell is the row's `th` since round 7
-    // (S31), and it fills a column like the others.
+    // And the invariant a blank header would break: every body row fills
+    // exactly as many cells as the head declares columns. Without it the
+    // ACTIONS header would sit one column right of the actions cells, and
+    // assistive technology would announce « Modified » over the edit and delete
+    // buttons. Cells, not `td`s: the identity cell is the row's `th`, and it
+    // fills a column like the others.
     const bodyRows = [...table!.querySelectorAll('tbody tr')];
     expect(bodyRows).not.toHaveLength(0);
     for (const row of bodyRows) {
@@ -837,9 +825,8 @@ describe('GardensDashboard — invitation layout (SMA-336 round 1, V3)', () => {
   });
 });
 
-describe('GardensDashboard — headings and dialogs (SMA-336 round 1)', () => {
+describe('GardensDashboard — headings and dialogs (SMA-336)', () => {
   it('makes the page title the h1 and the widget titles h2', async () => {
-    // Round 1 (E16 / G5).
     servePreferences('gardener');
 
     renderPage();
@@ -851,7 +838,8 @@ describe('GardensDashboard — headings and dialogs (SMA-336 round 1)', () => {
   });
 
   it('resets the create form on every close path', async () => {
-    // Round 1 (E15): the name and the error used to survive a cancel.
+    // Kept across a cancel, a half-typed name would come back with the next
+    // opening.
     renderPage();
 
     fireEvent.click(await screen.findByRole('button', { name: 'Create Garden' }));
@@ -869,11 +857,9 @@ describe('GardensDashboard — headings and dialogs (SMA-336 round 1)', () => {
   });
 
   it('keeps every control out of the row link', async () => {
-    // Round 1 (E7), kept through PR 2/5: a <button> nested in an <a> is invalid
-    // HTML that assistive technology cannot resolve into two targets. The
-    // « See more » toggle it was written for went with the card body — the Large
-    // widget is a table and shows no description — but the rule outlived it: the
-    // row still puts a link and two buttons side by side.
+    // A <button> nested in an <a> is invalid HTML that assistive technology
+    // cannot resolve into two targets, and the row puts a link and two buttons
+    // side by side.
     vi.mocked(fetchDashboardData).mockResolvedValue(
       dashboardWith([garden('g1', 'Casa Lolo', { description: 'x'.repeat(120) })])
     );
@@ -890,7 +876,7 @@ describe('GardensDashboard — headings and dialogs (SMA-336 round 1)', () => {
   });
 });
 
-describe('GardensDashboard — the widget header (round 4, A1 / A2)', () => {
+describe('GardensDashboard — the widget header (A1 / A2)', () => {
   it('opens every widget title on a primary-coloured glyph', async () => {
     // The artboards put one before every `<span class="hd-t">`:
     //   <div class="hd"><svg class="ic" width="18" …/><span class="hd-t">…
@@ -936,11 +922,10 @@ describe('GardensDashboard — the widget header (round 4, A1 / A2)', () => {
   });
 
   it('gives each widget the glyph its artboard draws', async () => {
-    // Identified rather than chosen (round 4, A2): every `<svg class="ic">` of
-    // a `.hd` was matched path-for-path against `@mui/icons-material`, and four
-    // entries moved — Tips, Today, Counts and Statistics were near-enough
-    // guesses. MUI stamps the icon name in `data-testid`, which is what makes
-    // the identification assertable rather than a comment.
+    // Identified rather than chosen (A2): every `<svg class="ic">` of a `.hd`
+    // is matched path-for-path against `@mui/icons-material`. MUI stamps the
+    // icon name in `data-testid`, which is what makes the identification
+    // assertable rather than a comment.
     servePreferences('expert');
     renderPage();
     await screen.findByText('Expert view');
@@ -957,10 +942,10 @@ describe('GardensDashboard — the widget header (round 4, A1 / A2)', () => {
     expect(glyphOf('counters')).toBe('LocalFloristOutlinedIcon');
     expect(glyphOf('stats')).toBe('InsightsOutlinedIcon');
     expect(glyphOf('harvest')).toBe('AgricultureOutlinedIcon');
-    // Weather is the one widget the artboards do not title: since PR 3b/5
-    // (arbitrage Q1) its card has no header at all — it opens on the place
-    // line's pin, and its hero glyph is the condition's own (WeatherBlock's
-    // tests). `BLOCK_ICONS.weather` still serves the Customize list.
+    // Weather is the one widget the artboards do not title: its card has no
+    // header at all (arbitrage Q1) — it opens on the place line's pin, and its
+    // hero glyph is the condition's own (WeatherBlock's tests).
+    // `BLOCK_ICONS.weather` still serves the Customize list.
     expect(document.querySelector('[data-widget="weather"] h2')).toBeNull();
   });
 });
@@ -970,13 +955,13 @@ describe('GardensDashboard — Customize panel (SMA-336)', () => {
     renderPage();
     const customize = await screen.findByRole('button', { name: 'Customize' });
     // ENABLED, not merely present — the same trap `enterEditMode` and
-    // `openCountersOptions` already guard against (round 1, E17). The page
-    // renders Customize `disabled={loading || loadError}` from its very first
-    // paint, and `findByRole` resolves on its first, synchronous check, so it
-    // can hand back the disabled button; the enabling re-render is one
-    // macrotask away, and so is the `setTimeout(0)` `findByRole` drains before
-    // returning. Whichever fires first decides whether the click is swallowed.
-    // CI run 34626480539 lost that race on two tests of this describe.
+    // `openCountersOptions` already guard against. The page renders Customize
+    // `disabled={loading || loadError}` from its very first paint, and
+    // `findByRole` resolves on its first, synchronous check, so it can hand
+    // back the disabled button; the enabling re-render is one macrotask away,
+    // and so is the `setTimeout(0)` `findByRole` drains before returning.
+    // Whichever fires first decides whether the click is swallowed. CI run
+    // 34626480539 lost that race on two tests of this describe.
     await waitFor(() => expect(customize).toBeEnabled());
     fireEvent.click(customize);
     return await screen.findByRole('heading', { name: 'Customize' });
@@ -988,7 +973,7 @@ describe('GardensDashboard — Customize panel (SMA-336)', () => {
   // levels as radios with their taglines, and choosing one switched the
   // account's formula on the server (lot F1, S5). The choice screen is the one
   // place that switches now: the panel NAMES the formula and opens the screen.
-  it('names the formula the page is on, with its tagline, and offers « Change formula » — no level to choose here (A1)', async () => {
+  it('names the formula the page is on, with its tagline, and offers « Change formula » — no level to choose here', async () => {
     await openPanel();
     const panel = screen.getByRole('dialog', { name: 'Customize' });
 
@@ -1029,9 +1014,9 @@ describe('GardensDashboard — Customize panel (SMA-336)', () => {
   });
 
   it('names the drawer for assistive technology', async () => {
-    // Round 1 (E5): the heading was a plain Typography with nothing tying it
-    // to the dialog, so it was announced unnamed. The level group it also
-    // named is gone (A1): there is no group to name.
+    // The heading names the dialog, which would be announced unnamed without
+    // it. There is no group of levels to name: the panel names the formula, it
+    // does not choose one.
     await openPanel();
 
     expect(screen.getByRole('dialog', { name: 'Customize' })).toBeInTheDocument();
@@ -1109,7 +1094,7 @@ describe('GardensDashboard — Customize panel (SMA-336)', () => {
     expect(document.activeElement).toBe(reset);
   });
 
-  it('puts a glyph in front of the reset, as the artboard has it (A10-12)', async () => {
+  it('puts a glyph in front of the reset, as the artboard has it', async () => {
     // `A7Personnaliser.dc.html` draws this control as a `.lnk` opening on an
     // 18 px `<svg class="ic">` whose path is `RestartAltOutlined`.
     await openPanel();
@@ -1316,12 +1301,10 @@ describe('GardensDashboard — Customize panel (SMA-336)', () => {
     expect(await screen.findByText('Expert view')).toBeInTheDocument();
   });
 
-  // SMA-448 (Alexandre's visual finding, 26/09):
-  // a formula the server refused showed « Changes not saved » in the header —
-  // false, nothing was unsaved — and nothing else. The refusal and each
-  // reason the server served are said where the user just acted — on the
-  // choice screen —; the indicator says nothing false;
-  // the formula and the layout stay.
+  // SMA-448 (Alexandre, 26/09): a formula the server refuses leaves nothing
+  // unsaved, so the header never says « Changes not saved ». The refusal and
+  // each reason the server served are said where the user just acted — on the
+  // choice screen —; the formula and the layout stay.
   const refuseNovice = () =>
     vi.mocked(changeFormula).mockRejectedValue(
       new HttpStatusError('Request failed (409)', 409, {
@@ -1459,11 +1442,10 @@ describe('GardensDashboard — Customize panel (SMA-336)', () => {
   });
 });
 
-// ── Round 3, phase D: the breakpoints, locked. The column count is a product
-// decision (09/09), and it is what the drag model reads to know where a widget
-// lands — so it is asserted on the DEFINITION the browser resolves, not on a
-// rendered width.
-describe('GardensDashboard — responsive breakpoints (SMA-336 round 3)', () => {
+// ── The breakpoints, locked. The column count is a product decision (09/09),
+// and it is what the drag model reads to know where a widget lands — so it is
+// asserted on the DEFINITION the browser resolves, not on a rendered width.
+describe('GardensDashboard — responsive breakpoints (SMA-336)', () => {
   /**
    * The `grid-template-columns` declared inside a given media query. Sliced,
    * not matched with a built regular expression: a dynamic pattern needs its
@@ -1483,20 +1465,18 @@ describe('GardensDashboard — responsive breakpoints (SMA-336 round 3)', () => 
   async function gridCss() {
     servePreferences('gardener');
     renderPage();
-    // By ROLE, not by text: the Gardens table now labels a WEATHER column, so
-    // the bare word matches both a widget title and a column header. On the
-    // Gardens heading since PR 3b/5 — the Weather card has no h2 (Q1).
+    // By ROLE, on the Gardens heading: the Weather card has no h2 (Q1), and the
+    // bare word would answer on the WEATHER column of the Gardens table.
     await screen.findByRole('heading', { level: 2, name: 'Gardens' });
     return rulesFor(gridNode());
   }
 
   it('one column on a phone, and rows of 200px at least that grow with their card', async () => {
-    // SMA-336 mobile lot (D1). Measured on `5282852` in Chrome at 360 px: the
-    // fixed 200 px row gave a Medium To-do card 120 px of body for 220 px of
-    // tasks (V34), the Tips card 120 for 192 (V37). In one column a fixed
-    // track protects no tiling — every card is alone on its row — so the
-    // phone row is `minmax(200px, auto)`: the frozen minimum, then the
-    // content's own height.
+    // SMA-336 mobile lot (D1). Measured in Chrome at 360 px: a fixed 200 px row
+    // gives a Medium To-do card 120 px of body for 220 px of tasks, the Tips
+    // card 120 for 192. In one column a fixed track protects no tiling — every
+    // card is alone on its row — so the phone row is `minmax(200px, auto)`: the
+    // frozen minimum, then the content's own height.
     const css = await gridCss();
 
     expect(columnsAt(css, '0px')).toBe('1fr');
@@ -1570,24 +1550,19 @@ describe('GardensDashboard — responsive breakpoints (SMA-336 round 3)', () => 
 
 
   it('every widget declares the span spanFor gives it at each breakpoint', async () => {
-    // Round 4 (E'''1). `DashboardGrid` packs with 1, then 2, then 4 columns;
-    // the widget CSS must name the SAME footprint at each of those, or the
-    // drag preview is computed on a grid the browser is not drawing. Asserted
-    // against `spanFor` itself — the one table both sides read — and not
-    // against literals, so a change to the table moves both together or fails.
+    // `DashboardGrid` packs with 1, then 2, then 4 columns; the widget CSS must
+    // name the SAME footprint at each of those, or the drag preview is computed
+    // on a grid the browser is not drawing. Asserted against `spanFor` itself —
+    // the one table both sides read — and not against literals, so a change to
+    // the table moves both together or fails.
     const blocks = presetFor('gardener');
     blocks[0]!.size = 'small';
     blocks[1]!.size = 'medium';
     blocks[2]!.size = 'large';
     servePreferences('gardener', blocks);
     renderPage();
-    // By ROLE (round 3, E″7). The Gardens table's MÉTÉO column header carries
-    // the same word as the Weather widget's title, so a page-wide
-    // `findByText('Weather')` answers on whichever the layout happens to
-    // render — here Gardens is Medium and there is no table, which is the only
-    // reason it resolved. One fixture change away from failing on « found
-    // multiple elements ». Waited on the Gardens heading since PR 3b/5: the
-    // Weather card has no h2 (Q1).
+    // By ROLE, on the Gardens heading: the Weather card has no h2 to wait for
+    // (Q1).
     await screen.findByRole('heading', { level: 2, name: 'Gardens' });
 
     for (const block of blocks.slice(0, 3)) {
@@ -1633,10 +1608,10 @@ describe('GardensDashboard — responsive breakpoints (SMA-336 round 3)', () => 
   });
 });
 
-// ── V7: a widget's content stays in its card, at every size. Asserted on the
+// ── A widget's content stays in its card, at every size. Asserted on the
 // DECLARATIONS the browser resolves — jsdom lays nothing out, so a measured
 // height would be zero here and would prove nothing either way.
-describe('GardensDashboard — no widget draws outside its card (V7)', () => {
+describe('GardensDashboard — no widget draws outside its card', () => {
 
   async function renderExpert() {
     servePreferences('expert');
@@ -1686,23 +1661,16 @@ describe('GardensDashboard — no widget draws outside its card (V7)', () => {
   });
 });
 
-// ── Round 3 (E″7): two labels of this page are not unique ────────────────────
-// The Gardens table's column headers reuse the widget titles, so on a layout
-// that shows both, a page-wide text query has two answers. The collision is
-// stated here rather than left for the next test to discover: it is a property
-// of the frozen design (« MÉTÉO » and « RÉCOLTE » are column labels AND widget
-// names), not a defect — what has to change is how tests select.
-//
-// The sweep this finding asked for: three call sites carried one of the two
-// words. Two were page-wide and are role-based now (« the Harvest widget is off
-// the grid », line 189, and the span assertion's wait, line 822); the third is
-// scoped to the Customize drawer, which the table is not part of, so it stays
-// as it is.
+// ── « Weather » names two things on this page ───────────────────────────────
+// The column headers of the Gardens table reuse the names of the widgets: a
+// property of the frozen design (« MÉTÉO » and « RÉCOLTE » are column labels
+// AND widget names), not a defect. So the tests select by role: the widget as
+// a region or by its heading, the column by its header.
 //
 // REWRITTEN by SMA-482 (D3): RÉCOLTE was the second of the two words — the
 // table's HARVEST column is withdrawn until harvest data exists (SMA-335), so
 // « Harvest » names the widget alone now. « Weather » still names two things.
-describe('GardensDashboard — Weather names two things, and Harvest one since SMA-482 (E″7)', () => {
+describe('GardensDashboard — Weather names two things, and Harvest one since SMA-482', () => {
   it('at Expert, the widget and the table column carry the same word, Weather — Harvest is the widget’s heading alone', async () => {
     // The Gardens widget in LARGE, the table whose columns reuse the widget
     // titles: the Expert preset puts it in the Full width (SMA-448, lot F5-b),
@@ -1725,9 +1693,9 @@ describe('GardensDashboard — Weather names two things, and Harvest one since S
     expect(screen.getByRole('heading', { level: 2, name: 'Harvest' })).toBeInTheDocument();
     expect(within(gardensWidget()).queryByText('Harvest')).toBeNull();
 
-    // Weather, since PR 3b/5 (Q1): the widget is a REGION named « Weather »
-    // (or by its place once located), with no h2 — so the word appears as
-    // text once, on the column header, and the widget is reached by its role.
+    // Weather (Q1): the widget is a REGION named « Weather » (or by its place
+    // once located), with no h2 — so the word appears as text once, on the
+    // column header, and the widget is reached by its role.
     expect(screen.getByRole('region', { name: 'Weather' })).toHaveAttribute(
       'data-widget',
       'weather'
@@ -1738,8 +1706,8 @@ describe('GardensDashboard — Weather names two things, and Harvest one since S
   });
 });
 
-// ROUND 6 (N6-4) — the outlined chips carry the artboards' own border token.
-describe('GardensDashboard — outlined chips draw `--chip-bd` (round 6, N6-4)', () => {
+// The outlined chips carry the artboards' own border token.
+describe('GardensDashboard — outlined chips draw `--chip-bd`', () => {
   it.each([
     ['light', '#b4c1b4'],
     ['dark', '#2c3f63'],
@@ -1763,12 +1731,12 @@ describe('GardensDashboard — outlined chips draw `--chip-bd` (round 6, N6-4)',
   });
 });
 
-// PR 4b/5 round 1 (S-2) — the same two statuses for the Tips block: the
-// gardens' failure empties it, the weather's is said in one line with a retry.
-describe('GardensDashboard — a weather outage is said in « Conseils », with its retry (round 1, S-2)', () => {
+// PR 4b/5 — the same two statuses for the Tips block: the gardens' failure
+// empties it, the weather's is said in one line with a retry.
+describe('GardensDashboard — a weather outage is said in « Conseils », with its retry', () => {
   it('keeps the exposure tips, says the watering tips are out, and « Try again » refetches the weather', async () => {
     // A shade lover in full sun on an oriented garden: ONE exposure tip, from
-    // the plans alone (the C4 thumbnail test's scene).
+    // the plans alone.
     const hydrangea = varietyFixture({ plantId: 'hydrangea', scientificName: 'hydrangea', commonName: 'Hydrangea', sunlightHoursMin: 4, sunlightHoursMax: 6 });
     vi.mocked(fetchDashboardData).mockResolvedValue({
       gardens: [
@@ -1797,8 +1765,8 @@ describe('GardensDashboard — a weather outage is said in « Conseils », with 
     expect(tips.querySelector('[data-tips-tip="shadeLover"]')).toHaveTextContent('Your Hydrangea (A1, Terrasse) prefers part shade');
     // …and the fatal branch, which the gardens' failure alone selects, is not.
     expect(tips).not.toHaveTextContent('Couldn’t load the tips.');
-    // Round 2, S-4: the note's sentence reached the card's ONE live region —
-    // and no region above the card would say it a second time.
+    // The note's sentence reaches the card's ONE live region — and no region
+    // above the card says it a second time.
     const regions = tips.querySelectorAll('[aria-live], [role="status"], [role="alert"]');
     expect(regions).toHaveLength(1);
     expect(regions[0]!.textContent).toBe('Weather unavailable — the watering tips can’t be checked for now.');
@@ -1811,8 +1779,8 @@ describe('GardensDashboard — a weather outage is said in « Conseils », with 
   });
 });
 
-// ROUND 1 (C2) — the page hands the To-do block TWO statuses, not their union.
-describe('GardensDashboard — a weather outage no longer empties « À faire » (round 1, C2)', () => {
+// The page hands the To-do block TWO statuses, not their union.
+describe('GardensDashboard — a weather outage no longer empties « À faire »', () => {
   it('keeps the calendar tasks and says the watering half is out', async () => {
     // A hedge pruned THIS month — the frozen instant's, which « À faire »
     // reads too (SMA-434): the row must exist whatever day the suite runs.

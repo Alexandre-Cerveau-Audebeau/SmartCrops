@@ -11,8 +11,8 @@ import {
 
 // Fixed clock: 31 August 2026, 12:00 UTC — only ever used for elapsed-time
 // arithmetic, which is time-zone independent. Date-ONLY fixtures below are
-// built as local calendar dates (round 1, F5) so `toLocaleDateString` cannot
-// shift them by a day in any host time zone.
+// built as local calendar dates so `toLocaleDateString` cannot shift them by a
+// day in any host time zone.
 const NOW = new Date('2026-08-31T12:00:00Z');
 const daysAgo = (days: number, extraMs = 0) =>
   new Date(NOW.getTime() - days * 86_400_000 - extraMs);
@@ -89,8 +89,8 @@ describe('formatRelativeDate (SMA-414)', () => {
   });
 
   it('formats the long date and the meta line per language', () => {
-    // Local calendar date (round 1, F5): a UTC string would shift a day in
-    // far-east host time zones (UTC+14) and break the date-only assertions.
+    // Local calendar date: a UTC string would shift a day in far-east host time
+    // zones (UTC+14) and break the date-only assertions.
     const date = new Date(2026, 7, 30, 12);
     expect(formatLongDate(date, 'fr')).toBe('30 août 2026');
     expect(formatLongDate(date, 'en')).toBe('August 30, 2026');

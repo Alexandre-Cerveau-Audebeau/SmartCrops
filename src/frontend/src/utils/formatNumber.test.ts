@@ -1,19 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { formatCount, formatDecimal, formatPercent, formatSurface } from './formatNumber';
 
-// ROUND 6 (Extension #4-20) — one `Intl.NumberFormat` per (language, digits),
-// built on first use. The Gardens table and the Statistics rows format a figure
-// per cell per render, and each call used to construct a formatter.
+// One `Intl.NumberFormat` per (language, digits), built on first use: the
+// Gardens table and the Statistics rows format a figure per cell per render,
+// and each call would otherwise construct a formatter.
 describe('formatNumber — formatters are built once per locale and options', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('formats as before, in both languages', () => {
     expect(formatCount(1440, 'en')).toBe('1,440');
-    // GROUPED, the French way, without naming the separator (round 7, S04 —
-    // Extension #6-20 / #7-26): the repository pins neither Node nor ICU, and
-    // the runtime at hand emits U+202F where another may emit U+00A0. What is
-    // asserted is the grouping — one whitespace, no ordinary space, not the
-    // English comma.
+    // GROUPED, the French way, without naming the separator: the repository
+    // pins neither Node nor ICU, and the runtime at hand emits U+202F where
+    // another may emit U+00A0. What is asserted is the grouping — one
+    // whitespace, no ordinary space, not the English comma.
     const fr = formatCount(1440, 'fr');
     expect(fr).toMatch(/^1\s440$/u);
     expect(fr).not.toContain(' ');
@@ -46,8 +45,7 @@ describe('formatNumber — formatters are built once per locale and options', ()
   });
 });
 
-// ROUND 7 (S46 — Extension #8-8) — a percentage is written the way the
-// language writes one, sign included.
+// A percentage is written the way the language writes one, sign included.
 describe('formatPercent', () => {
   it('writes « 17% » in English and « 17 % » in French, with a NON-breaking space', () => {
     expect(formatPercent(17, 'en')).toBe('17%');

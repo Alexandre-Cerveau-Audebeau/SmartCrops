@@ -444,8 +444,8 @@ describe('todoTasks — « Tailler » and « Semer » (PR 4a/5)', () => {
   });
 
   it('an UNLOCATED garden prunes — and waters nothing', () => {
-    // The whole point of splitting the loop: before PR 4a/5 this garden left
-    // `todoTasks` before any rule ran.
+    // The whole point of splitting the loop: the calendar tasks are derived
+    // BEFORE the weather gate, so a garden with no location still prunes.
     const garden = gardenOf('g2', 'Balcon sud', [['thyme', 2], ['basil', 3]]);
 
     const tasks = todoTasks([garden], calendarVarieties, EMPTY_WEATHER_DATA, clock());
