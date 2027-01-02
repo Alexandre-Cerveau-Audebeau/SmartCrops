@@ -12,9 +12,9 @@ vi.mock('../services/gardenSettingsApi', () => ({ openGarden: vi.fn() }));
 
 import { openGarden } from '../services/gardenSettingsApi';
 
-// Fully-typed contract fixture (SMA-285 R2): `satisfies Garden` makes any
-// future API-contract drift fail compilation — no `as` casts hiding missing
-// or renamed fields.
+// Fully-typed contract fixture (SMA-285): `satisfies Garden` makes any future
+// API-contract drift fail compilation — no `as` casts hiding missing or renamed
+// fields.
 const gardenOf = (id: string) =>
   ({
     id,

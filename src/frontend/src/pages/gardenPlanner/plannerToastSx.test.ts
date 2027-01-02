@@ -9,7 +9,7 @@ import { plannerToastSx } from './plannerToastSx';
 // what the function RETURNS: the lift as a plain declaration AND again under
 // MUI's `sm` breakpoint, the same value — the plain one is what a phone and
 // jsdom read, the one under `sm` is what beats MUI's own rule from 600 px —,
-// and the E9 tier under the veil alone.
+// and the tier one below the modal, under the veil alone.
 
 const theme = createAppTheme('light');
 /** The media query MUI's Snackbar re-sets its own `bottom` under. */

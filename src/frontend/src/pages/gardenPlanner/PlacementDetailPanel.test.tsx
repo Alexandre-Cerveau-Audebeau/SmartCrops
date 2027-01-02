@@ -533,7 +533,7 @@ describe('PlacementDetailPanel summary rows (SMA-309)', () => {
     expect(row).not.toHaveTextContent('—');
   });
 
-  it('enumerates the lit moments in FRENCH — the joiner is locale-supplied, never hard-coded (R3)', async () => {
+  it('enumerates the lit moments in FRENCH — the joiner is locale-supplied, never hard-coded', async () => {
     // Intl.ListFormat output is genuinely locale-dependent (EN Oxford comma
     // vs FR « matin, midi et soir ») — the cheapest guard against a future
     // refactor hard-coding a joiner.
@@ -558,7 +558,7 @@ describe('PlacementDetailPanel summary rows (SMA-309)', () => {
 });
 
 describe('PlacementDetailPanel notes (SMA-309)', () => {
-  it('shows the existing note and commits on BLUR, not per keystroke (R3)', () => {
+  it('shows the existing note and commits on BLUR, not per keystroke', () => {
     const onSetNotes = vi.fn();
     renderIdentity({
       placement: { ...placement, notes: 'Staked in June' },
@@ -576,7 +576,7 @@ describe('PlacementDetailPanel notes (SMA-309)', () => {
     expect(onSetNotes).toHaveBeenCalledWith('Staked in July');
   });
 
-  it('resyncs the draft when the committed note changes UNDERNEATH it (R3)', () => {
+  it('resyncs the draft when the committed note changes UNDERNEATH it', () => {
     const onSetNotes = vi.fn();
     const { rerender } = renderIdentity({
       placement: { ...placement, notes: 'Committed' },
@@ -612,9 +612,9 @@ describe('PlacementDetailPanel notes (SMA-309)', () => {
     expect(field).toHaveValue('');
   });
 
-  it('a focus-then-blur with NO edit dispatches nothing — even on a legacy untrimmed note (R3)', () => {
-    // Pre-R3 saves stored raw per-keystroke text, so an untrimmed note is a
-    // reachable hydrated state; without the changed-guard the blur would
+  it('a focus-then-blur with NO edit dispatches nothing — even on a legacy untrimmed note', () => {
+    // The former per-keystroke path stored the text raw, so an untrimmed note
+    // is a reachable hydrated state; without the changed-guard the blur would
     // round-trip it through the reducer's trim into a phantom dirty + undo.
     const onSetNotes = vi.fn();
     renderIdentity({
@@ -670,11 +670,11 @@ describe('PlacementDetailPanel exposure override (SMA-309)', () => {
   });
 });
 
-// SMA-309 R2: the details link must carry the SAME origin the
-// PlantsInGardenSection chips carry (router state, not the URL), so the
-// detail page offers its back-to-garden affordance from either entry point —
-// and a pasted /library URL still degrades to the plain plant page.
-describe('PlacementDetailPanel plant-details link origin (SMA-309 R2)', () => {
+// SMA-309: the details link must carry the SAME origin the
+// PlantsInGardenSection chips carry (router state, not the URL), so the detail
+// page offers its back-to-garden affordance from either entry point — and a
+// pasted /library URL still degrades to the plain plant page.
+describe('PlacementDetailPanel plant-details link origin (SMA-309)', () => {
   function LocationProbe() {
     const location = useLocation();
     return (
@@ -732,12 +732,11 @@ describe('PlacementDetailPanel plant-details link origin (SMA-309 R2)', () => {
   });
 });
 
-// SMA-18 lot 2 R3 (GitHub trivial, 7f61fafb) — the sheet variant gets a
-// DIRECT contract test: until now it was proven only indirectly through the
-// page (GardenPlanner.test). In the sheet, the Drawer's title row owns the
-// name and the way out — the panel must not render a second header — while
-// every piece of content stays.
-describe('PlacementDetailPanel sheet variant (SMA-18 lot 2 R3)', () => {
+// SMA-18 lot 2 — the sheet variant, tested DIRECTLY: GardenPlanner.test reaches
+// it only through the page. In the sheet, the Drawer's title row owns the name
+// and the way out — the panel must not render a second header — while every
+// piece of content stays.
+describe('PlacementDetailPanel sheet variant (SMA-18 lot 2)', () => {
   function renderVariant(variant?: 'lane' | 'sheet') {
     return render(
       <MemoryRouter>

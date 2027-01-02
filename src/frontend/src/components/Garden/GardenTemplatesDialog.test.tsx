@@ -135,7 +135,7 @@ describe('GardenTemplatesDialog (SMA-18 lot 2)', () => {
     expect(buttonOf(cards[0]!)).toHaveClass('MuiButton-contained');
   });
 
-  it('a focused card keeps its treatment when the pointer leaves; blur releases it (CodeRabbit round 1)', () => {
+  it('a focused card keeps its treatment when the pointer leaves; blur releases it', () => {
     renderDialog();
     const tk = getPlannerTokens('light');
     const cards = screen.getAllByRole('group');
@@ -165,7 +165,7 @@ describe('GardenTemplatesDialog (SMA-18 lot 2)', () => {
     expect(buttonOf(cards[0]!)).toHaveClass('MuiButton-outlined');
   });
 
-  it('a parent closing the dialog resets the cards: hovered or focused before, none active after reopening (CodeRabbit round 2)', () => {
+  it('a parent closing the dialog resets the cards: hovered or focused before, none active after reopening', () => {
     const tk = getPlannerTokens('light');
     const onClose = vi.fn();
     const onApply = vi.fn();

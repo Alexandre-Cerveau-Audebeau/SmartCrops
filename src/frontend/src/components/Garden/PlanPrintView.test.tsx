@@ -19,8 +19,8 @@ import { PlanPrintView, type PlanPrintViewProps } from './PlanPrintView';
 
 // SMA-18 lot 3 — the PDF stage: the print view mounts, calls window.print()
 // after two frames, and reports back on afterprint. jsdom has no layout or
-// print engine: the on-paper result is checked in the visual pass; here the
-// content, the injected @page rule and the lifecycle are pinned.
+// print engine: the on-paper result is checked by eye; here the content, the
+// injected @page rule and the lifecycle are pinned.
 
 const grid: CellData[][] = [
   [{ active: true }, { active: true }],
@@ -157,12 +157,11 @@ describe('PlanPrintView (SMA-18 lot 3)', () => {
   it('injects the A4 landscape page rule and calls window.print() once after mounting', async () => {
     renderView();
     await waitFor(() => expect(printSpy).toHaveBeenCalledTimes(1));
-    // Round 2 (V3 + F7): @page keeps the lateral 12 mm only — on Chrome and
-    // Edge its zero top/bottom margin also keeps the browser's own
-    // header/footer off the sheet, elsewhere that is the print dialog's
-    // « Headers and footers » option (round 3) — the user-agent body margin
-    // is reset (CodeRabbit round 2, Major), and the vertical 12 mm are the
-    // table's spacer rows (asserted separately), no longer a root padding.
+    // @page keeps the lateral 12 mm only — on Chrome and Edge its zero
+    // top/bottom margin also keeps the browser's own header/footer off the
+    // sheet, elsewhere that is the print dialog's « Headers and footers »
+    // option — the user-agent body margin is reset, and the vertical 12 mm are
+    // the table's spacer rows (asserted separately), not a root padding.
     expect(injectedCss()).toMatch(
       /@page\s*\{\s*size:\s*A4 landscape;\s*margin:\s*0 12mm;?\s*\}/
     );
@@ -194,10 +193,10 @@ describe('PlanPrintView (SMA-18 lot 3)', () => {
     expect(screen.queryByTestId('plan-print-view')).toBeNull();
   });
 
-  // Round 2 (V3 + F7): the browser repeats a table's <thead> and <tfoot> on
-  // every printed page — one empty 12 mm row in each is the vertical margin
-  // page 2 was missing. jsdom has no paginator: the repetition itself belongs
-  // to the control PDF; the structure is pinned here.
+  // The browser repeats a table's <thead> and <tfoot> on every printed page —
+  // one empty 12 mm row in each is the vertical margin of every page, page 2
+  // included. jsdom has no paginator: the repetition itself is checked by eye,
+  // on a printed PDF; the structure is pinned here.
   it('frames the sheet with a 12 mm spacer row in <thead> and <tfoot>, the content in <tbody>', async () => {
     renderView();
     const view = await screen.findByTestId('plan-print-view');
@@ -218,14 +217,14 @@ describe('PlanPrintView (SMA-18 lot 3)', () => {
     expect(body).toHaveTextContent('SmartCrops · smartcrops.fr');
   });
 
-  // Round 3 (V4 + V5): a transform leaves the inner box's layout size
-  // untouched (2 458 × 1 847 px for 40 × 30) and Chrome's paginator fragments
-  // that overflow — the grid alone on page 2, a blank page 4. The wrapper
-  // clips the block to its scaled footprint (one unbreakable block), the
-  // inner box is a top-aligned flex container (the inline-flex grid no longer
-  // sits on a text baseline, 1 px past the footprint) and the header keeps
-  // the grid with it. jsdom has no paginator: the page counts belong to the
-  // round's Chrome harness; the structure is pinned here.
+  // A transform leaves the inner box's layout size untouched (2 458 × 1 847 px
+  // for 40 × 30) and Chrome's paginator would fragment that overflow — the grid
+  // alone on page 2, a blank page 4. The wrapper clips the block to its scaled
+  // footprint (one unbreakable block), the inner box is a top-aligned flex
+  // container (on a text baseline, the inline-flex grid would stand 1 px past
+  // the footprint) and the header keeps the grid with it. jsdom has no
+  // paginator: the page counts were read in Chrome; the structure is pinned
+  // here.
   it('clips the grid block to its scaled footprint and keeps the header with the grid', async () => {
     renderView();
     const view = await screen.findByTestId('plan-print-view');

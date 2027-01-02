@@ -53,8 +53,8 @@ describe('dataUrlToBlob', () => {
     expect(await blob.text()).toBe('a b');
   });
 
-  // CodeRabbit #266 round 1: percent-encoded BINARY payloads used to throw a
-  // URIError through decodeURIComponent — every %HH is now one raw byte.
+  // Percent-encoded BINARY payloads would throw a URIError through
+  // decodeURIComponent: every %HH is one raw byte here.
   it('decodes percent-encoded binary bytes instead of throwing', async () => {
     const one = dataUrlToBlob('data:application/octet-stream,%FF');
     expect(one.type).toBe('application/octet-stream');
@@ -110,10 +110,9 @@ describe('grid geometry and print scale', () => {
     expect(printScale(10, 50)).toBeLessThan(printScale(10, 6));
   });
 
-  // Round 3 (V4): the header shares page 1 with the grid — the printable
-  // height is the sheet minus the 12 mm frame minus the header reserve, so a
-  // 40 × 30 garden's grid is scaled to fit UNDER its header instead of being
-  // pushed to page 2.
+  // The header shares page 1 with the grid — the printable height is the sheet
+  // minus the 12 mm frame minus the header reserve, so a 40 × 30 garden's grid
+  // is scaled to fit UNDER its header instead of being pushed to page 2.
   it('subtracts the header reserve from the printable height so header and grid share the first page (40 × 30)', () => {
     const usableHeight =
       (PRINT_PAGE_MM.height - 2 * PRINT_PAGE_MM.margin) * (96 / 25.4);
@@ -137,14 +136,13 @@ describe('grid geometry and print scale', () => {
 
 describe('PLAN_PRINT_CSS', () => {
   it('declares the A4 landscape page with lateral margins only, resets the body margin, frames the root as a table, hides the view on screen and keeps colours on paper', () => {
-    // Round 2 (V3 + F7): zero top/bottom @page margin (on Chrome and Edge
-    // that keeps the browser's header and footer off the sheet; elsewhere it
-    // is the print dialog's option — round 3), the vertical 12 mm are the
-    // print view's spacer rows.
+    // Zero top/bottom @page margin (on Chrome and Edge that keeps the browser's
+    // header and footer off the sheet; elsewhere it is the print dialog's
+    // option), the vertical 12 mm are the print view's spacer rows.
     expect(PLAN_PRINT_CSS).toContain(
       '@page { size: A4 landscape; margin: 0 12mm; }'
     );
-    // CodeRabbit #266 round 2 (Major): the user-agent body margin is reset.
+    // The user-agent body margin is reset.
     expect(PLAN_PRINT_CSS).toContain('html, body { margin: 0; padding: 0;');
     expect(PLAN_PRINT_CSS).not.toContain('padding: 12mm');
     expect(PLAN_PRINT_CSS).toContain(

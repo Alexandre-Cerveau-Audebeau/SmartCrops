@@ -129,8 +129,8 @@ describe('exposureTally', () => {
   });
 
   it('hands out a fresh tally each time', () => {
-    // Read the mutated object BACK (round 6, Extension #4-22): each call
-    // returns a distinct object, and a write to one never reaches the next.
+    // Read the mutated object BACK: each call returns a distinct object, and a
+    // write to one never reaches the next.
     const first = emptyExposureTally();
     first.full = 9;
     const second = emptyExposureTally();
@@ -269,8 +269,7 @@ describe('isOrnamentalGarden', () => {
 });
 
 describe('deriveGardenView', () => {
-  // On the shared builder (round 7, S10 — Extension #6-22 / #8-17): the
-  // sixteen-field record was spelled out three times in this file. Kept here:
+  // On the shared builder, never the whole record spelled out again. Kept here:
   // 4 × 2 and oriented south — the height and the orientation are what these
   // cases are about.
   const garden = (
@@ -289,10 +288,8 @@ describe('deriveGardenView', () => {
     });
 
   it('reads the plan the server transported, without the server having parsed it', () => {
-    // ADAPTED by round 3 (E″9). It used to hand `occupiedCells: 2` on the
-    // transport and NO placements, because the view read the server's footprint
-    // sum. It reads the plan now, so the two occupied cells have to be in the
-    // plan — which is the point of the finding, and the same figures follow.
+    // The view reads the plan, not the server's footprint sum: the two occupied
+    // cells have to be in the plan.
     const view = deriveGardenView(
       garden({
         cellsJson: JSON.stringify([{ row: 0, col: 0, active: false }]),
@@ -395,8 +392,8 @@ describe('deriveGardenView', () => {
 
     expect(free).toBe(4);
     // And it IS the free-cell count: the sunny figure the Statistics widget
-    // prints is a share of the free cells, never an independent count (round
-    // 7, S47 — the French « dont » states this relation).
+    // prints is a share of the free cells, never an independent count (the
+    // French « dont » states this relation).
     expect(free).toBe(view.freeCells);
     expect(view.freeExposure.full).toBeLessThanOrEqual(view.freeCells);
   });
@@ -417,7 +414,7 @@ describe('sumExposureTallies', () => {
   });
 });
 
-describe('gardenViewOf — one derivation per garden (round 1, E10 / G4 / E22)', () => {
+describe('gardenViewOf — one derivation per garden', () => {
   const plannedGarden = (): DashboardGardenData =>
     gardenFixture({
       height: 2,
@@ -462,7 +459,7 @@ describe('gardenViewOf — one derivation per garden (round 1, E10 / G4 / E22)',
   });
 });
 
-// ── Round 3 (E″9 / G″6): every occupancy figure from ONE coverage ────────────
+// ── Every occupancy figure from ONE coverage ─────────────────────────────────
 
 describe('placementCoverage — the single source of every occupancy figure', () => {
   const cells: (ExposureCategory | null)[][] = [
@@ -471,8 +468,8 @@ describe('placementCoverage — the single source of every occupancy figure', ()
   ];
 
   it('counts an overlapped cell ONCE', () => {
-    // The case the finding names: the server's Σ spanRows × spanCols would say
-    // two, and there is one cell under both plants.
+    // The server's Σ spanRows × spanCols would say two, and there is one cell
+    // under both plants.
     const coverage = placementCoverage(
       cells,
       [
@@ -520,7 +517,7 @@ describe('placementCoverage — the single source of every occupancy figure', ()
   });
 });
 
-describe('deriveGardenView — the figures agree with each other (E″9 / G″6)', () => {
+describe('deriveGardenView — the figures agree with each other', () => {
   const gardenWith = (
     over: Partial<DashboardGardenData> = {}
   ): DashboardGardenData =>
@@ -553,9 +550,9 @@ describe('deriveGardenView — the figures agree with each other (E″9 / G″6)
   };
 
   it('two overlapping plants on one of two active cells — 50 %, not 100 %', () => {
-    // The exact contradiction the finding describes. The transport says four
-    // occupied cells (two 1 × 1 placements counted twice over, plus the sum of
-    // spans); the plan says one cell is taken and one is free.
+    // The transport and the plan contradict each other: the transport says two
+    // occupied cells, the sum of the two 1 × 1 footprints; the plan says one
+    // cell is taken and one is free.
     const view = deriveGardenView(
       gardenWith({
         width: 2,
@@ -637,7 +634,7 @@ describe('deriveGardenView — the figures agree with each other (E″9 / G″6)
   });
 });
 
-// ROUND 7 (S41 — Extension #7-27) — one clip, two consumers.
+// One clip, two consumers.
 describe('clipPlacement', () => {
   it('cuts a footprint at the plan’s edges and drops one that lands outside', () => {
     expect(

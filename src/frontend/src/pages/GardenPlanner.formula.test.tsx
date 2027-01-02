@@ -53,11 +53,10 @@ import { fetchFormulas } from '../services/formulasApi';
 import { fetchPlants } from '../services/plantApi';
 
 // SMA-448, lot F3, step L3 — THE PLANNER BOUNDED BY THE SERVED FORMULA (V3:
-// the planner shows the limit and disables what exceeds it; pre-flight,
-// constat 5: the four add buttons had no bound at all). The bound of each
-// dimension is the server's own rule: the larger of the formula's limit and
-// the size the garden is stored at — a garden already beyond its formula
-// keeps its size, shrinks freely, never grows (Alexandre, 22/09 18:02).
+// the planner shows the limit and disables what exceeds it). The bound of each
+// dimension is the server's own rule: the larger of the formula's limit and the
+// size the garden is stored at — a garden already beyond its formula keeps its
+// size, shrinks freely, never grows (Alexandre, 22/09 18:02).
 
 const EMPTY_CONFIG = { orientation: null, gardenType: null, lightSchedule: null, hemisphere: null, latitudeBand: null };
 
@@ -215,11 +214,11 @@ describe('the planner bounded by the formula (SMA-448, lot F3, L3)', () => {
   });
 });
 
-// SMA-448, lot F3, step L4 (R3-E1) — THE SAVE THAT DOES NOT GO THROUGH, each
-// outcome its own truth: a plan the server refuses for its size says the
-// formula's limit and the plan's size, with a door to the choice of
-// formula; a session that expired says so and how to sign in again; a right
-// the account lacks says the right; a failure proposes to try again.
+// SMA-448, lot F3, step L4 — THE SAVE THAT DOES NOT GO THROUGH, each outcome
+// its own truth: a plan the server refuses for its size says the formula's
+// limit and the plan's size, with a door to the choice of formula; a session
+// that expired says so and how to sign in again; a right the account lacks says
+// the right; a failure proposes to try again.
 /** The server's refusal of a 21st row on a Novice plan of 20 × 20. */
 const refusedBySize = () =>
   new HttpStatusError('Request failed (403)', 403, {
@@ -245,7 +244,7 @@ async function growAndSave() {
   return document.querySelector<HTMLElement>('[data-planner-toast]')!;
 }
 
-describe('the save refused or failed, said truthfully (SMA-448, lot F3, L4 — R3-E1)', () => {
+describe('the save refused or failed, said truthfully (SMA-448, lot F3, L4)', () => {
   it('a plan beyond the formula: the toast says the limit and the size asked, and — the refused change undone, nothing unsaved left — « See the formulas » leads to Mes Jardins with the choice open', async () => {
     vi.mocked(saveLayout).mockRejectedValue(refusedBySize());
 
@@ -257,8 +256,8 @@ describe('the save refused or failed, said truthfully (SMA-448, lot F3, L4 — R
     expect(alert.textContent).not.toMatch(/failed to save/i);
     // The row the server refused, undone: the plan is as it was saved — the
     // reducer's undo restores the captured `isDirty`, so nothing unsaved is
-    // left to lose (SMA-437, review of the v3, M9) and the door leads
-    // straight to Mes Jardins, as it always did.
+    // left to lose (SMA-437) and the door leads straight to Mes Jardins, as it
+    // always did.
     fireEvent.click(screen.getByRole('button', { name: 'Undo last action' }));
     expect(screen.queryByTestId('dirty-bar')).toBeNull();
     fireEvent.click(within(alert).getByRole('button', { name: 'See the formulas' }));
@@ -296,13 +295,13 @@ describe('the save refused or failed, said truthfully (SMA-448, lot F3, L4 — R
   });
 });
 
-// SMA-437, review of the v3, M9 — « See the formulas » on a plan with UNSAVED
-// changes, the only case it shows in practice (it follows a refused save):
-// the door used to leave the planner at once and throw the draft away,
-// placements included, without a word. It now asks first — the bar's own
-// state, `isDirty` (SMA-309), the one source of truth of « modifié » — and a
-// plan with nothing unsaved (the undo above) keeps today's direct way.
-describe('« See the formulas » on a modified plan asks before leaving (SMA-437, review of the v3, M9)', () => {
+// SMA-437 — « See the formulas » on a plan with UNSAVED changes, the only case
+// it shows in practice (it follows a refused save): leaving the planner at once
+// would throw the draft away, placements included, without a word. The door
+// asks first — on the bar's own state, `isDirty` (SMA-309), the one source of
+// truth of « modifié » — and a plan with nothing unsaved (the undo above)
+// leaves directly.
+describe('« See the formulas » on a modified plan asks before leaving (SMA-437)', () => {
   const LEAVE = { name: 'Leave without saving?' };
 
   it('the click opens the confirmation — the unsaved changes would be lost — and nothing navigates', async () => {

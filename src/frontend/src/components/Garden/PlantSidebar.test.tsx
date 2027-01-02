@@ -114,7 +114,7 @@ describe('PlantSidebar (SMA-194)', () => {
     expect(screen.queryByText('Athyrium vidalii')).toBeNull();
   });
 
-  it('shows the neutral loading state while the catalog is pending — never "no plants found" (SMA-288 R3)', () => {
+  it('shows the neutral loading state while the catalog is pending — never "no plants found" (SMA-288)', () => {
     renderSidebar({ plants: [], catalogReady: false });
     // The live region says the same sentence (SMA-294): this reads the screen's.
     expect(
@@ -124,7 +124,7 @@ describe('PlantSidebar (SMA-194)', () => {
     expect(screen.queryByText('Lierre')).toBeNull();
   });
 
-  it('reserves the no-results message for a READY catalog (SMA-288 R3)', () => {
+  it('reserves the no-results message for a READY catalog (SMA-288)', () => {
     renderSidebar({ plants: [], catalogReady: true });
     expect(
       screen.getByText('No plants found', { ignore: '[role="status"]' })
@@ -132,7 +132,7 @@ describe('PlantSidebar (SMA-194)', () => {
     expect(screen.queryByText('Loading plants…')).toBeNull();
   });
 
-  it('exposes the armed infrastructure toggle state via aria-pressed (SMA-15 R5, CR accept)', () => {
+  it('exposes the armed infrastructure toggle state via aria-pressed (SMA-15)', () => {
     renderSidebar({ selectedInfraType: 'wall' });
     fireEvent.click(screen.getByRole('tab', { name: 'Infrastructure' }));
     const wallRow = screen
@@ -147,7 +147,7 @@ describe('PlantSidebar (SMA-194)', () => {
 
   it('plant rows: click arms, re-click disarms with null (SMA-193)', () => {
     // Exact plant-side analog of the infra toggle below — without the spy the
-    // suite would still pass with the row onClick deleted (e7e2feb8 lesson).
+    // suite would still pass with the row onClick deleted.
     const onPlantSelect = vi.fn();
     const { rerender } = render(sidebar({ onPlantSelect }));
     const ivyRow = () =>
@@ -178,7 +178,7 @@ describe('PlantSidebar (SMA-194)', () => {
     expect(screen.getByText('1×1?')).toBeInTheDocument();
   });
 
-  it('unknown-footprint badge explains itself: tooltip + combined aria; known badges do not (R2)', async () => {
+  it('unknown-footprint badge explains itself: tooltip + combined aria; known badges do not', async () => {
     renderSidebar({
       plants: [
         { ...ivy, xPlantSpacingValue: 90, xPlantSpacingUnit: 'cm' } as Plant,
@@ -196,8 +196,8 @@ describe('PlantSidebar (SMA-194)', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent(
       'Unknown spacing — manual setting'
     );
-    // describeChild (R3): the OPEN tooltip attaches as the badge's
-    // DESCRIPTION — the accessible NAME (footprint + meaning) survives.
+    // describeChild: the OPEN tooltip attaches as the badge's DESCRIPTION — the
+    // accessible NAME (footprint + meaning) survives.
     expect(unknownBadge).toHaveAccessibleName(
       '1×1 — Unknown spacing — manual setting'
     );
@@ -210,7 +210,7 @@ describe('PlantSidebar (SMA-194)', () => {
     );
   });
 
-  it('plant rows expose the armed state via aria-pressed (R2, CR committable)', () => {
+  it('plant rows expose the armed state via aria-pressed', () => {
     renderSidebar({ selectedPlantId: 'p1' });
     const rowOf = (text: string) =>
       screen

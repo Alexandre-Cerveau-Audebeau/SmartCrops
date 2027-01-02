@@ -276,10 +276,10 @@ describe('DeleteGardenDialog (SMA-18 lot 1) — brake and request', () => {
   });
 });
 
-// ── SMA-336 round 4 (E'''2, extended): the same silence as the dashboard's
-// rename dialog — the deletion refuses every exit while it runs, and said so
-// only through a disabled button and an `aria-hidden` spinner.
-describe('DeleteGardenDialog (SMA-336 round 4) — the pending state, spoken', () => {
+// ── SMA-336: as the dashboard's rename dialog does, the deletion refuses every
+// exit while it runs, and says so out loud — a disabled button and an
+// `aria-hidden` spinner alone would say nothing to a screen reader.
+describe('DeleteGardenDialog (SMA-336) — the pending state, spoken', () => {
   it('announces the deletion in a live region that is already mounted', async () => {
     let resolveDelete: () => void = () => {};
     vi.mocked(deleteGarden).mockImplementation(
@@ -306,8 +306,7 @@ describe('DeleteGardenDialog (SMA-336 round 4) — the pending state, spoken', (
   });
 });
 
-// ── Review round 1 ──────────────────────────────────────────────────────────
-describe('DeleteGardenDialog (SMA-18 lot 1, round 1) — focus and parent-driven close', () => {
+describe('DeleteGardenDialog (SMA-18 lot 1) — focus and parent-driven close', () => {
   it('gives the name field the initial focus (typing the name is the first expected gesture)', async () => {
     renderDialog();
 
@@ -349,10 +348,10 @@ describe('DeleteGardenDialog (SMA-18 lot 1, round 1) — focus and parent-driven
   });
 });
 
-// ── SMA-437, review of the v3, M3 — R3-E1 applied to the deletion: a request
-// that did not go through is named for what it is, and « try again » is never
-// said to a session that is gone, nor to a right the account lacks.
-describe('DeleteGardenDialog (SMA-437, review of the v3, M3) — refused or failed, said truthfully', () => {
+// ── SMA-437 — the deletion: a request that did not go through is named for
+// what it is, and « try again » is never said to a session that is gone, nor to
+// a right the account lacks.
+describe('DeleteGardenDialog (SMA-437) — refused or failed, said truthfully', () => {
   /** The dialog on its route, the login page beside it: where « Sign in again » leads. */
   function renderDialogOnTheRoute() {
     const onClose = vi.fn();

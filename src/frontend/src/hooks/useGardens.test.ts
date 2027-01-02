@@ -101,11 +101,10 @@ describe('useGardens (SMA-421)', () => {
   });
 });
 
-// SMA-421 round 1 (F1, GitHub Major): refetch() must invalidate the active
-// request SYNCHRONOUSLY — the request id moves in the handler, not when the
-// passive effect re-runs — and a failed replacement must not leave the
-// previous list on screen.
-describe('useGardens — synchronous invalidation (SMA-421 R1)', () => {
+// SMA-421: refetch() must invalidate the active request SYNCHRONOUSLY — the
+// request id moves in the handler, not when the passive effect re-runs — and a
+// failed replacement must not leave the previous list on screen.
+describe('useGardens — synchronous invalidation (SMA-421)', () => {
   it('ignores a superseded response that lands after refetch() but before the effect re-runs', async () => {
     const deferred: Array<(gardens: GardenListItem[]) => void> = [];
     vi.mocked(fetchGardens).mockImplementation(
@@ -162,14 +161,14 @@ describe('useGardens — synchronous invalidation (SMA-421 R1)', () => {
   });
 });
 
-// SMA-421 round 2 (F6, GitHub Major): the in-flight request must be
-// invalidated in the COMMIT — a layout effect — so a settlement that lands
-// after the language-change render but before the passive effects can no
-// longer pass isCurrent(). A real promise never settles inside React's
-// synchronous act flush, so that interval is modelled deterministically: the
-// pending request is a thenable the test settles from a layout effect
-// declared AFTER the hook — same commit as the language change, after the
-// hook's own layout effect, before any passive effect.
+// SMA-421: the in-flight request must be invalidated in the COMMIT — a layout
+// effect — so a settlement that lands after the language-change render but
+// before the passive effects can no longer pass isCurrent(). A real promise
+// never settles inside React's synchronous act flush, so that interval is
+// modelled deterministically: the pending request is a thenable the test
+// settles from a layout effect declared AFTER the hook — same commit as the
+// language change, after the hook's own layout effect, before any passive
+// effect.
 type SyncDeferred<T> = {
   thenable: Promise<T>;
   resolve: (value: T) => void;
@@ -200,7 +199,7 @@ function syncDeferred<T>(): SyncDeferred<T> {
   };
 }
 
-describe('useGardens — invalidation in the commit (SMA-421 R2)', () => {
+describe('useGardens — invalidation in the commit (SMA-421)', () => {
   it('ignores a response that settles after the language-change render but before the passive effect: list and loading intact', async () => {
     // #1 (en) is settled by the test from inside the language-change commit;
     // #2 (fr) stays pending until the end.
