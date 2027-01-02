@@ -3753,7 +3753,7 @@ describe.skipIf(!CHROME)('the Weather widget by formula, as the app mounts it (S
     }
   });
 
-  /** The six hour labels of the head — « 14 h », « 2 PM » — are 13 px by the frozen artboard (SMA-336, `DASHBOARD_WEATHER.hourLabel`): before lot F4, and not its to change. */
+  /** The six hour labels of the head — « 14 h », « 2 PM » — are 13 px by the frozen artboard (SMA-336, `DASHBOARD_WEATHER.hourLabel`). */
   const isHourLabel = (label: string) => /^"\d{1,2} (h|AM|PM)"$/.test(label);
 
   it('keeps every text at 14 px or more — the chips and the pills alone at 13 (V11), and the head’s six hour labels, 13 px since SMA-336', () => {

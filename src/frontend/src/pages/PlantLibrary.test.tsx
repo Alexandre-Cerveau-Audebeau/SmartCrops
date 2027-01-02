@@ -692,7 +692,7 @@ describe('PlantLibrary', () => {
     await user.click(filtersButton(0));
     expect(screen.getByText('My gardens')).toBeInTheDocument();
     expect(screen.getByText('Location / climate')).toBeInTheDocument();
-    // 3 Soon pills since T4: the two For-me rows + the Coming-soon header.
+    // 3 Soon pills: the two For-me rows + the Coming-soon header.
     expect(screen.getAllByText('Soon')).toHaveLength(3);
     // Future controls are visible as a promise but disabled until their
     // features land (SMA-256 / SMA-257).

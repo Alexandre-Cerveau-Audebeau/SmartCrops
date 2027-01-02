@@ -88,9 +88,9 @@ import {
 
 const PHONE_WIDTHS = [360, 390] as const;
 /**
- * The tablet runs (SMA-437, D19): the lower edge of the two-column grid, and a
- * landscape tablet — and, since lot V39's T0, a portrait tablet between them.
- * In all three the header's zone has its own line under the title.
+ * The tablet runs (SMA-437, D19): the lower edge of the two-column grid, a
+ * portrait tablet (lot V39, T0) and a landscape one. In all three the header's
+ * zone has its own line under the title.
  */
 const TABLET_WIDTHS = [600, 768, 1024] as const;
 const DESKTOP_WIDTH = 1280;

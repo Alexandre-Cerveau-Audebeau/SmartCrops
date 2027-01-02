@@ -66,7 +66,7 @@ describe('CompassRose', () => {
 
   // SMA-17 — the rose rotates to bring the selected facing to the top.
   // NOTE: this only pins the transform value; the real acceptance is the
-  // STEP-3 on-screen check that the rose visibly turns (E ends at the top).
+  // on-screen check that the rose visibly turns (E ends at the top).
   it('rotates the whole rose to the selected facing (N/E/S/W)', () => {
     const cases: Array<[string, string]> = [
       ['N', 'rotate(0 20 20)'],

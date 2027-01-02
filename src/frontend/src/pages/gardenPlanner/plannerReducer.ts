@@ -1278,12 +1278,11 @@ export function plannerReducer(
           };
 
     case 'SET_PLACE_MODE':
-      // Lot 3 (product ruling 2026-07-22): entering NO LONGER requires an armed
-      // plant — a DELIBERATE divergence from the infra mirror. Place has TWO
-      // functions: placing (needs an armed plant) and moving existing
-      // placements (needs none — move-drags check only placeMode). An unarmed
-      // entry is the move-only mode. Leaving keeps the plant armed for a later
-      // re-entry.
+      // Entering requires NO armed plant (product ruling 2026-07-22) — a
+      // DELIBERATE divergence from the infra mirror. Place has TWO functions:
+      // placing (needs an armed plant) and moving existing placements (needs
+      // none — move-drags check only placeMode). An unarmed entry is the
+      // move-only mode. Leaving keeps the plant armed for a later re-entry.
       if (action.enabled) {
         return { ...state, ...enterSelectionMode, placeMode: true };
       }

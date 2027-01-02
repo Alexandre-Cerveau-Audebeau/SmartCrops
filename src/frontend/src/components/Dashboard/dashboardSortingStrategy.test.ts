@@ -17,7 +17,7 @@ const GAP = 20;
 
 /**
  * The mixed grid of the frozen design at four columns: a Small, a Large and
- * four Mediums, laid out by the same sparse packing the browser runs.
+ * two Mediums, laid out by the same sparse packing the browser runs.
  */
 const items: GridItem[] = [
   { key: 'weather', ...spanFor('small', 4) },

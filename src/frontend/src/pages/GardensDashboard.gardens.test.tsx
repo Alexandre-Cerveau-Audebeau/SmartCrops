@@ -76,10 +76,10 @@ import {
 } from '../services/dashboardApi';
 
 // SMA-336 — the fourteen locks MyGardens.test.tsx held, moved to the widget
-// that now carries the list (orchestrator decision R1). What each test asserts
-// is unchanged; only WHERE it looks moved, plus one scoping fix: the page now
-// holds seven other widgets, so "no preview line" is checked INSIDE the
-// Gardens widget instead of across the whole document.
+// that now carries the list. What each test asserts is unchanged; only WHERE it
+// looks moved, plus one scoping fix: the page now holds seven other widgets, so
+// "no preview line" is checked INSIDE the Gardens widget instead of across the
+// whole document.
 //
 // SMA-6 locks: the card counter counts DISTINCT PLACED plants (the DTO's
 // `plants` array), and preview names go through the shared Library resolver.
@@ -851,12 +851,12 @@ describe('Gardens widget delete flow — transitions (SMA-18 lot 1, moved by SMA
 // ── The description is on the page, and on a line of its own.
 //
 // The widget carries it on the wire and edits it in the rename dialog: a field
-// the user can write is shown. As the truncated TAIL of the dimensions line it
-// would read, on a 106-130 px column, « Modifié il y a 11 h · Blablablaaaa
-// Test »: two facts sharing one line and the identity losing. Alexandre's
-// amendment of 11/09 to § 5 of the design contract — « deux sous-lignes, PLUS
-// une troisième ligne réservée à la description lorsqu'elle existe » — gives it
-// a line of its own.
+// the user can write is shown (A5). As the truncated TAIL of the dimensions
+// line it would read, on a 106-130 px column, « Modifié il y a 11 h ·
+// Blablablaaaa Test »: two facts sharing one line and the identity losing.
+// Alexandre's amendment of 11/09 to § 5 of the design contract — « deux
+// sous-lignes, PLUS une troisième ligne réservée à la description lorsqu'elle
+// existe » — gives it a line of its own.
 describe('Gardens widget — the garden description', () => {
   const described = (description: string | null) =>
     dashboardWith([gardenWith(3, { description })]);
@@ -1605,7 +1605,7 @@ describe('Gardens table — the plan thumbnail is in the identity cell', () => {
 
   it('at Expert too, in the Full width', async () => {
     // The thumbnail is at every formula and at both sizes of the table, tied to
-    // none of its columns.
+    // none of its columns; the HARVEST one is withdrawn since SMA-482 (D3).
     await renderExpert();
 
     expect(

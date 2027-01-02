@@ -1096,12 +1096,13 @@ describe('useDashboardPreferences — the three ends of a switch that does not g
 });
 
 // SMA-437 — THE STALE TAB: the formula changed on another device, and this tab
-// still holds the layout of the formula it left. Taken for a plain failure, the
-// refusal would come back at every change — « Modifications non enregistrées »,
-// forever —, and a change of formula, which begins by writing the layout
-// (`persist`), would end on it too: the button would seem to do nothing. The
-// server names the refusal (`formula.stale`), and the hook re-reads the formula
-// and its layout instead of retrying, and says why.
+// still holds the layout of the formula it left. Every write of that layout is
+// refused (R8): taken for a plain failure, the refusal would come back at every
+// change — « Modifications non enregistrées », forever —, and a change of
+// formula, which begins by writing the layout (`persist`), would end on it too:
+// the button would seem to do nothing. The server names the refusal
+// (`formula.stale`), and the hook re-reads the formula and its layout instead
+// of retrying, and says why.
 describe('useDashboardPreferences — a tab whose formula changed elsewhere re-reads it (SMA-437)', () => {
   const moved = () => {
     const blocks = presetFor('gardener');

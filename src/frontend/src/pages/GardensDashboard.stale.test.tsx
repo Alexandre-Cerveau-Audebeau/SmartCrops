@@ -53,10 +53,10 @@ import { HttpStatusError } from '../services/httpStatusError';
 // SMA-437 — THE STALE TAB, on the page: the dashboard open at the desk
 // (Gardener) while the phone goes Expert. Back at the desk, without a reload, a
 // widget moved sends the Gardener's layout, and the choice screen begins by
-// writing that layout too: the server refuses either, and names the refusal
-// (`formula.stale`). The page re-reads the formula and its layout, and says
-// why; a choice made from the stale tab ends on that re-read, the screen closed
-// over the fresh page.
+// writing that layout too: the server refuses either by R8, and names the
+// refusal (`formula.stale`). The page re-reads the formula and its layout, and
+// says why; a choice made from the stale tab ends on that re-read, the screen
+// closed over the fresh page.
 
 const SAID = 'Your formula was changed from another tab or device: the page has been refreshed.';
 

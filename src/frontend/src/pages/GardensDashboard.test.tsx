@@ -1023,12 +1023,11 @@ describe('GardensDashboard — Customize panel (SMA-336)', () => {
     expect(screen.queryByRole('radiogroup')).toBeNull();
   });
 
-  // SMA-448, lot F1, S5 — this test used to pin « choosing a level applies its
-  // preset and persists it »: the page wrote the Expert preset over the layout
-  // it left (V4, fact F1 of the contract). Since lot F1 the choice switches the
-  // account's formula on the server, and it is made on the
-  // choice screen the panel's link opens; the page draws what the server then
-  // holds — here the Expert preset, for a formula never visited.
+  // SMA-448, lot F1, S5 — choosing a formula writes no preset over the layout
+  // it leaves (V4, fact F1 of the contract): the choice switches the account's
+  // formula on the server, and it is made on the choice screen the panel's link
+  // opens; the page draws what the server then holds — here the Expert preset,
+  // for a formula never visited.
   it('« Change formula » opens the choice screen; choosing Expert there switches the formula on the server, then the page draws the layout the server holds', async () => {
     vi.mocked(changeFormula).mockResolvedValue(undefined);
     await openPanel();
