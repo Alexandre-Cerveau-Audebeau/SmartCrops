@@ -1013,8 +1013,8 @@ public class DashboardPreferencesControllerTests : IntegrationTestBase
     /// previous presets, written out (<see cref="PreviousExpertPresets"/>).
     /// </summary>
     [Theory]
-    [InlineData("PR #300")]
-    [InlineData("PR #301 before its fix round 1")]
+    [InlineData("Expert, the Weather in Large before the Gardens")]
+    [InlineData("Expert, the six after the Weather all in Large")]
     public async Task GetPreferences_AnExpertLayoutStoredAsThePreviousPreset_ReadsBackBlockForBlock_ThePresetMovedWithoutIt(string previousPreset)
     {
         var userId = Guid.NewGuid().ToString();
@@ -1679,12 +1679,12 @@ public class DashboardPreferencesControllerTests : IntegrationTestBase
     /// </summary>
     private static readonly Dictionary<string, (string Key, string Size)[]> PreviousExpertPresets = new()
     {
-        ["PR #300"] =
+        ["Expert, the Weather in Large before the Gardens"] =
         [
             ("keyfigures", "wide"), ("weather", "large"), ("gardens", "wide"), ("tips", "large"), ("month", "large"),
             ("todo", "large"), ("counters", "large"), ("stats", "large"), ("harvest", "large"),
         ],
-        ["PR #301 before its fix round 1"] =
+        ["Expert, the six after the Weather all in Large"] =
         [
             ("keyfigures", "wide"), ("gardens", "wide"), ("weather", "wide"), ("tips", "large"), ("month", "large"),
             ("todo", "large"), ("counters", "large"), ("stats", "large"), ("harvest", "large"),
